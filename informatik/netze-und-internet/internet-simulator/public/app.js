@@ -3,6 +3,7 @@ const esc = (value) => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '
 
 let pendingSend = null;
 let taskReadyAt = 0, taskTimer = null;
+let classicReplyId = null;
 const drafts = {};
 
 let ws, info, areas = {}, links = [], roleForms = {}, me = null, state = null, mode = null, replyTargetId = null, viewedParticipantId = null, selectedGender = 'female';
@@ -28,9 +29,19 @@ function show(id) { ['landing', 'setup', 'student', 'teacher'].forEach(name => $
 function openSocket() {
   if (ws && ws.readyState < 2) ws.close();
   ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
-  ws.onopen = () => connection(true);
-  ws.onclose = () => { connection(false); pendingSend = null; if (mode === 'student') renderStudent(); };
-  ws.onmessage = event => handle(JSON.parse(event.data));
+  const socket = ws;
+  socket.onopen = () => { if (ws === socket) connection(true); };
+  socket.onclose = () => { if (ws !== socket) return; connection(false); pendingSend = null; if (mode === 'student') leaveStudent('Die Verbindung wurde beendet. Öffne die Rollenliste, um dich erneut anzumelden.'); };
+  socket.onmessage = event => { if (ws === socket) handle(JSON.parse(event.data)); };
+}
+function leaveStudent(message) {
+  me = null; state = null; pendingSend = null; replyTargetId = null; classicReplyId = null;
+  taskReadyAt = 0; clearInterval(taskTimer);
+  Object.keys(drafts).forEach(key => delete drafts[key]);
+  $('#student').innerHTML = ''; delete $('#student').dataset.stage;
+  mode = 'picker'; show('setup');
+  $('#setup').innerHTML = `<div class="picker-wrap"><h1>Erneut anmelden</h1><p class="sub">${esc(message)}</p><button class="button primary" id="rejoin">Rollenliste öffnen</button></div>`;
+  $('#rejoin').onclick = bootstrap;
 }
 function send(data) {
   if (!ws || ws.readyState !== WebSocket.OPEN) { toast('Verbindung zum Server fehlt. Dein Entwurf bleibt erhalten.', true); return false; }
@@ -53,18 +64,19 @@ function markMessageRead(messageId) {
   if (card) { card.classList.remove('unread'); card.querySelector('.unread-badge')?.remove(); }
 }
 function handle(data) {
+  if (data.type === 'removed') { leaveStudent(data.message); ws.close(); return; }
   if (data.type === 'error') { pendingSend = null; if (mode === 'student') renderStudent(); return toast(data.error, true); }
   if (data.type === 'action-ok') { if (data.message === 'Brief an den Meister übergeben.') finishSend(); return toast(data.message || 'Erledigt.'); }
   if (data.state?.myTaskWait != null) taskReadyAt = Date.now() + data.state.myTaskWait;
   if (data.type === 'joined') { me = data.me; state = data.state; areas = data.areas; links = data.links; roleForms = data.roleForms || roleForms; renderStudent(); return; }
   if (data.type === 'teacher-ready') { state = data.state; areas = data.areas; links = data.links; roleForms = data.roleForms || roleForms; renderTeacher(); return; }
-  if (data.type === 'participant-view') { viewedParticipantId = data.participant.id; renderParticipantView(data); return; }
-  if (data.type === 'state') { state = data.state; if (mode === 'student') renderStudent(); if (mode === 'teacher') { renderTeacher(); if (viewedParticipantId) send({ type: 'participant-view', id: viewedParticipantId }); } return; }
+  if (data.type === 'participant-view') { if (data.participant.id === viewedParticipantId) renderParticipantView(data); return; }
+  if (data.type === 'state') { state = data.state; if (mode === 'student') renderStudent(); if (mode === 'teacher') { if (viewedParticipantId && !participantById(viewedParticipantId)) closeParticipantView(); renderTeacher(); if (viewedParticipantId) send({ type: 'participant-view', id: viewedParticipantId }); } return; }
   if (data.type === 'message') {
     if (!state.messages.some(message => message.id === data.message.id)) state.messages.push(data.message);
     if (data.direction === 'sent') finishSend();
     if (mode === 'student') { renderStudent(); if (data.direction === 'received') toast(`Neue Nachricht von ${data.message.fromName}`); }
-    if (mode === 'teacher') renderTeacher();
+    if (mode === 'teacher') { renderTeacher(); if (viewedParticipantId) send({ type: 'participant-view', id: viewedParticipantId }); }
   }
 }
 function copyText(text) { navigator.clipboard?.writeText(text).then(() => toast('Link kopiert.')).catch(() => toast(text)); }
@@ -140,7 +152,7 @@ function topology() {
 }
 function participantList(showRemove = false) {
   if (!state.participants.length) return '<div class="empty">Noch niemand verbunden.</div>';
-  return `<div class="participants">${state.participants.map(participant => `<div class="participant-row"><div class="avatar">${esc((participant.name || '?')[0].toUpperCase())}</div><div class="participant-main"><b>${esc(participant.name)} ${participant.isMediator ? `<span title="${esc(mediatorLabel(participant.gender))}">◆</span>` : ''}</b><span>Router ${participant.router} · ${esc(participant.role)}</span></div><span class="address">${esc(participant.address)}</span><i class="online-dot ${participant.online ? '' : 'offline'}"></i>${showRemove ? `<button class="button small danger remove" data-id="${participant.id}">×</button>` : ''}</div>`).join('')}</div>`;
+  return `${showRemove ? '<p class="participant-help">Rolle belegt, obwohl das Gerät getrennt ist? Mit „Rolle freigeben“ beendest du die alte Anmeldung. Danach ist die Rolle wieder wählbar.</p>' : ''}<div class="participants">${state.participants.map(participant => `<div class="participant-row"><div class="avatar">${esc((participant.name || '?')[0].toUpperCase())}</div><div class="participant-main"><b>${esc(participant.name)} ${participant.isMediator ? `<span title="${esc(mediatorLabel(participant.gender))}">◆</span>` : ''}</b><span>Router ${participant.router} · ${esc(participant.role)}</span></div><span class="address">${esc(participant.address)}</span><i class="online-dot ${participant.online ? '' : 'offline'}"></i>${showRemove ? `<button class="button small show-role" data-id="${participant.id}" aria-label="Ansicht zeigen: ${esc(participant.name)}">Ansicht zeigen</button><button class="button small danger remove" data-id="${participant.id}" aria-label="Rolle freigeben: ${esc(participant.name)}">Rolle freigeben</button>` : ''}</div>`).join('')}</div>`;
 }
 function binaryText(value) {
   return [...new TextEncoder().encode(String(value ?? ''))].map(byte => byte.toString(2).padStart(8, '0')).join(' ');
@@ -155,9 +167,9 @@ function messageList(messages = state.messages, showBinary = state?.settings?.sh
   if (!messages?.length) return '<div class="empty">Noch keine Nachrichten. Die Leitungen warten.</div>';
   return `<div class="messages">${[...messages].reverse().map(message => `<div class="message-card">${messageContent(message, showBinary)}<div class="message-meta"><span class="route">${message.path?.map(router => `R${router}`).join(' · ') || 'lokal'}</span></div></div>`).join('')}</div>`;
 }
-function studentMessageList(messages) {
+function studentMessageList(messages, preview = false) {
   if (!messages?.length) return '<div class="empty">Noch keine Nachrichten. Die Leitungen warten.</div>';
-  const read = storedMessageIds('read');
+  const read = preview ? new Set(messages.map(message => message.id)) : storedMessageIds('read');
   const answered = new Set(messages.filter(message => message.from === me.address && message.replyTo).map(message => message.replyTo));
   const sortedMessages = [...messages].sort((a, b) => {
     const aUnread = a.to === me.address && !read.has(a.id);
@@ -208,7 +220,7 @@ function forwardingTargets(message) {
 function classicInbox() {
   const inbox = holderMessages(me.id);
   if (!inbox.length) return `<div class="empty">${me.isMediator ? 'Gerade wartet kein Brief.' : 'Bei dir liegt kein Brief.'}</div>`;
-  return `<div class="classic-inbox">${inbox.map(message => `<article class="inbox-letter">${classicNote(message)}${classicRoute(message)}${me.isMediator ? forwardingTargets(message) : `<div class="letter-actions"><button type="button" class="button primary reply-classic" data-message-id="${esc(message.id)}" data-from="${esc(message.noteFrom)}">Antworten</button><button type="button" class="button small deliver-classic" data-message-id="${esc(message.id)}">Ablegen</button><button type="button" class="button small return-master" data-message-id="${esc(message.id)}">Nicht für mich: zurück an Meister</button></div>`}</article>`).join('')}</div>`;
+  return `<div class="classic-inbox">${inbox.map(message => `<article class="inbox-letter">${classicNote(message)}${classicRoute(message)}${me.isMediator ? forwardingTargets(message) : classicReplyId === message.id ? `<form id="classic-reply-form" class="play-form reply-form" data-message-id="${esc(message.id)}"><h3>Brief beantworten</h3><p>Antwort an <b>${esc(message.noteFrom)}</b></p><label>Deine Antwort<textarea id="classic-reply-text-${esc(message.id)}" rows="3" maxlength="1200" required></textarea></label><div class="letter-actions"><button type="submit" class="button primary">Antwort an meinen Meister geben</button><button type="button" class="button cancel-classic-reply">Abbrechen</button></div></form>` : `<div class="letter-actions"><button type="button" class="button primary reply-classic" data-message-id="${esc(message.id)}">Antworten</button><button type="button" class="button small deliver-classic" data-message-id="${esc(message.id)}">Ablegen</button><button type="button" class="button small return-master" data-message-id="${esc(message.id)}">Nicht für mich: zurück an Meister</button></div>`}</article>`).join('')}</div>`;
 }
 function classicActivity() {
   const relevant = classicMessages().filter(message => message.fromId === me.id || message.history.some(step => step.participantId === me.id));
@@ -222,28 +234,37 @@ function studentHead(extra = '') {
   return `<div class="play-head"><div><span class="eyebrow">Phase ${phase.number} · ${esc(phase.title)}</span><h1>${esc(areas[me.router].name)} <span>/</span> ${esc(me.role)}</h1></div>${extra}</div>${rule}${storyHint}`;
 }
 function roleTask() {
-  if (me.isMediator) return '';
-  const task = state.myTask;
-  return `<div class="play-task"><p><b>Auftrag:</b> ${task ? esc(task) : 'Gerade ist niemand erreichbar. Dein Auftrag kommt, sobald mehr Leute im Netz sind.'}</p>${task ? '<button type="button" class="button small" id="new-task">Neuer Auftrag</button>' : ''}</div>`;
+  if (me.isMediator && state.settings.stage !== 'addressed') return '';
+  if (!me.isMediator && state.myTaskCompleted) return '<section class="box play-assignment"><div class="box-head"><h2>Auftrag erledigt</h2></div><div class="play-task"><p>Du darfst jetzt eigene beliebige Nachrichten schreiben oder dir einen neuen Auftrag erzeugen lassen.</p><button type="button" class="button small" id="new-task">Neuen Auftrag erzeugen</button></div><p class="assignment-hint">Zum freien Schreiben nutzt du den Schreibbereich unten. Du kannst weiterhin alle angekommenen Briefe beantworten.</p></section>';
+  const task = me.isMediator ? 'Beantworte Adressanfragen. Für andere Räume fragst du dort den Namensvermittler.' : state.myTask;
+  return `<section class="box play-assignment"><div class="box-head"><h2>Dein Auftrag</h2></div><div class="play-task"><p>${task ? esc(task) : 'Gerade ist niemand erreichbar. Dein Auftrag kommt, sobald mehr Leute im Netz sind.'}</p>${task && !me.isMediator ? '<button type="button" class="button small" id="complete-task">Auftrag erledigt</button>' : ''}</div><p class="assignment-hint">Du kannst auch eigene Nachrichten senden und Briefe beantworten – unabhängig von deinem Auftrag.</p></section>`;
 }
 function bindNewTask() {
   clearInterval(taskTimer);
+  const complete = $('#complete-task');
+  if (complete) complete.onclick = () => send({ type: 'complete-task' });
   const button = $('#new-task'); if (!button) return;
-  const update = () => { const left = Math.ceil((taskReadyAt - Date.now()) / 1000); button.disabled = left > 0; button.textContent = left > 0 ? `Neuer Auftrag (${left} s)` : 'Neuer Auftrag'; button.title = left > 0 ? 'Bearbeite zuerst deinen Auftrag.' : ''; if (left <= 0) clearInterval(taskTimer); };
+  const update = () => { const left = Math.ceil((taskReadyAt - Date.now()) / 1000); button.disabled = left > 0; button.textContent = left > 0 ? `Neuen Auftrag erzeugen (${left} s)` : 'Neuen Auftrag erzeugen'; button.title = left > 0 ? 'Bis zum nächsten Auftrag kannst du eigene Nachrichten schreiben.' : ''; if (left <= 0) clearInterval(taskTimer); };
   update(); taskTimer = setInterval(update, 1000);
   button.onclick = () => { send({ type: 'new-task' }); };
 }
+function classicStudentMarkup() {
+  const write = me.isMediator ? '' : `<section class="box play-write"><div class="box-head"><h2>Brief schreiben</h2><small>Von: ${esc(me.name)}</small></div><form id="classic-send-form" class="play-form"><p class="compose-hint">Schreibe an eine Person deiner Wahl – zu deinem Auftrag oder zu einem eigenen Thema.</p><label>An<input id="classic-to" maxlength="80" placeholder="z. B. Rechner" autocomplete="off" required></label><label>Text<textarea id="classic-text" rows="3" maxlength="1200" placeholder="Deine Nachricht …" required></textarea></label><button class="button primary" type="submit">An meinen Meister geben</button></form></section>`;
+  const inboxCount = holderMessages(me.id).length;
+  return `${studentHead()}${roleTask()}<div class="play-grid classic ${inboxCount ? 'mail-first' : ''}">${write}<section class="box play-inbox ${inboxCount ? 'has-mail' : ''}"><div class="box-head"><h2>${me.isMediator ? 'Briefe weiterleiten' : 'Briefe bei dir'}</h2><small>${inboxCount} wartend</small></div>${classicInbox()}</section><section class="box play-net"><div class="box-head"><h2>Das Schlossnetz</h2><small>✉ = Brief wartet</small></div>${classicOverview()}</section><section class="box play-log"><div class="box-head"><h2>Deine Briefwege</h2></div>${classicActivity()}</section></div>`;
+}
 function renderClassicStudent() {
-  const write = me.isMediator ? '' : `<section class="box play-write"><div class="box-head"><h2>Brief schreiben</h2><small>Von: ${esc(me.name)}</small></div><form id="classic-send-form" class="play-form">${roleTask()}<label>An<input id="classic-to" maxlength="80" placeholder="z. B. Rechner" autocomplete="off" required></label><label>Text<textarea id="classic-text" rows="3" maxlength="1200" placeholder="Deine Nachricht …" required></textarea></label><button class="button primary" type="submit">An meinen Meister geben</button></form></section>`;
   const inboxCount = holderMessages(me.id).length;
   if (inboxCount > (renderClassicStudent.lastCount ?? inboxCount)) toast(me.isMediator ? 'Ein Brief wartet auf dich.' : 'Ein Brief ist bei dir angekommen.');
   renderClassicStudent.lastCount = inboxCount;
-  $('#student').innerHTML = `${studentHead()}<div class="play-grid classic ${inboxCount ? 'mail-first' : ''}">${write}<section class="box play-inbox ${inboxCount ? 'has-mail' : ''}"><div class="box-head"><h2>${me.isMediator ? 'Briefe weiterleiten' : 'Briefe bei dir'}</h2><small>${inboxCount} wartend</small></div>${classicInbox()}</section><section class="box play-net"><div class="box-head"><h2>Das Schlossnetz</h2><small>✉ = Brief wartet</small></div>${classicOverview()}</section><section class="box play-log"><div class="box-head"><h2>Deine Briefwege</h2></div>${classicActivity()}</section></div>`;
+  $('#student').innerHTML = classicStudentMarkup();
   bindNewTask();
   $('#classic-send-form')?.addEventListener('submit', event => { event.preventDefault(); submitMessage({ type: 'send-classic', noteTo: $('#classic-to').value, text: $('#classic-text').value }); });
   document.querySelectorAll('.forward-target').forEach(button => button.onclick = () => send({ type: 'forward-classic', messageId: button.dataset.messageId, targetId: button.dataset.targetId }));
   document.querySelectorAll('.deliver-classic').forEach(button => button.onclick = () => send({ type: 'deliver-classic', messageId: button.dataset.messageId }));
-  document.querySelectorAll('.reply-classic').forEach(button => button.onclick = () => { $('#classic-to').value = button.dataset.from; send({ type: 'deliver-classic', messageId: button.dataset.messageId }); $('#classic-text').focus(); });
+  document.querySelectorAll('.reply-classic').forEach(button => button.onclick = () => { classicReplyId = button.dataset.messageId; renderStudent(); document.getElementById(`classic-reply-text-${classicReplyId}`)?.focus(); });
+  $('.cancel-classic-reply')?.addEventListener('click', () => { classicReplyId = null; renderStudent(); });
+  $('#classic-reply-form')?.addEventListener('submit', event => { event.preventDefault(); const original = classicMessages().find(message => message.id === classicReplyId); if (original) submitMessage({ type: 'send-classic', noteTo: original.noteFrom, text: document.getElementById(`classic-reply-text-${original.id}`).value, replyTo: original.id }); });
   document.querySelectorAll('.return-master').forEach(button => { const mediator = state.participants.find(participant => participant.router === me.router && participant.isMediator); button.disabled = !mediator?.online; button.onclick = () => mediator && send({ type: 'forward-classic', messageId: button.dataset.messageId, targetId: mediator.id }); });
 }
 function roomList() {
@@ -253,31 +274,27 @@ function roomList() {
 function mediatorList() {
   return `<section class="box play-masters"><div class="box-head"><h2>Andere Namensvermittler</h2></div><ul class="room-list">${Object.entries(areas).filter(([router]) => Number(router) !== me.router).map(([router, area]) => { const mediator = state.participants.find(participant => participant.router === Number(router) && participant.isMediator); return `<li class="mediator ${mediator?.online ? '' : 'offline'}"><span>◆ ${esc(mediator?.name || area.mediator)} · ${esc(area.name)}</span><code>${mediator?.online ? esc(mediator.address) : 'offline'}</code></li>`; }).join('')}</ul></section>`;
 }
+function addressedStudentMarkup(preview = false) {
+  const mine = state.messages.filter(message => message.to === me.address || message.from === me.address);
+  const read = preview ? new Set(mine.map(message => message.id)) : storedMessageIds('read');
+  const unread = mine.some(message => message.to === me.address && !read.has(message.id));
+  return `${studentHead(`<div class="my-address"><small>Deine Adresse</small><b>${esc(me.address)}</b></div>`)}${roleTask()}<div class="play-grid addressed ${unread ? 'mail-first' : ''}"><section class="box play-write"><div class="box-head"><h2>Nachricht senden</h2><small>Von: ${esc(me.address)}</small></div><form id="send-form" class="play-form"><p class="compose-hint">Sende eine Nachricht zu deinem Auftrag oder zu einem eigenen Thema.</p><label>An (Adresse)<input id="to-address" placeholder="z. B. 3.74" autocomplete="off" required /></label><label>Nachricht<textarea id="message-text" rows="3" maxlength="1200" placeholder="Deine Nachricht …" required></textarea></label><p id="reply-context" class="reply-context ${replyTargetId ? '' : 'hidden'}">Du antwortest auf eine Nachricht.</p><button class="button primary" type="submit">Senden</button></form></section><div class="play-side"><section class="box play-room"><div class="box-head"><h2>Dein Raum</h2><small>Router ${me.router}</small></div>${roomList()}</section>${me.isMediator ? mediatorList() : ''}</div><section class="box play-log"><div class="box-head"><h2>Deine Nachrichten</h2><small>${mine.length}</small></div>${studentMessageList(mine, preview)}</section></div>`;
+}
 function renderStudentContent() {
   mode = 'student'; show('student');
   if (state.settings.stage !== 'addressed') return renderClassicStudent();
-  const task = me.isMediator ? '<div class="play-task"><p><b>Auftrag:</b> Beantworte Adressanfragen. Für andere Räume fragst du dort den Namensvermittler.</p></div>' : roleTask();
-  const mine = state.messages.filter(message => message.to === me.address || message.from === me.address);
-  const read = storedMessageIds('read');
-  const unread = mine.some(message => message.to === me.address && !read.has(message.id));
-  $('#student').innerHTML = `${studentHead(`<div class="my-address"><small>Deine Adresse</small><b>${esc(me.address)}</b></div>`)}<div class="play-grid addressed ${unread ? 'mail-first' : ''}"><section class="box play-write"><div class="box-head"><h2>Nachricht senden</h2><small>Von: ${esc(me.address)}</small></div><form id="send-form" class="play-form">${task}<label>An (Adresse)<input id="to-address" placeholder="z. B. 3.74" autocomplete="off" required /></label><label>Nachricht<textarea id="message-text" rows="3" maxlength="1200" placeholder="Deine Nachricht …" required></textarea></label><p id="reply-context" class="reply-context ${replyTargetId ? '' : 'hidden'}">Du antwortest auf eine Nachricht.</p><button class="button primary" type="submit">Senden</button></form></section><div class="play-side"><section class="box play-room"><div class="box-head"><h2>Dein Raum</h2><small>Router ${me.router}</small></div>${roomList()}</section>${me.isMediator ? mediatorList() : ''}</div><section class="box play-log"><div class="box-head"><h2>Deine Nachrichten</h2><small>${mine.length}</small></div>${studentMessageList(mine)}</section></div>`;
+  $('#student').innerHTML = addressedStudentMarkup();
   document.querySelectorAll('.reply-message').forEach(button => button.onclick = () => { markMessageRead(button.dataset.messageId); replyTargetId = button.dataset.messageId; $('#to-address').value = button.dataset.address; $('#reply-context').classList.remove('hidden'); $('#message-text').focus(); });
   document.querySelectorAll('.student-messages .incoming').forEach(card => card.onclick = event => { if (!event.target.closest('button')) markMessageRead(card.dataset.messageId); });
   bindNewTask();
   $('#send-form').onsubmit = event => { event.preventDefault(); submitMessage({ type: 'send', to: $('#to-address').value, text: $('#message-text').value, encoding: state.settings.encoding, replyTo: replyTargetId }); };
 }
-function readOnlyParticipantList(participants) {
-  if (!participants.length) return '<div class="empty">Noch niemand verbunden.</div>';
-  return `<div class="participants">${participants.map(participant => `<div class="participant-row"><div class="avatar">${esc((participant.name || '?')[0].toUpperCase())}</div><div class="participant-main"><b>${esc(participant.name)} ${participant.isMediator ? `<span title="${esc(mediatorLabel(participant.gender))}">◆</span>` : ''}</b><span>Router ${participant.router} · ${esc(participant.role)}</span></div><span class="address">${esc(participant.address)}</span><i class="online-dot ${participant.online ? '' : 'offline'}"></i></div>`).join('')}</div>`;
-}
-function participantLocalLanVisual(participant, viewState) {
-  const area = areas[participant.router];
-  const members = viewState.participants.filter(other => other.router === participant.router);
-  return `<div class="local-lan-visual"><div class="local-router-node"><b>Router ${participant.router}</b><strong>${esc(area.name)}</strong><span>dein Raum</span></div><div class="local-lan-members">${members.map(other => `<div class="local-member ${other.isMediator ? 'mediator' : ''}"><span>${other.isMediator ? '◆' : '•'}</span><strong>${esc(other.name)}</strong><code>${esc(other.address)}</code></div>`).join('')}</div></div>`;
-}
 function closeParticipantView() {
   viewedParticipantId = null;
   $('#participant-screen-modal')?.remove();
+  document.body.classList.remove('presenting-role');
+  $('#teacher').inert = false;
+  $('#presentation-role')?.focus({ preventScroll: true });
 }
 function teacherStageControl() {
   const current = state.settings.stage;
@@ -311,17 +328,45 @@ function renderClassicTeacher() {
   $('#new-round').onclick = newRound;
   document.querySelectorAll('.remove').forEach(button => button.onclick = () => send({ type: 'remove', id: button.dataset.id }));
 }
+function participantOptions(selectedId = '') {
+  return Object.entries(areas).map(([router, area]) => {
+    const participants = state.participants.filter(participant => participant.router === Number(router));
+    return participants.length ? `<optgroup label="${esc(area.name)}">${participants.map(participant => `<option value="${esc(participant.id)}" ${participant.id === selectedId ? 'selected' : ''}>${esc(participant.role)}${participant.isMediator ? ` · ${esc(mediatorLabel(participant.gender))}` : ''}</option>`).join('')}</optgroup>` : '';
+  }).join('');
+}
+function openParticipantView(id) {
+  if (!id) return;
+  viewedParticipantId = id;
+  send({ type: 'participant-view', id });
+}
+function participantScreenMarkup(participant, viewState) {
+  // Dieselben Ansichten wie auf der Schülerseite, nur HTML erzeugen: keine Ereignisse, Timer oder Schreibaktionen.
+  const previous = { me, state, replyTargetId, classicReplyId };
+  try {
+    me = participant; state = viewState; replyTargetId = null; classicReplyId = null;
+    return state.settings.stage === 'addressed' ? addressedStudentMarkup(true) : classicStudentMarkup();
+  } finally {
+    ({ me, state, replyTargetId, classicReplyId } = previous);
+  }
+}
 function renderParticipantView(data) {
   const participant = data.participant;
   const viewState = data.state;
-  const area = areas[participant.router];
-  const myTask = participant.isMediator ? (viewState.settings.stage === 'addressed' ? 'Beantworte Adressanfragen und frage bei Bedarf in anderen Räumen nach.' : 'Leite jeden Brief an eine Person in deinem Raum oder an einen Nachbarmeister weiter.') : viewState.myTask || 'Noch kein Auftrag.';
-  const previewLog = viewState.settings.stage === 'addressed' ? messageList(viewState.messages) : `<div class="teacher-classic-log">${viewState.messages.map(message => `<article>${classicNote(message)}${classicRoute(message)}</article>`).join('') || '<div class="empty">Noch keine Briefe.</div>'}</div>`;
-  const phaseText = viewState.settings.phase === 'paused' ? 'Die Simulation ist pausiert.' : 'Die Simulation läuft.';
-  $('#participant-screen-modal')?.remove();
-  document.body.insertAdjacentHTML('beforeend', `<div class="participant-screen-modal" id="participant-screen-modal"><div class="participant-screen-backdrop"></div><section class="participant-screen-dialog" role="dialog" aria-modal="true" aria-labelledby="participant-screen-title"><div class="participant-screen-head"><div><div class="eyebrow">SCHÜLERANSICHT · NUR LESEN</div><h2 id="participant-screen-title">${esc(area.name)} <span>/</span> ${esc(participant.role)}</h2><p>${esc(participant.name)} · Adresse <span class="room-chip" style="padding:3px 7px;font-size:11px">${esc(participant.address)}</span></p></div><button class="button small" id="close-participant-screen">Schließen</button></div><div class="participant-screen-content"><div class="participant-screen-grid"><div><div class="box"><div class="box-head"><h2>Dein Raum</h2><small>Router ${participant.router} · ${esc(area.name)}</small></div>${participantLocalLanVisual(participant, viewState)}<div class="phase">${phaseText}</div></div><div class="box" style="margin-top:20px"><div class="box-head"><h2>Deine Aufgabe</h2><small>Rollenkarte</small></div><div style="padding:18px;font-size:14px;line-height:1.6">${esc(myTask)}</div></div></div><div class="box"><div class="box-head"><h2>Teilnehmende</h2><small>${viewState.participants.length} sichtbar</small></div>${readOnlyParticipantList(viewState.participants)}</div></div><div class="box" style="margin-top:20px"><div class="box-head"><h2>Nachrichtenlog</h2><small>${viewState.messages.length} Nachrichten</small></div>${previewLog}</div></div></section></div>`);
+  const current = $('#participant-screen-modal');
+  const sameScreen = current?.dataset.participantId === participant.id && current?.dataset.stage === viewState.settings.stage;
+  const scrollTop = sameScreen ? current.querySelector('.participant-screen-dialog').scrollTop : 0;
+  const focusedId = current?.contains(document.activeElement) ? document.activeElement.id : null;
+  const screen = participantScreenMarkup(participant, viewState);
+  current?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div class="participant-screen-modal" id="participant-screen-modal" data-participant-id="${esc(participant.id)}" data-stage="${esc(viewState.settings.stage)}"><div class="participant-screen-backdrop"></div><section class="participant-screen-dialog" role="dialog" aria-modal="true" aria-labelledby="participant-screen-title"><div class="participant-screen-head"><div><div class="eyebrow">BESPRECHUNG · PHASE ${stageInfo(viewState.settings.stage).number} · LIVE · NUR ANSEHEN</div><h2 id="participant-screen-title">Rollenansicht</h2><label>Rolle anzeigen<select id="presented-role">${participantOptions(participant.id)}</select></label></div><button class="button" id="close-participant-screen">Zur Lehreransicht</button></div><p class="presentation-note">Aufträge, Briefe und Netzansicht dieser Rolle. Ungesendete Entwürfe und persönliche Lesemarkierungen werden nicht übertragen.</p><div class="participant-screen-content"><fieldset disabled class="presentation-screen" id="role-presentation-screen">${screen}</fieldset></div></section></div>`);
+  document.body.classList.add('presenting-role');
+  $('#teacher').inert = true;
   $('#close-participant-screen').onclick = closeParticipantView;
+  $('#presented-role').onchange = event => openParticipantView(event.target.value);
   $('.participant-screen-backdrop').onclick = closeParticipantView;
+  if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
+  $('#participant-screen-modal .participant-screen-dialog').scrollTop = scrollTop;
+  if (!sameScreen) $('#presented-role').focus({ preventScroll: true });
 }
 function renderTeacherContent() {
   mode = 'teacher'; show('teacher');
@@ -335,7 +380,6 @@ function renderTeacherContent() {
   linkEditor.insertAdjacentHTML('beforeend', `<small>Automatisch gefunden: ${esc((info.serverIps || []).map(item => `${item.address} (${item.name})`).join(' · ') || 'keine LAN-Adresse')}</small>`);
   document.querySelector('#copy-student-link-2').insertAdjacentHTML('beforebegin', '<button class="button" id="update-student-link">Aktualisieren</button>');
   $('#copy-student-link').onclick = () => copyText(info.studentUrl); $('#copy-student-link-2').onclick = () => copyText(info.studentUrl); $('#update-student-link').onclick = () => applyStudentHost($('#student-host').value); $('#new-round').onclick = newRound; document.querySelectorAll('.remove').forEach(button => button.onclick = () => send({ type: 'remove', id: button.dataset.id }));
-  document.querySelectorAll('#teacher .participant-row').forEach((row, index) => { row.classList.add('participant-selectable'); row.title = 'Bildschirm dieses Teilnehmenden ansehen'; row.onclick = event => { if (event.target.closest('.remove')) return; const participant = state.participants[index]; if (participant) send({ type: 'participant-view', id: participant.id }); }; });
   $('#show-binary').onchange = () => send({ type: 'settings', showBinary: $('#show-binary').checked });
 }
 async function newRound() { if (!confirm('Neue Runde starten? Alle Rollen und Nachrichten der aktuellen Runde werden zurückgesetzt.')) return; try { closeParticipantView(); const result = await api('/api/session', { method: 'POST' }); info = result.info; state = info.session; connectTeacher(state.code); } catch (error) { toast(error.message, true); } }
@@ -368,23 +412,24 @@ function submitMessage(data) {
   if (pendingSend) return;
   if (send(data)) {
     pendingSend = { ...data, stage: state.settings.stage };
-    $('#student form button[type="submit"]').disabled = true;
+    document.querySelectorAll('#student form button[type="submit"]').forEach(button => { button.disabled = true; });
   }
 }
 function finishSend() {
   if (!pendingSend) return;
   const sent = pendingSend;
   pendingSend = null;
-  const textId = sent.stage === 'addressed' ? 'message-text' : 'classic-text';
+  const textId = sent.stage === 'addressed' ? 'message-text' : sent.replyTo ? `classic-reply-text-${sent.replyTo}` : 'classic-text';
   if (drafts[sent.stage]?.fields[textId] === sent.text) drafts[sent.stage].fields[textId] = '';
   const field = document.getElementById(textId);
   if (state.settings.stage === sent.stage && field?.value === sent.text) {
     field.value = '';
-    const to = document.getElementById(sent.stage === 'addressed' ? 'to-address' : 'classic-to');
+    const to = sent.stage === 'structured' && sent.replyTo ? null : document.getElementById(sent.stage === 'addressed' ? 'to-address' : 'classic-to');
     if (to) to.value = '';
     if (drafts[sent.stage]?.fields) drafts[sent.stage].fields[to?.id] = '';
   }
   if (sent.stage === 'addressed') replyTargetId = null;
+  if (sent.stage === 'structured' && sent.replyTo === classicReplyId) classicReplyId = null;
   if (mode === 'student') renderStudent();
 }
 function renderStudent() {
@@ -408,6 +453,9 @@ function renderTeacher() {
   const root = $('#teacher');
   const view = captureView(root);
   renderTeacherContent();
+  root.querySelector('.stage-control').insertAdjacentHTML('afterend', `<section class="role-presentation-controls" aria-label="Besprechung"><div><h2>Rollenansicht für die Besprechung</h2><p>Zeige Auftrag, Briefe und Netz aus Sicht einer angemeldeten Rolle.</p></div><label>Rolle auswählen<select id="presentation-role" ${state.participants.length ? '' : 'disabled'}>${state.participants.length ? participantOptions(viewedParticipantId) : '<option>Noch keine Rolle angemeldet</option>'}</select></label><button class="button primary" id="open-role-presentation" ${state.participants.length ? '' : 'disabled'}>Ansicht zeigen</button></section>`);
+  $('#open-role-presentation').onclick = () => openParticipantView($('#presentation-role').value);
+  root.querySelectorAll('.show-role').forEach(button => { button.onclick = () => openParticipantView(button.dataset.id); });
   const impulse = state.settings.stage === 'addressed' ? 'Wie wurde aus dem Namen eine Adresse (Namensvermittlung)? Wie kam die Nachricht danach ans Ziel (Routing)? Modellgrenze: Adressen wie 2.74 sind keine echten IP-Adressen, Briefe werden nicht in Pakete geteilt.' : 'Welche Angaben braucht ein Meister, um einen Brief weiterzuleiten? Wo entstehen Umwege oder Wartezeiten? Was fehlt noch, damit jeder Brief sicher ankommt?';
   root.querySelector('.stage-control').insertAdjacentHTML('afterend', `<div class="lesson-controls" aria-label="Simulation steuern"><button class="button ${state.settings.phase === 'paused' ? 'active' : ''}" data-phase="${state.settings.phase === 'paused' ? 'open' : 'paused'}" aria-pressed="${state.settings.phase === 'paused'}">${state.settings.phase === 'paused' ? 'Fortsetzen' : 'Pause'}</button><button class="button" id="redistribute-tasks">Aufträge neu verteilen</button></div><details class="teacher-notes" data-learning="teacher"><summary>Unterrichtshilfe</summary><p>Rahmengeschichte zum Vorlesen: Heute Abend feiert der König Geburtstag, alle bereiten das Fest vor. Und irgendwo im Schloss ist sein goldener Löffel verschwunden … Einige Aufträge fragen danach; am Ende kann die Klasse sammeln, wo er überall gesucht wurde.</p><p>Gesprächsimpuls: ${esc(impulse)}</p>${readinessNotes()}</details>`);
   $('#redistribute-tasks').onclick = () => { if (confirm('Alle Aufträge neu verteilen? Angefangene Aufträge werden ersetzt.')) send({ type: 'redistribute-tasks' }); };
@@ -416,4 +464,5 @@ function renderTeacher() {
   restoreView(root, view);
 }
 
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && viewedParticipantId) closeParticipantView(); });
 bootstrap();

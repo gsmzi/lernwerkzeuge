@@ -5,6 +5,6 @@
   "description": "Client-Server-Simulation des Schlossnetzwerks für den Informatikunterricht",
   "scripts": {
     "start": "node server.js",
-    "test": "node test/smoke.js"
+    "test": "node test/tasks.js && node test/smoke.js"
   }
 }

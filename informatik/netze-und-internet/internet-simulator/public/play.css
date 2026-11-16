@@ -45,3 +45,34 @@
 @media(max-width:800px){.play-grid.addressed.mail-first{grid-template-areas:"log" "write" "side"}}
 @media(max-width:700px){.message-packet .message-line{grid-template-columns:44px 46px 46px minmax(0,1fr)}.message-packet .message-line>b{padding:7px 4px;font-size:8px;letter-spacing:0;overflow-wrap:normal}.message-packet .message-line>span{padding:7px 5px}.play-log .messages .message-card{margin-left:10px;margin-right:10px}}
 .play-task{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}.play-task p{margin:0;flex:1 1 220px}.play-task .button{flex:0 0 auto}
+.play-assignment{margin-bottom:20px;border-color:#eddcae;background:#fffdf6}
+.play-assignment .play-task{border:0;border-radius:0;background:none;padding:16px 18px 8px}
+.assignment-hint{margin:0;padding:0 18px 16px;color:var(--muted);font-size:13px;line-height:1.5}
+.compose-hint{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.reply-form{margin-top:14px;border:1px solid #bdd6d0;border-radius:10px;background:#f1f8f6}
+.reply-form h3,.reply-form p{margin:0}.reply-form h3{font-size:16px}
+/* Rollenfreigabe bleibt auch auf schmalen Lehrerbildschirmen erreichbar. */
+.participant-help{margin:14px 18px 4px;color:var(--muted);font-size:12px;line-height:1.5}
+.participant-row{flex-wrap:wrap}
+.participant-main{min-width:0;overflow-wrap:anywhere}
+.participant-row .avatar,.participant-row .address,.participant-row .online-dot{flex-shrink:0}
+.participant-row .remove{margin-left:auto;min-height:36px}
+@media(max-width:500px){.participant-row .participant-main{flex-basis:calc(100% - 40px)}.participant-row .remove{min-height:44px}}
+/* Gemeinsame Besprechung: dieselbe Rollenansicht in einer großen, nicht bedienbaren Vorschau. */
+.role-presentation-controls{display:flex;flex-wrap:wrap;align-items:end;gap:14px;margin:18px 0;padding:20px;background:#eaf5f2;border:1px solid #c5ded9;border-radius:16px}
+.role-presentation-controls>div{flex:1 1 260px;min-width:0}.role-presentation-controls h2{font-size:18px;margin:0 0 6px}.role-presentation-controls p{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+.role-presentation-controls label{flex:1 1 220px;min-width:0}.role-presentation-controls .button{min-height:44px}
+.participant-row .show-role{min-height:36px;margin-left:auto}.participant-row .show-role+.remove{margin-left:0}
+body.presenting-role{overflow:hidden}
+.participant-screen-modal{padding:10px}
+.participant-screen-dialog{width:100%;height:calc(100dvh - 20px);max-height:calc(100dvh - 20px)}
+.participant-screen-head{position:sticky;top:0;z-index:2;align-items:center;padding:16px 24px}
+.participant-screen-head>div{flex:1;min-width:0}.participant-screen-head h2{margin:6px 0;font-size:24px}
+.participant-screen-head label{max-width:440px}
+.participant-screen-content{max-width:1400px;margin:0 auto;padding:20px 28px 28px}
+.presentation-note{margin:0;padding:12px 24px;color:var(--muted);background:white;font-size:12px;line-height:1.5;border-bottom:1px solid var(--line)}
+.presentation-screen{margin:0;padding:0;border:0;min-width:0}
+.presentation-screen .play-head{margin:0 0 16px}
+.presentation-screen button:disabled,.presentation-screen input:disabled,.presentation-screen textarea:disabled{opacity:.7;cursor:default}
+.presentation-screen button:hover{transform:none}
+@media(max-width:800px){.participant-screen-modal{padding:0}.participant-screen-dialog{height:100dvh;max-height:100dvh}.participant-screen-head{padding:12px 16px;gap:10px;flex-wrap:wrap}.participant-screen-head>div{flex-basis:100%}.participant-screen-content{padding:16px}.presentation-note{padding:12px 16px}.role-presentation-controls .button{width:100%}.participant-row .show-role{min-height:44px}}

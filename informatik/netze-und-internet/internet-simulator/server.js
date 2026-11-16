@@ -26,7 +26,7 @@ const roleForms = {
   'Schneidermeister': 'Schneidermeisterin', 'Vermesser': 'Vermesserin', 'Näher': 'Näherin', 'Knopfsucher': 'Knopfsucherin', 'Fadenaufwickler': 'Fadenaufwicklerin', 'Zuschneider': 'Zuschneiderin'
 };
 const links = [[1, 2], [1, 3], [1, 5], [2, 4], [4, 5]];
-const TASK_WAIT_MS = Number(process.env.TASK_WAIT_MS || 60 * 1000); // Nach jedem neuen Auftrag 60 s Sperre für „Neuer Auftrag“, damit niemand Aufträge durchklickt.
+const TASK_WAIT_MS = Number(process.env.TASK_WAIT_MS || 60 * 1000); // Neue Aufträge frühestens 60 s nach der letzten Vergabe; Erledigen bleibt jederzeit möglich.
 // Auftragsgenerator: kurze, frei erfundene Festgeschichten. Pro Nachricht genügt ein Satz.
 // Einige Aufträge führen nach der Antwort zu einer kurzen Rückmeldung; der Löffel bleibt ein gemeinsames Gerücht.
 // Die Texte hängen vom Bereich des Empfängers ab. {ziel} wird zu „den Koch“ bzw. „die Köchin“.
@@ -45,11 +45,11 @@ const taskTemplates = {
     'Die Geburtstagstorte passt nicht durch die Tür. Bitte {ziel} um einen Plan. Die Tür muss heil bleiben.',
     'Die Festbrezeln sind hart wie Ziegelsteine. Frage {ziel}, wofür man sie noch gebrauchen kann.',
     'Das königliche Pferd will auch ein Stück Torte. Frage {ziel} nach einer passenden Geschmacksrichtung.',
-    'Bitte {ziel} um ein Plätzchen mit einem lustigen Spruch für den König.',
+    { text: 'Bitte {ziel} um ein Plätzchen mit einer lustigen Zuckerschrift für den König.', roles: ['Tortenverzierer'] },
     'Der goldene Löffel ist weg. Frage {ziel}, ob etwas Goldenes aus dem Brotteig ragt.',
     'Du brauchst eine Torte in Drachenform. Frage {ziel}, ob das klappt. Antworte auf den Bescheid mit einem Dank oder einem Ersatzwunsch.',
     'Auf der Torte ist nur Platz für eine Kerze. Bitte {ziel} um eine Lösung. Schreibe zurück, ob der König damit zufrieden wäre.',
-    'Du willst es beim Fest Mehl schneien lassen. Frage {ziel} nach einer besseren Idee. Schreibe zurück, ob du sie nimmst.'
+    { text: 'Im Kuchenteig schwimmen Mehlklumpen. Frage {ziel}, wie der Teig wieder glatt wird. Schreibe zurück, ob du den Tipp ausprobierst.', roles: ['Teigmischer', 'Teigkneter'] }
   ],
   3: [
     'Du willst dem König eine goldene Kartoffel schenken. Bitte {ziel} mit einer kurzen Begründung um zwölf Taler.',
@@ -105,23 +105,32 @@ function taskValid(session, p) {
   const target = p.task && session.participants.get(p.task.targetId);
   return Boolean(target && clients.has(target.id) && reachable(session, p.router, target.router));
 }
+function templatesFor(target) {
+  return taskTemplates[target.router].map((entry, index) => ({ id: `${target.router}:${index}`, ...(typeof entry === 'string' ? { text: entry } : entry) })).filter(template => !template.roles || template.roles.includes(target.role));
+}
 function assignTask(session, p, avoidTargetId = null) {
   const load = id => onlineWorkers(session).filter(other => other.id !== p.id && other.task?.targetId === id).length;
   const candidates = onlineWorkers(session).filter(other => other.id !== p.id && reachable(session, p.router, other.router));
   if (!candidates.length) { p.task = null; return; }
-  const ranked = shuffle(candidates).sort((a, b) => (a.id === avoidTargetId) - (b.id === avoidTargetId) || load(a.id) - load(b.id) || (a.router === p.router) - (b.router === p.router));
-  const target = ranked[0];
   p.usedTasks = p.usedTasks || [];
-  const fresh = taskTemplates[target.router].filter(text => !p.usedTasks.includes(text));
-  const template = shuffle(fresh.length ? fresh : taskTemplates[target.router])[0];
-  p.usedTasks = [...p.usedTasks, template].slice(-12);
+  let available = candidates.map(target => ({ target, templates: templatesFor(target).filter(template => !p.usedTasks.includes(template.id)) })).filter(entry => entry.templates.length);
+  // Erst nach allen derzeit erreichbaren Themen beginnt ein neuer Durchlauf, unabhängig vom Empfänger.
+  if (!available.length) {
+    p.usedTasks = [];
+    available = candidates.map(target => ({ target, templates: templatesFor(target).filter(template => template.id !== p.task?.templateId) })).filter(entry => entry.templates.length);
+  }
+  const ranked = shuffle(available).sort((a, b) => (a.target.id === avoidTargetId) - (b.target.id === avoidTargetId) || load(a.target.id) - load(b.target.id) || (a.target.router === p.router) - (b.target.router === p.router));
+  const { target, templates } = ranked[0];
+  const template = shuffle(templates)[0];
+  p.usedTasks.push(template.id);
   p.nextTaskAt = Date.now() + TASK_WAIT_MS;
-  p.task = { targetId: target.id, text: template.replace('{ziel}', `${target.gender === 'male' ? 'den' : 'die'} ${target.name}`) };
+  p.taskCompleted = false;
+  p.task = { targetId: target.id, templateId: template.id, text: template.text.replace('{ziel}', `${target.gender === 'male' ? 'den' : 'die'} ${target.name}`) };
 }
 // Ergänzt fehlende und ersetzt ungültig gewordene Aufträge (Ziel weg, Meister weg, Phasenwechsel).
-function refreshTasks(session) { for (const p of onlineWorkers(session)) if (!taskValid(session, p)) assignTask(session, p); }
+function refreshTasks(session) { for (const p of onlineWorkers(session)) if (!p.taskCompleted && !taskValid(session, p)) assignTask(session, p); }
 // Lehrerknopf: alle Aufträge gleichmäßig neu verteilen, z. B. wenn alle angemeldet sind.
-function redistributeTasks(session) { const workers = shuffle(onlineWorkers(session)); workers.forEach(p => { p.task = null; }); workers.forEach(p => assignTask(session, p)); }
+function redistributeTasks(session) { const workers = shuffle(onlineWorkers(session)); workers.forEach(p => { p.task = null; p.taskCompleted = false; }); workers.forEach(p => assignTask(session, p)); }
 
 function clean(value, max = 240) {
   return String(value ?? '').trim().replace(/[<>]/g, '').slice(0, max);
@@ -164,7 +173,7 @@ function sessionView(session, viewer = null) {
     participants: visibleParticipants(session, viewer).map(publicParticipant),
     messages: messages.slice(-100).map(message => publicMessage(session, message, viewer)),
     settings: session.settings,
-    ...(viewer ? { myTask: viewer.task?.text || null, myTaskWait: Math.max(0, (viewer.nextTaskAt || 0) - Date.now()) } : { workersWithoutTask: onlineWorkers(session).filter(p => !p.task).length })
+    ...(viewer ? { myTask: viewer.task?.text || null, myTaskCompleted: viewer.taskCompleted === true, myTaskWait: Math.max(0, (viewer.nextTaskAt || 0) - Date.now()) } : { workersWithoutTask: onlineWorkers(session).filter(p => !p.task && !p.taskCompleted).length })
   };
 }
 function pickerView(session) {
@@ -295,19 +304,23 @@ function sendClassicMessage(session, sender, data) {
   const noteTo = clean(data.noteTo, 80);
   if (!text) return { error: 'Bitte schreibe etwas auf den Brief.' };
   if (!noteTo) return { error: 'Bitte trage einen Empfänger bei „An“ ein.' };
+  const original = data.replyTo ? session.messages.find(message => message.id === clean(data.replyTo, 80) && message.classic && message.stage === stage) : null;
+  if (data.replyTo && (!original || original.currentHolderId !== sender.id || original.status === 'delivered')) return { error: 'Dieser Brief liegt nicht mehr bei dir. Die Antwort wurde nicht gesendet.' };
   const mediator = localMediator(session, sender.router);
   if (!mediator) return { error: `Der Meister in ${areas[sender.router].name} ist noch nicht im Netzwerk.` };
   if (!clients.has(mediator.id)) return { error: 'Dein Meister ist gerade offline. Warte auf die erneute Verbindung.' };
   const sentAt = new Date().toISOString();
   const message = {
     id: nextId(), classic: true, stage, fromId: sender.id, fromName: sender.name,
-    noteFrom: sender.name, noteTo,
+    noteFrom: sender.name, noteTo: original ? original.noteFrom : noteTo,
+    ...(original ? { replyTo: original.id } : {}),
     text, currentHolderId: mediator.id, status: 'waiting', sentAt,
     history: [
       { participantId: sender.id, name: sender.name, router: sender.router, at: sentAt },
       { participantId: mediator.id, name: mediator.name, router: mediator.router, at: sentAt }
     ]
   };
+  if (original) original.status = 'delivered';
   session.messages.push(message); if (session.messages.length > 500) session.messages.shift();
   broadcastState(session);
   return { ok: true, message };
@@ -360,7 +373,7 @@ function acceptWebSocket(req, socket) {
   const key = req.headers['sec-websocket-key']; if (!key) return socket.destroy();
   const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
-  socket.setNoDelay(true); const ws = { socket, buffer: Buffer.alloc(0), session: null, participant: null, send(text) { const payload = Buffer.from(text); const header = payload.length < 126 ? Buffer.from([0x81, payload.length]) : Buffer.from([0x81, 126, payload.length >> 8, payload.length & 255]); socket.write(Buffer.concat([header, payload])); } }; 
+  socket.setNoDelay(true); const ws = { socket, isLocal: requestIsLocal(req), buffer: Buffer.alloc(0), session: null, participant: null, send(text) { const payload = Buffer.from(text); const header = payload.length < 126 ? Buffer.from([0x81, payload.length]) : Buffer.from([0x81, 126, payload.length >> 8, payload.length & 255]); socket.write(Buffer.concat([header, payload])); } };
   socket.on('data', chunk => { ws.buffer = Buffer.concat([ws.buffer, chunk]); readFrames(ws); });
   socket.on('close', () => { if (ws.participant) removeParticipant(ws.session, ws.participant); if (ws.session?.teacher === ws) ws.session.teacher = null; });
   socket.on('error', () => socket.destroy());
@@ -388,7 +401,7 @@ function onSocketMessage(ws, data) {
     const participant = { id: nextId(), name: name || roleLabel(role, gender), role, gender, router, address: assignAddress(session, router), isMediator: role === area.mediator, joinedAt: new Date().toISOString() };
     session.participants.set(participant.id, participant); ws.session = session; ws.participant = participant; clients.set(participant.id, ws); refreshTasks(session); ws.send(JSON.stringify({ type: 'joined', me: publicParticipant(participant), state: sessionView(session, participant), areas, links, roleForms })); broadcastState(session); return;
   }
-  if (data.type === 'teacher') { const session = sessions.get(clean(data.code, 10).toUpperCase()); if (!session) return ws.send(JSON.stringify({ type: 'error', error: 'Raum nicht gefunden.' })); ws.session = session; session.teacher = ws; return ws.send(JSON.stringify({ type: 'teacher-ready', state: sessionView(session), areas, links, roleForms })); }
+  if (data.type === 'teacher') { if (!ws.isLocal) return ws.send(JSON.stringify({ type: 'error', error: 'Die Lehreransicht ist nur über localhost verfügbar.' })); const session = sessions.get(clean(data.code, 10).toUpperCase()); if (!session) return ws.send(JSON.stringify({ type: 'error', error: 'Raum nicht gefunden.' })); ws.session = session; session.teacher = ws; return ws.send(JSON.stringify({ type: 'teacher-ready', state: sessionView(session), areas, links, roleForms })); }
   const session = ws.session; if (!session) return ws.send(JSON.stringify({ type: 'error', error: 'Noch keinem Raum beigetreten.' }));
   if (data.type === 'participant-view' && session.teacher === ws) {
     const participant = session.participants.get(data.id);
@@ -400,10 +413,23 @@ function onSocketMessage(ws, data) {
   if (data.type === 'forward-classic' && ws.participant) { const result = forwardClassicMessage(session, ws.participant, data); ws.send(JSON.stringify(result.error ? { type: 'error', error: result.error } : { type: 'action-ok', message: 'Brief weitergeleitet.' })); return; }
   if (data.type === 'deliver-classic' && ws.participant) { const result = deliverClassicMessage(session, ws.participant, data); ws.send(JSON.stringify(result.error ? { type: 'error', error: result.error } : { type: 'action-ok', message: 'Brief abgelegt.' })); return; }
   if (data.type === 'settings' && session.teacher === ws) { session.settings = { ...session.settings, stage: ['structured', 'addressed'].includes(data.stage) ? data.stage : session.settings.stage, phase: ['open', 'paused'].includes(data.phase) ? data.phase : session.settings.phase, encoding: data.encoding === undefined ? session.settings.encoding : data.encoding === 'binary' ? 'binary' : 'ascii', showBinary: data.showBinary === undefined ? session.settings.showBinary : data.showBinary === true, showTasks: data.showTasks === undefined ? session.settings.showTasks : data.showTasks === true, studentHost: data.studentHost === undefined ? session.settings.studentHost : clean(data.studentHost, 120) }; refreshTasks(session); broadcastState(session); return; }
-  if (data.type === 'new-task' && ws.participant && !ws.participant.isMediator) { const wait = Math.ceil(((ws.participant.nextTaskAt || 0) - Date.now()) / 1000); if (wait > 0) return ws.send(JSON.stringify({ type: 'error', error: `Einen neuen Auftrag gibt es erst in ${wait} s. Bearbeite zuerst diesen.` })); assignTask(session, ws.participant, ws.participant.task?.targetId); broadcastState(session); return; }
+  if (data.type === 'complete-task' && ws.participant && !ws.participant.isMediator) { if (!ws.participant.task) return ws.send(JSON.stringify({ type: 'error', error: 'Du hast gerade keinen Auftrag.' })); ws.participant.taskCompleted = true; broadcastState(session); return; }
+  if (data.type === 'new-task' && ws.participant && !ws.participant.isMediator) { if (ws.participant.task && !ws.participant.taskCompleted) return ws.send(JSON.stringify({ type: 'error', error: 'Markiere deinen Auftrag zuerst mit „Auftrag erledigt“.' })); const wait = Math.ceil(((ws.participant.nextTaskAt || 0) - Date.now()) / 1000); if (wait > 0) return ws.send(JSON.stringify({ type: 'error', error: `Einen neuen Auftrag gibt es erst in ${wait} s. Du kannst inzwischen eigene Nachrichten schreiben.` })); assignTask(session, ws.participant, ws.participant.task?.targetId); broadcastState(session); return; }
   if (data.type === 'redistribute-tasks' && session.teacher === ws) { redistributeTasks(session); broadcastState(session); return ws.send(JSON.stringify({ type: 'action-ok', message: 'Aufträge neu verteilt.' })); }
   if (data.type === 'clear-log' && session.teacher === ws) { session.messages = []; broadcastState(session); return; }
-  if (data.type === 'remove' && session.teacher === ws) { const p = session.participants.get(data.id); if (p) { const client = clients.get(p.id); if (client) { client.send(JSON.stringify({ type: 'error', error: 'Du wurdest aus dem Raum entfernt.' })); client.socket.end(); } session.participants.delete(p.id); clients.delete(p.id); refreshTasks(session); broadcastState(session); } }
+  if (data.type === 'remove') {
+    if (session.teacher !== ws) return ws.send(JSON.stringify({ type: 'error', error: 'Nur die Lehrkraft kann Rollen freigeben.' }));
+    const participant = session.participants.get(data.id);
+    if (!participant) return ws.send(JSON.stringify({ type: 'error', error: 'Die Rolle ist bereits frei. Aktualisiere die Rollenliste auf dem Schülergerät.' }));
+    const client = clients.get(participant.id);
+    if (client) {
+      client.participant = null;
+      client.send(JSON.stringify({ type: 'removed', message: 'Die Lehrkraft hat deine Rolle freigegeben. Du kannst dich jetzt erneut anmelden.' }));
+      client.socket.end();
+    }
+    removeParticipant(session, participant);
+    return ws.send(JSON.stringify({ type: 'action-ok', message: `${participant.name}: Rolle freigegeben. Erneutes Anmelden ist jetzt möglich.` }));
+  }
 }
 
 function startServer(port) {
