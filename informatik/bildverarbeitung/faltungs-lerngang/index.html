@@ -56,7 +56,6 @@
   .stations button.complete { border-color: var(--ok); }
   .stations .chk { font-size: 12px; color: var(--ok); font-weight: 700; }
   .stations button.on .chk { color: #d9ffe3; }
-  .stations .plen { font-size: 11px; font-weight: 700; color: var(--warn-ink); background: var(--warn-soft); border: 1px solid #ecd58c; border-radius: 10px; padding: 1px 7px; }
 
   main { padding: 14px 20px 30px; max-width: 1250px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; margin-bottom: 14px; }
@@ -76,8 +75,6 @@
   .merke b.t { color: var(--merke-ink); display: block; margin-bottom: 2px; }
   .merke p { margin: 4px 0; }
   .merke.locked { background: var(--soft); border-color: var(--line); color: var(--muted); font-size: 14px; }
-  .plenum { background: var(--warn-soft); border: 1px solid #ecd58c; border-radius: 8px; padding: 8px 14px; margin: 12px 0; }
-  .plenum b { color: var(--warn-ink); }
   .next { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 
   /* Tabellen */
@@ -550,7 +547,6 @@ function merke(stationIdx, title, html) {
   return box;
 }
 let MERKE_BOXES = [];
-const plenum = html => el('div', { class: 'plenum', html: '<b>Gemeinsame Besprechung.</b> ' + html });
 const card = (...k) => el('section', { class: 'card' }, ...k);
 
 // =====================================================================
@@ -571,12 +567,12 @@ const MERKE = {
 // =====================================================================
 const STATIONS = [
   { title: 'Start', tasks: [], render: renderStart },
-  { title: 'Das Problem', tasks: ['t1'], render: renderS1, plen: true },
+  { title: 'Das Problem', tasks: ['t1'], render: renderS1 },
   { title: 'Nachbarn', tasks: ['t2a', 't2b', 't2c'], render: renderS2 },
-  { title: 'Die Filtermatrix', tasks: ['t3a', 't3b', 't3c'], render: renderS3, plen: true },
+  { title: 'Die Filtermatrix', tasks: ['t3a', 't3b', 't3c'], render: renderS3 },
   { title: 'Selbst rechnen', tasks: ['t4a', 't4b', 't4c'], render: renderS4 },
   { title: 'Filter untersuchen', tasks: ['t5a', 't5b', 't5c', 't5d', 't5e', 't5f'], render: renderS5 },
-  { title: 'Summe der Einträge', tasks: ['t6a', 't6b'], render: renderS6, plen: true },
+  { title: 'Summe der Einträge', tasks: ['t6a', 't6b'], render: renderS6 },
   { title: 'Rand und große Filter', tasks: ['t7a', 't7b', 't7c'], render: renderS7 },
   { title: 'Selbsttest', tasks: ['t8a', 't8b', 't8c', 't8d', 't8e', 't8f'], render: renderS8 },
   { title: 'Ausblick & Merkblatt', tasks: [], render: renderS9 }
@@ -588,7 +584,6 @@ function renderNav() {
   STATIONS.forEach((S, i) => {
     nav.append(el('button', { type: 'button', class: (i === ST.cur ? 'on ' : '') + (complete(i) ? 'complete' : ''), 'aria-pressed': String(i === ST.cur),
       onclick: () => go(i) }, i ? el('span', { class: 'nr' }, String(i)) : null, S.title, complete(i) ? el('span', { class: 'chk' }, '✓') : null));
-    if (S.plen) nav.append(el('span', { class: 'plen', title: 'Hier wird gemeinsam besprochen' }, 'Besprechung'));
   });
   document.getElementById('prog').textContent = `${nDone()} von ${TASKS.length} Aufgaben erledigt`;
 }
@@ -626,7 +621,7 @@ function renderStart(main) {
     el('h2', null, 'Lerngang Faltung'),
     el('p', null, 'Bisher hat jede Bildbearbeitung jedes Pixel für sich verändert. In diesem Lerngang entdeckst du, was man alles machen kann, wenn ein Pixel auch seine Nachbarn „anschaut“: Rauschen entfernen, weichzeichnen, schärfen und Kanten finden.'),
     el('ol', { class: 'plan' }, ...STATIONS.slice(1).map((S, i) => el('li', null, S.title, complete(i + 1) ? ' ✓' : ''))),
-    el('div', { class: 'note', html: 'Arbeite die Stationen der Reihe nach durch. An den Stellen mit <b>Besprechung</b> sichern wir die Ergebnisse gemeinsam. Die <b>Merkkästen</b> erscheinen, wenn du eine Station fertig hast – am Ende fasst das <b>Merkblatt</b> alles zusammen.' }),
+    el('div', { class: 'note', html: 'Arbeite die Stationen der Reihe nach durch. Die <b>Merkkästen</b> erscheinen, wenn du eine Station fertig hast – am Ende fasst das <b>Merkblatt</b> alles zusammen.' }),
     el('div', { class: 'bar' }, el('button', { type: 'button', class: 'primary', onclick: () => go(has ? firstOpenStation() : 1) }, has ? `Weiter bei Station ${firstOpenStation()}` : 'Los geht’s mit Station 1'))),
   card(
     el('h3', null, 'Du hast schon angefangen und einen Code?'),
@@ -654,7 +649,6 @@ function renderS1(main) {
   };
   main.append(card(
     el('h2', null, el('span', { class: 'tag' }, 'Station 1'), 'Das Problem: ein verrauschtes Foto'),
-    el('div', { class: 'note' }, 'Einstieg – oft gemeinsam am Beamer.'),
     el('p', { html: 'Das Foto unten ist <b>verrauscht</b>: Viele Pixel sind etwas zu hell oder zu dunkel, so wie bei Handyfotos im Dunkeln. Kannst du das Rauschen mit den Bildbearbeitungen entfernen, die du schon kennst? Probiere mindestens zwei aus.' }),
     el('div', { class: 'bar' }, ...Object.keys(ops).map(k => el('button', { type: 'button', onclick: () => show(k) }, k))),
     el('div', { class: 'row', style: 'margin-top:10px' }, drawPic(src, 'Original mit Rauschen'), res),
@@ -665,7 +659,6 @@ function renderS1(main) {
     { t: 'Rauschen kann man grundsätzlich nicht entfernen.', why: 'Doch – du wirst gleich eine Methode kennenlernen. Sie braucht aber mehr als nur den eigenen Wert des Pixels.' },
     { t: 'Das liegt daran, dass das Bild in Graustufen ist.', why: 'Bei Farbbildern ist es genauso – jede Farbe für sich hat dasselbe Problem.' }
   ]), merke(1, ...MERKE[1]));
-  main.append(plenum('Wir sammeln: Was haben die bekannten Bearbeitungen gemeinsam, und was bräuchte man stattdessen?'));
   if (st('t1')) show('Schwellenwert (schwarz-weiß)');
 }
 
@@ -805,7 +798,6 @@ function renderS3(main) {
       { t: '(4|1)', why: 'Oben stimmt (y = 1), aber x = 4 liegt rechts. Links heißt: x wird kleiner.' }
     ]),
     merke(3, ...MERKE[3])));
-  main.append(plenum('Wir sichern das Verfahren der Faltung: Filtermatrix, I<sub>alt</sub> und I<sub>neu</sub>, Rand, neues Bild.'));
 }
 
 // ---------------------------------------------------------------------
@@ -1030,7 +1022,6 @@ function renderS6(main) {
     el('div', { class: 'col', style: 'gap:8px' }, ...sels.map(r => el('label', null, el('span', { style: 'display:inline-block;min-width:200px' }, r.t + ': '), r.s))),
     el('div', { class: 'bar' }, check2), fb2,
     merke(6, ...MERKE[6])));
-  main.append(plenum('Wir sichern die Filterübersicht: Welche Matrix bewirkt was – und woran erkennt man es an der Matrix?'));
 }
 
 // ---------------------------------------------------------------------

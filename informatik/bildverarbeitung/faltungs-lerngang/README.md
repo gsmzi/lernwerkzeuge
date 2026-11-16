@@ -4,7 +4,7 @@ Interaktiver Lerngang zur Faltung (Mehrpixeloperationen) in der digitalen Bildbe
 
 **Stationen**
 
-1. Das Problem – verrauschtes Foto, Pixeloperationen helfen nicht (Einstieg, gern gemeinsam am Beamer)
+1. Das Problem – verrauschtes Foto, Pixeloperationen helfen nicht
 2. Nachbarn – Störpixel durch den Mittelwert ersetzen, Weichzeichnen am Foto
 3. Die Filtermatrix – Schritt-für-Schritt-Animation, Rand, warum ein neues Bild (Fehler zum Ausprobieren), Lage der Matrix
 4. Selbst rechnen – Beispiel von Blatt 03: (1|1) als Muster, (2|2) und die Zeile y = 3 selbst, Rückmeldung zu typischen Fehlern
@@ -14,7 +14,7 @@ Interaktiver Lerngang zur Faltung (Mehrpixeloperationen) in der digitalen Bildbe
 8. Selbsttest – sechs Aufgaben, gewertet wird der erste Versuch
 9. Ausblick (Handykamera, Scanner, Faltungsnetze) und druckbares Merkblatt mit Merksätzen, Filterübersicht und eigenen Ergebnissen
 
-Besprechungen im Plenum sind nach den Stationen 1, 3 und 6 vorgesehen und im Lerngang markiert. Nach Station 4 (etwa 50 Minuten) ist eine sinnvolle Pause zwischen zwei Stunden.
+Der Lerngang ist für selbstständiges Arbeiten angelegt; Besprechungen plant die Lehrkraft individuell. Nach Station 4 (etwa 50 Minuten) ist eine sinnvolle Pause zwischen zwei Stunden.
 
 **Fortschritt sichern:** Der Fortschritt wird im Browser gespeichert. Für Schulrechner ohne festes Profil erzeugt „Stunde beenden · Code“ einen 12-stelligen Code (z. B. `ANAP-ANDA-CNJN`), den die Schülerinnen und Schüler ins Heft schreiben und in der nächsten Stunde auf der Startseite eingeben. Der Code speichert für jede der 27 Aufgaben, ob sie erledigt und ob sie beim ersten Versuch richtig war; eine Prüfsumme erkennt Tippfehler. Die Zeichen I, L, O und U kommen nicht vor; beim Eingeben werden sie automatisch korrigiert, Bindestriche und Kleinschreibung sind egal.
 
