@@ -23,7 +23,7 @@ Der Lerngang ist für selbstständiges Arbeiten angelegt; Besprechungen plant di
 
 **Lehrkraft-Modus:** Knopf unten auf der Seite oder Adresse mit `?lehrkraft`. Größere Schrift für den Beamer, alle Merkkästen sichtbar, nichts wird gespeichert.
 
-Konventionen wie auf Blatt 03 und im [Faltungs-Trainer](../faltungs-trainer/): Die obere Zeile der Matrix gehört zu den Pixeln darüber, Randpixel bleiben unverändert (außer bei den Randvarianten in Station 7). Die Beispielbilder werden im Browser gezeichnet, es gibt keine externen Dateien.
+Konventionen wie auf Blatt 03 und im [Faltungs-Trainer](../faltungs-trainer/): Die obere Zeile der Matrix gehört zu den Pixeln darüber, Randpixel bleiben unverändert (außer bei den Randvarianten in Station 7 und 10). Die Beispielbilder werden im Browser gezeichnet bzw. sind als eingebettete Fotos (`schmetterling.jpg`, `see.jpg`, Eigenes Werk Eisenmann aus `I01_alg`) direkt enthalten, es gibt keine externen Dateien.
 
 Dunkelmodus folgt der Systemeinstellung.
 
