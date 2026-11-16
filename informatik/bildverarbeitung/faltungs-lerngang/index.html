@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="M. Zimmer">
+<title>Lerngang Faltung</title>
+<style>
+  :root {
+    --bg: #eef1f5; --panel: #ffffff; --ink: #1d2330; --muted: #5b6475; --line: #c3cad6;
+    --accent: #1f6fd1; --accent-soft: #e6f0fc;
+    --ok: #1e8e44; --ok-soft: #e5f5ea; --err: #c62828; --err-soft: #fdecea; --warn-soft: #fff6dc;
+    --hl: #ffd34d; --hl-soft: #fff3c4; --merke: #f3eefe; --merke-line: #8c6bd6;
+    --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    --pic: 256px;
+    --field: #ffffff; --soft: #f4f6f9; --code-bg: var(--code-bg); --edge: #eceff3; --gridline: #9aa3b2; --fbg: #f7f3ff;
+    --ok-ink: #145c2e; --err-ink: #8c1c1c; --warn-ink: #6b5100; --merke-ink: #5a3fb0;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161d; --panel: #1b212b; --ink: #e4e8ef; --muted: #a2abba; --line: #394354;
+      --accent: #5d9ff0; --accent-soft: #1d3150; --ok: #4cc27a; --ok-soft: #173826; --err: #f07070; --err-soft: #3f1e1e; --warn-soft: #3a3116;
+      --hl: #8a6d10; --hl-soft: #4a3f1c; --merke: #262040; --merke-line: #8c6bd6;
+      --field: #232a36; --soft: #252d39; --code-bg: #1f2631; --edge: #2c333f; --gridline: #566174; --fbg: #2a2540;
+      --ok-ink: #a7e8bf; --err-ink: #f6b4b4; --warn-ink: #f0d58a; --merke-ink: #c4b2f5;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 6px; padding: 5px 12px; }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover { background: #185fb5; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .choice:disabled { cursor: not-allowed; }
+  code, .mono { font-family: var(--mono); }
+  p code, li code, .fb code, dd code, td code { background: var(--soft); padding: 0 4px; border-radius: 3px; }
+
+  .topbar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 10px 20px; background: linear-gradient(180deg, #4a90dd, #1259a8); color: #fff; }
+  .topbar h1 { margin: 0; font-size: 20px; letter-spacing: .04em; font-weight: 700; }
+  .topbar h1 small { font-weight: 400; opacity: .85; letter-spacing: 0; margin-left: 6px; }
+  .topbar .spacer { flex: 1; }
+  .topbar button { background: rgba(255,255,255,.95); border-color: transparent; color: #1d2330; }
+  .topbar .prog { font-size: 13px; opacity: .95; }
+  .teacher-flag { background: #ffd34d; color: #3b2d00; font-size: 12.5px; font-weight: 700; border-radius: 6px; padding: 2px 8px; }
+
+  .stations { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px 0; align-items: center; }
+  .stations button { display: flex; align-items: baseline; gap: 6px; border-radius: 8px; padding: 6px 11px; }
+  .stations button .nr { font-weight: 700; color: var(--accent); }
+  .stations button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .stations button.on .nr { color: #fff; }
+  .stations button.complete { border-color: var(--ok); }
+  .stations .chk { font-size: 12px; color: var(--ok); font-weight: 700; }
+  .stations button.on .chk { color: #d9ffe3; }
+
+  main { padding: 14px 20px 30px; max-width: 1250px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; margin-bottom: 14px; }
+  .card.solved { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok-soft); }
+  .card h2 { margin: 0 0 6px; font-size: 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card h4 { margin: 14px 0 6px; font-size: 15px; }
+  .card p { margin: 6px 0; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 1px 8px; margin-right: 6px; vertical-align: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .note { font-size: 14px; color: var(--muted); background: var(--soft); border-left: 3px solid #9fb6d8; padding: 6px 10px; border-radius: 0 6px 6px 0; margin: 8px 0; }
+  .lbl-small { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .lbl-small sub { text-transform: none; letter-spacing: 0; }
+  .merke { background: var(--merke); border: 1px solid var(--merke-line); border-left-width: 5px; border-radius: 8px; padding: 8px 14px; margin: 12px 0 4px; }
+  .merke b.t { color: var(--merke-ink); display: block; margin-bottom: 2px; }
+  .merke p { margin: 4px 0; }
+  .merke.locked { background: var(--soft); border-color: var(--line); color: var(--muted); font-size: 14px; }
+  .next { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+
+  /* Tabellen */
+  .scroll { overflow-x: auto; max-width: 100%; }
+  table.grid { align-self: flex-start; border-collapse: collapse; font-family: var(--mono); font-size: 15px; }
+  table.grid th { font: 600 12px var(--sans); color: var(--muted); padding: 2px 6px; }
+  table.grid td { border: 1px solid var(--gridline); width: 42px; height: 36px; text-align: center; padding: 0; background: var(--field); transition: background .15s; }
+  table.grid td.edge { background: var(--edge); color: var(--muted); }
+  table.grid td.nb { background: var(--hl-soft); }
+  table.grid td.ctr { background: var(--hl); font-weight: 700; }
+  table.grid td.ask { background: var(--accent-soft); }
+  table.grid td.new { background: #e9f7ee; }
+  table.grid td.diff { background: var(--err-soft); color: var(--err); font-weight: 700; }
+  table.grid td.negv { color: var(--err); font-weight: 600; }
+  table.grid td.big { font-weight: 700; }
+  table.grid td input { width: 100%; height: 100%; border: none; background: transparent; font: 15px var(--mono); text-align: center; padding: 0; }
+  table.grid td.right { background: var(--ok-soft); } table.grid td.wrong { background: var(--err-soft); }
+  table.grid.small td { width: 34px; height: 28px; font-size: 13.5px; }
+  table.filter td { background: var(--fbg); border-color: #9d8bd0; width: 48px; }
+  table.filter td.zero { color: var(--muted); }
+  table.filter td.neg { color: var(--err); font-weight: 600; }
+  table.filter td.lab { font: 600 11px var(--sans); color: var(--merke-ink); }
+  .fsum { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* Bilder */
+  .pic { display: flex; flex-direction: column; gap: 4px; }
+  .pic canvas { image-rendering: pixelated; border: 1.5px solid #222; background: var(--field); width: var(--pic); max-width: 100%; height: auto; }
+  .pic .cap { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .hover { font: 12.5px var(--mono); color: var(--accent); min-height: 18px; }
+
+  /* Auswahl */
+  .q { margin: 12px 0 6px; font-weight: 600; }
+  .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; }
+  .choice { text-align: left; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--field); display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .choice:hover { border-color: var(--accent); }
+  .choice.right { border-color: var(--ok); background: var(--ok-soft); }
+  .choice.wrong { border-color: var(--err); background: var(--err-soft); }
+  .choice.picked { border-color: var(--warn-ink); background: var(--warn-soft); }
+  .choice .why { font-size: 13.5px; font-weight: 400; }
+  .choice.right:disabled, .choice.wrong:disabled { opacity: 1; }
+
+  .fb { margin-top: 10px; padding: 8px 12px; border-radius: 8px; display: none; white-space: pre-line; }
+  .fb.show { display: block; }
+  .fb.ok { background: var(--ok-soft); color: var(--ok-ink); border: 1px solid #9fd8b2; }
+  .fb.err { background: var(--err-soft); color: var(--err-ink); border: 1px solid #f0b4b0; }
+  .fb.info { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid #ecd58c; }
+  .calc { font: 14px/1.6 var(--mono); background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; white-space: pre; margin-top: 8px; }
+  input.num { width: 84px; font: 15px var(--mono); padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; text-align: center; }
+  input.num.right, select.right { background: var(--ok-soft); border-color: var(--ok); } input.num.wrong, select.wrong { background: var(--err-soft); border-color: var(--err); }
+  select { font: 15px var(--sans); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--field); }
+  input[type=range] { width: 200px; vertical-align: middle; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 8px 0; }
+  .tabs button { font-size: 13.5px; padding: 3px 10px; border-radius: 14px; }
+  .tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  table.sum { border-collapse: collapse; }
+  table.sum td, table.sum th { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  table.sum th { font-size: 13px; color: var(--muted); }
+
+  /* Start */
+  .codebox { font: 700 30px var(--mono); letter-spacing: .12em; background: var(--field); border: 2px dashed var(--accent); border-radius: 10px; padding: 10px 18px; display: inline-block; margin: 8px 0; user-select: all; }
+  input.codein { font: 600 20px var(--mono); letter-spacing: .1em; width: 230px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; text-transform: uppercase; }
+  ol.plan { margin: 6px 0; padding-left: 22px; } ol.plan li { margin: 2px 0; }
+
+  /* Overlay */
+  .overlay { position: fixed; inset: 0; background: rgba(20,30,50,.55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .overlay .box { background: var(--panel); border-radius: 12px; padding: 20px 24px; max-width: 520px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+  .overlay h2 { margin: 0 0 8px; }
+
+  /* Merkblatt */
+  .mb h2 { margin-top: 0; }
+  .mb .head { display: flex; gap: 30px; flex-wrap: wrap; margin: 6px 0 10px; font-size: 14px; }
+  .mb table.over { border-collapse: collapse; width: 100%; }
+  .mb table.over td, .mb table.over th { border: 1px solid var(--line); padding: 6px 8px; vertical-align: middle; text-align: left; }
+  .mb table.over th { background: var(--soft); font-size: 13px; }
+  .mb table.over .pic canvas { width: 110px; }
+  .mb .res td { padding: 2px 12px 2px 0; }
+
+  .hidden { display: none !important; }
+  footer { padding: 0 20px 24px; color: var(--muted); font-size: 12.5px; max-width: 1250px; }
+  footer button { font-size: 12.5px; padding: 2px 8px; }
+
+  body.teacher { font-size: 18px; --pic: 340px; }
+  body.teacher table.grid td { width: 52px; height: 44px; font-size: 18px; }
+  body.teacher table.grid td input { font-size: 18px; }
+  body.teacher .calc { font-size: 17px; }
+
+  @media (max-width: 700px) {
+    .topbar, .stations, main { padding-left: 12px; padding-right: 12px; }
+    table.grid td { width: 34px; height: 30px; font-size: 14px; }
+    .codebox { font-size: 22px; }
+  }
+  @media print {
+    :root { --bg: #fff; --panel: #fff; --ink: #000; --field: #fff; --soft: #f4f6f9; --edge: #eceff3; --fbg: #f7f3ff; --merke: #f3eefe; --merke-ink: #5a3fb0; }
+    .topbar, .stations, footer, .no-print, .overlay { display: none !important; }
+    body { background: var(--field); font-size: 12.5px; }
+    main { padding: 0; max-width: none; }
+    .card { border: none; padding: 0; box-shadow: none; }
+    .mb table.over .pic canvas { width: 90px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1>ALGORITHMEN <small>Lerngang: Faltung (Mehrpixeloperationen)</small></h1>
+  <span id="teacher-flag" class="teacher-flag hidden">Lehrkraft-Modus · nichts wird gespeichert</span>
+  <span class="spacer"></span>
+  <span class="prog" id="prog"></span>
+  <button id="btn-end" type="button">Stunde beenden · Code</button>
+</header>
+
+<nav class="stations" id="stations" aria-label="Stationen"></nav>
+
+<main id="main"></main>
+
+<footer>
+  Lerngang zu I01_alg (IMP 10). Zum Weiterüben: <a href="https://gsmzi.github.io/didaktischeTools/informatik/bildverarbeitung/faltungs-trainer/">Faltungs-Trainer</a>.
+  Der Fortschritt wird in diesem Browser gespeichert – auf Schulrechnern am Ende der Stunde den Code notieren. · M. Zimmer ·
+  <button id="btn-teacher" type="button">Lehrkraft-Modus</button>
+</footer>
+
+<script>
+(() => {
+'use strict';
+
+// =====================================================================
+//  Hilfsfunktionen
+// =====================================================================
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    if (attrs[k] == null) continue;
+    if (k === 'class') e.className = attrs[k];
+    else if (k === 'html') e.innerHTML = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+}
+const clamp = v => Math.max(0, Math.min(255, v));
+const toInt = v => Math.trunc(v);
+const near = (a, b) => Math.abs(a - b) < 1e-6;
+// nach einer falschen Antwort ist „Prüfen“ 10 Sekunden gesperrt
+let LOCK_SECONDS = 10;
+function lockBtn(b) {
+  if (b._lt) clearInterval(b._lt);
+  const label = b._label || (b._label = b.textContent); let left = LOCK_SECONDS;
+  const show = () => { b.textContent = `${label} (${left} s)`; };
+  b.disabled = true; show();
+  b._lt = setInterval(() => { if (--left > 0) show(); else { clearInterval(b._lt); b._lt = null; b.disabled = false; b.textContent = label; } }, 1000);
+}
+// bei Auswahlaufgaben: nach einem Fehlversuch sind die übrigen Antworten 10 Sekunden gesperrt
+function lockChoices(btns, fb, text) {
+  const open = btns.filter(b => !b.classList.contains('wrong') && !b.classList.contains('right'));
+  let left = LOCK_SECONDS; open.forEach(b => { b.disabled = true; });
+  const show = () => fb.set('err', `${text}\nNächster Versuch in ${left} s.`); show();
+  const t = setInterval(() => { if (--left > 0) show(); else { clearInterval(t); open.forEach(b => { b.disabled = false; }); fb.set('err', text); } }, 1000);
+}
+function fmt(v, dec) {
+  if (dec != null) v = Math.round(v * 10 ** dec) / 10 ** dec;
+  else v = Math.round(v * 1e6) / 1e6;
+  return Number.isInteger(v) ? String(v) : String(v).replace('.', ',');
+}
+function readNum(s) {
+  const t = String(s).trim().replace(',', '.').replace(/\s/g, '').replace('−', '-');
+  if (t === '' || !/^-?\d+(\.\d+)?$/.test(t)) return NaN;
+  return Number(t);
+}
+function readFrac(s) {
+  const t = String(s).trim().replace(',', '.').replace('−', '-');
+  const m = t.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if (m) return Number(m[2]) === 0 ? NaN : Number(m[1]) / Number(m[2]);
+  return readNum(t);
+}
+// reproduzierbare Zufallszahlen, damit alle dieselben Bilder sehen
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function feedback() {
+  const box = el('div', { class: 'fb', role: 'status' });
+  box.set = (kind, text) => { box.className = 'fb show ' + kind; box.textContent = text; };
+  box.clear = () => { box.className = 'fb'; box.textContent = ''; };
+  return box;
+}
+
+// =====================================================================
+//  Filter (Zeile = y-Richtung, obere Zeile = Pixel darüber)
+// =====================================================================
+const N9 = 1 / 9, N16 = 1 / 16;
+const FILTERS = {
+  ident:   { name: 'Keine Änderung', m: [[0,0,0],[0,1,0],[0,0,0]] },
+  blur:    { name: 'Weichzeichnen', m: [[N9,N9,N9],[N9,N9,N9],[N9,N9,N9]], txt: Array(9).fill('1/9'),
+             eff: 'Jedes Pixel wird zum Mittelwert seiner Umgebung. Rauschen und Kanten werden weich, Flächen bleiben gleich hell (Summe 1).' },
+  gauss:   { name: 'Weichzeichnen (gewichtet)', m: [[1,2,1],[2,4,2],[1,2,1]].map(r => r.map(v => v * N16)), txt: ['1/16','2/16','1/16','2/16','4/16','2/16','1/16','2/16','1/16'],
+             eff: 'Wie der Mittelwert, aber nahe Pixel zählen stärker. Summe 1.' },
+  sobelH:  { name: 'Kanten finden (waagerecht)', m: [[-1,-2,-1],[0,0,0],[1,2,1]],
+             eff: 'Zeile darunter minus Zeile darüber, Summe 0: Große Werte entstehen nur, wo sich die Helligkeit von oben nach unten ändert – an waagerechten Kanten. Flächen werden 0 (schwarz).' },
+  sobelV:  { name: 'Kanten finden (senkrecht)', m: [[-1,0,1],[-2,0,2],[-1,0,1]],
+             eff: 'Spalte rechts minus Spalte links, Summe 0: Große Werte entstehen nur an senkrechten Kanten.' },
+  laplace: { name: 'Kanten finden (alle Richtungen)', m: [[0,-1,0],[-1,4,-1],[0,-1,0]],
+             eff: 'Das Pixel zählt vierfach, die vier Nachbarn werden abgezogen, Summe 0: In Flächen heben sich die Werte auf (schwarz). Nur wo sich die Helligkeit ändert, bleibt etwas übrig – in allen Richtungen.' },
+  sharpen: { name: 'Schärfen', m: [[0,-1,0],[-1,5,-1],[0,-1,0]],
+             eff: 'Wie „Kanten finden“, aber das Pixel zählt fünffach, Summe 1: Das Bild bleibt erhalten, Unterschiede zu den Nachbarn werden zusätzlich verstärkt.' },
+  relief:  { name: 'Relief', m: [[-2,-1,0],[-1,1,1],[0,1,2]],
+             eff: 'Oben links negativ, unten rechts positiv, Summe 1: Kanten wirken wie schräg beleuchtet, Flächen bleiben erhalten.' },
+  bright:  { name: 'Aufhellen', m: [[0,0,0],[0,2,0],[0,0,0]] },
+  dark:    { name: 'Abdunkeln', m: [[0,0,0],[0,0.5,0],[0,0,0]], txt: ['0','0','0','0','1/2','0','0','0','0'] }
+};
+const ftxt = F => F.txt || F.m.flat().map(v => fmt(v));
+const fsum = m => Math.round(m.flat().reduce((a, b) => a + b, 0) * 1e9) / 1e9;
+const scaleF = (F, k, name) => ({ name, m: F.m.map(r => r.map(v => v * k)) });
+
+// =====================================================================
+//  Faltung
+// =====================================================================
+// border: 'keep' (Randpixel bleiben unverändert), 'black', 'extend', 'mirror'
+function conv(img, m, opts = {}) {
+  const n = m.length, half = Math.floor(n / 2), w = img.w, h = img.h, d = img.d, border = opts.border || 'keep';
+  const out = d.slice();
+  const get = (x, y) => {
+    if (x >= 0 && y >= 0 && x < w && y < h) return d[y * w + x];
+    if (border === 'black') return 0;
+    if (border === 'extend') return d[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))];
+    const mx = x < 0 ? -x : x >= w ? 2 * (w - 1) - x : x, my = y < 0 ? -y : y >= h ? 2 * (h - 1) - y : y;
+    return d[my * w + mx];
+  };
+  const x0 = border === 'keep' ? half : 0, y0 = border === 'keep' ? half : 0;
+  for (let y = y0; y < h - (border === 'keep' ? half : 0); y++) for (let x = x0; x < w - (border === 'keep' ? half : 0); x++) {
+    let s = 0;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) s += m[r][c] * get(x - half + c, y - half + r);
+    out[y * w + x] = opts.raw ? s : toInt(clamp(s));
+  }
+  return { w, h, d: out };
+}
+function pixelValue(G, m, x, y) {
+  const n = m.length, half = Math.floor(n / 2); let s = 0;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) s += m[r][c] * G[y - half + r][x - half + c];
+  return s;
+}
+const gridConv = (G, m) => G.map((row, y) => row.map((v, x) => (x === 0 || y === 0 || x === row.length - 1 || y === G.length - 1) ? v : Math.round(pixelValue(G, m, x, y) * 1e9) / 1e9));
+const transpose = m => m[0].map((_, c) => m.map(r => r[c]));
+const rot180 = m => m.slice().reverse().map(r => r.slice().reverse());
+function meanFilter(n) { return Array.from({ length: n }, () => Array(n).fill(1 / (n * n))); }
+function gaussFilter(n) {
+  const s = n / 6, c = (n - 1) / 2; const m = [];
+  for (let r = 0; r < n; r++) { m.push([]); for (let k = 0; k < n; k++) m[r].push(Math.exp(-((r - c) ** 2 + (k - c) ** 2) / (2 * s * s))); }
+  const K = 1 / m.flat().reduce((a, b) => a + b, 0);
+  return m.map(r => r.map(v => v * K));
+}
+
+// =====================================================================
+//  Bilder (Graustufen, im Browser gezeichnet)
+// =====================================================================
+const IMG_W = 128, IMG_H = 96;
+function drawImage(kind) {
+  const cv = document.createElement('canvas'); cv.width = IMG_W; cv.height = IMG_H;
+  const c = cv.getContext('2d');
+  if (kind === 'haus' || kind === 'rauschen') {
+    const sky = c.createLinearGradient(0, 0, 0, 60); sky.addColorStop(0, '#5b9be0'); sky.addColorStop(1, '#cfe5fb');
+    c.fillStyle = sky; c.fillRect(0, 0, IMG_W, 62);
+    c.fillStyle = '#ffd23a'; c.beginPath(); c.arc(104, 18, 10, 0, 7); c.fill();
+    c.fillStyle = '#4c9a3f'; c.fillRect(0, 62, IMG_W, 34);
+    c.fillStyle = '#3a7d31'; for (let i = 0; i < 8; i++) c.fillRect(0, 66 + i * 4, IMG_W, 2);
+    c.fillStyle = '#d9c7a3'; c.fillRect(24, 38, 46, 36);
+    c.fillStyle = '#b3402e'; c.beginPath(); c.moveTo(18, 40); c.lineTo(47, 16); c.lineTo(76, 40); c.closePath(); c.fill();
+    c.fillStyle = '#6b4a2b'; c.fillRect(42, 54, 11, 20);
+    c.fillStyle = '#2d4f7a'; c.fillRect(29, 45, 9, 8); c.fillRect(57, 45, 9, 8);
+    c.fillStyle = '#6b4a2b'; c.fillRect(92, 48, 5, 22); c.fillStyle = '#2f7a35'; c.beginPath(); c.arc(94.5, 44, 12, 0, 7); c.fill();
+  } else if (kind === 'text') {
+    c.fillStyle = '#f2f2f2'; c.fillRect(0, 0, IMG_W, IMG_H);
+    c.fillStyle = '#1a1a1a'; c.font = 'bold 44px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('IMP', 64, 50);
+    c.strokeStyle = '#1f6fd1'; c.lineWidth = 3; c.strokeRect(8, 8, 112, 80);
+  } else if (kind === 'schach') {
+    for (let x = 0; x < IMG_W; x += 16) for (let y = 0; y < IMG_H; y += 16) { c.fillStyle = ((x + y) / 16) % 2 ? '#202020' : '#e8e8e8'; c.fillRect(x, y, 16, 16); }
+    c.fillStyle = '#d23c3c'; c.beginPath(); c.arc(64, 48, 22, 0, 7); c.fill();
+  }
+  const id = c.getImageData(0, 0, IMG_W, IMG_H).data, d = new Array(IMG_W * IMG_H);
+  for (let i = 0; i < d.length; i++) d[i] = toInt(0.299 * id[i * 4] + 0.587 * id[i * 4 + 1] + 0.114 * id[i * 4 + 2]);
+  if (kind === 'rauschen') { const r = rng(7); for (let i = 0; i < d.length; i++) d[i] = toInt(clamp(d[i] + (r() - 0.5) * 120)); }
+  return { w: IMG_W, h: IMG_H, d };
+}
+const IMGC = {};
+const img = kind => IMGC[kind] || (IMGC[kind] = drawImage(kind));
+const IMAGES = { haus: 'Haus', text: 'Schrift', schach: 'Schachbrett', rauschen: 'Haus mit Rauschen' };
+
+function drawPic(im, caption, opts = {}) {
+  const cv = el('canvas', { width: im.w, height: im.h, 'aria-label': caption });
+  const ctx = cv.getContext('2d'), id = ctx.createImageData(im.w, im.h);
+  for (let i = 0; i < im.w * im.h; i++) { const v = im.d[i]; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; }
+  ctx.putImageData(id, 0, 0);
+  const hov = el('div', { class: 'hover' }, ' ');
+  cv.addEventListener('mousemove', ev => {
+    const rc = cv.getBoundingClientRect();
+    const x = Math.floor((ev.clientX - rc.left) / rc.width * im.w), y = Math.floor((ev.clientY - rc.top) / rc.height * im.h);
+    if (x < 0 || y < 0 || x >= im.w || y >= im.h) return;
+    hov.textContent = `(${x}|${y})  Intensität ${im.d[y * im.w + x]}`;
+  });
+  cv.addEventListener('mouseleave', () => { hov.textContent = ' '; });
+  if (opts.width) cv.style.width = opts.width + 'px';
+  return el('div', { class: 'pic' }, caption ? el('span', { class: 'cap' }, caption) : null, cv, opts.noHover ? null : hov);
+}
+
+function filterTable(F, label, opts = {}) {
+  const t = ftxt(F), n = F.m.length;
+  const tb = el('table', { class: 'grid filter', 'aria-label': label || 'Filtermatrix' });
+  for (let r = 0; r < n; r++) {
+    const tr = el('tr');
+    for (let c = 0; c < n; c++) { const v = F.m[r][c]; tr.append(el('td', { class: v === 0 ? 'zero' : v < 0 ? 'neg' : '' }, t[r * n + c])); }
+    tb.append(tr);
+  }
+  return el('div', { class: 'col' }, el('span', { class: 'lbl-small' }, label || 'Filtermatrix'), tb,
+    opts.noSum ? null : el('div', { class: 'fsum' }, 'Summe der Einträge: ' + fmt(fsum(F.m))));
+}
+function pixelTable(G, opts = {}) {
+  const h = G.length, w = G[0].length;
+  const tb = el('table', { class: 'grid' + (opts.small ? ' small' : ''), 'aria-label': opts.label || 'Intensitäten' });
+  const head = el('tr', null, el('th', null, 'y\\x')); for (let x = 0; x < w; x++) head.append(el('th', null, String(x)));
+  tb.append(head);
+  const cells = [];
+  for (let y = 0; y < h; y++) {
+    const tr = el('tr', null, el('th', null, String(y))); cells.push([]);
+    for (let x = 0; x < w; x++) {
+      const td = el('td'); const cls = opts.cls ? opts.cls(x, y) : ''; if (cls) td.className = cls;
+      if (opts.input && opts.input(x, y)) {
+        const inp = el('input', { type: 'text', inputmode: 'numeric', 'aria-label': `neue Intensität bei (${x}|${y})` });
+        td.append(inp); td.classList.add('ask'); td.inp = inp;
+      } else td.textContent = opts.val ? opts.val(x, y) : fmt(G[y][x], 1);
+      tr.append(td); cells[y].push(td);
+    }
+    tb.append(tr);
+  }
+  tb.cells = cells;
+  const wrap = el('div', { class: 'scroll' }, tb); wrap.tb = tb;
+  return wrap;
+}
+function markWindow(tb, x, y, half = 1) {
+  const H = tb.cells.length, W = tb.cells[0].length;
+  for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) {
+    const td = tb.cells[yy][xx]; td.classList.remove('ctr', 'nb');
+    if (x == null) continue;
+    if (xx === x && yy === y) td.classList.add('ctr'); else if (Math.abs(xx - x) <= half && Math.abs(yy - y) <= half) td.classList.add('nb');
+  }
+}
+function calcText(G, F, x, y) {
+  const n = F.m.length, half = Math.floor(n / 2), t = ftxt(F);
+  const lines = [], terms = [];
+  for (let r = 0; r < n; r++) {
+    const parts = [];
+    for (let c = 0; c < n; c++) {
+      const xx = x - half + c, yy = y - half + r;
+      parts.push(`(${t[r * n + c]})·I_alt(${xx}|${yy})`);
+      terms.push({ f: F.m[r][c], v: G[yy][xx], ft: t[r * n + c] });
+    }
+    lines.push((r === 0 ? `I_neu(${x}|${y}) =  ` : '               + ') + parts.join(' + '));
+  }
+  const nz = terms.filter(q => q.f !== 0);
+  lines.push('', '             = ' + (nz.map(q => `(${q.ft})·${fmt(q.v, 2)}`).join(' + ') || '0'));
+  lines.push('             = ' + fmt(pixelValue(G, F.m, x, y), 2));
+  return lines.join('\n');
+}
+
+// =====================================================================
+//  Fortschritt: Aufgaben, Speicherung, Code
+// =====================================================================
+const TASKS = ['t1', 't2a', 't2b', 't2c', 't3a', 't3b', 't3c', 't4a', 't4b', 't4c',
+  't5a', 't5b', 't5c', 't5d', 't5e', 't5f', 't6a', 't6b', 't7a', 't7b', 't7c',
+  't8a', 't8b', 't8c', 't8d', 't8e', 't8f'];
+// Status: 0 offen, 1 erledigt, 2 erledigt und beim ersten Versuch richtig
+const STORE = 'faltLerngang.v1';
+let ST = { s: {}, cur: 0 };
+let TEACHER = /[?&]lehrkraft/.test(location.search);
+try { if (!TEACHER) { const o = JSON.parse(localStorage.getItem(STORE)); if (o && o.s) ST = o; } } catch (e) {}
+const ATT = {}; // Fehlversuche in dieser Sitzung
+function save() { if (TEACHER) return; try { localStorage.setItem(STORE, JSON.stringify(ST)); } catch (e) {} }
+const st = id => ST.s[id] || 0;
+const nDone = () => TASKS.filter(t => st(t) > 0).length;
+function setDone(id) {
+  if (st(id) > 0) return;
+  ST.s[id] = ATT[id] ? 1 : 2; save(); refresh();
+}
+const miss = id => { ATT[id] = (ATT[id] || 0) + 1; };
+
+const ALPH = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+function checksum(bits) { let h = 5; bits.forEach((b, i) => { h = (h * 13 + b * (i % 7 + 1) + 3) % 16; }); return h; }
+function encode() {
+  const bits = [];
+  const push = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+  push(1, 2); for (const t of TASKS) push(st(t), 2);
+  push(checksum(bits), 4);
+  let s = '';
+  for (let i = 0; i < bits.length; i += 5) { let v = 0; for (let k = 0; k < 5; k++) v = v * 2 + (bits[i + k] || 0); s += ALPH[v]; }
+  return s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8);
+}
+function decode(str) {
+  const s = String(str).toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V').replace(/[^0-9A-Z]/g, '');
+  if (s.length !== 12) return null;
+  const bits = [];
+  for (const ch of s) { const v = ALPH.indexOf(ch); if (v < 0) return null; for (let i = 4; i >= 0; i--) bits.push((v >> i) & 1); }
+  const read = (pos, n) => { let v = 0; for (let i = 0; i < n; i++) v = v * 2 + bits[pos + i]; return v; };
+  if (read(0, 2) !== 1) return null;
+  const data = bits.slice(0, 2 + 2 * TASKS.length);
+  if (checksum(data) !== read(data.length, 4)) return null;
+  const res = {};
+  for (let i = 0; i < TASKS.length; i++) { const v = read(2 + 2 * i, 2); if (v === 3) return null; if (v) res[TASKS[i]] = v; }
+  return res;
+}
+
+// =====================================================================
+//  Bausteine für Aufgaben
+// =====================================================================
+// Auswahlaufgabe: options [{t, ok, why}]
+function choiceTask(id, q, options, opts = {}) {
+  const wrap = el('div', { class: 'task' });
+  const fb = feedback();
+  const btns = [];
+  wrap.append(el('div', { class: 'q', html: q }));
+  const box = el('div', { class: 'choices' });
+  options.forEach((o, i) => {
+    const b = el('button', { class: 'choice', type: 'button' }, typeof o.t === 'string' ? el('b', { html: o.t }) : o.t);
+    b.addEventListener('click', () => {
+      if (st(id) > 0 && !opts.reclick) return;
+      if (o.ok) {
+        b.classList.add('right'); if (o.why) b.append(el('span', { class: 'why', html: o.why }));
+        fb.set('ok', opts.okText || 'Richtig!'); setDone(id); if (opts.onSolved) opts.onSolved();
+      } else {
+        miss(id); b.classList.add('wrong'); b.disabled = true; if (o.why) b.append(el('span', { class: 'why', html: o.why }));
+        lockChoices(btns, fb, opts.errText || 'Noch nicht – lies die Begründung und denk noch einmal nach.');
+      }
+    });
+    btns.push(b); box.append(b);
+  });
+  wrap.append(box, fb);
+  if (st(id) > 0) { const i = options.findIndex(o => o.ok); btns[i].classList.add('right'); if (options[i].why) btns[i].append(el('span', { class: 'why', html: options[i].why })); if (opts.onSolved) setTimeout(opts.onSolved); }
+  return wrap;
+}
+// Vorhersage: jede Wahl beendet die Aufgabe; richtig beim ersten Mal → Status 2
+function predictTask(id, q, options, onReveal) {
+  const wrap = el('div', { class: 'task' });
+  const fb = feedback(); const btns = [];
+  wrap.append(el('div', { class: 'q', html: q }));
+  const box = el('div', { class: 'choices' });
+  const reveal = (chosen) => {
+    btns.forEach((b, i) => { b.disabled = true; if (options[i].ok) b.classList.add('right'); });
+    if (chosen != null && !options[chosen].ok) btns[chosen].classList.add('wrong');
+    onReveal();
+  };
+  options.forEach((o, i) => {
+    const b = el('button', { class: 'choice', type: 'button' }, el('b', { html: o.t }));
+    b.addEventListener('click', () => {
+      if (st(id) > 0) return;
+      if (!o.ok) miss(id);
+      setDone(id);
+      fb.set(o.ok ? 'ok' : 'info', o.ok ? 'Gut vorhergesagt! Prüfe unten, ob die Beispiele deine Vorhersage bestätigen.' : 'Deine Vorhersage war eine andere. Sieh dir unten an, was wirklich passiert, und finde den Grund.');
+      reveal(i);
+    });
+    btns.push(b); box.append(b);
+  });
+  wrap.append(box, fb);
+  if (st(id) > 0) { fb.set(st(id) === 2 ? 'ok' : 'info', st(id) === 2 ? 'Du hattest das richtig vorhergesagt.' : 'Hier hattest du anders vorhergesagt.'); setTimeout(() => reveal(null)); }
+  return wrap;
+}
+function merke(stationIdx, title, html) {
+  const box = el('div', { class: 'merke' });
+  box.upd = () => {
+    const S = STATIONS[stationIdx];
+    const open = TEACHER || S.tasks.every(t => st(t) > 0);
+    box.className = 'merke' + (open ? '' : ' locked');
+    box.innerHTML = open ? `<b class="t">Merke: ${title}</b>${html}` : 'Der Merkkasten erscheint, wenn du alle Aufgaben dieser Station bearbeitet hast.';
+  };
+  MERKE_BOXES.push(box); box.upd();
+  return box;
+}
+let MERKE_BOXES = [];
+const card = (...k) => el('section', { class: 'card' }, ...k);
+
+// =====================================================================
+//  Merksätze (auch für das Merkblatt)
+// =====================================================================
+const MERKE = {
+  1: ['Pixeloperation und Mehrpixeloperation', '<p>Bei einer <b>Pixeloperation</b> (Helligkeit, Kontrast, Schwellenwert …) hängt der neue Wert eines Pixels nur von seinem eigenen alten Wert ab. Ob ein Pixel ein Störpixel ist, erkennt man aber erst im <b>Vergleich mit seinen Nachbarn</b>. Operationen, die die Umgebung eines Pixels einbeziehen, heißen <b>Mehrpixeloperationen</b>.</p>'],
+  2: ['Weichzeichnen mit dem Mittelwert', '<p>Jedes Pixel bekommt den <b>Mittelwert</b> aus sich selbst und seinen 8 Nachbarn. Ausreißer werden so an ihre Umgebung angeglichen: Rauschen wird schwächer – aber auch Kanten werden unscharf.</p>'],
+  3: ['Faltung', '<p>Die <b>Filtermatrix</b> wird mit ihrer Mitte auf das Pixel gelegt; die obere Zeile gehört zu den Pixeln darüber, die linke Spalte zu den Pixeln links. Jede Intensität unter der Matrix wird mit dem Eintrag darüber <b>multipliziert</b>, alle Produkte werden <b>addiert</b>. Die Summe ist die neue Intensität I<sub>neu</sub> des mittleren Pixels. Das nennt man <b>Faltung</b>.</p><p>Die Ergebnisse kommen in ein <b>neues Bild</b>, damit immer mit den alten Werten I<sub>alt</sub> gerechnet wird. Die <b>Randpixel</b> bleiben unverändert, weil die Matrix dort über das Bild hinausragen würde.</p>'],
+  4: ['Kanten erkennen', '<p>Bei der Matrix mit −1 −2 −1 oben und 1 2 1 unten wird „Zeile darunter minus Zeile darüber“ gerechnet. In gleichmäßigen Bereichen ergibt das etwa 0. <b>Große Beträge</b> entstehen dort, wo sich die Intensität von oben nach unten stark ändert – an <b>waagerechten Kanten</b>. Negative Werte bedeuten: nach unten wird es dunkler.</p>'],
+  5: ['Wirkung von Filtermatrizen', '<p>Lauter gleiche positive Einträge bilden einen <b>Mittelwert</b> → Weichzeichnen. <b>Negative Einträge</b> um eine positive Mitte ziehen die Nachbarn ab und machen <b>Unterschiede</b> sichtbar → Kanten finden, Schärfen, Relief. Verdoppelt man alle Einträge, verdoppeln sich alle Ergebnisse – der Effekt wird stärker (und das Bild heller).</p>'],
+  6: ['Summe der Einträge', '<p>In einer einfarbigen Fläche mit Intensität I ergibt die Faltung I · (Summe der Einträge).<br>Summe <b>1</b>: Flächen bleiben gleich hell. Summe <b>0</b>: Flächen werden schwarz, nur Kanten bleiben übrig. Summe <b>größer als 1</b>: heller. Summe <b>zwischen 0 und 1</b>: dunkler.<br>Ergebnisse unter 0 werden auf 0, über 255 auf 255 begrenzt. Bei Farbbildern wird jeder Farbkanal einzeln gefaltet.</p>'],
+  7: ['Größere Filter und der Rand', '<p>Größere Mittelwertfilter (5×5, 11×11 …) zeichnen stärker weich; jeder Eintrag ist 1 / (Anzahl der Felder). Der unveränderte Rand ist so breit wie die halbe Seitenlänge (abgerundet). Statt den Rand zu lassen, kann man außerhalb des Bildes <b>schwarz</b> annehmen, den <b>Randpixel fortsetzen</b> oder das Bild <b>spiegeln</b>.</p><p>Beim <b>Gaußfilter</b> zählen Pixel nahe der Mitte stärker als weit entfernte – das Ergebnis wirkt natürlicher.</p>']
+};
+
+// =====================================================================
+//  Stationen
+// =====================================================================
+const STATIONS = [
+  { title: 'Start', tasks: [], render: renderStart },
+  { title: 'Das Problem', tasks: ['t1'], render: renderS1 },
+  { title: 'Nachbarn', tasks: ['t2a', 't2b', 't2c'], render: renderS2 },
+  { title: 'Die Filtermatrix', tasks: ['t3a', 't3b', 't3c'], render: renderS3 },
+  { title: 'Selbst rechnen', tasks: ['t4a', 't4b', 't4c'], render: renderS4 },
+  { title: 'Filter untersuchen', tasks: ['t5a', 't5b', 't5c', 't5d', 't5e', 't5f'], render: renderS5 },
+  { title: 'Summe der Einträge', tasks: ['t6a', 't6b'], render: renderS6 },
+  { title: 'Rand und große Filter', tasks: ['t7a', 't7b', 't7c'], render: renderS7 },
+  { title: 'Selbsttest', tasks: ['t8a', 't8b', 't8c', 't8d', 't8e', 't8f'], render: renderS8 },
+  { title: 'Ausblick & Merkblatt', tasks: [], render: renderS9 }
+];
+const complete = i => STATIONS[i].tasks.length > 0 && STATIONS[i].tasks.every(t => st(t) > 0);
+
+function renderNav() {
+  const nav = document.getElementById('stations'); nav.innerHTML = '';
+  STATIONS.forEach((S, i) => {
+    nav.append(el('button', { type: 'button', class: (i === ST.cur ? 'on ' : '') + (complete(i) ? 'complete' : ''), 'aria-pressed': String(i === ST.cur),
+      onclick: () => go(i) }, i ? el('span', { class: 'nr' }, String(i)) : null, S.title, complete(i) ? el('span', { class: 'chk' }, '✓') : null));
+  });
+  document.getElementById('prog').textContent = `${nDone()} von ${TASKS.length} Aufgaben erledigt`;
+}
+function refresh() { renderNav(); MERKE_BOXES.forEach(b => b.upd()); }
+function go(i) {
+  ST.cur = i; save(); MERKE_BOXES = [];
+  const main = document.getElementById('main'); main.innerHTML = '';
+  STATIONS[i].render(main);
+  if (i > 0 && i < STATIONS.length - 1) main.append(el('div', { class: 'next no-print' },
+    el('button', { type: 'button', onclick: () => go(i - 1) }, '← Station ' + (i - 1 || 'Start')),
+    el('button', { type: 'button', class: 'primary', onclick: () => go(i + 1) }, 'Weiter zu Station ' + (i + 1) + ' →')));
+  renderNav(); window.scrollTo(0, 0);
+}
+function firstOpenStation() { for (let i = 1; i < STATIONS.length - 1; i++) if (!complete(i)) return i; return STATIONS.length - 1; }
+
+// ---------------------------------------------------------------------
+// Start
+// ---------------------------------------------------------------------
+function renderStart(main) {
+  const has = nDone() > 0;
+  const inp = el('input', { class: 'codein', type: 'text', placeholder: 'XXXX-XXXX-XXXX', 'aria-label': 'Fortschrittscode', autocomplete: 'off', spellcheck: 'false' });
+  const fb = feedback();
+  const load = el('button', { type: 'button', class: 'primary', onclick: () => {
+    const r = decode(inp.value);
+    if (!r) { fb.set('err', 'Dieser Code ist ungültig. Prüfe, ob du alle 12 Zeichen richtig abgeschrieben hast (die Bindestriche sind egal).'); return; }
+    ST.s = r; save(); fb.set('ok', `Code geladen: ${nDone()} von ${TASKS.length} Aufgaben erledigt.`); go(firstOpenStation());
+  } }, 'Code laden');
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') load.click(); });
+  let resetArmed = false;
+  const reset = el('button', { type: 'button', onclick: () => {
+    if (!resetArmed) { resetArmed = true; reset.textContent = 'Wirklich alles löschen? Nochmal klicken'; return; }
+    ST = { s: {}, cur: 0 }; save(); go(0);
+  } }, 'Von vorne beginnen');
+  main.append(...[card(
+    el('h2', null, 'Lerngang Faltung'),
+    el('p', null, 'Bisher hat jede Bildbearbeitung jedes Pixel für sich verändert. In diesem Lerngang entdeckst du, was man alles machen kann, wenn ein Pixel auch seine Nachbarn „anschaut“: Rauschen entfernen, weichzeichnen, schärfen und Kanten finden.'),
+    el('ol', { class: 'plan' }, ...STATIONS.slice(1).map((S, i) => el('li', null, S.title, complete(i + 1) ? ' ✓' : ''))),
+    el('div', { class: 'note', html: 'Arbeite die Stationen der Reihe nach durch. Die <b>Merkkästen</b> erscheinen, wenn du eine Station fertig hast – am Ende fasst das <b>Merkblatt</b> alles zusammen.' }),
+    el('div', { class: 'bar' }, el('button', { type: 'button', class: 'primary', onclick: () => go(has ? firstOpenStation() : 1) }, has ? `Weiter bei Station ${firstOpenStation()}` : 'Los geht’s mit Station 1'))),
+  card(
+    el('h3', null, 'Du hast schon angefangen und einen Code?'),
+    el('p', null, 'Gib deinen Fortschrittscode ein, dann geht es dort weiter, wo du aufgehört hast – auch an einem anderen Rechner.'),
+    el('div', { class: 'bar' }, inp, load), fb,
+    el('div', { class: 'note', html: '<b>Wichtig an Schulrechnern:</b> Klicke am Ende der Stunde oben rechts auf <b>„Stunde beenden · Code“</b> und schreib den Code ins Heft. Ohne Code ist dein Fortschritt beim nächsten Mal weg.' })),
+  has ? card(el('h3', null, 'Neu anfangen'), el('p', null, 'Löscht deinen gesamten Fortschritt in diesem Browser.'), reset) : null].filter(Boolean));
+}
+
+// ---------------------------------------------------------------------
+// 1 Das Problem
+// ---------------------------------------------------------------------
+function renderS1(main) {
+  const src = img('rauschen');
+  const res = el('div', { class: 'col' }); let tried = new Set();
+  const qbox = el('div', { class: st('t1') ? '' : 'hidden' });
+  const ops = {
+    'Heller': v => clamp(v + 50), 'Dunkler': v => clamp(v - 50),
+    'Kontrast erhöhen': v => clamp(128 + 1.6 * (v - 128)), 'Schwellenwert (schwarz-weiß)': v => v >= 128 ? 255 : 0
+  };
+  const show = name => {
+    tried.add(name);
+    res.innerHTML = ''; res.append(drawPic({ w: src.w, h: src.h, d: src.d.map(v => toInt(ops[name](v))) }, 'Ergebnis: ' + name));
+    if (tried.size >= 2) qbox.classList.remove('hidden');
+  };
+  main.append(card(
+    el('h2', null, el('span', { class: 'tag' }, 'Station 1'), 'Das Problem: ein verrauschtes Foto'),
+    el('p', { html: 'Das Foto unten ist <b>verrauscht</b>: Viele Pixel sind etwas zu hell oder zu dunkel, so wie bei Handyfotos im Dunkeln. Kannst du das Rauschen mit den Bildbearbeitungen entfernen, die du schon kennst? Probiere mindestens zwei aus.' }),
+    el('div', { class: 'bar' }, ...Object.keys(ops).map(k => el('button', { type: 'button', onclick: () => show(k) }, k))),
+    el('div', { class: 'row', style: 'margin-top:10px' }, drawPic(src, 'Original mit Rauschen'), res),
+    qbox));
+  qbox.append(choiceTask('t1', 'Warum wird das Rauschen mit keiner dieser Bearbeitungen besser?', [
+    { t: 'Die Bearbeitungen waren zu schwach eingestellt.', why: 'Auch stärker eingestellt würde jedes Pixel nur nach seinem eigenen Wert verändert – Störpixel und richtige Pixel mit gleichem Wert werden gleich behandelt.' },
+    { t: 'Ein einzelnes Pixel „weiß“ nicht, ob es ein Störpixel ist. Dazu müsste man es mit seinen Nachbarn vergleichen.', ok: true, why: 'Genau: Ein Wert von 180 kann richtig sein (Himmel) oder ein Störpixel (im Dach). Das erkennt man nur an der Umgebung.' },
+    { t: 'Rauschen kann man grundsätzlich nicht entfernen.', why: 'Doch – du wirst gleich eine Methode kennenlernen. Sie braucht aber mehr als nur den eigenen Wert des Pixels.' },
+    { t: 'Das liegt daran, dass das Bild in Graustufen ist.', why: 'Bei Farbbildern ist es genauso – jede Farbe für sich hat dasselbe Problem.' }
+  ]), merke(1, ...MERKE[1]));
+  if (st('t1')) show('Schwellenwert (schwarz-weiß)');
+}
+
+// ---------------------------------------------------------------------
+// 2 Nachbarn
+// ---------------------------------------------------------------------
+const G2 = [[3,3,4,3,3],[3,4,3,3,4],[4,3,9,3,3],[3,3,4,4,3],[3,4,3,3,3]];
+function renderS2(main) {
+  const pt = pixelTable(G2, { cls: (x, y) => x === 2 && y === 2 ? 'ctr' : Math.abs(x - 2) <= 1 && Math.abs(y - 2) <= 1 ? 'nb' : '' });
+  const inp = el('input', { class: 'num', type: 'text', inputmode: 'decimal', 'aria-label': 'Mittelwert' });
+  const fb = feedback();
+  const after = el('div', { class: st('t2b') ? '' : 'hidden' });
+  const check = el('button', { type: 'button', class: 'primary', onclick: () => {
+    const v = readNum(inp.value);
+    if (isNaN(v)) { fb.set('info', 'Trage eine Zahl ein.'); return; }
+    if (near(v, 4)) { inp.className = 'num right'; fb.set('ok', 'Richtig: (4 + 3 + 3 + 3 + 9 + 3 + 3 + 4 + 4) : 9 = 36 : 9 = 4.'); setDone('t2b'); after.classList.remove('hidden'); return; }
+    miss('t2b'); inp.className = 'num wrong'; lockBtn(check);
+    if (near(v, 36)) fb.set('err', '36 ist die Summe. Für den Mittelwert musst du noch durch die Anzahl der Pixel teilen.');
+    else if (near(v, 27 / 8) || near(v, 3.4) || near(v, 3.38) || near(v, 3.375)) fb.set('err', 'Du hast das gelbe Pixel selbst weggelassen. Es gehört mit dazu: 9 Pixel.');
+    else fb.set('err', 'Noch nicht. Addiere alle 9 markierten Werte (gelb und hellgelb) und teile durch 9.');
+  } }, 'Prüfen');
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') check.click(); });
+  if (st('t2b')) { inp.value = '4'; inp.className = 'num right'; }
+  // alle Pixel
+  const allBox = el('div', { class: 'hidden' });
+  const allBtn = el('button', { type: 'button', onclick: () => {
+    const R = gridConv(G2, FILTERS.blur.m);
+    allBox.innerHTML = ''; allBox.classList.remove('hidden');
+    allBox.append(el('div', { class: 'row' },
+      el('div', { class: 'col' }, el('span', { class: 'lbl-small' }, 'vorher'), pixelTable(G2, { small: true, cls: (x, y) => x === 2 && y === 2 ? 'ctr' : '' })),
+      el('div', { class: 'col' }, el('span', { class: 'lbl-small' }, 'nachher (Rand bleibt, eine Nachkommastelle)'), pixelTable(R, { small: true, cls: (x, y) => (x === 0 || y === 0 || x === 4 || y === 4) ? 'edge' : 'new' }))),
+      el('p', { class: 'note' }, 'Das Störpixel ist verschwunden: Statt 9 steht dort 4. Dafür sind seine Nachbarn ein wenig heller geworden – der Fehler wurde auf die Umgebung „verteilt“.'));
+  } }, 'Mittelwert für alle inneren Pixel ausrechnen lassen');
+  after.append(el('h4', null, 'Für alle Pixel'), el('p', null, 'So rechnet man nicht nur für das Störpixel, sondern für jedes Pixel – der Computer weiß ja nicht, welches gestört ist.'), allBtn, allBox,
+    el('h4', null, 'Und am Foto?'), el('p', null, 'Hier wurde jedes Pixel des verrauschten Fotos durch den Mittelwert seiner 9 Pixel ersetzt.'),
+    el('div', { class: 'row' }, drawPic(img('rauschen'), 'Original mit Rauschen'), drawPic(conv(img('rauschen'), FILTERS.blur.m), 'Mittelwert')),
+    choiceTask('t2c', 'Vergleiche genau – auch die Kanten des Hauses. Was stimmt?', [
+      { t: 'Das Bild ist genau gleich geblieben.', why: 'Fahre mit der Maus über den Himmel: Die Werte schwanken nach dem Mittelwert viel weniger.' },
+      { t: 'Das Rauschen ist weg, und alles ist schärfer geworden.', why: 'Schau auf die Kanten von Dach und Fenstern – die sind weicher, nicht schärfer.' },
+      { t: 'Das Rauschen ist schwächer, dafür sind die Kanten etwas unscharf.', ok: true, why: 'Genau: An einer Kante wird hell und dunkel gemittelt – die Kante verschwimmt. Das nennt man <b>Weichzeichnen</b>.' },
+      { t: 'Das Bild ist insgesamt heller geworden.', why: 'Der Mittelwert ändert die Gesamthelligkeit nicht – es wird nur ausgeglichen.' }
+    ]));
+  main.append(card(
+    el('h2', null, el('span', { class: 'tag' }, 'Station 2'), 'Ein Pixel schaut auf seine Nachbarn'),
+    el('p', { html: 'Hier ein kleiner Ausschnitt eines Graustufenbildes; die Zahlen sind die <b>Intensitäten</b>. Das gelbe Pixel ist offensichtlich ein Störpixel.' }),
+    el('div', { class: 'row' }, el('div', { class: 'col' }, el('span', { class: 'lbl-small' }, 'Intensitäten'), pt)),
+    choiceTask('t2a', 'Welcher neue Wert wäre für das gelbe Pixel sinnvoll?', [
+      { t: '9 – so wurde es ja gemessen.', why: 'Dann bleibt das Störpixel. Alle Pixel drumherum haben 3 oder 4 – die 9 passt nicht dazu.' },
+      { t: '0 – Störpixel einfach schwarz machen.', why: 'Dann wäre es wieder ein Ausreißer, nur in die andere Richtung.' },
+      { t: 'Ungefähr 3 bis 4 – so wie die Pixel in seiner Umgebung.', ok: true, why: 'Genau. Und wie rechnet man „so wie die Umgebung“ aus? Mit dem Mittelwert.' },
+      { t: '255 – ganz hell.', why: 'Dann sticht das Pixel noch mehr heraus.' }
+    ]),
+    el('div', { class: 'q', html: 'Berechne den <b>Mittelwert</b> der 9 markierten Pixel (das gelbe und seine 8 hellgelben Nachbarn).' }),
+    el('div', { class: 'bar' }, el('label', null, 'Mittelwert = ', inp), check), fb,
+    after, merke(2, ...MERKE[2])));
+}
+
+// ---------------------------------------------------------------------
+// 3 Die Filtermatrix
+// ---------------------------------------------------------------------
+const G3 = [[2,2,2,7,7,7],[2,2,2,7,7,7],[2,2,2,7,7,7],[1,1,1,4,4,4],[1,1,1,4,4,4]];
+function renderS3(main) {
+  const MATS = { blur: FILTERS.blur, sobelH: { name: 'Matrix mit negativen Einträgen', m: FILTERS.sobelH.m }, ident: FILTERS.ident };
+  let key = 'blur', step = 0, wrongMode = false;
+  const order = []; for (let y = 1; y < G3.length - 1; y++) for (let x = 1; x < G3[0].length - 1; x++) order.push([x, y]);
+  const area = el('div');
+  const tabs = el('div', { class: 'tabs' });
+  const wrongBox = el('input', { type: 'checkbox', id: 'wrongmode' });
+  function result(upto) {
+    // berechnet die ersten "upto" Pixel (richtig oder mit Überschreiben)
+    const F = MATS[key].m, work = G3.map(r => r.slice()), out = G3.map(r => r.slice());
+    for (let k = 0; k < upto; k++) { const [x, y] = order[k]; const v = pixelValue(wrongMode ? work : G3, F, x, y); out[y][x] = v; if (wrongMode) work[y][x] = v; }
+    return { out, work };
+  }
+  function draw() {
+    tabs.innerHTML = '';
+    for (const k in MATS) tabs.append(el('button', { type: 'button', class: k === key ? 'on' : '', onclick: () => { key = k; step = 0; draw(); } }, MATS[k].name));
+    const F = MATS[key], { out, work } = result(step);
+    const cur = step > 0 ? order[step - 1] : null;
+    const shownOld = wrongMode ? work : G3;
+    const left = pixelTable(shownOld, { cls: (x, y) => (wrongMode && step > 0 && work[y][x] !== G3[y][x]) ? 'diff' : '' });
+    const right = pixelTable(out, { val: (x, y) => {
+      const edge = x === 0 || y === 0 || x === G3[0].length - 1 || y === G3.length - 1;
+      if (edge) return fmt(G3[y][x]);
+      const k = order.findIndex(([a, b]) => a === x && b === y);
+      return k < step ? fmt(out[y][x], 1) : '';
+    }, cls: (x, y) => (x === 0 || y === 0 || x === G3[0].length - 1 || y === G3.length - 1) ? 'edge' : '' });
+    if (cur) { markWindow(left.tb, cur[0], cur[1]); right.tb.cells[cur[1]][cur[0]].classList.add('ctr'); }
+    const calc = el('div', { class: 'calc' }, cur ? calcText(shownOld === work ? (() => { const w2 = G3.map(r => r.slice()); for (let k = 0; k < step - 1; k++) { const [x, y] = order[k]; w2[y][x] = pixelValue(w2, F.m, x, y); } return w2; })() : G3, F, cur[0], cur[1]) : 'Klicke auf „Schritt“: Die Matrix wird mit ihrer Mitte auf das erste innere Pixel gelegt.');
+    let cmp = null;
+    if (wrongMode && step === order.length) {
+      const correct = gridConv(G3, F.m); const nDiff = order.filter(([x, y]) => !near(correct[y][x], out[y][x])).length;
+      cmp = el('div', { class: 'fb show err' }, nDiff ? `${nDiff} von ${order.length} Werten sind anders als beim richtigen Verfahren, weil schon veränderte Werte (rot) wieder verwendet wurden.` : 'Bei dieser Matrix fällt der Fehler nicht auf – probiere den Mittelwert oder die Matrix mit negativen Einträgen.');
+    }
+    area.innerHTML = '';
+    area.append(el('div', { class: 'row' },
+      el('div', { class: 'col' }, el('span', { class: 'lbl-small', html: wrongMode ? 'Bild (wird überschrieben!)' : 'altes Bild: I<sub>alt</sub>' }), left),
+      filterTable(F),
+      el('div', { class: 'col' }, el('span', { class: 'lbl-small', html: 'neues Bild: I<sub>neu</sub>' }), right)),
+      el('div', { class: 'bar' },
+        el('button', { type: 'button', disabled: step === 0 ? '' : null, onclick: () => { step--; draw(); } }, '◀ zurück'),
+        el('button', { type: 'button', class: 'primary', disabled: step === order.length ? '' : null, onclick: () => { step++; draw(); } }, 'Schritt ▶'),
+        el('button', { type: 'button', onclick: () => { step = order.length; draw(); } }, 'Alle'),
+        el('button', { type: 'button', onclick: () => { step = 0; draw(); } }, 'Neu starten'),
+        el('span', { class: 'fsum' }, `Pixel ${step} von ${order.length}`)),
+      calc);
+    if (cmp) area.append(cmp);
+  }
+  wrongBox.addEventListener('change', () => { wrongMode = wrongBox.checked; step = 0; draw(); });
+  draw();
+  main.append(card(
+    el('h2', null, el('span', { class: 'tag' }, 'Station 3'), 'Die Filtermatrix'),
+    el('p', { html: 'Den Mittelwert kann man auch so beschreiben: Man legt eine <b>Schablone</b> mit 3×3 Feldern über das Bild. In jedem Feld steht ein <b>Faktor</b> – beim Mittelwert überall <code>1/9</code>. Jede Intensität unter der Schablone wird mit ihrem Faktor multipliziert, dann wird alles addiert. Diese Schablone heißt <b>Filtermatrix</b>.' }),
+    el('p', null, 'Lass die Filtermatrix Schritt für Schritt über das Bild wandern. Probiere auch andere Matrizen aus – jedes Feld kann einen eigenen Faktor haben.'),
+    tabs, area,
+    choiceTask('t3a', 'Warum bleiben die grauen Pixel am Rand unverändert?', [
+      { t: 'Randpixel sind immer schwarz.', why: 'Nein, sie haben ganz normale Werte – schau in die Tabelle.' },
+      { t: 'Die Matrix würde über den Bildrand hinausragen – es fehlen Nachbarn.', ok: true, why: 'Genau. Für ein Randpixel gibt es oben, unten, links oder rechts keine Nachbarn. Wir lassen die Randpixel deshalb so, wie sie sind.' },
+      { t: 'Das hat der Programmierer vergessen.', why: 'Es ist Absicht: Für Randpixel ist die Rechnung so nicht möglich.' },
+      { t: 'Am Rand ist die Summe der Einträge 0.', why: 'Die Summe der Einträge hängt nur von der Matrix ab, nicht vom Pixel.' }
+    ]),
+    el('h4', null, 'Warum ein neues Bild?'),
+    el('p', null, 'Die Ergebnisse werden oben in ein neues Bild geschrieben. Was passiert, wenn man das nicht tut? Schalte den Fehler ein und lass alle Schritte laufen (am besten mit dem Mittelwert).'),
+    el('label', { for: 'wrongmode', class: 'bar' }, wrongBox, ' Fehler ausprobieren: Ergebnis direkt ins alte Bild schreiben'),
+    choiceTask('t3b', 'Warum muss das Ergebnis in ein neues Bild geschrieben werden?', [
+      { t: 'Weil das neue Bild größer ist.', why: 'Beide Bilder sind gleich groß.' },
+      { t: 'Sonst rechnen die nächsten Pixel mit schon veränderten Werten statt mit den Originalwerten.', ok: true, why: 'Genau: Jedes Pixel überlappt mit seinen Nachbarn. Werden Werte sofort überschrieben, gehen die veränderten (roten) Werte in die nächste Rechnung ein.' },
+      { t: 'Damit man das alte Bild löschen kann.', why: 'Das alte Bild wird gerade noch gebraucht – bis alle Pixel berechnet sind.' },
+      { t: 'Das ist egal, man könnte genauso gut überschreiben.', why: 'Probiere es mit dem Häkchen aus: Die Ergebnisse unterscheiden sich.' }
+    ]),
+    el('h4', null, 'Wie herum liegt die Matrix?'),
+    el('p', { html: 'Die <b>Mitte</b> der Matrix liegt auf dem Pixel, das neu berechnet wird. Die obere Zeile gehört zu den Pixeln <b>darüber</b>, die linke Spalte zu den Pixeln <b>links</b> davon.' }),
+    choiceTask('t3c', 'Das Pixel <b>(3|2)</b> wird berechnet. Mit welchem Pixel wird der Eintrag <b>oben links</b> in der Matrix multipliziert?', [
+      { t: '(4|3)', why: 'Das ist das Pixel rechts unten – es gehört zum Eintrag unten rechts.' },
+      { t: '(2|3)', why: 'Links stimmt (x = 2), aber y = 3 liegt darunter. Oben heißt: y wird kleiner.' },
+      { t: '(2|1)', ok: true, why: 'Genau: links → x − 1 = 2, oben → y − 1 = 1.' },
+      { t: '(4|1)', why: 'Oben stimmt (y = 1), aber x = 4 liegt rechts. Links heißt: x wird kleiner.' }
+    ]),
+    merke(3, ...MERKE[3])));
+}
+
+// ---------------------------------------------------------------------
+// 4 Selbst rechnen
+// ---------------------------------------------------------------------
+const G03 = [[1,3,2,1,2,3,1],[2,3,2,1,2,3,2],[2,3,3,1,2,3,3],[3,4,4,2,5,4,3],[6,2,3,8,5,2,1],[2,1,2,2,1,1,2],[2,1,2,3,4,2,1]];
+function typicalErrors(G, m, x, y, want) {
+  const alts = [];
+  const add = (v, why) => { if (!near(v, want) && !alts.some(a => near(a.v, v))) alts.push({ v, why }); };
+  add(pixelValue(G, transpose(m), x, y), 'Du hast die Matrix gekippt: Ihre Zeilen gehören zur y-Richtung (oben/unten), ihre Spalten zur x-Richtung (links/rechts).');
+  add(pixelValue(G, rot180(m), x, y), 'Du hast die Matrix verkehrt herum angelegt: Die obere Zeile gehört zu den Pixeln darüber.');
+  if (x !== y) add(pixelValue(G, m, y, x), `Du hast x und y vertauscht: (${x}|${y}) heißt Spalte ${x}, Zeile ${y}.`);
+  add(pixelValue(G, m.map(r => r.map(Math.abs)), x, y), 'Achte auf die Vorzeichen: Die Werte der oberen Zeile werden abgezogen.');
+  add(-want, 'Fast – das Vorzeichen stimmt nicht. Oben wird abgezogen, unten addiert.');
+  return alts;
+}
+function renderS4(main) {
+  const F = { name: 'Matrix mit negativen Einträgen', m: FILTERS.sobelH.m };
+  const R = gridConv(G03, F.m);
+  const W = 7, H = 7, isEdge = (x, y) => x === 0 || y === 0 || x === W - 1 || y === H - 1;
+  // Musterlösung (1|1)
+  let exStep = 0;
+  const exCalc = el('div', { class: 'calc' });
+  const exLeft = pixelTable(G03, { small: true });
+  const exShow = () => {
+    const lines = calcText(G03, F, 1, 1).split('\n');
+    exCalc.textContent = exStep === 0 ? 'Klicke auf „Rechenweg zeigen“.' : lines.slice(0, exStep === 1 ? 3 : lines.length).join('\n');
+    markWindow(exLeft.tb, exStep ? 1 : null, 1);
+  };
+  exShow();
+  // Aufgabe (2|2)
+  const inp = el('input', { class: 'num', type: 'text', inputmode: 'decimal', 'aria-label': 'I_neu(2|2)' });
+  const fb = feedback(); const calc = el('div', { class: 'calc hidden' });
+  const left = pixelTable(G03);
+  const want22 = R[2][2], alts = typicalErrors(G03, F.m, 2, 2, want22);
+  inp.addEventListener('focus', () => markWindow(left.tb, 2, 2));
+  const check = el('button', { type: 'button', class: 'primary', onclick: () => {
+    const v = readNum(inp.value); if (isNaN(v)) { fb.set('info', 'Trage eine Zahl ein.'); return; }
+    if (near(v, want22)) { inp.className = 'num right'; fb.set('ok', 'Richtig! So sieht der Rechenweg aus:'); calc.textContent = calcText(G03, F, 2, 2); calc.classList.remove('hidden'); setDone('t4a'); return; }
+    miss('t4a'); inp.className = 'num wrong'; lockBtn(check);
+    const a = alts.find(q => near(q.v, v));
+    fb.set('err', a ? a.why : 'Noch nicht. Schreib den Rechenweg wie beim Beispiel (1|1) auf: Welche 9 Pixel liegen unter der Matrix, mit welchem Eintrag wird jedes multipliziert?');
+  } }, 'Prüfen');
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') check.click(); });
+  if (st('t4a')) { inp.value = fmt(want22); inp.className = 'num right'; calc.textContent = calcText(G03, F, 2, 2); calc.classList.remove('hidden'); }
+  // Zeile y = 3
+  const askRow = (x, y) => y === 3 && !isEdge(x, y);
+  const rowLeft = pixelTable(G03);
+  const right = pixelTable(R, { cls: (x, y) => isEdge(x, y) ? 'edge' : '', input: askRow,
+    val: (x, y) => isEdge(x, y) ? fmt(G03[y][x]) : (x === 1 && y === 1) || (x === 5 && y === 4) || (x === 2 && y === 2 && st('t4a')) ? fmt(R[y][x]) : '' });
+  for (let x = 1; x < W - 1; x++) right.tb.cells[3][x].inp.addEventListener('focus', () => markWindow(rowLeft.tb, x, 3));
+  const fb2 = feedback(); const calc2 = el('div', { class: 'calc hidden' });
+  const rest = el('div', { class: st('t4b') ? '' : 'hidden' });
+  const check2 = el('button', { type: 'button', class: 'primary', onclick: () => {
+    let wrong = 0, empty = 0, first = null;
+    for (let x = 1; x < W - 1; x++) {
+      const v = readNum(right.tb.cells[3][x].inp.value);
+      if (isNaN(v)) { empty++; continue; }
+      if (!near(v, R[3][x])) { wrong++; if (first == null) first = x; }
+    }
+    if (empty) { fb2.set('info', `Es ${empty === 1 ? 'ist' : 'sind'} noch ${empty} ${empty === 1 ? 'Feld' : 'Felder'} leer.`); return; }
+    if (!wrong) { for (let x = 1; x < W - 1; x++) right.tb.cells[3][x].classList.add('right'); fb2.set('ok', 'Alle 5 Werte stimmen!'); setDone('t4b'); rest.classList.remove('hidden'); return; }
+    miss('t4b'); lockBtn(check2);
+    const v = readNum(right.tb.cells[3][first].inp.value), a = typicalErrors(G03, F.m, first, 3, R[3][first]).find(q => near(q.v, v));
+    fb2.set('err', `Das Pixel (${first}|3) stimmt noch nicht` + (wrong > 1 ? ' – und es ist nicht das einzige.' : '.') + (a ? ' ' + a.why : ' Klicke in das Feld: Links siehst du, welche Pixel dazugehören.'));
+    markWindow(rowLeft.tb, first, 3);
+  } }, 'Prüfen');
+  if (st('t4b')) for (let x = 1; x < W - 1; x++) { const td = right.tb.cells[3][x]; td.inp.value = fmt(R[3][x]); td.classList.add('right'); }
+  // Rest
+  const full = pixelTable(R, { cls: (x, y) => isEdge(x, y) ? 'edge' : (R[y][x] < 0 ? 'negv ' : '') + (Math.abs(R[y][x]) >= 9 ? 'big' : '') });
+  rest.append(el('h4', null, 'Alle Werte'), el('p', { html: 'Den Rest rechnet hier der Computer aus. Negative Werte sind rot, Beträge ab 9 fett.' }),
+    el('div', { class: 'row' }, el('div', { class: 'col' }, el('span', { class: 'lbl-small', html: 'I<sub>alt</sub>' }), pixelTable(G03)), filterTable(F),
+      el('div', { class: 'col' }, el('span', { class: 'lbl-small', html: 'I<sub>neu</sub>' }), full)),
+    choiceTask('t4c', 'Vergleiche I<sub>alt</sub> und I<sub>neu</sub>: Wo entstehen große positive oder negative Werte?', [
+      { t: 'Dort, wo die Intensitäten besonders groß sind.', why: 'Die 8 bei (3|4) ist der größte Wert – aber bei (3|4) selbst steht −6. Entscheidend ist etwas anderes.' },
+      { t: 'Dort, wo sich die Intensität von oben nach unten stark ändert.', ok: true, why: 'Genau: Die Matrix rechnet „Zeile darunter minus Zeile darüber“. Bei (3|3) liegt darüber eine 1, darunter eine 8 – das ergibt 17. Solche Stellen sind waagerechte Kanten.' },
+      { t: 'Dort, wo sich die Intensität von links nach rechts stark ändert.', why: 'Die mittlere Spalte der Matrix ist überall 0, links und rechts werden gleich behandelt. Es geht um oben und unten.' },
+      { t: 'Ganz zufällig verteilt.', why: 'Schau dir an, wo die fetten Werte stehen, und vergleiche mit den Werten darüber und darunter.' }
+    ]));
+  main.append(card(
+    el('h2', null, el('span', { class: 'tag' }, 'Station 4'), 'Selbst rechnen'),
+    el('p', { html: 'Jetzt rechnest du mit einer Filtermatrix, die auch <b>negative</b> Einträge enthält. Du kennst sie schon aus Station 3. Die Randpixel bleiben unverändert.' }),
+    el('h4', null, 'Beispiel: das Pixel (1|1)'),
+    el('div', { class: 'row' }, el('div', { class: 'col' }, el('span', { class: 'lbl-small', html: 'I<sub>alt</sub>' }), exLeft), filterTable(F)),
+    el('div', { class: 'bar' }, el('button', { type: 'button', onclick: () => { exStep = Math.min(2, exStep + 1); exShow(); } }, 'Rechenweg zeigen (Schritt für Schritt)')),
+    exCalc,
+    el('h4', null, 'Deine Aufgabe: das Pixel (2|2)'),
+    el('div', { class: 'row' }, el('div', { class: 'col' }, el('span', { class: 'lbl-small', html: 'I<sub>alt</sub>' }), left), filterTable(F)),
+    el('div', { class: 'bar' }, el('label', { html: 'I<sub>neu</sub>(2|2) = ' }, inp), check), fb, calc,
+    el('h4', null, 'Eine ganze Zeile: y = 3'),
+    el('p', { html: 'Berechne die blauen Felder. Klickst du in ein Feld, wird links markiert, welche Pixel dazu gehören. Einige Werte sind schon eingetragen.' }),
+    el('div', { class: 'row' }, el('div', { class: 'col' }, el('span', { class: 'lbl-small', html: 'I<sub>alt</sub>' }), rowLeft), filterTable(F),
+      el('div', { class: 'col' }, el('span', { class: 'lbl-small', html: 'I<sub>neu</sub>' }), right)),
+    el('div', { class: 'bar' }, check2), fb2, calc2,
+    rest, merke(4, ...MERKE[4])));
+  main.append(el('div', { class: 'note no-print', html: 'Endet die Stunde hier? Dann oben rechts <b>„Stunde beenden · Code“</b> anklicken und den Code ins Heft schreiben.' }));
+}
+
+// ---------------------------------------------------------------------
+// 5 Filter untersuchen
+// ---------------------------------------------------------------------
+function exampleGrids() {
+  const r = rng(11), E = {};
+  E.zufall = Array.from({ length: 8 }, () => Array.from({ length: 8 }, () => 1 + Math.floor(r() * 9)));
+  E.flaeche = Array.from({ length: 8 }, () => Array(8).fill(5));
+  E.kanteH = Array.from({ length: 8 }, (_, y) => Array(8).fill(y < 4 ? 2 : 8));
+  E.kanteV = Array.from({ length: 8 }, () => Array.from({ length: 8 }, (_, x) => x < 4 ? 2 : 8));
+  E.strich = Array.from({ length: 8 }, (_, y) => Array(8).fill(y === 3 ? 8 : 2));
+  return E;
+}
+const EX = exampleGrids();
+const EXN = { zufall: 'zufällige Werte', flaeche: 'einfarbige Fläche', kanteH: 'waagerechte Kante', kanteV: 'senkrechte Kante', strich: 'waagerechter Strich' };
+function viewer(F) {
+  let ex = 'kanteH', pic = 'haus';
+  const box = el('div');
+  const draw = () => {
+    const G = EX[ex], R = gridConv(G, F.m);
+    const edge = (x, y) => x === 0 || y === 0 || x === 7 || y === 7;
+    const im = img(pic);
+    box.innerHTML = '';
+    box.append(
+      el('div', { class: 'tabs' }, el('span', { class: 'lbl-small', style: 'align-self:center' }, 'Beispiel:'),
+        ...Object.keys(EX).map(k => el('button', { type: 'button', class: k === ex ? 'on' : '', onclick: () => { ex = k; draw(); } }, EXN[k]))),
+      el('div', { class: 'row' },
+        el('div', { class: 'col' }, el('span', { class: 'lbl-small' }, 'vorher'), pixelTable(G, { small: true })),
+        el('div', { class: 'col' }, el('span', { class: 'lbl-small' }, 'nachher (ohne Begrenzung)'), pixelTable(R, { small: true, cls: (x, y) => edge(x, y) ? 'edge' : R[y][x] < 0 ? 'negv' : '' }))),
+      el('div', { class: 'tabs' }, el('span', { class: 'lbl-small', style: 'align-self:center' }, 'Bild:'),
+        ...['haus', 'text', 'schach'].map(k => el('button', { type: 'button', class: k === pic ? 'on' : '', onclick: () => { pic = k; draw(); } }, IMAGES[k]))),
+      el('div', { class: 'row' }, drawPic(im, 'Original'), drawPic(conv(im, F.m), 'Nach der Faltung (begrenzt auf 0…255)')));
+  };
+  draw();
+  return box;
+}
+const EFF_OPTS = {
+  blur: 'Weichzeichnen', sobelH: 'Waagerechte Kanten finden', sobelV: 'Senkrechte Kanten finden', laplace: 'Kanten in allen Richtungen finden',
+  sharpen: 'Schärfen: Bild bleibt, Unterschiede werden verstärkt', relief: 'Relief: wie schräg beleuchtet', bright: 'Aufhellen', dark: 'Abdunkeln', ident: 'Keine Änderung'
+};
+function filterStudy(id, label, F, correct, others, explain, hint, title) {
+  const reveal = el('div', { class: 'hidden' });
+  const c = card(el('h3', null, el('span', { class: 'tag' }, label), title || 'Matrix ' + label),
+    el('div', { class: 'row' }, filterTable(F), hint ? el('div', { class: 'note', style: 'max-width:520px', html: hint }) : null),
+    predictTask(id, 'Vorhersage: Was bewirkt diese Matrix? Entscheide dich, <b>bevor</b> du die Beispiele siehst.',
+      [correct, ...others].map(k => ({ t: EFF_OPTS[k] || k, ok: k === correct })).sort((a, b) => a.t.localeCompare(b.t)),
+      () => { if (!reveal.filled) { reveal.filled = true; reveal.append(el('h4', null, 'Überprüfe deine Vorhersage' + (title ? '' : ' – das ist der Filter „' + F.name + '“')), viewer(F), el('div', { class: 'note', html: '<b>Erklärung:</b> ' + explain })); } reveal.classList.remove('hidden'); }),
+    reveal);
+  return c;
+}
+function renderS5(main) {
+  const sob = { name: 'Matrix aus Station 4', m: FILTERS.sobelH.m };
+  const sob2 = { name: 'Matrix aus Station 4, alle Werte verdoppelt', m: FILTERS.sobelH.m.map(r => r.map(v => 2 * v)) };
+  main.append(card(
+    el('h2', null, el('span', { class: 'tag' }, 'Station 5'), 'Filter untersuchen'),
+    el('p', { html: 'Jetzt untersuchst du, was verschiedene Filtermatrizen bewirken. Bei jeder Matrix gilt: <b>Erst vorhersagen, dann prüfen.</b> Überlege dazu: Welche Vorzeichen haben die Einträge? Welche Nachbarn zählen? Prüfe dann an den Zahlenbeispielen und an den Bildern.' })));
+  main.append(filterStudy('t5a', 'a', sob, 'sobelH', ['blur', 'sobelV', 'bright'], FILTERS.sobelH.eff, 'Das ist die Matrix, mit der du in Station 4 gerechnet hast. Wozu könnte man sie verwenden?', sob.name));
+  main.append(filterStudy('t5b', 'b', sob2, 'Die Kanten werden deutlicher – alle Ergebnisse werden doppelt so groß.', ['Jetzt werden senkrechte Kanten gefunden.', 'Das Bild wird weichgezeichnet.', 'Es ändert sich nichts.'],
+    'Jedes Produkt verdoppelt sich, also auch die Summe. Flächen bleiben 0, an Kanten werden die Werte doppelt so groß – im Bild werden die Kanten heller und deutlicher.', null, sob2.name));
+  main.append(filterStudy('t5c', 'c', FILTERS.blur, 'blur', ['sharpen', 'laplace', 'dark'], FILTERS.blur.eff));
+  main.append(filterStudy('t5d', 'd', FILTERS.laplace, 'laplace', ['blur', 'sobelH', 'dark'], FILTERS.laplace.eff, 'Tipp: Was ergibt die Rechnung in einer einfarbigen Fläche?'));
+  main.append(filterStudy('t5e', 'e', FILTERS.sharpen, 'sharpen', ['laplace', 'blur', 'bright'], FILTERS.sharpen.eff, 'Vergleiche mit Matrix d: Nur die Mitte ist anders.'));
+  main.append(filterStudy('t5f', 'f', FILTERS.relief, 'relief', ['sobelV', 'blur', 'sharpen'], FILTERS.relief.eff));
+  // freies Labor
+  const lab = el('details', { class: 'card' }, el('summary', { style: 'cursor:pointer;font-weight:600' }, 'Zusatz: eigene Filtermatrix ausprobieren'));
+  const inputs = []; const tb = el('table', { class: 'grid filter' });
+  for (let r = 0; r < 3; r++) { const tr = el('tr'); for (let c = 0; c < 3; c++) { const i = el('input', { type: 'text', 'aria-label': `Zeile ${r + 1} Spalte ${c + 1}` }); i.value = r === 1 && c === 1 ? '1' : '0'; inputs.push(i); tr.append(el('td', null, i)); } tb.append(tr); }
+  const sum = el('div', { class: 'fsum' }), pics = el('div', { class: 'row' });
+  const imgSel = el('select', { 'aria-label': 'Bild' }, ...Object.entries(IMAGES).map(([k, n]) => el('option', { value: k }, n)));
+  const upd = () => {
+    const v = inputs.map(i => readFrac(i.value));
+    inputs.forEach((inp, i) => { inp.parentElement.className = isNaN(v[i]) ? 'wrong' : v[i] === 0 ? 'zero' : v[i] < 0 ? 'neg' : ''; });
+    if (v.some(isNaN)) { sum.textContent = 'Bitte in jedes Feld eine Zahl oder einen Bruch (z. B. 1/9) eintragen.'; return; }
+    const m = [v.slice(0, 3), v.slice(3, 6), v.slice(6)];
+    sum.textContent = 'Summe der Einträge: ' + fmt(fsum(m));
+    pics.innerHTML = ''; const im = img(imgSel.value); pics.append(drawPic(im, 'Original'), drawPic(conv(im, m), 'Nach der Faltung'));
+  };
+  inputs.forEach(i => i.addEventListener('input', upd)); imgSel.addEventListener('change', upd);
+  lab.append(el('p', null, 'Trage eigene Werte ein, Brüche wie 1/9 sind erlaubt. Bei GIMP findest du dasselbe unter Filter → Allgemein → Faltungsmatrix.'),
+    el('div', { class: 'row' }, el('div', { class: 'col' }, tb, sum, el('label', null, 'Bild: ', imgSel)), pics));
+  upd();
+  main.append(lab, card(merke(5, ...MERKE[5])));
+}
+
+// ---------------------------------------------------------------------
+// 6 Summe der Einträge
+// ---------------------------------------------------------------------
+function renderS6(main) {
+  const V = 100;
+  const rows = [['blur', FILTERS.blur], ['laplace', FILTERS.laplace], ['sharpen', FILTERS.sharpen], ['bright', FILTERS.bright], ['dark', FILTERS.dark]];
+  const tbl = el('table', { class: 'sum' }, el('tr', null, el('th', null, 'Matrix'), el('th', null, 'Summe der Einträge'), el('th', null, 'neue Intensität')));
+  const ins = [];
+  rows.forEach(([k, F], i) => {
+    const lbl = 'Matrix ' + 'ABCDE'[i];
+    const inp = el('input', { class: 'num', type: 'text', inputmode: 'numeric', 'aria-label': 'neue Intensität ' + lbl });
+    const want = toInt(clamp(V * fsum(F.m)));
+    if (st('t6a')) { inp.value = String(want); inp.className = 'num right'; }
+    ins.push({ inp, want, F, lbl });
+    tbl.append(el('tr', null, el('td', null, filterTable(F, lbl, { noSum: true })), el('td', { class: 'mono' }, fmt(fsum(F.m))), el('td', null, inp)));
+  });
+  const fb = feedback();
+  const check = el('button', { type: 'button', class: 'primary', onclick: () => {
+    const empty = ins.filter(r => isNaN(readNum(r.inp.value))).length;
+    if (empty) { fb.set('info', `Es ${empty === 1 ? 'ist' : 'sind'} noch ${empty} ${empty === 1 ? 'Feld' : 'Felder'} leer.`); return; }
+    const bad = ins.find(r => !near(readNum(r.inp.value), r.want));
+    if (!bad) { ins.forEach(r => { r.inp.className = 'num right'; }); fb.set('ok', 'Alle richtig! Ist dir aufgefallen, dass du gar nicht jedes Produkt einzeln rechnen musstest?'); setDone('t6a'); return; }
+    miss('t6a'); lockBtn(check); fb.set('err', `Bei ${bad.lbl} stimmt der Wert noch nicht. Tipp: Alle 9 Pixel haben die Intensität ${V}. Dann ist die Summe der Produkte ${V} · (Summe der Einträge).`);
+  } }, 'Prüfen');
+  // Regeln
+  const RULES = [['Summe = 1', 'gleich'], ['Summe = 0', 'schwarz'], ['Summe > 1', 'heller'], ['Summe zwischen 0 und 1', 'dunkler']];
+  const OPTS = [['', 'Die Fläche wird …'], ['heller', 'heller'], ['gleich', 'gleich hell'], ['dunkler', 'dunkler'], ['schwarz', 'schwarz']];
+  const sels = RULES.map(([t, want]) => { const s = el('select', { 'aria-label': t }, ...OPTS.map(([v, n]) => el('option', { value: v }, n))); if (st('t6b')) { s.value = want; s.className = 'right'; } return { t, want, s }; });
+  const fb2 = feedback();
+  const check2 = el('button', { type: 'button', class: 'primary', onclick: () => {
+    if (sels.some(r => !r.s.value)) { fb2.set('info', 'Wähle für jede Zeile etwas aus.'); return; }
+    const bad = sels.find(r => r.s.value !== r.want);
+    if (!bad) { sels.forEach(r => { r.s.className = 'right'; }); fb2.set('ok', 'Richtig!'); setDone('t6b'); }
+    else { miss('t6b'); lockBtn(check2); fb2.set('err', `Die Zeile „${bad.t}“ stimmt noch nicht. Schau in deine Tabelle oben: Intensität ${V} vorher – und nachher?`); }
+  } }, 'Prüfen');
+  main.append(card(
+    el('h2', null, el('span', { class: 'tag' }, 'Station 6'), 'Die Summe der Einträge'),
+    el('p', { html: `Ein <b>einfarbiges</b> Graustufenbild hat überall die Intensität <b>${V}</b>. Welche Intensität haben die inneren Pixel nach der Faltung? Ergebnisse unter 0 werden 0, über 255 werden 255.` }),
+    el('div', { class: 'scroll' }, tbl), el('div', { class: 'bar' }, check), fb,
+    el('h4', null, 'Die Regel'),
+    el('div', { class: 'col', style: 'gap:8px' }, ...sels.map(r => el('label', null, el('span', { style: 'display:inline-block;min-width:200px' }, r.t + ': '), r.s))),
+    el('div', { class: 'bar' }, check2), fb2,
+    merke(6, ...MERKE[6])));
+}
+
+// ---------------------------------------------------------------------
+// 7 Rand und große Filter
+// ---------------------------------------------------------------------
+function renderS7(main) {
+  // a) Randbreite
+  const q = [[5, 2], [11, 5]];
+  const ins = q.map(([n, w]) => { const i = el('input', { class: 'num', type: 'text', inputmode: 'numeric', 'aria-label': `Randbreite ${n}×${n}` }); if (st('t7a')) { i.value = String(w); i.className = 'num right'; } return { n, w, i }; });
+  const fb = feedback();
+  const check = el('button', { type: 'button', class: 'primary', onclick: () => {
+    const empty = ins.filter(r => isNaN(readNum(r.i.value))).length;
+    if (empty) { fb.set('info', 'Trage beide Werte ein.'); return; }
+    const bad = ins.find(r => !near(readNum(r.i.value), r.w));
+    if (!bad) { ins.forEach(r => { r.i.className = 'num right'; }); fb.set('ok', 'Richtig: Die Matrix ragt um die halbe Seitenlänge (abgerundet) über das mittlere Pixel hinaus – 5 : 2 = 2 Rest 1, 11 : 2 = 5 Rest 1.'); setDone('t7a'); }
+    else { miss('t7a'); lockBtn(check); fb.set('err', `Bei ${bad.n}×${bad.n} stimmt es noch nicht. ` + 'Bei 3×3 ist der Rand 1 Pixel breit, denn die Matrix ragt 1 Pixel über die Mitte hinaus. Wie weit ragt die Matrix über das mittlere Pixel hinaus?'); }
+  } }, 'Prüfen');
+  // b) Größe und Randvarianten
+  let size = 9, border = 'keep', kind = 'mean';
+  const pics = el('div', { class: 'row' }), wInfo = el('div', { class: 'fsum' });
+  const sizeIn = el('input', { type: 'range', min: '3', max: '21', step: '2', value: String(size), 'aria-label': 'Größe der Filtermatrix' });
+  const bSel = el('select', { 'aria-label': 'Rand' }, ...[['keep', 'Randpixel unverändert lassen'], ['black', 'außerhalb schwarz annehmen'], ['extend', 'Randpixel fortsetzen'], ['mirror', 'Bild nach außen spiegeln']].map(([v, n]) => el('option', { value: v }, n)));
+  const kSel = el('select', { 'aria-label': 'Filterart' }, el('option', { value: 'mean' }, 'Mittelwertfilter'), el('option', { value: 'gauss' }, 'Gaußfilter'));
+  const heat = el('div');
+  const upd = () => {
+    const m = kind === 'mean' ? meanFilter(size) : gaussFilter(size);
+    wInfo.textContent = `${size}×${size} = ${size * size} Felder` + (kind === 'mean' ? `, jedes Feld 1/${size * size}` : ', Gewichte nach der Gaußkurve, Summe 1') + (st('t7a') ? ` · unveränderter Rand: ${Math.floor(size / 2)} Pixel` : '');
+    pics.innerHTML = ''; pics.append(drawPic(img('haus'), 'Original'), drawPic(conv(img('haus'), m, { border }), `${kind === 'mean' ? 'Mittelwert' : 'Gauß'} ${size}×${size}`));
+    // Gewichte als Graufelder
+    const cv = el('canvas', { width: size, height: size, style: `width:${Math.min(160, size * 16)}px;image-rendering:pixelated;border:1px solid #999` });
+    const ctx = cv.getContext('2d'); const mx = Math.max(...m.flat());
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) { const g = 255 - Math.round(200 * m[r][c] / mx); ctx.fillStyle = `rgb(${g},${g},255)`; ctx.fillRect(c, r, 1, 1); }
+    heat.innerHTML = ''; heat.append(el('span', { class: 'lbl-small' }, 'Gewichte (dunkler = größer)'), el('br'), cv);
+  };
+  sizeIn.addEventListener('input', () => { size = Number(sizeIn.value); upd(); });
+  bSel.addEventListener('change', () => { border = bSel.value; upd(); });
+  kSel.addEventListener('change', () => { kind = kSel.value; upd(); });
+  upd();
+  main.append(card(
+    el('h2', null, el('span', { class: 'tag' }, 'Station 7'), 'Der Rand und größere Filter'),
+    el('p', { html: 'Bei hochaufgelösten Fotos sieht man einen 3×3-Filter kaum. Man verwendet dann größere Filtermatrizen, z. B. 5×5 oder 11×11. Beim <b>Mittelwertfilter</b> steht in jedem Feld 1 / (Anzahl der Felder).' }),
+    el('div', { class: 'q' }, 'Wie viele Pixel breit ist der Rand, der unverändert bleibt?'),
+    el('div', { class: 'bar' }, ...ins.map(r => el('label', null, `bei ${r.n}×${r.n}: `, r.i, ' Pixel')), check), fb,
+    el('h4', null, 'Ausprobieren'),
+    el('div', { class: 'bar' }, kSel, el('label', null, 'Größe: ', sizeIn), bSel), wInfo,
+    el('div', { class: 'row', style: 'margin-top:8px' }, pics, heat),
+    choiceTask('t7b', 'Stelle „Randpixel unverändert lassen“ und eine große Matrix ein. Warum sieht man einen scharfen Rahmen um das Bild?', [
+      { t: 'Weil der Filter am Rand stärker wirkt.', why: 'Am Rand wirkt der Filter gar nicht – das ist ja gerade der Punkt.' },
+      { t: 'Weil die Randpixel unverändert (scharf) bleiben – bei großen Matrizen ist dieser Streifen breit.', ok: true, why: 'Genau: Bei 21×21 bleiben 10 Pixel an jeder Seite unverändert. Bei den anderen drei Varianten wird auch der Rand gefiltert.' },
+      { t: 'Weil das Originalbild schon einen Rahmen hat.', why: 'Schau ins Original: Dort gibt es keinen Rahmen.' },
+      { t: 'Weil am Rand die Summe der Einträge größer wird.', why: 'Die Summe ist überall 1 – die Matrix ist für alle Pixel dieselbe.' }
+    ]),
+    el('div', { class: 'note', html: 'Vergleiche auch die drei anderen Randvarianten. Bei „außerhalb schwarz annehmen“ entsteht ein dunkler Saum, weil am Rand Nullen mitgemittelt werden.' }),
+    el('h4', null, 'Mittelwert oder Gauß?'),
+    el('p', null, 'Stelle die Größe auf 15 oder mehr und wechsle zwischen Mittelwert- und Gaußfilter. Achte auf die Gewichte und auf das Ergebnis.'),
+    choiceTask('t7c', 'Was unterscheidet den Gaußfilter vom Mittelwertfilter?', [
+      { t: 'Beim Gaußfilter zählen Pixel nahe der Mitte stärker als weit entfernte.', ok: true, why: 'Genau. Beim Mittelwert zählt ein Pixel 7 Felder entfernt genauso viel wie der direkte Nachbar – das wirkt unnatürlich „kastenförmig“. Der Gaußfilter macht das weicher.' },
+      { t: 'Der Gaußfilter hat negative Einträge.', why: 'Alle Gewichte sind positiv – siehe das Bild der Gewichte.' },
+      { t: 'Der Gaußfilter macht das Bild heller.', why: 'Auch beim Gaußfilter ist die Summe der Einträge 1 – die Helligkeit bleibt.' },
+      { t: 'Der Gaußfilter findet Kanten.', why: 'Er zeichnet weich, genau wie der Mittelwert – nur mit anderen Gewichten.' }
+    ]),
+    merke(7, ...MERKE[7])));
+}
+
+// ---------------------------------------------------------------------
+// 8 Selbsttest
+// ---------------------------------------------------------------------
+function renderS8(main) {
+  const mtx = (k, others) => [k, ...others].map(x => ({ t: filterTable(FILTERS[x], ' ', { noSum: true }), ok: x === k, why: x === k ? FILTERS[x].name + '. ' + (FILTERS[x].eff || '') : 'Das wäre: ' + FILTERS[x].name + '.' }));
+  const eff = (k, others) => [k, ...others].map(x => ({ t: EFF_OPTS[x], ok: x === k, why: x === k ? (FILTERS[x].eff || '') : null })).sort((a, b) => a.t.localeCompare(b.t));
+  const perm = (a, p) => p.map(i => a[i]);
+  const items = [
+    ['t8a', 'Was bewirkt diese Matrix?', FILTERS.laplace, eff('laplace', ['blur', 'sharpen', 'bright'])],
+    ['t8b', 'Was bewirkt diese Matrix? (Die kennst du noch nicht – überlege mit dem, was du weißt.)', FILTERS.sobelV, eff('sobelV', ['sobelH', 'relief', 'blur'])],
+    ['t8c', 'Was bewirkt diese Matrix?', FILTERS.gauss, eff('blur', ['sharpen', 'laplace', 'dark'])],
+    ['t8d', 'Was bewirkt diese Matrix?', FILTERS.dark, eff('dark', ['blur', 'bright', 'ident'])]
+  ];
+  const c = card(el('h2', null, el('span', { class: 'tag' }, 'Station 8'), 'Selbsttest'),
+    el('p', null, 'Teste dich selbst. Gewertet wird, was du beim ersten Versuch richtig hast.'));
+  items.forEach(([id, q, F, opts], i) => c.append(el('h4', null, `Aufgabe ${i + 1}`), el('div', { class: 'row' }, filterTable(F)), choiceTask(id, q, opts)));
+  c.append(el('h4', null, 'Aufgabe 5'), el('div', { class: 'row' }, drawPic(img('text'), 'Original'), drawPic(conv(img('text'), FILTERS.sharpen.m), 'Ergebnis')),
+    choiceTask('t8e', 'Welche Filtermatrix wurde verwendet? Tipp: Fahre über die Bilder und vergleiche Flächen und Ränder der Buchstaben.', perm(mtx('sharpen', ['blur', 'laplace', 'relief']), [2, 0, 3, 1])));
+  c.append(el('h4', null, 'Aufgabe 6'), el('div', { class: 'row' }, drawPic(img('haus'), 'Original'), drawPic(conv(img('haus'), FILTERS.sobelH.m), 'Ergebnis')),
+    choiceTask('t8f', 'Welche Filtermatrix wurde verwendet?', perm(mtx('sobelH', ['sobelV', 'laplace', 'ident']), [1, 3, 0, 2])));
+  const score = el('div', { class: 'fb' });
+  const updScore = () => { const done = STATIONS[8].tasks.filter(t => st(t) > 0).length, first = STATIONS[8].tasks.filter(t => st(t) === 2).length; if (done === 6) { score.className = 'fb show ok'; score.textContent = `Geschafft: ${first} von 6 beim ersten Versuch richtig.`; } };
+  MERKE_BOXES.push({ upd: updScore }); updScore();
+  c.append(score, el('div', { class: 'note', html: 'Mehr Übungen mit zufälligen Aufgaben gibt es im <a href="https://gsmzi.github.io/didaktischeTools/informatik/bildverarbeitung/faltungs-trainer/">Faltungs-Trainer</a>.' }));
+  main.append(c);
+}
+
+// ---------------------------------------------------------------------
+// 9 Ausblick & Merkblatt
+// ---------------------------------------------------------------------
+function renderS9(main) {
+  main.append(el('section', { class: 'card no-print' },
+    el('h2', null, el('span', { class: 'tag' }, 'Station 9'), 'Ausblick: Wo steckt Faltung?'),
+    el('ul', null,
+      el('li', { html: '<b>Handykamera:</b> Der Porträtmodus zeichnet den Hintergrund weich – mit großen, gaußähnlichen Filtern. Beim Fotografieren im Dunkeln wird das Rauschen herausgerechnet.' }),
+      el('li', { html: '<b>Scanner-Apps:</b> Sie finden die Kanten des Blattes Papier, schneiden es zu und schärfen die Schrift.' }),
+      el('li', { html: '<b>Bilderkennung durch KI:</b> Sogenannte <i>Faltungsnetze</i> (Convolutional Neural Networks) bestehen aus vielen Schichten von Faltungen. Die Einträge der Filtermatrizen werden dabei nicht vorgegeben, sondern aus Beispielbildern <b>gelernt</b>. Die ersten Schichten finden dabei oft genau das, was du kennst: Kanten in verschiedenen Richtungen.' }))),
+  el('section', { class: 'card no-print' }, el('div', { class: 'bar', style: 'margin:0' },
+    el('button', { type: 'button', class: 'primary', onclick: () => window.print() }, 'Merkblatt drucken / als PDF speichern'),
+    el('span', { class: 'fsum' }, 'Im Druckdialog kannst du „Als PDF speichern“ wählen.'))));
+  // Merkblatt
+  const mb = el('section', { class: 'card mb' });
+  const s5 = STATIONS[5].tasks, s8 = STATIONS[8].tasks;
+  mb.append(el('h2', null, 'Merkblatt: Faltung (Mehrpixeloperationen)'),
+    el('div', { class: 'head' }, el('span', null, 'Name: ______________________'), el('span', null, 'Datum: ____________'), el('span', { class: 'mono' }, 'Code: ' + encode())));
+  for (let i = 1; i <= 7; i++) mb.append(el('div', { class: 'merke' }, el('b', { class: 't' }, MERKE[i][0]), el('div', { html: MERKE[i][1] })));
+  const over = el('table', { class: 'over' }, el('tr', null, el('th', null, 'Filter'), el('th', null, 'Matrix'), el('th', null, 'Summe'), el('th', null, 'Wirkung'), el('th', null, 'Beispiel')));
+  for (const k of ['blur', 'sobelH', 'laplace', 'sharpen', 'relief']) {
+    const F = FILTERS[k], pk = k === 'blur' || k === 'sharpen' ? 'text' : 'haus';
+    over.append(el('tr', null, el('td', null, el('b', null, F.name)), el('td', null, filterTable(F, ' ', { noSum: true })), el('td', { class: 'mono' }, fmt(fsum(F.m))),
+      el('td', null, F.eff), el('td', null, el('div', { class: 'row', style: 'gap:6px' }, drawPic(img(pk), '', { noHover: true }), drawPic(conv(img(pk), F.m), '', { noHover: true })))));
+  }
+  mb.append(el('h3', { style: 'margin-top:14px' }, 'Filterübersicht'), el('div', { class: 'scroll' }, over));
+  const res = el('table', { class: 'res' });
+  STATIONS.slice(1, 9).forEach((S, i) => { const d = S.tasks.filter(t => st(t) > 0).length; res.append(el('tr', null, el('td', null, `${i + 1} ${S.title}`), el('td', null, `${d} von ${S.tasks.length} Aufgaben ${d === S.tasks.length ? '✓' : ''}`))); });
+  res.append(el('tr', null, el('td', null, el('b', null, 'Vorhersagen in Station 5')), el('td', null, `${s5.filter(t => st(t) === 2).length} von 6 richtig vorhergesagt`)));
+  res.append(el('tr', null, el('td', null, el('b', null, 'Selbsttest')), el('td', null, s8.every(t => st(t) > 0) ? `${s8.filter(t => st(t) === 2).length} von 6 beim ersten Versuch richtig` : 'noch nicht abgeschlossen')));
+  mb.append(el('h3', { style: 'margin-top:14px' }, 'Meine Ergebnisse'), res);
+  main.append(mb);
+  main.append(el('div', { class: 'next no-print' }, el('button', { type: 'button', onclick: () => go(8) }, '← Station 8'), el('span')));
+}
+
+// =====================================================================
+//  Stunde beenden / Code, Lehrkraft-Modus
+// =====================================================================
+function showCode() {
+  const code = encode();
+  const ov = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Fortschrittscode' });
+  const close = () => ov.remove();
+  const copyMsg = el('span', { class: 'fsum' });
+  ov.append(el('div', { class: 'box' },
+    el('h2', null, 'Dein Fortschrittscode'),
+    el('p', null, `Du hast ${nDone()} von ${TASKS.length} Aufgaben erledigt.`),
+    el('div', { class: 'codebox' }, code),
+    el('p', { html: '<b>Schreib den Code ins Heft</b> (oder schick ihn dir z. B. in Teams). In der nächsten Stunde gibst du ihn auf der Startseite ein und machst dort weiter – auch an einem anderen Gerät.' }),
+    TEACHER ? el('p', { class: 'note' }, 'Lehrkraft-Modus: Dieser Code enthält nur, was in dieser Sitzung bearbeitet wurde.') : null,
+    el('div', { class: 'bar' },
+      el('button', { type: 'button', onclick: () => { try { navigator.clipboard.writeText(code).then(() => { copyMsg.textContent = 'kopiert'; }, () => { copyMsg.textContent = 'Kopieren nicht möglich – bitte abschreiben.'; }); } catch (e) { copyMsg.textContent = 'Kopieren nicht möglich – bitte abschreiben.'; } } }, 'Kopieren'), copyMsg,
+      el('span', { style: 'flex:1' }),
+      el('button', { type: 'button', class: 'primary', onclick: close }, 'Fertig'))));
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
+  document.body.append(ov);
+}
+function applyTeacher() {
+  document.body.classList.toggle('teacher', TEACHER);
+  document.getElementById('teacher-flag').classList.toggle('hidden', !TEACHER);
+  document.getElementById('btn-teacher').textContent = TEACHER ? 'Lehrkraft-Modus beenden' : 'Lehrkraft-Modus';
+}
+document.getElementById('btn-end').addEventListener('click', showCode);
+document.getElementById('btn-teacher').addEventListener('click', () => {
+  TEACHER = !TEACHER;
+  if (TEACHER) ST = { s: {}, cur: ST.cur };
+  else { try { const o = JSON.parse(localStorage.getItem(STORE)); ST = o && o.s ? o : { s: {}, cur: 0 }; } catch (e) { ST = { s: {}, cur: 0 }; } }
+  applyTeacher(); go(ST.cur || 0);
+});
+applyTeacher();
+go(Math.min(Math.max(0, ST.cur | 0), STATIONS.length - 1));
+
+// für automatische Tests
+window.__lg = { setLock: n => { LOCK_SECONDS = n; }, encode, decode, G03, gridConv, FILTERS, TASKS, go, state: () => ST, conv, img };
+})();
+</script>
+</body>
+</html>
