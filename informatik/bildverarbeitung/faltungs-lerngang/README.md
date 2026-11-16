@@ -13,6 +13,7 @@ Interaktiver Lerngang zur Faltung (Mehrpixeloperationen) in der digitalen Bildbe
 7. Rand und große Filter – Randbreite, Mittelwertfilter bis 21×21, vier Randvarianten, Gaußfilter (ohne Formel)
 8. Selbsttest – sechs Aufgaben, gewertet wird der erste Versuch
 9. Ausblick (Handykamera, Scanner, Faltungsnetze) und druckbares Merkblatt mit Merksätzen, Filterübersicht und eigenen Ergebnissen
+10. Filter-Labor – frei mit eigenen 3×3-Filtermatrizen (inkl. Brüchen), Vorlagen, Randvarianten und farbigen oder Graustufen-Bildern experimentieren
 
 Der Lerngang ist für selbstständiges Arbeiten angelegt; Besprechungen plant die Lehrkraft individuell. Nach Station 4 (etwa 50 Minuten) ist eine sinnvolle Pause zwischen zwei Stunden.
 

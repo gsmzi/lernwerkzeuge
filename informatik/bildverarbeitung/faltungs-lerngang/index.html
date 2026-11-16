@@ -308,6 +308,10 @@ function conv(img, m, opts = {}) {
   }
   return { w, h, d: out };
 }
+function convRGB(im, m, opts = {}) {
+  const g = ch => conv({ w: im.w, h: im.h, d: im[ch] }, m, opts).d;
+  return { w: im.w, h: im.h, r: g('r'), g: g('g'), b: g('b') };
+}
 function pixelValue(G, m, x, y) {
   const n = m.length, half = Math.floor(n / 2); let s = 0;
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) s += m[r][c] * G[y - half + r][x - half + c];
@@ -325,10 +329,10 @@ function gaussFilter(n) {
 }
 
 // =====================================================================
-//  Bilder (Graustufen, im Browser gezeichnet)
+//  Bilder (Graustufen und RGB, im Browser gezeichnet)
 // =====================================================================
 const IMG_W = 128, IMG_H = 96;
-function drawImage(kind) {
+function drawImage(kind, color = false) {
   const cv = document.createElement('canvas'); cv.width = IMG_W; cv.height = IMG_H;
   const c = cv.getContext('2d');
   if (kind === 'haus' || kind === 'rauschen') {
@@ -342,6 +346,19 @@ function drawImage(kind) {
     c.fillStyle = '#6b4a2b'; c.fillRect(42, 54, 11, 20);
     c.fillStyle = '#2d4f7a'; c.fillRect(29, 45, 9, 8); c.fillRect(57, 45, 9, 8);
     c.fillStyle = '#6b4a2b'; c.fillRect(92, 48, 5, 22); c.fillStyle = '#2f7a35'; c.beginPath(); c.arc(94.5, 44, 12, 0, 7); c.fill();
+  } else if (kind === 'blume') {
+    const sky = c.createLinearGradient(0, 0, 0, 70); sky.addColorStop(0, '#4f92db'); sky.addColorStop(1, '#d8ecff');
+    c.fillStyle = sky; c.fillRect(0, 0, IMG_W, 74);
+    c.fillStyle = '#48963c'; c.fillRect(0, 74, IMG_W, 22);
+    c.fillStyle = '#2f6e28'; c.fillRect(61, 42, 6, 40);
+    c.beginPath(); c.ellipse(51, 64, 11, 5, -0.4, 0, 7); c.fill();
+    c.beginPath(); c.ellipse(77, 60, 11, 5, 0.4, 0, 7); c.fill();
+    for (let a = 0; a < 8; a++) {
+      const ang = a * Math.PI / 4;
+      c.fillStyle = a % 2 ? '#e6493c' : '#ff8c24';
+      c.beginPath(); c.arc(64 + Math.cos(ang) * 16, 38 + Math.sin(ang) * 16, 9, 0, 7); c.fill();
+    }
+    c.fillStyle = '#ffd22b'; c.beginPath(); c.arc(64, 38, 10, 0, 7); c.fill();
   } else if (kind === 'text') {
     c.fillStyle = '#f2f2f2'; c.fillRect(0, 0, IMG_W, IMG_H);
     c.fillStyle = '#1a1a1a'; c.font = 'bold 44px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('IMP', 64, 50);
@@ -350,26 +367,47 @@ function drawImage(kind) {
     for (let x = 0; x < IMG_W; x += 16) for (let y = 0; y < IMG_H; y += 16) { c.fillStyle = ((x + y) / 16) % 2 ? '#202020' : '#e8e8e8'; c.fillRect(x, y, 16, 16); }
     c.fillStyle = '#d23c3c'; c.beginPath(); c.arc(64, 48, 22, 0, 7); c.fill();
   }
-  const id = c.getImageData(0, 0, IMG_W, IMG_H).data, d = new Array(IMG_W * IMG_H);
+  const id = c.getImageData(0, 0, IMG_W, IMG_H).data;
+  if (color) {
+    const r = new Array(IMG_W * IMG_H), g = r.slice(), b = r.slice();
+    for (let i = 0; i < r.length; i++) { r[i] = id[i * 4]; g[i] = id[i * 4 + 1]; b[i] = id[i * 4 + 2]; }
+    if (kind === 'rauschen') {
+      const rnd = rng(7);
+      for (let i = 0; i < r.length; i++) {
+        r[i] = toInt(clamp(r[i] + (rnd() - 0.5) * 110));
+        g[i] = toInt(clamp(g[i] + (rnd() - 0.5) * 110));
+        b[i] = toInt(clamp(b[i] + (rnd() - 0.5) * 110));
+      }
+    }
+    return { w: IMG_W, h: IMG_H, r, g, b };
+  }
+  const d = new Array(IMG_W * IMG_H);
   for (let i = 0; i < d.length; i++) d[i] = toInt(0.299 * id[i * 4] + 0.587 * id[i * 4 + 1] + 0.114 * id[i * 4 + 2]);
   if (kind === 'rauschen') { const r = rng(7); for (let i = 0; i < d.length; i++) d[i] = toInt(clamp(d[i] + (r() - 0.5) * 120)); }
   return { w: IMG_W, h: IMG_H, d };
 }
-const IMGC = {};
-const img = kind => IMGC[kind] || (IMGC[kind] = drawImage(kind));
-const IMAGES = { haus: 'Haus', text: 'Schrift', schach: 'Schachbrett', rauschen: 'Haus mit Rauschen' };
+const IMGC = {}, IMGC_RGB = {};
+const img = kind => IMGC[kind] || (IMGC[kind] = drawImage(kind, false));
+const imgRGB = kind => IMGC_RGB[kind] || (IMGC_RGB[kind] = drawImage(kind, true));
+const IMAGES = { haus: 'Haus', blume: 'Blume', text: 'Schrift', schach: 'Schachbrett', rauschen: 'Haus mit Rauschen' };
 
 function drawPic(im, caption, opts = {}) {
   const cv = el('canvas', { width: im.w, height: im.h, 'aria-label': caption });
   const ctx = cv.getContext('2d'), id = ctx.createImageData(im.w, im.h);
-  for (let i = 0; i < im.w * im.h; i++) { const v = im.d[i]; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; }
+  for (let i = 0; i < im.w * im.h; i++) {
+    id.data[i * 4] = im.d ? im.d[i] : im.r[i];
+    id.data[i * 4 + 1] = im.d ? im.d[i] : im.g[i];
+    id.data[i * 4 + 2] = im.d ? im.d[i] : im.b[i];
+    id.data[i * 4 + 3] = 255;
+  }
   ctx.putImageData(id, 0, 0);
   const hov = el('div', { class: 'hover' }, ' ');
   const showAt = ev => {
     const rc = cv.getBoundingClientRect();
     const x = Math.floor((ev.clientX - rc.left) / rc.width * im.w), y = Math.floor((ev.clientY - rc.top) / rc.height * im.h);
     if (x < 0 || y < 0 || x >= im.w || y >= im.h) return;
-    hov.textContent = `(${x}|${y})  Intensität ${im.d[y * im.w + x]}`;
+    const i = y * im.w + x;
+    hov.textContent = im.d ? `(${x}|${y})  Intensität ${im.d[i]}` : `(${x}|${y})  R ${im.r[i]}  G ${im.g[i]}  B ${im.b[i]}`;
   };
   cv.addEventListener('pointermove', showAt);
   cv.addEventListener('pointerdown', showAt);
@@ -577,7 +615,8 @@ const STATIONS = [
   { title: 'Summe der Einträge', tasks: ['t6a', 't6b'], render: renderS6 },
   { title: 'Rand und große Filter', tasks: ['t7a', 't7b', 't7c'], render: renderS7 },
   { title: 'Selbsttest', tasks: ['t8a', 't8b', 't8c', 't8d', 't8e', 't8f'], render: renderS8 },
-  { title: 'Ausblick & Merkblatt', tasks: [], render: renderS9 }
+  { title: 'Ausblick & Merkblatt', tasks: [], render: renderS9 },
+  { title: 'Filter-Labor', tasks: [], render: renderS10 }
 ];
 const complete = i => STATIONS[i].tasks.length > 0 && STATIONS[i].tasks.every(t => st(t) > 0);
 
@@ -1163,7 +1202,69 @@ function renderS9(main) {
   res.append(el('tr', null, el('td', null, el('b', null, 'Selbsttest')), el('td', null, s8.every(t => st(t) > 0) ? `${s8.filter(t => st(t) === 2).length} von 6 beim ersten Versuch richtig` : 'noch nicht abgeschlossen')));
   mb.append(el('h3', { style: 'margin-top:14px' }, 'Meine Ergebnisse'), res);
   main.append(mb);
-  main.append(el('div', { class: 'next no-print' }, el('button', { type: 'button', onclick: () => go(8) }, '← Station 8'), el('span')));
+}
+
+// ---------------------------------------------------------------------
+// 10 Filter-Labor (frei experimentieren, auch in Farbe)
+// ---------------------------------------------------------------------
+let LAB = { kind: 'haus', gray: false, border: 'keep', txt: FILTERS.sharpen.m.flat().map(v => fmt(v)) };
+function renderS10(main) {
+  const sel = el('select', { 'aria-label': 'Filtervorlage' }, el('option', { value: '' }, 'Vorlage wählen …'),
+    ...Object.entries(FILTERS).map(([k, F]) => el('option', { value: k }, F.name)));
+  const imgSel = el('select', { 'aria-label': 'Bild' }, ...Object.entries(IMAGES).map(([k, n]) => el('option', { value: k }, n)));
+  imgSel.value = LAB.kind;
+  const bSel = el('select', { 'aria-label': 'Randbehandlung' },
+    ...[['keep', 'Randpixel unverändert'], ['black', 'außerhalb schwarz'], ['extend', 'Randpixel fortsetzen'], ['mirror', 'Bild spiegeln']].map(([v, n]) => el('option', { value: v }, n)));
+  bSel.value = LAB.border;
+  const grayBox = el('input', { type: 'checkbox', id: 'lab-gray' }); grayBox.checked = LAB.gray;
+  const tb = el('table', { class: 'grid filter', 'aria-label': 'Filtermatrix bearbeiten' });
+  const inputs = [];
+  for (let r = 0; r < 3; r++) {
+    const tr = el('tr');
+    for (let c = 0; c < 3; c++) {
+      const inp = el('input', { type: 'text', 'aria-label': `Filter Zeile ${r + 1} Spalte ${c + 1}` });
+      inp.value = LAB.txt[r * 3 + c];
+      inputs.push(inp);
+      tr.append(el('td', null, inp));
+    }
+    tb.append(tr);
+  }
+  const sum = el('div', { class: 'fsum' }), pics = el('div', { class: 'row' }), msg = el('div', { class: 'note hidden' });
+  const upd = () => {
+    LAB.txt = inputs.map(i => i.value);
+    const vals = LAB.txt.map(readFrac);
+    inputs.forEach((inp, i) => { inp.parentElement.className = isNaN(vals[i]) ? 'wrong' : vals[i] === 0 ? 'zero' : vals[i] < 0 ? 'neg' : ''; });
+    if (vals.some(isNaN)) { sum.textContent = 'Bitte in jedes Feld eine Zahl oder einen Bruch (z. B. 1/9) eintragen.'; return; }
+    const m = [vals.slice(0, 3), vals.slice(3, 6), vals.slice(6)];
+    const s = fsum(m);
+    sum.textContent = 'Summe der Einträge: ' + fmt(s) + (near(s, 1) ? '  → Flächen bleiben gleich hell' : near(s, 0) ? '  → Flächen werden schwarz' : s > 1 ? '  → hellt auf' : s > 0 ? '  → dunkelt ab' : '  → Flächen werden schwarz (negativ wird 0)');
+    const src = LAB.gray ? img(LAB.kind) : imgRGB(LAB.kind);
+    const res = LAB.gray ? conv(src, m, { border: LAB.border }) : convRGB(src, m, { border: LAB.border });
+    pics.innerHTML = '';
+    pics.append(drawPic(src, 'Original', { width: 320 }), drawPic(res, 'Nach der Faltung', { width: 320 }));
+    const known = Object.values(FILTERS).find(F => F.m.flat().every((v, i) => near(v, m.flat()[i])));
+    msg.classList.toggle('hidden', !known || !known.eff);
+    if (known && known.eff) msg.textContent = known.name + ': ' + known.eff;
+  };
+  inputs.forEach(i => i.addEventListener('input', upd));
+  sel.addEventListener('change', () => { const F = FILTERS[sel.value]; if (!F) return; ftxt(F).forEach((t, i) => { inputs[i].value = t; }); upd(); });
+  imgSel.addEventListener('change', () => { LAB.kind = imgSel.value; upd(); });
+  bSel.addEventListener('change', () => { LAB.border = bSel.value; upd(); });
+  grayBox.addEventListener('change', () => { LAB.gray = grayBox.checked; upd(); });
+  const dbl = el('button', { type: 'button', onclick: () => { inputs.forEach(inp => { const v = readFrac(inp.value); if (!isNaN(v)) inp.value = fmt(2 * v); }); upd(); } }, 'Alle Werte verdoppeln');
+  const rst = el('button', { type: 'button', onclick: () => { sel.value = ''; ftxt(FILTERS.ident).forEach((t, i) => { inputs[i].value = t; }); upd(); } }, 'Zurücksetzen');
+  main.append(card(
+    el('h2', null, el('span', { class: 'tag' }, 'Station 10'), 'Filter-Labor: Frei experimentieren'),
+    el('p', { html: 'Wähle ein Bild und trage eine eigene 3×3-Filtermatrix ein (auch Brüche wie <code>1/9</code> oder negative Zahlen) oder starte mit einer Vorlage. Bei Farbbildern wird jeder Farbkanal (Rot, Grün, Blau) einzeln gefaltet. Fahre oder tippe auf die Bilder, um die Farb- oder Grauwerte abzulesen.' }),
+    el('div', { class: 'row' },
+      el('div', { class: 'col' },
+        el('span', { class: 'lbl-small' }, 'Filtermatrix'), tb, sum,
+        el('div', { class: 'bar' }, sel, dbl, rst),
+        el('div', { class: 'bar' }, el('label', null, 'Bild: ', imgSel), el('label', { for: 'lab-gray' }, grayBox, ' in Graustufen')),
+        el('div', { class: 'bar' }, el('label', null, 'Rand: ', bSel))),
+      el('div', { class: 'col' }, pics, msg))));
+  upd();
+  main.append(el('div', { class: 'next no-print' }, el('button', { type: 'button', onclick: () => go(9) }, '← Station 9'), el('span')));
 }
 
 // =====================================================================
