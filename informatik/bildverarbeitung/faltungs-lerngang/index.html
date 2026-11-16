@@ -14,7 +14,7 @@
     --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
     --sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     --pic: 256px;
-    --field: #ffffff; --soft: #f4f6f9; --code-bg: var(--code-bg); --edge: #eceff3; --gridline: #9aa3b2; --fbg: #f7f3ff;
+    --field: #ffffff; --soft: #f4f6f9; --code-bg: #fbfcfe; --edge: #eceff3; --gridline: #9aa3b2; --fbg: #f7f3ff;
     --ok-ink: #145c2e; --err-ink: #8c1c1c; --warn-ink: #6b5100; --merke-ink: #5a3fb0;
     color-scheme: light dark;
   }
@@ -365,13 +365,15 @@ function drawPic(im, caption, opts = {}) {
   for (let i = 0; i < im.w * im.h; i++) { const v = im.d[i]; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; }
   ctx.putImageData(id, 0, 0);
   const hov = el('div', { class: 'hover' }, ' ');
-  cv.addEventListener('mousemove', ev => {
+  const showAt = ev => {
     const rc = cv.getBoundingClientRect();
     const x = Math.floor((ev.clientX - rc.left) / rc.width * im.w), y = Math.floor((ev.clientY - rc.top) / rc.height * im.h);
     if (x < 0 || y < 0 || x >= im.w || y >= im.h) return;
     hov.textContent = `(${x}|${y})  Intensität ${im.d[y * im.w + x]}`;
-  });
-  cv.addEventListener('mouseleave', () => { hov.textContent = ' '; });
+  };
+  cv.addEventListener('pointermove', showAt);
+  cv.addEventListener('pointerdown', showAt);
+  cv.addEventListener('pointerleave', () => { hov.textContent = ' '; });
   if (opts.width) cv.style.width = opts.width + 'px';
   return el('div', { class: 'pic' }, caption ? el('span', { class: 'cap' }, caption) : null, cv, opts.noHover ? null : hov);
 }
@@ -619,7 +621,7 @@ function renderStart(main) {
   } }, 'Von vorne beginnen');
   main.append(...[card(
     el('h2', null, 'Lerngang Faltung'),
-    el('p', null, 'Bisher hat jede Bildbearbeitung jedes Pixel für sich verändert. In diesem Lerngang entdeckst du, was man alles machen kann, wenn ein Pixel auch seine Nachbarn „anschaut“: Rauschen entfernen, weichzeichnen, schärfen und Kanten finden.'),
+    el('p', null, 'Bisher hat jede Bildbearbeitung jedes Pixel für sich verändert. In diesem Lerngang entdeckst du, was möglich wird, wenn beim Berechnen eines Pixels nicht mehr nur sein eigener Wert zählt: Rauschen entfernen, weichzeichnen, schärfen und Kanten finden.'),
     el('ol', { class: 'plan' }, ...STATIONS.slice(1).map((S, i) => el('li', null, S.title, complete(i + 1) ? ' ✓' : ''))),
     el('div', { class: 'note', html: 'Arbeite die Stationen der Reihe nach durch. Die <b>Merkkästen</b> erscheinen, wenn du eine Station fertig hast – am Ende fasst das <b>Merkblatt</b> alles zusammen.' }),
     el('div', { class: 'bar' }, el('button', { type: 'button', class: 'primary', onclick: () => go(has ? firstOpenStation() : 1) }, has ? `Weiter bei Station ${firstOpenStation()}` : 'Los geht’s mit Station 1'))),
@@ -653,12 +655,25 @@ function renderS1(main) {
     el('div', { class: 'bar' }, ...Object.keys(ops).map(k => el('button', { type: 'button', onclick: () => show(k) }, k))),
     el('div', { class: 'row', style: 'margin-top:10px' }, drawPic(src, 'Original mit Rauschen'), res),
     qbox));
-  qbox.append(choiceTask('t1', 'Warum wird das Rauschen mit keiner dieser Bearbeitungen besser?', [
-    { t: 'Die Bearbeitungen waren zu schwach eingestellt.', why: 'Auch stärker eingestellt würde jedes Pixel nur nach seinem eigenen Wert verändert – Störpixel und richtige Pixel mit gleichem Wert werden gleich behandelt.' },
-    { t: 'Ein einzelnes Pixel „weiß“ nicht, ob es ein Störpixel ist. Dazu müsste man es mit seinen Nachbarn vergleichen.', ok: true, why: 'Genau: Ein Wert von 180 kann richtig sein (Himmel) oder ein Störpixel (im Dach). Das erkennt man nur an der Umgebung.' },
-    { t: 'Rauschen kann man grundsätzlich nicht entfernen.', why: 'Doch – du wirst gleich eine Methode kennenlernen. Sie braucht aber mehr als nur den eigenen Wert des Pixels.' },
-    { t: 'Das liegt daran, dass das Bild in Graustufen ist.', why: 'Bei Farbbildern ist es genauso – jede Farbe für sich hat dasselbe Problem.' }
-  ]), merke(1, ...MERKE[1]));
+  // Ein normales Himmelspixel und ein helles Störpixel im dunklen Bereich mit exakt derselben Intensität finden
+  const clean = img('haus');
+  let pSky = [30, 12], pNoise = [40, 75], sameV = src.d[12 * src.w + 30];
+  outer: for (let y1 = 6; y1 <= 24; y1++) for (let x1 = 10; x1 <= 80; x1++) {
+    const v = src.d[y1 * src.w + x1];
+    if (Math.abs(v - clean.d[y1 * src.w + x1]) > 8 || v < 155 || v > 195) continue;
+    for (let y2 = 66; y2 <= 90; y2++) for (let x2 = 10; x2 <= 115; x2++) {
+      if (src.d[y2 * src.w + x2] === v && v - clean.d[y2 * src.w + x2] >= 45) {
+        pSky = [x1, y1]; pNoise = [x2, y2]; sameV = v; break outer;
+      }
+    }
+  }
+  qbox.append(choiceTask('t1',
+    `Vergleiche zwei Stellen im Originalbild: das normale Himmelspixel <b>(${pSky[0]}|${pSky[1]})</b> und das helle Störpixel in der dunklen Wiese bei <b>(${pNoise[0]}|${pNoise[1]})</b>. Beide haben genau die Intensität <b>${sameV}</b>. Was passiert mit ihnen bei jeder dieser Bearbeitungen?`, [
+      { t: 'Die Bearbeitung erkennt am dunklen Hintergrund, dass das Pixel in der Wiese ein Fehler ist, und korrigiert nur dieses.', why: `Eine Pixeloperation kennt den Hintergrund nicht: Sie bekommt als Eingabe nur die Zahl ${sameV}, egal wo das Pixel liegt.` },
+      { t: 'Beide Pixel bekommen denselben neuen Wert – keine dieser Bearbeitungen kann das Störpixel getrennt vom Himmel korrigieren.', ok: true, why: `Genau: Gleiche Eingabe (${sameV}) ergibt immer dasselbe Ergebnis. Ob ein Pixel ein Störpixel ist, erkennt man erst im Vergleich mit seiner Umgebung.` },
+      { t: 'Mit dem Schwellenwert verschwindet das Störpixel, während der Himmel unverändert bleibt.', why: `Beide Pixel haben die Intensität ${sameV} – beim Schwellenwert werden beide auf denselben Wert (0 oder 255) gesetzt.` },
+      { t: 'Wenn man den Kontrast stark genug erhöht, werden Störpixel automatisch an ihre Umgebung angeglichen.', why: `Kontrast verändert jedes Pixel nur anhand seines eigenen Werts ${sameV}. Beide Pixel werden gleich stark verschoben.` }
+    ]), merke(1, ...MERKE[1]));
   if (st('t1')) show('Schwellenwert (schwarz-weiß)');
 }
 
@@ -832,6 +847,7 @@ function renderS4(main) {
   const inp = el('input', { class: 'num', type: 'text', inputmode: 'decimal', 'aria-label': 'I_neu(2|2)' });
   const fb = feedback(); const calc = el('div', { class: 'calc hidden' });
   const left = pixelTable(G03);
+  markWindow(left.tb, 2, 2);
   const want22 = R[2][2], alts = typicalErrors(G03, F.m, 2, 2, want22);
   inp.addEventListener('focus', () => markWindow(left.tb, 2, 2));
   const check = el('button', { type: 'button', class: 'primary', onclick: () => {
@@ -849,7 +865,7 @@ function renderS4(main) {
   const right = pixelTable(R, { cls: (x, y) => isEdge(x, y) ? 'edge' : '', input: askRow,
     val: (x, y) => isEdge(x, y) ? fmt(G03[y][x]) : (x === 1 && y === 1) || (x === 5 && y === 4) || (x === 2 && y === 2 && st('t4a')) ? fmt(R[y][x]) : '' });
   for (let x = 1; x < W - 1; x++) right.tb.cells[3][x].inp.addEventListener('focus', () => markWindow(rowLeft.tb, x, 3));
-  const fb2 = feedback(); const calc2 = el('div', { class: 'calc hidden' });
+  const fb2 = feedback();
   const rest = el('div', { class: st('t4b') ? '' : 'hidden' });
   const check2 = el('button', { type: 'button', class: 'primary', onclick: () => {
     let wrong = 0, empty = 0, first = null;
@@ -891,7 +907,7 @@ function renderS4(main) {
     el('p', { html: 'Berechne die blauen Felder. Klickst du in ein Feld, wird links markiert, welche Pixel dazu gehören. Einige Werte sind schon eingetragen.' }),
     el('div', { class: 'row' }, el('div', { class: 'col' }, el('span', { class: 'lbl-small', html: 'I<sub>alt</sub>' }), rowLeft), filterTable(F),
       el('div', { class: 'col' }, el('span', { class: 'lbl-small', html: 'I<sub>neu</sub>' }), right)),
-    el('div', { class: 'bar' }, check2), fb2, calc2,
+    el('div', { class: 'bar' }, check2), fb2,
     rest, merke(4, ...MERKE[4])));
   main.append(el('div', { class: 'note no-print', html: 'Endet die Stunde hier? Dann oben rechts <b>„Stunde beenden · Code“</b> anklicken und den Code ins Heft schreiben.' }));
 }
@@ -1043,10 +1059,12 @@ function renderS7(main) {
   let size = 9, border = 'keep', kind = 'mean';
   const pics = el('div', { class: 'row' }), wInfo = el('div', { class: 'fsum' });
   const sizeIn = el('input', { type: 'range', min: '3', max: '21', step: '2', value: String(size), 'aria-label': 'Größe der Filtermatrix' });
+  const sizeVal = el('span', { class: 'mono', style: 'min-width:52px' }, `${size}×${size}`);
   const bSel = el('select', { 'aria-label': 'Rand' }, ...[['keep', 'Randpixel unverändert lassen'], ['black', 'außerhalb schwarz annehmen'], ['extend', 'Randpixel fortsetzen'], ['mirror', 'Bild nach außen spiegeln']].map(([v, n]) => el('option', { value: v }, n)));
   const kSel = el('select', { 'aria-label': 'Filterart' }, el('option', { value: 'mean' }, 'Mittelwertfilter'), el('option', { value: 'gauss' }, 'Gaußfilter'));
   const heat = el('div');
   const upd = () => {
+    sizeVal.textContent = `${size}×${size}`;
     const m = kind === 'mean' ? meanFilter(size) : gaussFilter(size);
     wInfo.textContent = `${size}×${size} = ${size * size} Felder` + (kind === 'mean' ? `, jedes Feld 1/${size * size}` : ', Gewichte nach der Gaußkurve, Summe 1') + (st('t7a') ? ` · unveränderter Rand: ${Math.floor(size / 2)} Pixel` : '');
     pics.innerHTML = ''; pics.append(drawPic(img('haus'), 'Original'), drawPic(conv(img('haus'), m, { border }), `${kind === 'mean' ? 'Mittelwert' : 'Gauß'} ${size}×${size}`));
@@ -1066,7 +1084,7 @@ function renderS7(main) {
     el('div', { class: 'q' }, 'Wie viele Pixel breit ist der Rand, der unverändert bleibt?'),
     el('div', { class: 'bar' }, ...ins.map(r => el('label', null, `bei ${r.n}×${r.n}: `, r.i, ' Pixel')), check), fb,
     el('h4', null, 'Ausprobieren'),
-    el('div', { class: 'bar' }, kSel, el('label', null, 'Größe: ', sizeIn), bSel), wInfo,
+    el('div', { class: 'bar' }, kSel, el('label', null, 'Größe: ', sizeIn, ' ', sizeVal), bSel), wInfo,
     el('div', { class: 'row', style: 'margin-top:8px' }, pics, heat),
     choiceTask('t7b', 'Stelle „Randpixel unverändert lassen“ und eine große Matrix ein. Warum sieht man einen scharfen Rahmen um das Bild?', [
       { t: 'Weil der Filter am Rand stärker wirkt.', why: 'Am Rand wirkt der Filter gar nicht – das ist ja gerade der Punkt.' },
@@ -1091,12 +1109,12 @@ function renderS7(main) {
 // ---------------------------------------------------------------------
 function renderS8(main) {
   const mtx = (k, others) => [k, ...others].map(x => ({ t: filterTable(FILTERS[x], ' ', { noSum: true }), ok: x === k, why: x === k ? FILTERS[x].name + '. ' + (FILTERS[x].eff || '') : 'Das wäre: ' + FILTERS[x].name + '.' }));
-  const eff = (k, others) => [k, ...others].map(x => ({ t: EFF_OPTS[x], ok: x === k, why: x === k ? (FILTERS[x].eff || '') : null })).sort((a, b) => a.t.localeCompare(b.t));
+  const eff = (k, others, whyOk) => [k, ...others].map(x => ({ t: EFF_OPTS[x], ok: x === k, why: x === k ? (whyOk || FILTERS[x].eff || '') : null })).sort((a, b) => a.t.localeCompare(b.t));
   const perm = (a, p) => p.map(i => a[i]);
   const items = [
     ['t8a', 'Was bewirkt diese Matrix?', FILTERS.laplace, eff('laplace', ['blur', 'sharpen', 'bright'])],
     ['t8b', 'Was bewirkt diese Matrix? (Die kennst du noch nicht – überlege mit dem, was du weißt.)', FILTERS.sobelV, eff('sobelV', ['sobelH', 'relief', 'blur'])],
-    ['t8c', 'Was bewirkt diese Matrix?', FILTERS.gauss, eff('blur', ['sharpen', 'laplace', 'dark'])],
+    ['t8c', 'Was bewirkt diese Matrix?', FILTERS.gauss, eff('blur', ['sharpen', 'laplace', 'dark'], FILTERS.gauss.eff)],
     ['t8d', 'Was bewirkt diese Matrix?', FILTERS.dark, eff('dark', ['blur', 'bright', 'ident'])]
   ];
   const c = card(el('h2', null, el('span', { class: 'tag' }, 'Station 8'), 'Selbsttest'),
