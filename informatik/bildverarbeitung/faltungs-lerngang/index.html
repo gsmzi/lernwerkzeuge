@@ -191,7 +191,7 @@
 <main id="main"></main>
 
 <footer>
-  Lerngang zu I01_alg (IMP 10), ersetzt Blatt 03 „Faltung“. Zum Weiterüben: <a href="https://gsmzi.github.io/didaktischeTools/informatik/bildverarbeitung/faltungs-trainer/">Faltungs-Trainer</a>.
+  Lerngang zu I01_alg (IMP 10). Zum Weiterüben: <a href="https://gsmzi.github.io/didaktischeTools/informatik/bildverarbeitung/faltungs-trainer/">Faltungs-Trainer</a>.
   Der Fortschritt wird in diesem Browser gespeichert – auf Schulrechnern am Ende der Stunde den Code notieren. · M. Zimmer ·
   <button id="btn-teacher" type="button">Lehrkraft-Modus</button>
 </footer>
@@ -260,7 +260,7 @@ function feedback() {
 }
 
 // =====================================================================
-//  Filter (Zeile = y-Richtung, obere Zeile = Pixel darüber – wie Blatt 03)
+//  Filter (Zeile = y-Richtung, obere Zeile = Pixel darüber)
 // =====================================================================
 const N9 = 1 / 9, N16 = 1 / 16;
 const FILTERS = {
@@ -289,7 +289,7 @@ const scaleF = (F, k, name) => ({ name, m: F.m.map(r => r.map(v => v * k)) });
 // =====================================================================
 //  Faltung
 // =====================================================================
-// border: 'keep' (Randpixel bleiben, wie Blatt 03), 'black', 'extend', 'mirror'
+// border: 'keep' (Randpixel bleiben unverändert), 'black', 'extend', 'mirror'
 function conv(img, m, opts = {}) {
   const n = m.length, half = Math.floor(n / 2), w = img.w, h = img.h, d = img.d, border = opts.border || 'keep';
   const out = d.slice();
@@ -721,7 +721,7 @@ function renderS2(main) {
 // ---------------------------------------------------------------------
 const G3 = [[2,2,2,7,7,7],[2,2,2,7,7,7],[2,2,2,7,7,7],[1,1,1,4,4,4],[1,1,1,4,4,4]];
 function renderS3(main) {
-  const MATS = { blur: FILTERS.blur, sobelH: { name: 'Matrix von Blatt 03', m: FILTERS.sobelH.m }, ident: FILTERS.ident };
+  const MATS = { blur: FILTERS.blur, sobelH: { name: 'Matrix mit negativen Einträgen', m: FILTERS.sobelH.m }, ident: FILTERS.ident };
   let key = 'blur', step = 0, wrongMode = false;
   const order = []; for (let y = 1; y < G3.length - 1; y++) for (let x = 1; x < G3[0].length - 1; x++) order.push([x, y]);
   const area = el('div');
@@ -751,7 +751,7 @@ function renderS3(main) {
     let cmp = null;
     if (wrongMode && step === order.length) {
       const correct = gridConv(G3, F.m); const nDiff = order.filter(([x, y]) => !near(correct[y][x], out[y][x])).length;
-      cmp = el('div', { class: 'fb show err' }, nDiff ? `${nDiff} von ${order.length} Werten sind anders als beim richtigen Verfahren, weil schon veränderte Werte (rot) wieder verwendet wurden.` : 'Bei dieser Matrix fällt der Fehler nicht auf – probiere den Mittelwert oder die Matrix von Blatt 03.');
+      cmp = el('div', { class: 'fb show err' }, nDiff ? `${nDiff} von ${order.length} Werten sind anders als beim richtigen Verfahren, weil schon veränderte Werte (rot) wieder verwendet wurden.` : 'Bei dieser Matrix fällt der Fehler nicht auf – probiere den Mittelwert oder die Matrix mit negativen Einträgen.');
     }
     area.innerHTML = '';
     area.append(el('div', { class: 'row' },
@@ -801,7 +801,7 @@ function renderS3(main) {
 }
 
 // ---------------------------------------------------------------------
-// 4 Selbst rechnen (Beispiel von Blatt 03)
+// 4 Selbst rechnen
 // ---------------------------------------------------------------------
 const G03 = [[1,3,2,1,2,3,1],[2,3,2,1,2,3,2],[2,3,3,1,2,3,3],[3,4,4,2,5,4,3],[6,2,3,8,5,2,1],[2,1,2,2,1,1,2],[2,1,2,3,4,2,1]];
 function typicalErrors(G, m, x, y, want) {
@@ -815,7 +815,7 @@ function typicalErrors(G, m, x, y, want) {
   return alts;
 }
 function renderS4(main) {
-  const F = { name: 'Blatt 03', m: FILTERS.sobelH.m };
+  const F = { name: 'Matrix mit negativen Einträgen', m: FILTERS.sobelH.m };
   const R = gridConv(G03, F.m);
   const W = 7, H = 7, isEdge = (x, y) => x === 0 || y === 0 || x === W - 1 || y === H - 1;
   // Musterlösung (1|1)
@@ -879,7 +879,7 @@ function renderS4(main) {
     ]));
   main.append(card(
     el('h2', null, el('span', { class: 'tag' }, 'Station 4'), 'Selbst rechnen'),
-    el('p', { html: 'Jetzt rechnest du mit der Filtermatrix von Blatt 03. Sie enthält auch <b>negative</b> Einträge. Die Randpixel bleiben unverändert.' }),
+    el('p', { html: 'Jetzt rechnest du mit einer Filtermatrix, die auch <b>negative</b> Einträge enthält. Du kennst sie schon aus Station 3. Die Randpixel bleiben unverändert.' }),
     el('h4', null, 'Beispiel: das Pixel (1|1)'),
     el('div', { class: 'row' }, el('div', { class: 'col' }, el('span', { class: 'lbl-small', html: 'I<sub>alt</sub>' }), exLeft), filterTable(F)),
     el('div', { class: 'bar' }, el('button', { type: 'button', onclick: () => { exStep = Math.min(2, exStep + 1); exShow(); } }, 'Rechenweg zeigen (Schritt für Schritt)')),
@@ -946,8 +946,8 @@ function filterStudy(id, label, F, correct, others, explain, hint, title) {
   return c;
 }
 function renderS5(main) {
-  const sob = { name: 'Matrix von Blatt 03', m: FILTERS.sobelH.m };
-  const sob2 = { name: 'Matrix von Blatt 03, alle Werte verdoppelt', m: FILTERS.sobelH.m.map(r => r.map(v => 2 * v)) };
+  const sob = { name: 'Matrix aus Station 4', m: FILTERS.sobelH.m };
+  const sob2 = { name: 'Matrix aus Station 4, alle Werte verdoppelt', m: FILTERS.sobelH.m.map(r => r.map(v => 2 * v)) };
   main.append(card(
     el('h2', null, el('span', { class: 'tag' }, 'Station 5'), 'Filter untersuchen'),
     el('p', { html: 'Jetzt untersuchst du, was verschiedene Filtermatrizen bewirken. Bei jeder Matrix gilt: <b>Erst vorhersagen, dann prüfen.</b> Überlege dazu: Welche Vorzeichen haben die Einträge? Welche Nachbarn zählen? Prüfe dann an den Zahlenbeispielen und an den Bildern.' })));
