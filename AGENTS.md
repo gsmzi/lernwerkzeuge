@@ -1,7 +1,7 @@
 # Projekt-Regeln für KI-Assistenten
 
 ## 1. Allgemeine Prinzipien
-Für alle Tools gelten die allgemeinen Prinzipien für Lerntools in [`.claude/skills/didaktische-tools/SKILL.md`](.claude/skills/didaktische-tools/SKILL.md) (u. a. Lösungen nicht erratbar, 10-s-Prüfsperre, Handy ohne waagerechtes Scrollen, Testen im Browser).
+Für alle Tools gelten die allgemeinen Prinzipien für Lerntools in [`.claude/skills/lernwerkzeuge-entwickeln/SKILL.md`](.claude/skills/lernwerkzeuge-entwickeln/SKILL.md) (u. a. Lösungen nicht erratbar, 10-s-Prüfsperre, Handy ohne waagerechtes Scrollen, Testen im Browser).
 
 **Lies diese Datei vollständig, bevor du ein Tool baust, änderst oder testest.** Sie gilt auch, wenn du nicht Claude bist; der Ordner `.claude/` ist nur der Ablageort. Diese Datei hier ergänzt sie um die Konventionen dieses Repositorys.
 

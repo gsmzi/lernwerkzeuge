@@ -1,6 +1,6 @@
 # Regeln für KI-Assistenten: AES-Prüfungstrainer
 
-Gilt zusätzlich zu den allgemeinen Regeln in [`.claude/skills/didaktische-tools/SKILL.md`](../../../.claude/skills/didaktische-tools/SKILL.md).
+Gilt zusätzlich zu den allgemeinen Regeln in [`.claude/skills/lernwerkzeuge-entwickeln/SKILL.md`](../../../.claude/skills/lernwerkzeuge-entwickeln/SKILL.md).
 
 ## Relevanzprüfung für die Abschlussprüfung 2027
 

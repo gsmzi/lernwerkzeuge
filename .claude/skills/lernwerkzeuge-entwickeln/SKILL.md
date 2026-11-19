@@ -1,9 +1,9 @@
 ---
-name: didaktische-tools
+name: lernwerkzeuge-entwickeln
 description: Allgemeine Prinzipien für interaktive Lerntools, mit denen Schülerinnen und Schüler selbstständig üben (Trainer, Quiz, Simulationen, Visualisierungen im Browser), unabhängig von Fach und Projekt. Immer nutzen, wenn ein solches Tool neu gebaut, geändert, erweitert oder getestet wird, auch bei kleinen Wünschen zu Layout, Rückmeldung, Aufgabengenerator, Prüfen-Button, Stufen oder Schreibweisen, und auch wenn das Wort „Tool“ nicht fällt (z. B. „beim Pixel-Trainer sollte …“, „im Flipflop fehlt …“). Nicht für Arbeitsblätter oder Klausuren, dafür gibt es unterrichtsmaterial-zimmer und klausurerstellung.
 ---
 
-# Didaktische Tools
+# Lernwerkzeuge entwickeln
 
 Die Tools werden von Schülerinnen und Schülern selbstständig genutzt, meist zur Vorbereitung auf eine Klassenarbeit oder Prüfung auf Papier. Ein Tool ist dann gut, wenn man nur durch Nachdenken ans Ziel kommt. Alle Regeln unten folgen daraus.
 
