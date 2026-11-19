@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="M. Zimmer">
+<title>TGA-Lernlabor · Chemie-AG</title>
+<style>
+:root{color-scheme:light;--ink:#142a28;--muted:#485e5a;--teal:#006957;--teal-dark:#004c40;--line:#cbdad5;--pale:#eaf4ee;--white:#fff;--orange:#a04c21;--page:#f5f7f2;--axis:#536d65;--grid:#dce6e1;--header:#004c40;--action:#006957;--hover:#e5f2ed;--error:#8c351d;font:16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink)}main{max-width:1160px;margin:auto;padding:28px clamp(14px,4vw,44px) 44px}
+header{background:var(--header);color:white;padding:26px clamp(18px,4vw,38px);border-radius:20px}
+.kicker{font-size:.77rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:#bbebd8;margin:0}
+h1{font-size:clamp(2rem,6vw,3.35rem);line-height:1.02;margin:.25em 0 .22em;letter-spacing:-.045em}h2{margin:0;font-size:1.25rem;line-height:1.25}p{margin:.55em 0}header p:last-child{max-width:60ch;color:#e2f6ee}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 15px}button{font:inherit;font-weight:650;color:var(--teal-dark);background:var(--white);border:1px solid #9abdb2;border-radius:9px;padding:.46em .78em;min-height:44px;cursor:pointer}button:hover{background:var(--hover)}button[aria-pressed=true],.primary{background:var(--action);color:white;border-color:var(--action)}button[aria-pressed=true]:hover,.primary:hover{background:var(--header)}button:disabled{opacity:.7;cursor:not-allowed}
+:focus-visible{outline:3px solid #b04f00;outline-offset:3px}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{min-width:0;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:clamp(15px,2vw,23px)}
+.step{margin:0 0 3px;font-size:.76rem;font-weight:800;letter-spacing:.1em;color:var(--teal);text-transform:uppercase}
+.note{color:var(--muted);font-size:.92rem}.figure{margin:.6em 0}.axis{font-size:15px;fill:var(--muted)}.curve{stroke:var(--teal);stroke-width:3.5;fill:none;stroke-linejoin:round}.guide{stroke:var(--orange);stroke-width:1.4;stroke-dasharray:4 4}
+svg{width:100%;height:auto;display:block;touch-action:pan-y}#plot{cursor:crosshair}#marker{pointer-events:none}
+.readout{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:3px 16px;margin:.4em 0;font-variant-numeric:tabular-nums}output{color:var(--teal-dark);font-weight:750}
+input[type=range]{width:100%;min-height:28px;accent-color:var(--teal);margin:.1em 0}
+.jump,.buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:.65em}.jump button{font-size:.9rem}
+.given{margin:12px 0;background:var(--pale);padding:10px 12px;border-radius:8px;font-size:.93rem}
+label.field{display:block;font-size:.94rem;font-weight:640;margin:9px 0 4px}.entry{display:flex;align-items:center;gap:9px}
+input[type=text]{font:inherit;width:7ch;padding:.35em .55em;border:1px solid #839e95;border-radius:7px;color:var(--ink);background:var(--white)}input[aria-invalid=true]{border:2px solid #a13c20}
+.status{font-size:.86rem;color:var(--muted);margin:2px 0;min-height:1em}.status:empty{display:none}.bad{color:var(--error)}.good{color:var(--teal-dark)}
+#summary{font-weight:700;margin:.55em 0 0}#summary:empty{display:none}
+details{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}summary{cursor:pointer;color:var(--teal-dark);font-weight:690;padding:4px 0}
+ol{padding-left:1.35em;margin:.65em 0}li+li{margin-top:.35em}footer{padding:15px 2px 0;color:var(--muted);font-size:.86rem}sub{line-height:0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e6f3ef;--muted:#b5cec5;--teal:#83ddc1;--teal-dark:#a0ead1;--line:#395850;--pale:#213d34;--white:#142c26;--orange:#ffc08c;--page:#0d201a;--axis:#b5cec5;--grid:#31534a;--hover:#244b3e;--error:#ffc4a8}}
+@media(max-width:780px){.grid{grid-template-columns:1fr}nav{margin-top:13px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="kicker">Chemie-AG · IChO-Vorbereitung</p>
+<h1>TGA-Lernlabor</h1>
+<p>Eine Thermowaage misst die Masse einer Probe, während sie erwärmt wird. Lies die Kurve ab und finde heraus, wie viel Kristallwasser das Salz enthält.</p>
+</header>
+<nav aria-label="Übungsbeispiel">
+<button type="button" id="case0" aria-pressed="true">1 · Magnesiumsulfat</button>
+<button type="button" id="case1" aria-pressed="false">2 · Calciumsulfat</button>
+</nav>
+<div class="grid">
+<section class="card" aria-labelledby="readTitle">
+<p class="step">Schritt 1</p><h2 id="readTitle">Massenstufen ablesen</h2>
+<p class="note">Klicke in die Kurve oder verschiebe den Temperaturregler. Lies auf jedem Plateau ab, wie viel Prozent der Ausgangsmasse noch vorhanden sind.</p>
+<figure class="figure">
+<svg id="plot" viewBox="0 0 550 333" role="img" aria-labelledby="plotTitle plotDesc">
+<title id="plotTitle">Schematische Thermogravimetriekurve</title>
+<desc id="plotDesc">Relative Masse in Prozent gegen Temperatur. Die Kurve fällt in zwei Stufen. Die Werte sind über den Regler und die Plateau-Schaltflächen ablesbar.</desc>
+<g id="axes"></g><path class="curve" id="curve"></path>
+<g id="marker"><line id="vx" class="guide"></line><line id="hy" class="guide"></line><circle id="dot" r="5.6" fill="var(--orange)" stroke="white" stroke-width="1.8"></circle></g>
+</svg>
+<figcaption class="note">Schematische Übungsdaten. Die Temperaturen dienen hier nur zur Orientierung.</figcaption>
+</figure>
+<div class="readout"><label for="temperature">Temperatur</label><output id="readout" for="temperature"></output></div>
+<input id="temperature" type="range" min="25" max="300" value="25">
+<div class="jump" aria-label="Abschnitte direkt auswählen">
+<button type="button" data-pos="start">Start</button><button type="button" data-pos="middle">Mittleres Plateau</button><button type="button" data-pos="end">Endplateau</button>
+</div>
+</section>
+<section class="card" aria-labelledby="calcTitle">
+<p class="step">Schritt 2</p><h2 id="calcTitle">Kristallwasser bestimmen</h2>
+<p id="prompt"></p>
+<div id="given" class="given"></div>
+<form id="exercise" novalidate>
+<label class="field" for="a0">Massenverlust in Stufe 1</label>
+<div class="entry"><input id="a0" required type="text" inputmode="decimal" autocomplete="off" aria-describedby="f0"><span>Prozentpunkte</span></div><p id="f0" class="status"></p>
+<label class="field" for="a1">Massenverlust in Stufe 2</label>
+<div class="entry"><input id="a1" required type="text" inputmode="decimal" autocomplete="off" aria-describedby="f1"><span>Prozentpunkte</span></div><p id="f1" class="status"></p>
+<label class="field" for="a2">Wassermoleküle je Formeleinheit am Anfang (x)</label>
+<div class="entry"><input id="a2" required type="text" inputmode="decimal" autocomplete="off" aria-describedby="f2"></div><p id="f2" class="status"></p>
+<div class="buttons"><button id="check" class="primary" type="submit">Antworten prüfen</button><button id="hintButton" type="button">Nächster Tipp</button></div>
+<p id="summary" role="status"></p>
+</form>
+<ol id="hints" hidden aria-live="polite"></ol>
+<details id="solution"><summary>Rechenweg aufklappen</summary><div id="worked"></div></details>
+</section>
+</div>
+<footer>Merke: Ein Plateau zeigt einen Temperaturbereich ohne messbare Massenänderung. Welche Substanz entwichen ist, geht aus dem Massenverlust allein nicht hervor.</footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const cases=[
+ {formula:'MgSO<sub>4</sub>',plain:'MgSO₄', mol:120.37, mid:63.5,end:48.8, x:7, t:[55,116,172,230]},
+ {formula:'CaSO<sub>4</sub>',plain:'CaSO₄', mol:136.14, mid:84.3,end:79.1, x:2, t:[75,135,166,218]}
+];
+const left=65,right=531,top=20,bottom=270;
+const px=t=>left+(t-25)*(right-left)/275;
+const py=m=>top+(105-m)*(bottom-top)/65;
+const fmt=(n,d=1)=>n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const svg=(tag,attrs,content='')=>'<'+tag+' '+Object.entries(attrs).map(([k,v])=>k+'="'+v+'"').join(' ')+'>'+content+'</'+tag+'>';
+let grid='';
+for(let m=40;m<=100;m+=10){
+ grid+=svg('line',{x1:left,x2:right,y1:py(m),y2:py(m),stroke:'var(--grid)'});
+ grid+=svg('text',{x:left-9,y:py(m)+5,'text-anchor':'end',class:'axis'},m);
+}
+for(const t of [25,50,100,150,200,250,300]){
+ grid+=svg('line',{x1:px(t),x2:px(t),y1:top,y2:bottom,stroke:'var(--grid)'});
+ grid+=svg('text',{x:px(t),y:bottom+22,'text-anchor':'middle',class:'axis'},t);
+}
+grid+=svg('path',{d:'M '+left+' '+top+' V '+bottom+' H '+right,stroke:'var(--axis)','stroke-width':1.4,fill:'none'});
+grid+=svg('text',{x:(left+right)/2,y:324,'text-anchor':'middle',class:'axis'},'Temperatur (°C)');
+grid+=svg('text',{transform:'translate(20 147) rotate(-90)','text-anchor':'middle',class:'axis'},'Relative Masse (%)');
+el('axes').innerHTML=grid;
+let active=0, hint=0, pts=[], lockTimer=null;
+function unlockCheck(){
+ clearInterval(lockTimer);
+ lockTimer=null;
+ el('check').disabled=false;
+ el('check').textContent='Antworten prüfen';
+}
+function lockCheck(){
+ let remaining=10;
+ const show=()=>{el('check').textContent='Erneut prüfen ('+remaining+' s)';};
+ el('check').disabled=true;
+ show();
+ lockTimer=setInterval(()=>{if(--remaining>0)show();else unlockCheck();},1000);
+}
+const blend=(a,b,z)=>a+(b-a)*z*z*(3-2*z);
+function mass(t){
+ for(let i=1;i<pts.length;i++){
+  if(t<=pts[i][0]){
+   const [a,u]=pts[i-1], [b,v]=pts[i];
+   return blend(u,v,(t-a)/(b-a));
+  }
+ }
+ return pts.at(-1)[1];
+}
+function read(){
+ const t=Number(el('temperature').value), m=mass(t), x=px(t), y=py(m);
+ el('readout').textContent=t+' °C · '+fmt(m)+' % Restmasse';
+ el('temperature').setAttribute('aria-valuetext',t+' Grad Celsius, '+fmt(m)+' Prozent Restmasse');
+ for(const [id,coords] of Object.entries({vx:[x,y,x,bottom],hy:[left,y,x,y]}))
+  ['x1','y1','x2','y2'].forEach((name,i)=>el(id).setAttribute(name,coords[i]));
+ el('dot').setAttribute('cx',x);el('dot').setAttribute('cy',y);
+}
+function load(i){
+ active=i;hint=0;unlockCheck();
+ const d=cases[i], [a,b,c,e]=d.t;
+ pts=[[25,100],[a,100],[b,d.mid],[c,d.mid],[e,d.end],[300,d.end]];
+ el('curve').setAttribute('d',Array.from({length:276},(_,j)=>(j?'L':'M')+px(25+j).toFixed(2)+','+py(mass(25+j)).toFixed(2)).join(' '));
+ cases.forEach((_,j)=>el('case'+j).setAttribute('aria-pressed',String(i===j)));
+ el('temperature').value='25';
+ el('prompt').innerHTML='Die Ausgangsprobe ist '+d.formula+' · <em>x</em> H<sub>2</sub>O. In beiden Stufen tritt nur Wasser aus. Am Ende bleibt wasserfreies '+d.formula+' zurück.';
+ el('given').innerHTML='Molare Massen: <strong>'+fmt(d.mol,2)+' g/mol</strong> ('+d.formula+') und <strong>18,02 g/mol</strong> (H<sub>2</sub>O).';
+ el('exercise').reset();el('summary').textContent='';
+ for(let k=0;k<3;k++) feedback(k,'','');
+ el('hints').replaceChildren();el('hints').hidden=true;el('hintButton').disabled=false;el('hintButton').textContent='Nächster Tipp';
+ el('solution').open=false;
+ const w=100-d.end, nSalt=d.end/d.mol, nWater=w/18.02;
+ el('worked').innerHTML='<ol><li>Stufe 1: 100,0 − '+fmt(d.mid)+' = <strong>'+fmt(100-d.mid)+' Prozentpunkte</strong>. Stufe 2: '+fmt(d.mid)+' − '+fmt(d.end)+' = <strong>'+fmt(d.mid-d.end)+' Prozentpunkte</strong>.</li><li>Für eine gedachte 100-g-Probe: '+fmt(d.end)+' g '+d.formula+' bleiben zurück; '+fmt(w)+' g Wasser entweichen.</li><li>Stoffmengen: <em>n</em>(Salz) ≈ '+fmt(nSalt,3)+' mol; <em>n</em>(Wasser) ≈ '+fmt(nWater,3)+' mol.</li><li><em>x</em> = <em>n</em>(Wasser) / <em>n</em>(Salz) ≈ <strong>'+d.x+'</strong> → '+d.formula+' · '+d.x+' H<sub>2</sub>O.</li></ol>';
+ read();
+}
+function feedback(i,msg,type){
+ el('f'+i).textContent=msg;el('f'+i).className='status '+type;
+ if(type==='bad') el('a'+i).setAttribute('aria-invalid','true');else el('a'+i).removeAttribute('aria-invalid');
+}
+function parse(value){
+ const s=value.trim().replace(',','.');
+ return /^\d+(?:\.\d+)?$/.test(s) ? Number(s) : NaN;
+}
+el('exercise').addEventListener('submit',event=>{
+ event.preventDefault();
+ if(lockTimer!==null)return;
+ const d=cases[active], want=[100-d.mid,d.mid-d.end,d.x];
+ const raw=want.map((_,i)=>el('a'+i).value);
+ const values=raw.map(parse);
+ for(let i=0;i<want.length;i++)feedback(i,'','');
+ if(raw.some(value=>!value.trim())){
+  el('summary').textContent='Trage zuerst in alle drei Felder einen Wert ein.';
+  return;
+ }
+ const invalid=values.findIndex(value=>!Number.isFinite(value));
+ if(invalid!==-1){
+  el('summary').textContent='Gib in Feld '+(invalid+1)+' nur eine Zahl ein, z. B. 12,3.';
+  return;
+ }
+ const near=(a,b,t)=>Math.abs(a-b)<=t+1e-8;
+ const i=want.findIndex((answer,k)=>!near(values[k],answer,k<2?.15:.1));
+ if(i===-1){el('summary').textContent='Alle drei Antworten stimmen.';return;}
+ let hintText='Prüfe das Verhältnis der Stoffmengen: Wasser geteilt durch wasserfreies Salz.';
+ if(i<2)hintText=near(values[i],i?d.end:d.mid,.15)
+  ?'Das ist die Restmasse. Gesucht ist die Differenz der beiden Plateaus.'
+  :'Vergleiche die Kurvenwerte unmittelbar vor und nach dieser Stufe.';
+ feedback(i,hintText,'bad');
+ el('summary').textContent='Überprüfe Feld '+(i+1)+'.';
+ lockCheck();
+});
+for(let i=0;i<3;i++) el('a'+i).addEventListener('input',()=>{feedback(i,'','');el('summary').textContent='';});
+const tips=[
+ 'Die Kurve zeigt Restmasse. Den Verlust einer Stufe erhältst du, indem du die beiden Plateauwerte voneinander abziehst.',
+ 'Rechne mit einer gedachten Ausgangsprobe von 100 g. Dann kannst du die abgelesenen Prozentwerte direkt als Grammzahlen verwenden. Das Endplateau gehört zum wasserfreien Salz.',
+ 'Wandle die Masse des gesamten abgegebenen Wassers und die Masse des Rückstands jeweils in Mol um: n = m/M. Teile dann n(Wasser) durch n(Salz).'
+];
+el('hintButton').addEventListener('click',()=>{
+ if(hint>=tips.length)return;
+ const li=document.createElement('li');li.textContent=tips[hint++];el('hints').hidden=false;el('hints').append(li);
+ if(hint===tips.length){el('hintButton').textContent='Alle Tipps sichtbar';el('hintButton').disabled=true;}
+});
+el('temperature').addEventListener('input',read);
+el('plot').addEventListener('click',event=>{
+ const plot=el('plot'), matrix=plot.getScreenCTM();
+ if(!matrix)return;
+ const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+ if(p.x<left||p.x>right||p.y<top||p.y>bottom)return;
+ el('temperature').value=Math.round(25+275*(p.x-left)/(right-left));read();
+});
+document.querySelectorAll('[data-pos]').forEach(button=>button.addEventListener('click',()=>{
+ const d=cases[active];
+ el('temperature').value={start:25,middle:Math.round((d.t[1]+d.t[2])/2),end:300}[button.dataset.pos];read();
+}));
+cases.forEach((_,i)=>el('case'+i).addEventListener('click',()=>{if(i!==active)load(i);}));
+load(0);
+</script>
+</body>
+</html>
