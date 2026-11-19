@@ -1,36 +1,27 @@
 # Projekt-Regeln für KI-Assistenten
 
-## 1. Didaktische Tools allgemein
-Alle interaktiven Tools in diesem Repository (Single-Page-Apps ohne Build-Schritt) folgen den Konventionen in [`.claude/skills/didaktische-tools/SKILL.md`](.claude/skills/didaktische-tools/SKILL.md).
+## 1. Allgemeine Prinzipien
+Für alle Tools gelten die allgemeinen Prinzipien für Lerntools in [`.claude/skills/didaktische-tools/SKILL.md`](.claude/skills/didaktische-tools/SKILL.md) (u. a. Lösungen nicht erratbar, 10-s-Prüfsperre, Handy ohne waagerechtes Scrollen, Testen im Browser).
 
-**Lies diese Datei vollständig, bevor du ein Tool baust, änderst oder testest.** Sie ist die maßgebliche Quelle, auch wenn du nicht Claude bist; der Ordner `.claude/` ist nur der Ablageort. Bei Abweichungen gilt SKILL.md. Kurzfassung:
-- Lösungen dürfen nicht erratbar sein (10s Prüfsperre bei Fehlern, grobe Rückmeldungen).
-- Desktop und Mobilgeräte (iOS/Android) müssen ohne horizontales Scrollen funktionieren.
-- Stand/Fortschritt nur in `localStorage` speichern (keine externen Server/APIs).
-- Eigenständige HTML-Dateien ohne Build-Tools oder CDN-Abhängigkeiten (muss offline per Doppelklick und via GitHub Pages laufen; bestehende Ausnahmen stehen in SKILL.md).
+**Lies diese Datei vollständig, bevor du ein Tool baust, änderst oder testest.** Sie gilt auch, wenn du nicht Claude bist; der Ordner `.claude/` ist nur der Ablageort. Diese Datei hier ergänzt sie um die Konventionen dieses Repositorys.
 
-## 2. AES-Prüfungstrainer: Relevanz für den Abschlussjahrgang 2027
-Bei allen bestehenden und künftigen Aufgaben, Inhalten und Modulen im **AES-Prüfungstrainer** (`aes/pruefungsvorbereitung/aes-pruefungstrainer/`) muss zwingend geprüft werden, ob sie für die **Realschulabschlussprüfung 2027 in Baden-Württemberg** relevant sind (gemäß amtlichen Ausführungsbestimmungen 2026/2027):
+## 2. Ablage und Veröffentlichung
+- Ordner `<fach>/<thema>/<tool-name>/`: klein, ohne Umlaute, mit Bindestrichen. Das Tool liegt dort als `index.html`.
+- Veröffentlicht wird über GitHub Pages unter https://gsmzi.github.io/didaktischeTools/. Jedes Tool muss dort und per Doppelklick laufen; Ausnahmen (z. B. Internet-Simulator mit Node-Server) stehen im README des Tools.
+- Neues Tool: Schritte unter „Neues Tool hinzufügen“ in der [README.md](README.md) (README im Ordner, Zeile im Katalog, Karte in der Start-`index.html`).
+- Die Trainer sind kompakt geschrieben (meist mit einer Hilfsfunktion `el(…)` zum Erzeugen von Elementen); beim Ändern den Stil der jeweiligen Datei übernehmen.
 
-- **Keine ungeprüfte Übernahme alter Aufgaben (2021–2026):** Aufgaben aus Vorjahren dürfen nur genutzt werden, wenn die Inhalte durch die Schwerpunkte 2027 abgedeckt sind.
-- **Verbindliche Schwerpunkte für 2027:**
-  - **Pflichtteil A:**
-    - *Ernährung & Gesundheit:* Gentechnik; Labels (Bioland, demeter, EU-Biosiegel, Naturland, ohne Gentechnik, Fairtrade, Europäisches V-Label, Nutri-Score); Werbeversprechen; Ernährungstrends (Nahrungsergänzungsmittel, vegetarische und vegane Ernährung); Consumer Citizenship.
-    - *Lebensgestaltung & Konsum:* Formen des Zusammenlebens; Lebensstil, Konsum und nachhaltige Entwicklung (Ressourcenschonung, Flächennutzungskonkurrenz, Tauschbörsen); Finanzmanagement im privaten Haushalt; Risikoabsicherung (gesetzliche Sozialversicherungen, freiwillige Individualversicherungen: Privathaftpflicht, BU, Hausrat, private Unfallversicherung).
-  - **Wahlteil B:**
-    - *Lernen durch Engagement:* Bürgerschaftliches Engagement und aktive Teilhabe in der Demokratie.
-    - *Ernährung:* Bedarfsgerechte Ernährung, Energie- und Nährstoffträger; Empfehlungen von DGE & BZfE (Stand 2024 / neue Ernährungspyramide mit 2 Milchportionen; 10 DGE-Regeln entfallen); Qualitätsfächer (BZfE); alternative Ernährungsformen.
-    - *Gesundheit:* WHO-Definition, persönliche Gesundheitsressourcen & Steigerung, temporäre/permanente Körpergestaltungen, Funktionen von Bekleidung.
-    - *Konsum:* Konsumentscheidungen / Werbeversprechen / Marketingstrategien; Qualitätsorientierung; Siegel (Grüner Knopf, Fair Wear Foundation, GOTS, Lebensmittelsiegel); Wertschöpfungskette & globale Handelsbeziehungen (Kinderarbeit, Billigprodukte, Umwelt); Ökologischer Fußabdruck.
-    - *Lebensbewältigung:* Formen der Arbeit; Work-Life-Balance / Freizeitgestaltung.
-- **Explizit NICHT relevant für 2027 (erst ab 2028 oder früher entfallen):**
-  - Funktionelle Lebensmittel, proteinreiche Ernährung (erst ab 2028).
-  - Tierwohlsiegel (erst ab 2028).
-  - Kreditaufnahme / Überschuldung (erst ab 2028).
-  - Medizinische Vorsorgemaßnahmen, Sofortmaßnahmen (erst ab 2028).
-  - Stressoren / Stressmanagement (erst ab 2028).
-  - Virtuelles Wasser, Recycling (erst ab 2028).
-  - Verbraucherrechte / Onlinegeschäfte / Verbraucherschutzinstitutionen (erst ab 2028).
+## 3. Muster im Repository
+- Prüfsperre: Aussagenlogik- und Pixel-Trainer, in `count(ok)`, das bei jeder gewerteten Antwort läuft; `unlockCheck()` am Anfang von `newTask()`.
+- Auswahlliste neben der Aufgabe: `.work.two` und `.lawpick` im Aussagenlogik-Trainer.
+- Auffällige Stufenwahl mit Karten: for-Schleifen-Puzzle.
 
-## 3. Git & Datenschutz
-- Der Ordner `aes/pruefungsvorbereitung/aes-pruefungstrainer/docs/` enthält urheberrechtlich geschützte Originalprüfungen und ministerielle Bestimmungen und ist in `.gitignore` hinterlegt. Er darf unter keinen Umständen committet oder hochgeladen werden.
+## 4. Regeln für einzelne Tools
+Was nur für ein Tool gilt, steht in einer `AGENTS.md` im Ordner dieses Tools, z. B. die Prüfungsschwerpunkte 2027 in [`aes/pruefungsvorbereitung/aes-pruefungstrainer/AGENTS.md`](aes/pruefungsvorbereitung/aes-pruefungstrainer/AGENTS.md). Lies sie, bevor du an dem Tool arbeitest.
+
+## 5. Testen
+Im Browser über die `file://`-Adresse der `index.html` prüfen. Was die Tests umfassen, steht in SKILL.md.
+
+## 6. Git & Urheberrecht
+- Direkt auf `main`, nur auf Wunsch committen und pushen; von dort geht es über GitHub Pages online. Commit-Nachrichten auf Deutsch im Stil `Tool-Name: was sich geändert hat`.
+- Ordner `docs/` (z. B. im AES-Prüfungstrainer) enthalten urheberrechtlich geschützte Unterlagen und sind in `.gitignore` hinterlegt. Sie dürfen unter keinen Umständen committet oder hochgeladen werden.
