@@ -7,7 +7,7 @@ Für alle Tools gelten die allgemeinen Prinzipien für Lerntools in [`.claude/sk
 
 ## 2. Ablage und Veröffentlichung
 - Ordner `<fach>/<thema>/<tool-name>/`: klein, ohne Umlaute, mit Bindestrichen. Das Tool liegt dort als `index.html`.
-- Veröffentlicht wird über GitHub Pages unter https://gsmzi.github.io/didaktischeTools/. Jedes Tool muss dort und per Doppelklick laufen; Ausnahmen (z. B. Internet-Simulator mit Node-Server) stehen im README des Tools.
+- Veröffentlicht wird über GitHub Pages unter https://gsmzi.github.io/lernwerkzeuge/. Jedes Tool muss dort und per Doppelklick laufen; Ausnahmen (z. B. Internet-Simulator mit Node-Server) stehen im README des Tools.
 - Neues Tool: Schritte unter „Neues Tool hinzufügen“ in der [README.md](README.md) (README im Ordner, Zeile im Katalog, Karte in der Start-`index.html`).
 - Die Trainer sind kompakt geschrieben (meist mit einer Hilfsfunktion `el(…)` zum Erzeugen von Elementen); beim Ändern den Stil der jeweiligen Datei übernehmen.
 

@@ -191,7 +191,7 @@
 <main id="main"></main>
 
 <footer>
-  Lerngang zu I01_alg (IMP 10). Zum Weiterüben: <a href="https://gsmzi.github.io/didaktischeTools/informatik/bildverarbeitung/faltungs-trainer/">Faltungs-Trainer</a>.
+  Lerngang zu I01_alg (IMP 10). Zum Weiterüben: <a href="https://gsmzi.github.io/lernwerkzeuge/informatik/bildverarbeitung/faltungs-trainer/">Faltungs-Trainer</a>.
   Der Fortschritt wird in diesem Browser gespeichert – auf Schulrechnern am Ende der Stunde den Code notieren. · M. Zimmer ·
   <button id="btn-teacher" type="button">Lehrkraft-Modus</button>
 </footer>
@@ -1177,7 +1177,7 @@ function renderS8(main) {
   const score = el('div', { class: 'fb' });
   const updScore = () => { const done = STATIONS[8].tasks.filter(t => st(t) > 0).length, first = STATIONS[8].tasks.filter(t => st(t) === 2).length; if (done === 6) { score.className = 'fb show ok'; score.textContent = `Geschafft: ${first} von 6 beim ersten Versuch richtig.`; } };
   MERKE_BOXES.push({ upd: updScore }); updScore();
-  c.append(score, el('div', { class: 'note', html: 'Mehr Übungen mit zufälligen Aufgaben gibt es im <a href="https://gsmzi.github.io/didaktischeTools/informatik/bildverarbeitung/faltungs-trainer/">Faltungs-Trainer</a>.' }));
+  c.append(score, el('div', { class: 'note', html: 'Mehr Übungen mit zufälligen Aufgaben gibt es im <a href="https://gsmzi.github.io/lernwerkzeuge/informatik/bildverarbeitung/faltungs-trainer/">Faltungs-Trainer</a>.' }));
   main.append(c);
 }
 

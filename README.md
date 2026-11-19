@@ -1,4 +1,4 @@
-# Didaktische Tools
+# Lernwerkzeuge
 
 Interaktive Werkzeuge und Programmierbeispiele für den Unterricht, sortiert nach **Fach → Thema → Tool**.
 
@@ -10,41 +10,41 @@ Die HTML-Tools sind eigenständige Dateien ohne Abhängigkeiten. Man kann sie di
 
 | Thema | Tool | Stufe | Art | Online |
 |---|---|---|---|---|
-| Daten und Codierung | [Zweierkomplement](informatik/daten-und-codierung/zweierkomplement/) | Sek II | Interaktive Visualisierung | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/informatik/daten-und-codierung/zweierkomplement/) |
-| Algorithmen und Programmierung | [for-Schleifen-Puzzle](informatik/algorithmen-und-programmierung/for-schleifen-puzzle/) | Kl. 9 (IMP) | Puzzle | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/informatik/algorithmen-und-programmierung/for-schleifen-puzzle/) |
-| Algorithmen und Programmierung | [Zählschleifen-Training](informatik/algorithmen-und-programmierung/zaehlschleifen-training/) | Kl. 9 (IMP) | Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/informatik/algorithmen-und-programmierung/zaehlschleifen-training/) |
-| Algorithmen und Programmierung | [Zählschleife – Übungen](informatik/algorithmen-und-programmierung/zaehlschleife-uebungen/) | Kl. 9 (IMP) | Übungsaufgaben | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/informatik/algorithmen-und-programmierung/zaehlschleife-uebungen/) |
-| Bildverarbeitung | [Pixel-Trainer](informatik/bildverarbeitung/pixel-trainer/) | Kl. 10 (IMP) | Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/informatik/bildverarbeitung/pixel-trainer/) |
-| Bildverarbeitung | [Lerngang Faltung](informatik/bildverarbeitung/faltungs-lerngang/) | Kl. 10 (IMP) | Interaktiver Lerngang (ersetzt Blatt 03) | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/informatik/bildverarbeitung/faltungs-lerngang/) |
-| Bildverarbeitung | [Faltungs-Trainer](informatik/bildverarbeitung/faltungs-trainer/) | Kl. 10 (IMP) | Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/informatik/bildverarbeitung/faltungs-trainer/) |
+| Daten und Codierung | [Zweierkomplement](informatik/daten-und-codierung/zweierkomplement/) | Sek II | Interaktive Visualisierung | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/daten-und-codierung/zweierkomplement/) |
+| Algorithmen und Programmierung | [for-Schleifen-Puzzle](informatik/algorithmen-und-programmierung/for-schleifen-puzzle/) | Kl. 9 (IMP) | Puzzle | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/algorithmen-und-programmierung/for-schleifen-puzzle/) |
+| Algorithmen und Programmierung | [Zählschleifen-Training](informatik/algorithmen-und-programmierung/zaehlschleifen-training/) | Kl. 9 (IMP) | Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/algorithmen-und-programmierung/zaehlschleifen-training/) |
+| Algorithmen und Programmierung | [Zählschleife – Übungen](informatik/algorithmen-und-programmierung/zaehlschleife-uebungen/) | Kl. 9 (IMP) | Übungsaufgaben | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/algorithmen-und-programmierung/zaehlschleife-uebungen/) |
+| Bildverarbeitung | [Pixel-Trainer](informatik/bildverarbeitung/pixel-trainer/) | Kl. 10 (IMP) | Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/bildverarbeitung/pixel-trainer/) |
+| Bildverarbeitung | [Lerngang Faltung](informatik/bildverarbeitung/faltungs-lerngang/) | Kl. 10 (IMP) | Interaktiver Lerngang (ersetzt Blatt 03) | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/bildverarbeitung/faltungs-lerngang/) |
+| Bildverarbeitung | [Faltungs-Trainer](informatik/bildverarbeitung/faltungs-trainer/) | Kl. 10 (IMP) | Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/bildverarbeitung/faltungs-trainer/) |
 | Datenstrukturen | [ADT-Programmierbeispiele](informatik/datenstrukturen/adt-programmierbeispiele/) | Kursstufe | Processing-Vorlagen + Lösungen | – |
 | Netze und Internet | [Internet-Simulator (Palastnetzwerk)](informatik/netze-und-internet/internet-simulator/) | Kl. 6 / 8 | Netzwerkspiel digital (Kl. 6), Adressen, Namensvermittlung und Routing (Kl. 8) | – (lokaler Node.js-Server) |
-| Kommunikation und Sicherheit | [Wer liest mit?](informatik/kommunikation-und-sicherheit/wer-liest-mit/) | Kl. 7 (IuM) | Simulation + Arbeitsblatt: Transport- und Ende-zu-Ende-Verschlüsselung | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/informatik/kommunikation-und-sicherheit/wer-liest-mit/) |
-| Kommunikation und Sicherheit | [Metadaten-Detektiv](informatik/kommunikation-und-sicherheit/metadaten-detektiv/) | Kl. 7 (IuM) | Interaktive Ermittlung + Arbeitsblatt: Was Metadaten verraten | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/informatik/kommunikation-und-sicherheit/metadaten-detektiv/) |
-| Technische Informatik | [Mehrbit-Addierer](informatik/technische-informatik/mehrbit-addierer/) | Sek II | Interaktive Visualisierung | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/informatik/technische-informatik/mehrbit-addierer/) |
-| Technische Informatik | [RS-Flipflop](informatik/technische-informatik/rs-flipflop/) | Sek II | Interaktive Visualisierung | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/informatik/technische-informatik/rs-flipflop/) |
+| Kommunikation und Sicherheit | [Wer liest mit?](informatik/kommunikation-und-sicherheit/wer-liest-mit/) | Kl. 7 (IuM) | Simulation + Arbeitsblatt: Transport- und Ende-zu-Ende-Verschlüsselung | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/kommunikation-und-sicherheit/wer-liest-mit/) |
+| Kommunikation und Sicherheit | [Metadaten-Detektiv](informatik/kommunikation-und-sicherheit/metadaten-detektiv/) | Kl. 7 (IuM) | Interaktive Ermittlung + Arbeitsblatt: Was Metadaten verraten | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/kommunikation-und-sicherheit/metadaten-detektiv/) |
+| Technische Informatik | [Mehrbit-Addierer](informatik/technische-informatik/mehrbit-addierer/) | Sek II | Interaktive Visualisierung | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/technische-informatik/mehrbit-addierer/) |
+| Technische Informatik | [RS-Flipflop](informatik/technische-informatik/rs-flipflop/) | Sek II | Interaktive Visualisierung | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/technische-informatik/rs-flipflop/) |
 
 ### Chemie
 
 | Thema | Tool | Stufe | Art | Online |
 |---|---|---|---|---|
-| Grundlagen | [Grundlagen-Trainer](chemie/grundlagen/grundlagen-trainer/) | Kursstufe (LF) | Übungsaufgaben (zufällig erzeugt): Ionen, Säure-Base-Paare, Stöchiometrie | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/chemie/grundlagen/grundlagen-trainer/) |
-| Energetik | [Energetik-Rechentrainer](chemie/energetik/rechentrainer/) | Kursstufe (LF) | Übungsaufgaben (zufällig erzeugt): Kalorimetrie, Satz von Hess | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/chemie/energetik/rechentrainer/) |
-| Energetik | [Gibbs-Helmholtz-Explorer](chemie/energetik/gibbs-helmholtz/) | Kursstufe (LF) | Interaktive Visualisierung + Übungsaufgaben | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/chemie/energetik/gibbs-helmholtz/) |
-| Säure-Base | [Titrations-Simulator](chemie/saeure-base/titration/) | Kursstufe (LF) | Simulation + Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/chemie/saeure-base/titration/) |
-| Chemieolympiade | [TGA-Lernlabor](chemie/chemieolympiade/tga-lernlabor/) | Chemie-AG (IChO) | Übungsaufgaben aus dem IChO-Auswahlverfahren + Zufallsaufgaben | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/chemie/chemieolympiade/tga-lernlabor/) |
+| Grundlagen | [Grundlagen-Trainer](chemie/grundlagen/grundlagen-trainer/) | Kursstufe (LF) | Übungsaufgaben (zufällig erzeugt): Ionen, Säure-Base-Paare, Stöchiometrie | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/chemie/grundlagen/grundlagen-trainer/) |
+| Energetik | [Energetik-Rechentrainer](chemie/energetik/rechentrainer/) | Kursstufe (LF) | Übungsaufgaben (zufällig erzeugt): Kalorimetrie, Satz von Hess | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/chemie/energetik/rechentrainer/) |
+| Energetik | [Gibbs-Helmholtz-Explorer](chemie/energetik/gibbs-helmholtz/) | Kursstufe (LF) | Interaktive Visualisierung + Übungsaufgaben | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/chemie/energetik/gibbs-helmholtz/) |
+| Säure-Base | [Titrations-Simulator](chemie/saeure-base/titration/) | Kursstufe (LF) | Simulation + Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/chemie/saeure-base/titration/) |
+| Chemieolympiade | [TGA-Lernlabor](chemie/chemieolympiade/tga-lernlabor/) | Chemie-AG (IChO) | Übungsaufgaben aus dem IChO-Auswahlverfahren + Zufallsaufgaben | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/chemie/chemieolympiade/tga-lernlabor/) |
 
 ### Mathematik
 
 | Thema | Tool | Stufe | Art | Online |
 |---|---|---|---|---|
-| Aussagenlogik | [Aussagenlogik-Trainer](mathematik/aussagenlogik/aussagenlogik-trainer/) | Kl. 10 (IMP) | Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/mathematik/aussagenlogik/aussagenlogik-trainer/) |
+| Aussagenlogik | [Aussagenlogik-Trainer](mathematik/aussagenlogik/aussagenlogik-trainer/) | Kl. 10 (IMP) | Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/mathematik/aussagenlogik/aussagenlogik-trainer/) |
 
 ### AES
 
 | Thema | Tool | Stufe | Art | Online |
 |---|---|---|---|---|
-| Prüfungsvorbereitung | [AES-Prüfungstrainer](aes/pruefungsvorbereitung/aes-pruefungstrainer/) | Kl. 10 (Realschule) | Übungsaufgaben (zufällig erzeugt), installierbar und offline nutzbar | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/aes/pruefungsvorbereitung/aes-pruefungstrainer/) |
+| Prüfungsvorbereitung | [AES-Prüfungstrainer](aes/pruefungsvorbereitung/aes-pruefungstrainer/) | Kl. 10 (Realschule) | Übungsaufgaben (zufällig erzeugt), installierbar und offline nutzbar | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/aes/pruefungsvorbereitung/aes-pruefungstrainer/) |
 
 ## Struktur
 
