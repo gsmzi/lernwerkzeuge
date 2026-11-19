@@ -32,7 +32,7 @@ Die HTML-Tools sind eigenständige Dateien ohne Abhängigkeiten. Man kann sie di
 | Energetik | [Energetik-Rechentrainer](chemie/energetik/rechentrainer/) | Kursstufe (LF) | Übungsaufgaben (zufällig erzeugt): Kalorimetrie, Satz von Hess | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/chemie/energetik/rechentrainer/) |
 | Energetik | [Gibbs-Helmholtz-Explorer](chemie/energetik/gibbs-helmholtz/) | Kursstufe (LF) | Interaktive Visualisierung + Übungsaufgaben | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/chemie/energetik/gibbs-helmholtz/) |
 | Säure-Base | [Titrations-Simulator](chemie/saeure-base/titration/) | Kursstufe (LF) | Simulation + Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/chemie/saeure-base/titration/) |
-| Chemieolympiade | [TGA-Lernlabor](chemie/chemieolympiade/tga-lernlabor/) | Chemie-AG (IChO) | Interaktive Übung: TGA-Kurven und Kristallwasser | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/chemie/chemieolympiade/tga-lernlabor/) |
+| Chemieolympiade | [TGA-Lernlabor](chemie/chemieolympiade/tga-lernlabor/) | Chemie-AG (IChO) | Übungsaufgaben aus dem IChO-Auswahlverfahren + Zufallsaufgaben | [▶ öffnen](https://gsmzi.github.io/didaktischeTools/chemie/chemieolympiade/tga-lernlabor/) |
 
 ### Mathematik
 

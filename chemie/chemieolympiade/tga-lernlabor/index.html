@@ -11,25 +11,32 @@
 header{background:var(--header);color:white;padding:26px clamp(18px,4vw,38px);border-radius:20px}
 .kicker{font-size:.77rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:#bbebd8;margin:0}
 h1{font-size:clamp(2rem,6vw,3.35rem);line-height:1.02;margin:.25em 0 .22em;letter-spacing:-.045em}h2{margin:0;font-size:1.25rem;line-height:1.25}p{margin:.55em 0}header p:last-child{max-width:60ch;color:#e2f6ee}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 15px}button{font:inherit;font-weight:650;color:var(--teal-dark);background:var(--white);border:1px solid #9abdb2;border-radius:9px;padding:.46em .78em;min-height:44px;cursor:pointer}button:hover{background:var(--hover)}button[aria-pressed=true],.primary{background:var(--action);color:white;border-color:var(--action)}button[aria-pressed=true]:hover,.primary:hover{background:var(--header)}button:disabled{opacity:.7;cursor:not-allowed}
+button{font:inherit;font-weight:650;color:var(--teal-dark);background:var(--white);border:1px solid #9abdb2;border-radius:9px;padding:.46em .78em;min-height:44px;cursor:pointer}button:hover{background:var(--hover)}button[aria-pressed=true],.primary{background:var(--action);color:white;border-color:var(--action)}button[aria-pressed=true]:hover,.primary:hover{background:var(--header)}button:disabled{opacity:.55;cursor:not-allowed}
 :focus-visible{outline:3px solid #b04f00;outline-offset:3px}
-.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 12px}
+.levels button{text-align:left;padding:.7em .9em;border-width:2px;border-radius:14px;min-width:0}
+.levels b{display:block;font-size:1.05rem}.levels span{display:block;font-weight:500;font-size:.86rem;line-height:1.35;margin-top:2px}
+.levels button[aria-pressed=false] span{color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}nav button{font-size:.93rem}
+.score{font-size:.88rem;color:var(--muted);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
 .card{min-width:0;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:clamp(15px,2vw,23px)}
 .step{margin:0 0 3px;font-size:.76rem;font-weight:800;letter-spacing:.1em;color:var(--teal);text-transform:uppercase}
-.note{color:var(--muted);font-size:.92rem}.figure{margin:.6em 0}.axis{font-size:15px;fill:var(--muted)}.curve{stroke:var(--teal);stroke-width:3.5;fill:none;stroke-linejoin:round}.guide{stroke:var(--orange);stroke-width:1.4;stroke-dasharray:4 4}
+.note{color:var(--muted);font-size:.92rem}.src{color:var(--muted);font-size:.82rem;margin:.1em 0 .6em}.figure{margin:.6em 0}.axis{font-size:15px;fill:var(--muted)}.curve{stroke:var(--teal);stroke-width:3.5;fill:none;stroke-linejoin:round}.guide{stroke:var(--orange);stroke-width:1.4;stroke-dasharray:4 4}
 svg{width:100%;height:auto;display:block;touch-action:pan-y}#plot{cursor:crosshair}#marker{pointer-events:none}
 .readout{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:3px 16px;margin:.4em 0;font-variant-numeric:tabular-nums}output{color:var(--teal-dark);font-weight:750}
 input[type=range]{width:100%;min-height:28px;accent-color:var(--teal);margin:.1em 0}
-.jump,.buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:.65em}.jump button{font-size:.9rem}
-.given{margin:12px 0;background:var(--pale);padding:10px 12px;border-radius:8px;font-size:.93rem}
-label.field{display:block;font-size:.94rem;font-weight:640;margin:9px 0 4px}.entry{display:flex;align-items:center;gap:9px}
-input[type=text]{font:inherit;width:7ch;padding:.35em .55em;border:1px solid #839e95;border-radius:7px;color:var(--ink);background:var(--white)}input[aria-invalid=true]{border:2px solid #a13c20}
+.jump,.buttons,.choices{display:flex;gap:7px;flex-wrap:wrap;margin-top:.65em}.jump button{font-size:.9rem}.choices{margin-top:.2em}.choices button{min-width:4.5em}
+.given{margin:12px 0;background:var(--pale);padding:10px 12px;border-radius:8px;font-size:.93rem;overflow-wrap:anywhere}
+.field{display:block;font-size:.94rem;font-weight:640;margin:11px 0 4px}.entry{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+input[type=text]{font:inherit;width:8ch;padding:.35em .55em;border:1px solid #839e95;border-radius:7px;color:var(--ink);background:var(--white)}input[aria-invalid=true],.choices[aria-invalid=true]{outline:2px solid #a13c20;outline-offset:2px;border-radius:7px}
 .status{font-size:.86rem;color:var(--muted);margin:2px 0;min-height:1em}.status:empty{display:none}.bad{color:var(--error)}.good{color:var(--teal-dark)}
 #summary{font-weight:700;margin:.55em 0 0}#summary:empty{display:none}
-details{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}summary{cursor:pointer;color:var(--teal-dark);font-weight:690;padding:4px 0}
-ol{padding-left:1.35em;margin:.65em 0}li+li{margin-top:.35em}footer{padding:15px 2px 0;color:var(--muted);font-size:.86rem}sub{line-height:0}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e6f3ef;--muted:#b5cec5;--teal:#83ddc1;--teal-dark:#a0ead1;--line:#395850;--pale:#213d34;--white:#142c26;--orange:#ffc08c;--page:#0d201a;--axis:#b5cec5;--grid:#31534a;--hover:#244b3e;--error:#ffc4a8}}
-@media(max-width:780px){.grid{grid-template-columns:1fr}nav{margin-top:13px}}
+details{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}summary{cursor:pointer;color:var(--teal-dark);font-weight:690;padding:4px 0}details.locked summary{color:var(--muted);cursor:not-allowed}
+ol{padding-left:1.35em;margin:.65em 0}li+li{margin-top:.35em}footer{padding:15px 2px 0;color:var(--muted);font-size:.86rem}sub,sup{line-height:0}
+#reset{font-size:.85rem;min-height:36px;margin-top:10px}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e6f3ef;--muted:#b5cec5;--teal:#83ddc1;--teal-dark:#a0ead1;--line:#395850;--pale:#213d34;--white:#142c26;--orange:#ffc08c;--page:#0d201a;--axis:#b5cec5;--grid:#31534a;--hover:#244b3e;--error:#ffc4a8}button[aria-pressed=true],.primary{color:#062019}}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.levels{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -37,185 +44,478 @@ ol{padding-left:1.35em;margin:.65em 0}li+li{margin-top:.35em}footer{padding:15px
 <header>
 <p class="kicker">Chemie-AG · IChO-Vorbereitung</p>
 <h1>TGA-Lernlabor</h1>
-<p>Eine Thermowaage misst die Masse einer Probe, während sie erwärmt wird. Lies die Kurve ab und finde heraus, wie viel Kristallwasser das Salz enthält.</p>
+<p>Eine Thermowaage misst die Masse einer Probe, während sie erwärmt wird. Lies die Stufen der Kurve ab und finde heraus, was entweicht und was zurückbleibt. Die meisten Aufgaben stammen aus früheren Runden des Auswahlverfahrens zur Chemieolympiade.</p>
 </header>
-<nav aria-label="Übungsbeispiel">
-<button type="button" id="case0" aria-pressed="true">1 · Magnesiumsulfat</button>
-<button type="button" id="case1" aria-pressed="false">2 · Calciumsulfat</button>
-</nav>
+<div class="levels" role="group" aria-label="Stufe wählen">
+<button type="button" id="lv0" aria-pressed="true"><b>Leicht · Kristallwasser</b><span>Nur Wasser entweicht. Bestimme die Hydratformel.</span></button>
+<button type="button" id="lv1" aria-pressed="false"><b>Mittel · Stufen deuten</b><span>Welches Gas entweicht? Welche Verbindung liegt vor?</span></button>
+<button type="button" id="lv2" aria-pressed="false"><b>Schwer · Olympiade-Kombi</b><span>Gemische, unbekannte Formeln, mehrere Rechenschritte.</span></button>
+</div>
+<nav id="cases" aria-label="Aufgabe wählen"></nav>
+<p class="score" id="score"></p>
 <div class="grid">
 <section class="card" aria-labelledby="readTitle">
-<p class="step">Schritt 1</p><h2 id="readTitle">Massenstufen ablesen</h2>
-<p class="note">Klicke in die Kurve oder verschiebe den Temperaturregler. Lies auf jedem Plateau ab, wie viel Prozent der Ausgangsmasse noch vorhanden sind.</p>
+<p class="step">Schritt 1</p><h2 id="readTitle">Kurve ablesen</h2>
+<p class="note">Klicke in die Kurve oder verschiebe den Temperaturregler. Auf einem Plateau ändert sich die Masse nicht.</p>
 <figure class="figure">
 <svg id="plot" viewBox="0 0 550 333" role="img" aria-labelledby="plotTitle plotDesc">
-<title id="plotTitle">Schematische Thermogravimetriekurve</title>
-<desc id="plotDesc">Relative Masse in Prozent gegen Temperatur. Die Kurve fällt in zwei Stufen. Die Werte sind über den Regler und die Plateau-Schaltflächen ablesbar.</desc>
+<title id="plotTitle">Thermogravimetriekurve</title>
+<desc id="plotDesc">Masse gegen Temperatur. Die Werte sind über den Regler und die Plateau-Schaltflächen ablesbar.</desc>
 <g id="axes"></g><path class="curve" id="curve"></path>
 <g id="marker"><line id="vx" class="guide"></line><line id="hy" class="guide"></line><circle id="dot" r="5.6" fill="var(--orange)" stroke="white" stroke-width="1.8"></circle></g>
 </svg>
-<figcaption class="note">Schematische Übungsdaten. Die Temperaturen dienen hier nur zur Orientierung.</figcaption>
+<figcaption class="note" id="caption"></figcaption>
 </figure>
 <div class="readout"><label for="temperature">Temperatur</label><output id="readout" for="temperature"></output></div>
 <input id="temperature" type="range" min="25" max="300" value="25">
-<div class="jump" aria-label="Abschnitte direkt auswählen">
-<button type="button" data-pos="start">Start</button><button type="button" data-pos="middle">Mittleres Plateau</button><button type="button" data-pos="end">Endplateau</button>
-</div>
+<div class="jump" id="jump" aria-label="Abschnitte direkt auswählen"></div>
 </section>
 <section class="card" aria-labelledby="calcTitle">
-<p class="step">Schritt 2</p><h2 id="calcTitle">Kristallwasser bestimmen</h2>
-<p id="prompt"></p>
+<p class="step">Schritt 2</p><h2 id="calcTitle"></h2>
+<p class="src" id="src"></p>
+<div id="prompt"></div>
 <div id="given" class="given"></div>
 <form id="exercise" novalidate>
-<label class="field" for="a0">Massenverlust in Stufe 1</label>
-<div class="entry"><input id="a0" required type="text" inputmode="decimal" autocomplete="off" aria-describedby="f0"><span>Prozentpunkte</span></div><p id="f0" class="status"></p>
-<label class="field" for="a1">Massenverlust in Stufe 2</label>
-<div class="entry"><input id="a1" required type="text" inputmode="decimal" autocomplete="off" aria-describedby="f1"><span>Prozentpunkte</span></div><p id="f1" class="status"></p>
-<label class="field" for="a2">Wassermoleküle je Formeleinheit am Anfang (x)</label>
-<div class="entry"><input id="a2" required type="text" inputmode="decimal" autocomplete="off" aria-describedby="f2"></div><p id="f2" class="status"></p>
-<div class="buttons"><button id="check" class="primary" type="submit">Antworten prüfen</button><button id="hintButton" type="button">Nächster Tipp</button></div>
+<div id="fields"></div>
+<div class="buttons"><button id="check" class="primary" type="submit">Prüfen</button><button id="hintButton" type="button">Tipp</button><button id="next" type="button">Nächste Aufgabe</button></div>
 <p id="summary" role="status"></p>
 </form>
 <ol id="hints" hidden aria-live="polite"></ol>
-<details id="solution"><summary>Rechenweg aufklappen</summary><div id="worked"></div></details>
+<details id="solution"><summary id="solSum"></summary><div id="worked"></div></details>
 </section>
 </div>
-<footer>Merke: Ein Plateau zeigt einen Temperaturbereich ohne messbare Massenänderung. Welche Substanz entwichen ist, geht aus dem Massenverlust allein nicht hervor.</footer>
+<footer>Merke: Ein Plateau zeigt einen Temperaturbereich ohne Massenänderung. Was entwichen ist, findest du, indem du den Massenverlust in Gramm pro Mol Ausgangsstoff umrechnest und mit molaren Massen vergleichst.<br>
+Die Kurven sind nachgezeichnet: Massenwerte nach den Originalaufgaben, Temperaturen nur zur Orientierung.<br>
+<button type="button" id="reset">Fortschritt löschen</button></footer>
 </main>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
-const cases=[
- {formula:'MgSO<sub>4</sub>',plain:'MgSO₄', mol:120.37, mid:63.5,end:48.8, x:7, t:[55,116,172,230]},
- {formula:'CaSO<sub>4</sub>',plain:'CaSO₄', mol:136.14, mid:84.3,end:79.1, x:2, t:[75,135,166,218]}
-];
-const left=65,right=531,top=20,bottom=270;
-const px=t=>left+(t-25)*(right-left)/275;
-const py=m=>top+(105-m)*(bottom-top)/65;
+const F=s=>s.replace(/([A-Za-z\)\]])(\d+)/g,'$1<sub>$2</sub>').replace(/·/g,' · ');
 const fmt=(n,d=1)=>n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const W=18.02;
+const GAS=['H2O','CO','CO2','O2'];
+const pickHint='Rechne den Massenverlust dieser Stufe in Gramm pro Mol Ausgangsstoff um und vergleiche mit den molaren Massen.';
+const plateauHint='Das ist ein Plateauwert, also eine Restmasse. Gesucht ist die Differenz zweier Plateaus.';
+
+/* ---------- Aufgaben ---------- */
+const CASES=[
+/* leicht */
+{id:'mgso4',level:0,name:'Magnesiumsulfat',src:'Einstiegsbeispiel (schematische Übungsdaten)',
+ unit:'%',t:[25,300],steps:[[55,116],[172,230]],m:[100,63.5,48.8],
+ prompt:`Die Probe ist ${F('MgSO4')} · <em>x</em> ${F('H2O')}. In beiden Stufen tritt nur Wasser aus. Am Ende bleibt wasserfreies ${F('MgSO4')} zurück.`,
+ given:`<i>M</i>(${F('MgSO4')}) = 120,37 g/mol · <i>M</i>(${F('H2O')}) = 18,02 g/mol`,
+ fields:[{label:'Massenverlust in Stufe 1',unit:'Prozentpunkte',ans:36.5,tol:.15,wrong:[[63.5,.15,plateauHint]]},
+  {label:'Massenverlust in Stufe 2',unit:'Prozentpunkte',ans:14.7,tol:.15,wrong:[[48.8,.15,plateauHint],[63.5,.15,plateauHint]]},
+  {label:'Wassermoleküle je Formeleinheit am Anfang (<em>x</em>)',ans:7,tol:.05,int:true}],
+ tips:['Die Kurve zeigt die Restmasse. Den Verlust einer Stufe erhältst du als Differenz zweier Plateauwerte.',
+  'Rechne mit einer gedachten Probe von 100 g. Das Endplateau gehört zum wasserfreien Salz.',
+  'Bestimme <i>n</i>(Wasser) und <i>n</i>(Salz) mit <i>n</i> = <i>m</i>/<i>M</i> und teile <i>n</i>(Wasser) durch <i>n</i>(Salz).'],
+ worked:[`Stufe 1: 100,0 − 63,5 = <b>36,5 Prozentpunkte</b>; Stufe 2: 63,5 − 48,8 = <b>14,7 Prozentpunkte</b>.`,
+  `100-g-Probe: 48,8 g ${F('MgSO4')} bleiben zurück, 51,2 g Wasser entweichen.`,
+  `<i>n</i>(Salz) = 48,8/120,37 ≈ 0,405 mol; <i>n</i>(Wasser) = 51,2/18,02 ≈ 2,84 mol.`,
+  `<i>x</i> = 2,84/0,405 ≈ <b>7</b> → ${F('MgSO4·7H2O')}.`]},
+{id:'caso4',level:0,name:'Calciumsulfat',src:'Einstiegsbeispiel (schematische Übungsdaten)',
+ unit:'%',t:[25,300],steps:[[75,135],[166,218]],m:[100,84.3,79.1],
+ prompt:`Die Probe ist ${F('CaSO4')} · <em>x</em> ${F('H2O')}. In beiden Stufen tritt nur Wasser aus. Am Ende bleibt wasserfreies ${F('CaSO4')} zurück.`,
+ given:`<i>M</i>(${F('CaSO4')}) = 136,14 g/mol · <i>M</i>(${F('H2O')}) = 18,02 g/mol`,
+ fields:[{label:'Massenverlust in Stufe 1',unit:'Prozentpunkte',ans:15.7,tol:.15,wrong:[[84.3,.15,plateauHint]]},
+  {label:'Massenverlust in Stufe 2',unit:'Prozentpunkte',ans:5.2,tol:.15,wrong:[[79.1,.15,plateauHint],[84.3,.15,plateauHint]]},
+  {label:'Wassermoleküle je Formeleinheit am Anfang (<em>x</em>)',ans:2,tol:.05,int:true}],
+ tips:['Die Kurve zeigt die Restmasse. Den Verlust einer Stufe erhältst du als Differenz zweier Plateauwerte.',
+  'Rechne mit einer gedachten Probe von 100 g. Das Endplateau gehört zum wasserfreien Salz.',
+  'Bestimme <i>n</i>(Wasser) und <i>n</i>(Salz) mit <i>n</i> = <i>m</i>/<i>M</i> und teile <i>n</i>(Wasser) durch <i>n</i>(Salz).'],
+ worked:[`Stufe 1: 100,0 − 84,3 = <b>15,7 Prozentpunkte</b>; Stufe 2: 84,3 − 79,1 = <b>5,2 Prozentpunkte</b>.`,
+  `100-g-Probe: 79,1 g ${F('CaSO4')} bleiben zurück, 20,9 g Wasser entweichen.`,
+  `<i>n</i>(Salz) = 79,1/136,14 ≈ 0,581 mol; <i>n</i>(Wasser) = 20,9/18,02 ≈ 1,16 mol.`,
+  `<i>x</i> = 1,16/0,581 ≈ <b>2</b> → ${F('CaSO4·2H2O')} (Gips). Nach Stufe 1 liegt das Halbhydrat ${F('CaSO4')} · ½ ${F('H2O')} vor.`]},
+{id:'nicl2',level:0,name:'Nickelchlorid',src:'Nach: Auswahlverfahren IChO 2011, Aufgabe 1-2 (1. Runde)',
+ unit:'%',t:[25,360],steps:[[70,120],[150,215]],m:[100,69.91,54.73],
+ prompt:`Nickelchlorid wurde aus Wasser umkristallisiert und an der Luft getrocknet. Beim Erhitzen gibt der Feststoff ${F('NiCl2')} · <em>x</em> ${F('H2O')} in zwei Stufen nur Wasser ab; am Ende bleibt ${F('NiCl2')} zurück.`,
+ given:`<i>M</i>(${F('NiCl2')}) = 129,60 g/mol · <i>M</i>(${F('H2O')}) = 18,02 g/mol`,
+ fields:[{label:'Wassermoleküle je Formeleinheit am Anfang (<em>x</em>)',ans:6,tol:.05,int:true},
+  {label:`Wassermoleküle je Formeleinheit nach Stufe 1`,ans:2,tol:.05,int:true},
+  {label:'Theoretischer Massenverlust in Stufe 1 (aus deiner Formel berechnet)',unit:'%',ans:30.3,tol:.12,wrong:[[30.1,.08,'Das ist der gemessene Verlust. Berechne ihn aus der Formel: Masse des abgegebenen Wassers geteilt durch <i>M</i>(Hydrat).']]}],
+ tips:['Das Endplateau ist wasserfreies Nickelchlorid. Wenn 1 mol Hydrat erhitzt wird, bleiben 129,60 g zurück. Wie schwer war dann das Hydrat?',
+  `Die Differenz zwischen <i>M</i>(Hydrat) und <i>M</i>(${F("NiCl2")}) ist Wasser. Teile durch 18,02 g/mol.`,
+  `Nach Stufe 1 ist noch der Plateauwert in Prozent von <i>M</i>(Hydrat) vorhanden. Ziehe davon <i>M</i>(${F("NiCl2")}) ab.`],
+ worked:[`Endplateau 54,7 % ist ${F('NiCl2')}: <i>M</i>(Hydrat) = 129,60/0,5473 ≈ 236,8 g/mol.`,
+  `236,8 − 129,6 = 107,2 g/mol Wasser = 5,95 · 18,02 g/mol → <b><i>x</i> = 6</b>, ${F('NiCl2·6H2O')} (237,7 g/mol).`,
+  `Nach Stufe 1 (69,9 %): 0,699 · 237,7 ≈ 166,2 g/mol; 166,2 − 129,6 = 36,6 g/mol ≈ 2 ${F('H2O')} → <b>${F('NiCl2·2H2O')}</b>.`,
+  `Theoretisch: Stufe 1 = 4 · 18,02/237,7 = <b>30,3 %</b> (gemessen 30,1 %); Stufe 2 = 2 · 18,02/237,7 = 15,2 % (gemessen 15,2 %).`]},
+{id:'cuac',level:0,name:'Kupferacetat',src:'Nach: Auswahlverfahren IChO 2013, Aufgabe 3-14 (3. Runde)',
+ unit:'%',t:[25,400],steps:[[105,160],[235,300]],m:[100,90.9,39.84],
+ prompt:`Kupfer(II)-acetat kristallisiert als Hydrat ${F('Cu(CH3COO)2')} · <em>x</em> ${F('H2O')}. In der ersten Stufe entweicht das gesamte Kristallwasser. In der zweiten Stufe zersetzt sich das Acetat; an Luft bleibt ein Feststoff zurück, der nur Kupfer und eventuell Sauerstoff enthält.`,
+ given:`<i>M</i>(${F('Cu(CH3COO)2')}) = 181,63 g/mol · <i>M</i>(${F('H2O')}) = 18,02 g/mol · <i>M</i>(Cu) = 63,55 g/mol · <i>M</i>(O) = 16,00 g/mol · <i>M</i>(H) = 1,01 g/mol`,
+ fields:[{label:'Massenverlust in Stufe 1',unit:'Prozentpunkte',ans:9.1,tol:.15,wrong:[[90.9,.15,plateauHint]]},
+  {label:'Wassermoleküle je Formeleinheit (<em>x</em>)',ans:1,tol:.05,int:true},
+  {label:'Rückstand am Ende',pick:['Cu','Cu2O','CuO','Cu(OH)2'],ans:'CuO',hint:'Berechne, wie viel Gramm Rückstand aus 1 mol Hydrat entstehen, also pro Mol Kupferatome, und vergleiche.'}],
+ tips:['Die erste Stufe ist das gesamte Kristallwasser: <i>x</i> · 18,02 g/mol sind 9,1 % von <i>M</i>(Hydrat).',
+  'Setze <i>M</i>(Hydrat) = 181,63 + <i>x</i> · 18,02 und löse nach <i>x</i> auf. Oder: 90,9 % von <i>M</i>(Hydrat) sind 181,63 g/mol.',
+  'Rückstand: Endplateau in Prozent mal <i>M</i>(Hydrat) ergibt die Masse pro Mol Kupfer.'],
+ worked:[`Stufe 1: 100 − 90,9 = <b>9,1 Prozentpunkte</b> Kristallwasser.`,
+  `90,9 % von <i>M</i>(Hydrat) sind 181,63 g/mol → <i>M</i>(Hydrat) = 199,8 g/mol; Wasser: 18,2 g/mol → <b><i>x</i> = 1</b>, ${F('Cu(CH3COO)2·H2O')}.`,
+  `Rückstand: 0,398 · 199,6 ≈ 79,5 g pro mol Cu → <b>CuO</b> (79,55 g/mol). Zum Vergleich: ${F('Cu2O')} wäre 71,5 g und Cu 63,5 g pro mol Cu.`]},
+{id:'kpbi3',level:0,name:'Kaliumbleiiodid',src:'Nach: Auswahlverfahren IChO 2015, Aufgabe 2-1 (2. Runde)',
+ unit:'%',t:[25,200],steps:[[70,120]],m:[100,94.5],
+ prompt:`Das Hydrat ${F('KPbI3')} · <em>n</em> ${F('H2O')} lässt sich schon im Trockenschrank vollständig entwässern. Die TG-Kurve zeigt eine einzige Stufe.`,
+ given:`<i>M</i>(${F('KPbI3')}) = 627,0 g/mol · <i>M</i>(${F('H2O')}) = 18,02 g/mol`,
+ fields:[{label:'Massenverlust',unit:'%',ans:5.5,tol:.15,wrong:[[94.5,.15,plateauHint]]},
+  {label:`Masse des abgegebenen Wassers pro Mol ${F('KPbI3')}`,unit:'g/mol',ans:36.5,tol:1.2,wrong:[[34.5,.6,'Die 5,5 % beziehen sich auf das Hydrat, nicht auf das wasserfreie Salz. Das wasserfreie Salz macht 94,5 % aus.']]},
+  {label:'Wassermoleküle je Formeleinheit (<em>n</em>)',ans:2,tol:.05,int:true}],
+ tips:[`Das Endplateau gehört zu wasserfreiem ${F("KPbI3")}.`,'Verhältnis: Wasser : Salz = 5,5 : 94,5. Rechne das auf 627,0 g Salz hoch.'],
+ worked:[`Massenverlust: 100 − 94,5 = <b>5,5 %</b>.`,
+  `Wasser pro Mol Salz: 627,0 g/mol · 5,5/94,5 = <b>36,5 g/mol</b>.`,
+  `36,5/18,02 ≈ 2 → <b><i>n</i> = 2</b>, ${F('KPbI3·2H2O')}.`]},
+{id:'rnd',level:0,name:'Zufallssalz',random:true},
+/* mittel */
+{id:'caox',level:1,name:'Calciumoxalat',src:'Nach: Auswahlverfahren IChO 2009, Aufgabe 2-2 (2. Runde)',
+ unit:'%',t:[25,850],steps:[[110,190],[400,480],[620,760]],m:[100,87.7,69.7,40.9],
+ prompt:`Calciumoxalat-Monohydrat ${F('CaC2O4·H2O')} wird bis 850 °C erhitzt. Man beobachtet drei Massenstufen. In jeder Stufe entweicht genau ein Gas, und zwar ein Molekül pro Formeleinheit.`,
+ given:`<i>M</i>(${F('CaC2O4·H2O')}) = 146,11 g/mol · <i>M</i>(${F('H2O')}) = 18,02 · <i>M</i>(CO) = 28,01 · <i>M</i>(${F('CO2')}) = 44,01 · <i>M</i>(${F('O2')}) = 32,00 g/mol`,
+ fields:[{label:'Gas in Stufe 1',pick:GAS,ans:'H2O',hint:pickHint},
+  {label:'Gas in Stufe 2',pick:GAS,ans:'CO',hint:pickHint},
+  {label:'Gas in Stufe 3',pick:GAS,ans:'CO2',hint:pickHint},
+  {label:'Theoretischer Massenverlust in Stufe 2, bezogen auf die Ausgangsmasse',unit:'%',ans:19.2,tol:.12,wrong:[[18.0,.1,`Das ist der gemessene Verlust. Berechne ihn aus der molaren Masse des Gases und <i>M</i>(${F("CaC2O4·H2O")}).`]]}],
+ tips:['Lies die drei Verluste ab und multipliziere jeden mit 146,11 g/mol / 100. So erhältst du Gramm Gas pro Mol Ausgangsstoff.',
+  'Die gemessenen Werte liegen oft etwas unter den theoretischen. Wähle das Gas mit der nächstliegenden molaren Masse.',
+  `Nach Stufe 1 liegt ${F("CaC2O4")} vor, nach Stufe 2 ${F("CaCO3")}, am Ende CaO.`],
+ worked:[`Stufe 1: 12,3 % · 146,11 = 18,0 g/mol → <b>${F('H2O')}</b>: ${F('CaC2O4·H2O')} → ${F('CaC2O4')} + ${F('H2O')} (theor. 12,3 %).`,
+  `Stufe 2: 18,0 % · 146,11 = 26,3 g/mol → <b>CO</b>: ${F('CaC2O4')} → ${F('CaCO3')} + CO (theor. 28,01/146,11 = <b>19,2 %</b>).`,
+  `Stufe 3: 28,8 % · 146,11 = 42,1 g/mol → <b>${F('CO2')}</b>: ${F('CaCO3')} → CaO + ${F('CO2')} (theor. 30,1 %).`]},
+{id:'boric',level:1,name:'Borsäure',src:'Nach: Auswahlverfahren IChO 2005, Aufgabe 3-3 d (3. Runde)',
+ unit:'g',dec:2,t:[25,300],steps:[[60,95],[140,200]],m:[6.2,4.4,3.5],
+ prompt:`Borsäure ${F('H3BO3')} wird erhitzt. Dabei entsteht zuerst eine Zwischenverbindung X, die beim weiteren Erhitzen in ${F('B2O3')} übergeht. In beiden Stufen entweicht nur Wasser. (Die Kurve zeigt die Masse in Gramm.)`,
+ given:`<i>M</i>(${F('H3BO3')}) = 61,83 g/mol · <i>M</i>(${F('H2O')}) = 18,02 g/mol · <i>M</i>(${F('B2O3')}) = 69,62 g/mol`,
+ fields:[{label:`Stoffmenge der eingesetzten Borsäure`,unit:'mol',ans:.1003,tol:.0025},
+  {label:'Stoffmenge des Wassers aus Stufe 1',unit:'mol',ans:.0999,tol:.0025,wrong:[[.15,.006,'Das ist das Wasser aus beiden Stufen zusammen. Nimm nur Stufe 1.']]},
+  {label:'Verbindung X',pick:['B2O3','H4B2O5','HBO2','H2B4O7'],ans:'HBO2',hint:`Wie viele Wassermoleküle gibt ein Molekül ${F("H3BO3")} in Stufe 1 ab? Ziehe sie von der Formel ab.`}],
+ tips:['Lies die Startmasse und das mittlere Plateau ab. Die Differenz ist Wasser.',
+  `Vergleiche <i>n</i>(Wasser) mit <i>n</i>(${F("H3BO3")}): Wie viel Wasser verliert jedes Molekül Borsäure?`,
+  `Prüfe deine Formel für X: <i>n</i>(${F("H3BO3")}) · <i>M</i>(X) muss die Masse des mittleren Plateaus ergeben.`],
+ worked:[`<i>n</i>(${F('H3BO3')}) = 6,2 g/61,83 g/mol = <b>0,100 mol</b>.`,
+  `Stufe 1: 6,2 − 4,4 = 1,8 g Wasser = <b>0,100 mol</b> → pro ${F('H3BO3')} ein ${F('H2O')}: ${F('H3BO3')} → <b>${F('HBO2')}</b> + ${F('H2O')} (Metaborsäure).`,
+  `Probe: 0,100 mol · 43,82 g/mol = 4,38 g ✓. Stufe 2: 2 ${F('HBO2')} → ${F('B2O3')} + ${F('H2O')}; 0,050 mol · 69,62 g/mol = 3,48 g ✓.`]},
+{id:'kfeox',level:1,name:'Kaliumtrioxalatoferrat',src:'Nach: Auswahlverfahren IChO 2022, Aufgabe 3-14 (3. Runde)',
+ unit:'%',t:[25,400],steps:[[90,135],[270,320]],m:[100,89.0,80.0],
+ prompt:`Kaliumtrioxalatoferrat(III) ${F('K3[Fe(C2O4)3]')} wird als Hydrat X verwendet, weil das wasserfreie Salz stark hygroskopisch ist. Die TG zeigt zwei Stufen (um 113 °C und um 296 °C). Die erste ist die Abgabe des Kristallwassers. In der zweiten wird Eisen(III) reduziert, und es entweicht ein Gas.`,
+ given:`<i>M</i>(${F('K3[Fe(C2O4)3]')}) = 437,2 g/mol · <i>M</i>(${F('H2O')}) = 18,02 · <i>M</i>(CO) = 28,01 · <i>M</i>(${F('CO2')}) = 44,01 · <i>M</i>(${F('O2')}) = 32,00 g/mol`,
+ fields:[{label:'Kristallwasser je Formeleinheit (<em>x</em>)',ans:3,tol:.05,int:true},
+  {label:'Molare Masse des in Stufe 2 abgegebenen Teilchens (pro Formeleinheit)',unit:'g/mol',ans:44.2,tol:.9,wrong:[[39.3,.6,'Die Prozentpunkte beziehen sich auf die Ausgangsmasse, also auf <i>M</i>(Hydrat), nicht auf das wasserfreie Salz.']]},
+  {label:'Gas in Stufe 2',pick:GAS,ans:'CO2',hint:'Vergleiche deine molare Masse aus dem Feld darüber mit den angegebenen Gasen.'}],
+ tips:['Stufe 1: <i>x</i> · 18,02 g/mol sind 11,0 % von (437,2 + <i>x</i> · 18,02) g/mol.',
+  'Mit <i>x</i> kennst du <i>M</i>(Hydrat). Der Verlust in Stufe 2 (in Prozentpunkten) mal <i>M</i>(Hydrat) ergibt die Masse des Gases pro Formeleinheit.'],
+ worked:[`Stufe 1: <i>x</i> · 18,02 = 0,110/0,890 · 437,2 = 54,0 g/mol → <b><i>x</i> = 3</b>, ${F('K3[Fe(C2O4)3]·3H2O')} (491,2 g/mol).`,
+  `Stufe 2: 89,0 − 80,0 = 9,0 % von 491,2 g/mol = <b>44,2 g/mol</b> (gleichwertig: 10,1 % von 437,2 g/mol).`,
+  `Das ist <b>${F('CO2')}</b>: Oxalat reduziert Fe(III) zu Fe(II), z. B. 2 [Fe(${F('C2O4')})<sub>3</sub>]<sup>3−</sup> → 2 [Fe(${F('C2O4')})<sub>2</sub>]<sup>2−</sup> + ${F('C2O4')}<sup>2−</sup> + 2 ${F('CO2')}.`]},
+{id:'kniox',level:1,name:'Kaliumdioxalatonickelat',src:'Nach: Auswahlverfahren IChO 2020, Aufgabe 3-02 (3. Runde)',
+ unit:'%',t:[25,500],steps:[[90,190],[330,400]],m:[100,75.5,43.2],
+ prompt:`Aus einer Nickelchlorid-Lösung wird der Komplex ${F('K2[Ni(C2O4)2]')} · <em>x</em> ${F('H2O')} ausgefällt. In der ersten TG-Stufe gibt er sein gesamtes Kristallwasser ab, in der zweiten zersetzt sich das Oxalat.`,
+ given:`<i>M</i>(${F('K2[Ni(C2O4)2]')}) = 312,93 g/mol · <i>M</i>(${F('H2O')}) = 18,02 g/mol`,
+ fields:[{label:'Massenverlust in Stufe 1',unit:'Prozentpunkte',ans:24.5,tol:.15,wrong:[[75.5,.15,plateauHint]]},
+  {label:'Kristallwasser je Formeleinheit (<em>x</em>)',ans:6,tol:.05,int:true},
+  {label:'Theoretischer Massenverlust in Stufe 1 für dieses <em>x</em>',unit:'%',ans:25.7,tol:.12,wrong:[[24.5,.1,'Das ist der gemessene Verlust. Berechne ihn aus der Formel.']]}],
+ tips:['Löse 0,245 = <i>x</i> · 18,02 / (312,93 + <i>x</i> · 18,02) nach <i>x</i> auf.',
+  'Das Ergebnis ist keine ganze Zahl. Prüfe, welche ganze Zahl den gemessenen Verlust besser erklärt: Rechne für beide Nachbarn den theoretischen Verlust aus.'],
+ worked:[`Stufe 1: 100 − 75,5 = <b>24,5 Prozentpunkte</b>.`,
+  `<i>x</i> = 0,245 · 312,93 / (0,755 · 18,02) = 5,64 → <b><i>x</i> = 6</b>.`,
+  `Theoretisch: 6 · 18,02 / 421,0 = <b>25,7 %</b> (mit <i>x</i> = 5 wären es nur 22,4 %). Die Messung liegt etwa 5 % (relativ) unter dem theoretischen Wert.`]},
+{id:'mnso4',level:1,name:'Salz A eines Metalls',src:'Nach: Auswahlverfahren IChO 2008, Aufgabe 4-7 (4. Runde); ähnlich 2016',
+ unit:'%',t:[25,400],steps:[[90,200]],m:[100,68.0],
+ prompt:`Ein käufliches Salz A eines Metalls X enthält laut Elementaranalyse 3,62 % H, 57,38 % O und 14,38 % S und sonst nur X. Eine Formeleinheit enthält ein Schwefelatom (als Sulfat). Beim Erhitzen gibt A zunächst nur Kristallwasser ab; die Zersetzung des wasserfreien Salzes liegt außerhalb des Messbereichs.`,
+ given:`<i>M</i>(S) = 32,06 · <i>M</i>(${F('SO4')}) = 96,06 · <i>M</i>(${F('H2O')}) = 18,02 g/mol · Cr 52,00 · Mn 54,94 · Fe 55,85 · Co 58,93 g/mol`,
+ fields:[{label:'Molare Masse von A (aus dem Schwefelgehalt)',unit:'g/mol',ans:222.9,tol:1.5},
+  {label:'Kristallwasser je Formeleinheit',ans:4,tol:.05,int:true},
+  {label:'Metall X',pick:['Co','Cr','Fe','Mn'],ans:'Mn',hint:'Ziehe von <i>M</i>(A) die Massen von Sulfat und Kristallwasser ab.'}],
+ tips:['Ein S-Atom hat 32,06 g/mol und macht 14,38 % von <i>M</i>(A) aus.',
+  'Der Massenverlust in Prozent mal <i>M</i>(A) ergibt die Masse des Wassers pro Formeleinheit.',
+  `Rest: <i>M</i>(A) − <i>M</i>(${F("SO4")}) − Wasser = <i>M</i>(X).`],
+ worked:[`<i>M</i>(A) = 32,06/0,1438 = <b>222,9 g/mol</b>.`,
+  `Massenverlust 32,0 %: 0,320 · 222,9 = 71,3 g/mol ≈ 4 · 18,02 → <b>4 ${F('H2O')}</b> (Kontrolle: 8 H · 1,008/222,9 = 3,62 % ✓).`,
+  `<i>M</i>(X) = 222,9 − 96,06 − 72,06 = 54,8 g/mol → <b>Mangan</b>, A = ${F('MnSO4·4H2O')}.`]},
+{id:'agno3',level:1,name:'Silbersalz',src:'Nach: IChO 2013, Theorie Aufgabe 4 (im Aufgabenbuch 2013)',
+ unit:'%',t:[25,600],steps:[[400,490]],m:[100,63.5],
+ prompt:`Eine farblose, gut wasserlösliche Verbindung A des Metalls X ist ein bekanntes Reagenz der Analytik. Mit Lauge entsteht daraus die binäre Verbindung B mit 6,9 % Sauerstoff (Massenanteil). Beim Erhitzen bleibt reines Metall X zurück; es entweichen nur Gase.`,
+ given:`<i>M</i>(O) = 16,00 g/mol · <i>M</i>(N) = 14,01 · <i>M</i>(C) = 12,01 · <i>M</i>(S) = 32,06 g/mol`,
+ fields:[{label:'Molare Masse des Metalls X (aus B)',unit:'g/mol',ans:107.9,tol:1,hint:`Für ein Oxid ${F("XO")}<sub><i>n</i></sub> gilt <i>M</i>(X) = 93,1 · 16,00 / (6,9 · ... ). Probiere <i>n</i> = ½, 1, 3/2, 2.`},
+  {label:'Molare Masse von A pro Metallatom',unit:'g/mol',ans:169.9,tol:1.5},
+  {label:'Verbindung A',pick:['Ag2CO3','AgNO2','AgNO3','Ag2SO4'],ans:'AgNO3',hint:'Vergleiche die molare Masse pro Silberatom.'}],
+ tips:['B ist ein Oxid. Das Stoffmengenverhältnis X : O ergibt sich aus 93,1/<i>M</i>(X) und 6,9/16,00. Ganzzahlige oder halbzahlige Verhältnisse probieren.',
+  'Das Endplateau ist reines Metall: <i>M</i>(X) entspricht dem Plateauwert in Prozent von <i>M</i>(A).'],
+ worked:[`B: Für ${F('X2O')} gilt <i>M</i>(X) = 93,1 · 16,00 / (2 · 6,9) = <b>107,9 g/mol</b> → Silber, B = ${F('Ag2O')}.`,
+  `Rückstand 63,5 % ist Ag: <i>M</i>(A) = 107,87/0,635 = <b>169,9 g/mol</b>.`,
+  `→ <b>${F('AgNO3')}</b> (169,87 g/mol): 2 ${F('AgNO3')} → 2 Ag + 2 ${F('NO2')} + ${F('O2')}. ${F('AgNO2')} hätte 29,9 % Verlust, ${F('Ag2SO4')} 30,8 %, ${F('Ag2CO3')} 21,8 %.`]},
+/* schwer */
+{id:'mix',level:2,name:'Oxalat-Gemisch',src:'Nach: Auswahlverfahren IChO 2005, Aufgabe 3-3 a, b (3. Runde)',
+ unit:'g',dec:2,t:[25,950],steps:[[380,440],[650,760]],m:[5.00,3.06,2.03],
+ prompt:`Ein Gemisch aus Calciumoxalat und Magnesiumoxalat (beide wasserfrei) wird auf 900 °C erhitzt. Um 400 °C laufen gleichzeitig ab:<br>${F('MgC2O4')} → MgO + CO + ${F('CO2')}<br>${F('CaC2O4')} → ${F('CaCO3')} + CO<br>Um 700 °C folgt eine dritte Zersetzung.`,
+ given:`<i>M</i> in g/mol: ${F('CO2')} 44,01 · ${F('CaCO3')} 100,09 · ${F('CaC2O4')} 128,10 · MgO 40,31 · ${F('MgC2O4')} 112,33`,
+ fields:[{label:'Gas der dritten Zersetzung (um 700 °C)',pick:GAS,ans:'CO2',hint:'Welcher der Feststoffe nach 400 °C zersetzt sich noch, und zu welchem Oxid?'},
+  {label:`Stoffmenge ${F('CaCO3')} nach der ersten Stufe`,unit:'mol',ans:.0234,tol:.0004},
+  {label:'Masse MgO nach der ersten Stufe',unit:'g',ans:.72,tol:.02},
+  {label:`Massenanteil ${F('MgC2O4')} in der Ausgangsprobe`,unit:'%',ans:40.05,tol:.5,wrong:[[59.95,.6,'Das ist der Anteil des Calciumoxalats.']]}],
+ tips:[`Die zweite Stufe betrifft nur das Calciumcarbonat. Ihr Massenverlust ist reines ${F("CO2")}.`,
+  `Aus <i>n</i>(${F("CO2")}) folgt <i>n</i>(${F("CaCO3")}). Der Rest des Plateaus bei 500 °C ist MgO.`,
+  `Rechne MgO und ${F("CaCO3")} über die Stoffmengen auf die Oxalate zurück.`],
+ worked:[`Dritte Zersetzung: ${F('CaCO3')} → CaO + <b>${F('CO2')}</b>.`,
+  `Δ<i>m</i> = 3,06 − 2,03 = 1,03 g ${F('CO2')} → <i>n</i> = 1,03/44,01 = <b>0,0234 mol</b> = <i>n</i>(${F('CaCO3')}) = <i>n</i>(${F('CaC2O4')}).`,
+  `<i>m</i>(${F('CaCO3')}) = 2,34 g → <i>m</i>(MgO) = 3,06 − 2,34 = <b>0,72 g</b> → <i>n</i>(MgO) = 0,0179 mol.`,
+  `<i>m</i>(${F('MgC2O4')}) = 0,0179 · 112,33 = 2,01 g; <i>m</i>(${F('CaC2O4')}) = 0,0234 · 128,10 = 3,00 g → <b>40,1 %</b> ${F('MgC2O4')}.`]},
+{id:'cmol',level:2,name:'Molare Masse von C',src:'Nach: Auswahlverfahren IChO 2005, Aufgabe 3-3 c (3. Runde)',
+ unit:'g',dec:2,t:[25,950],steps:[[100,200],[420,480],[650,780]],m:[7.30,6.40,5.00,2.80],
+ prompt:`Wie genau ist die Methode? Aus einer Flasche mit der Aufschrift „Calciumoxalat“ werden 7,30 g erhitzt. Danach laufen ab: ${F('CaC2O4')} → ${F('CaCO3')} + CO und ${F('CaCO3')} → CaO + ${F('CO2')}. Bestimme aus den Messwerten die molare Masse von Kohlenstoff, ohne den Tabellenwert zu benutzen.`,
+ given:`<i>M</i>(Ca) = 40,08 g/mol · <i>M</i>(O) = 16,00 g/mol · <i>M</i>(H) = 1,01 g/mol`,
+ fields:[{label:'Was entweicht in der ersten Stufe?',pick:GAS,ans:'H2O',hint:'Die beiden Zersetzungen des Oxalats kommen erst später. Was enthält ein Feststoff aus einer Vorratsflasche oft zusätzlich?'},
+  {label:'Stoffmenge CaO am Ende',unit:'mol',ans:.04993,tol:.0006},
+  {label:'Molare Masse von Kohlenstoff (aus Stufe 3)',unit:'g/mol',ans:12.06,tol:.1}],
+ tips:['CaO enthält keinen Kohlenstoff. Seine Stoffmenge kannst du direkt berechnen.',
+  `In Stufe 3 entweicht pro CaO ein ${F("CO2")}. Teile die Masse des ${F("CO2")} durch <i>n</i>(CaO).`,
+  `<i>M</i>(${F("CO2")}) = <i>M</i>(C) + 2 · 16,00.`],
+ worked:[`Stufe 1 (7,30 → 6,40 g): <b>Wasser</b>. Die Probe war feucht bzw. ein Hydrat (0,90 g ≈ 0,05 mol, also ${F('CaC2O4·H2O')}).`,
+  `<i>n</i>(CaO) = 2,80/56,08 = <b>0,0499 mol</b> = <i>n</i>(${F('CaCO3')}) = <i>n</i>(${F('CaC2O4')}).`,
+  `Stufe 3: 5,00 − 2,80 = 2,20 g ${F('CO2')} → <i>M</i>(${F('CO2')}) = 2,20/0,0499 = 44,06 g/mol → <b><i>M</i>(C) = 12,06 g/mol</b>.`,
+  `Kontrolle mit Stufe 2: 1,40 g CO → 28,04 g/mol → <i>M</i>(C) = 12,04 g/mol. Literaturwert 12,01 g/mol.`]},
+{id:'cubr',level:2,name:'CuBr-Pyrazin-Komplex',src:'Nach: Auswahlverfahren IChO 2014, Aufgabe 1-3 (1. Runde)',
+ unit:'%',t:[25,400],steps:[[150,195],[225,255],[285,330]],m:[100,78.5,67.8,57.0],
+ prompt:`Kupfer(I)-bromid und 2,5-Dimethylpyrazin (L, ${F('C6H8N2')}) bilden den Feststoff X = (CuBr)(L). In allen drei TG-Stufen zeigt das gekoppelte Massenspektrometer nur L (<i>m</i>/<i>z</i> = 108). Alle Verluste sind auf die Ausgangsmasse bezogen.`,
+ given:`<i>M</i>(X) = 251,59 g/mol · <i>M</i>(L) = 108,14 g/mol · <i>M</i>(CuBr) = 143,45 g/mol`,
+ fields:[{label:'Abgegebene Stoffmenge L pro Mol X in Stufe 1',unit:'mol',ans:.5,tol:.03},
+  {label:'Formel nach Stufe 1: (CuBr)<sub><i>a</i></sub>(L) mit <i>a</i> =',ans:2,tol:.05,int:true},
+  {label:'Formel nach Stufe 2: (CuBr)<sub><i>b</i></sub>(L) mit <i>b</i> =',ans:4,tol:.05,int:true}],
+ tips:['Berechne zuerst, wie viel Prozent die Abgabe von einem ganzen Mol L ausmachen würde.',
+  'Vergleiche jeden abgelesenen Verlust mit diesem Wert. Welcher einfache Bruch passt?',
+  'Zähle mit: Wie viel L ist nach jeder Stufe noch pro CuBr übrig? Dann ins Verhältnis (CuBr)<sub><i>a</i></sub>(L) setzen.'],
+ worked:[`1 mol L entspräche 108,14/251,59 = 43,0 %.`,
+  `Stufe 1: 21,5 % = ½ · 43,0 % → <b>½ mol L</b>; übrig ½ L pro CuBr → <b>(CuBr)<sub>2</sub>(L)</b>.`,
+  `Stufe 2: 10,7 % = ¼ · 43,0 % → übrig ¼ L pro CuBr → <b>(CuBr)<sub>4</sub>(L)</b>.`,
+  `Stufe 3: 10,8 % = ¼ → reines CuBr (57,0 % = 143,45/251,59 ✓). Die Stufen sind laut DTA endotherm.`]},
+{id:'lacu',level:2,name:'Quadratsäure-Komplex',src:'Nach: IChO 2021, Theorie Aufgabe 6, Teil B (im Aufgabenbuch 2021)',
+ unit:'%',t:[25,800],steps:[[70,190],[320,640]],m:[100,70.9,36.4],
+ prompt:`Das Mischoxid A = ${F('La2CuO4')} wird durch Pyrolyse eines Komplexes B hergestellt. B enthält La<sup>3+</sup>, Cu<sup>2+</sup>, Quadratat-Ionen ${F('C4O4')}<sup>2−</sup> und Kristallwasser. An trockener Luft gibt B bis 200 °C nur Kristallwasser ab, danach bis 700 °C nur ${F('CO2')} (der zusätzliche Sauerstoff stammt aus der Luft). Am Ende liegt A vor.`,
+ given:`<i>M</i>(${F('La2CuO4')}) = 405,35 g/mol · <i>M</i>(La) = 138,91 · <i>M</i>(Cu) = 63,55 · <i>M</i>(${F('C4O4')}) = 112,04 · <i>M</i>(${F('H2O')}) = 18,02 g/mol`,
+ fields:[{label:'Molare Masse von B (pro La<sub>2</sub>Cu)',unit:'g/mol',ans:1113.6,tol:6},
+  {label:'Kristallwasser je Formeleinheit',ans:18,tol:.05,int:true},
+  {label:'Quadratat-Ionen je Formeleinheit',ans:4,tol:.05,int:true}],
+ tips:['Das Endplateau ist A. Welcher Anteil der Ausgangsmasse bleibt übrig? Daraus folgt <i>M</i>(B).',
+  'Stufe 1 in Prozent mal <i>M</i>(B) ergibt das Kristallwasser.',
+  'Ziehe von <i>M</i>(B) Wasser und 2 La + Cu ab. Der Rest sind Quadratat-Ionen. Kontrolliere mit der Ladungsbilanz.'],
+ worked:[`Rest 36,4 % ist ${F('La2CuO4')} → <i>M</i>(B) = 405,35/0,364 = <b>1113,6 g/mol</b>.`,
+  `Stufe 1: 29,1 % · 1113,6 = 324,1 g/mol = <b>18 ${F('H2O')}</b>.`,
+  `1113,6 − 324,1 − (2 · 138,91 + 63,55) = 448,2 g/mol = <b>4 · 112,04</b> → B = ${F('La2Cu(C4O4)4·18H2O')}.`,
+  `Ladungsbilanz: 2 · (+3) + (+2) = +8 = 4 · 2 ✓.`]}
+];
+
+/* Zufallsaufgabe: bekannte Hydrate mit typischen Entwässerungsstufen */
+const HYD=[['CuSO4',159.61,5,[2,2,1]],['BaCl2',208.23,2,[1,1]],['NiCl2',129.60,6,[4,2]],['MgSO4',120.37,7,[6,1]],['Na2CO3',105.99,10,[9,1]],['CaSO4',136.14,2,[1.5,.5]],['ZnSO4',161.44,7,[6,1]],['CoCl2',129.84,6,[4,2]]];
+let lastRnd=-1;
+function makeRandom(){
+ let k;do k=Math.floor(Math.random()*HYD.length);while(k===lastRnd);lastRnd=k;
+ const [salt,M,x,st]=HYD[k], M0=M+x*W, n=st.length;
+ const m=[100];let lost=0;
+ for(const s of st){lost+=s;m.push(Math.round(((M0-lost*W)/M0*100+(Math.random()-.5)*.5)*10)/10);}
+ const width=200/n, steps=st.map((_,i)=>[Math.round(60+i*width+width*.2),Math.round(60+i*width+width*.8)]);
+ const y=x-st[0], half=!Number.isInteger(y);
+ const end=m.at(-1), MH=M/(end/100);
+ return {id:'rnd',level:0,name:'Zufallssalz',random:true,src:'Zufällig erzeugt (Messwerte mit kleinen Abweichungen)',
+  unit:'%',t:[25,300],steps,m,
+  prompt:`Ein Hydrat ${F(salt)} · <em>x</em> ${F('H2O')} gibt beim Erhitzen in ${n} Stufen nur Wasser ab. Am Ende bleibt wasserfreies ${F(salt)} zurück.`,
+  given:`<i>M</i>(${F(salt)}) = ${fmt(M,2)} g/mol · <i>M</i>(${F('H2O')}) = 18,02 g/mol`,
+  fields:[{label:'Wassermoleküle je Formeleinheit am Anfang (<em>x</em>)',ans:x,tol:.05,int:true},
+   {label:'Wassermoleküle je Formeleinheit nach Stufe 1'+(half?'':''),ans:y,tol:.06,half:true,hint:'Rechne mit dem ersten Plateau: Plateauwert in Prozent mal <i>M</i>(Hydrat), dann <i>M</i>(Salz) abziehen.'}],
+  tips:['Das Endplateau ist das wasserfreie Salz: <i>M</i>(Hydrat) = <i>M</i>(Salz) / (Endplateau in %) · 100.',
+   'Die Differenz <i>M</i>(Hydrat) − <i>M</i>(Salz) geteilt durch 18,02 g/mol ergibt <em>x</em>. Runde auf eine ganze Zahl.',
+   `Nach Stufe 1 können auch halbe Wassermoleküle pro Formeleinheit übrig sein (z. B. ½ ${F("H2O")}).`],
+  worked:[`Endplateau ${fmt(end)} %: <i>M</i>(Hydrat) = ${fmt(M,2)}/${fmt(end/100,3)} ≈ ${fmt(MH)} g/mol.`,
+   `(${fmt(MH)} − ${fmt(M,2)})/18,02 ≈ ${fmt((MH-M)/W,2)} → <b><i>x</i> = ${x}</b>, also ${F(salt)} · ${x} ${F('H2O')} (${fmt(M0)} g/mol).`,
+   `Nach Stufe 1 (${fmt(m[1])} %): ${fmt(m[1]/100,3)} · ${fmt(M0)} ≈ ${fmt(m[1]/100*M0)} g/mol; minus ${fmt(M,2)} → ${fmt((m[1]/100*M0-M)/W,2)} → <b>${fmt(y,half?1:0)} ${F('H2O')}</b> übrig.`]};
+}
+
+/* ---------- Fortschritt ---------- */
+const KEY='tgaLernlabor.v2';
+let store={first:{},done:{},rnd:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.first)store=Object.assign(store,s);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};
+
+/* ---------- Diagramm ---------- */
+const left=65,right=531,topY=20,bottom=270;
+let cur=null, level=0, pts=[], hint=0, attempts=0, solved=false, lockTimer=null, picks=[];
+let tMin=25,tMax=300,yMin=40,yMax=105;
+const px=t=>left+(t-tMin)*(right-left)/(tMax-tMin);
+const py=m=>topY+(yMax-m)*(bottom-topY)/(yMax-yMin);
 const svg=(tag,attrs,content='')=>'<'+tag+' '+Object.entries(attrs).map(([k,v])=>k+'="'+v+'"').join(' ')+'>'+content+'</'+tag+'>';
-let grid='';
-for(let m=40;m<=100;m+=10){
- grid+=svg('line',{x1:left,x2:right,y1:py(m),y2:py(m),stroke:'var(--grid)'});
- grid+=svg('text',{x:left-9,y:py(m)+5,'text-anchor':'end',class:'axis'},m);
-}
-for(const t of [25,50,100,150,200,250,300]){
- grid+=svg('line',{x1:px(t),x2:px(t),y1:top,y2:bottom,stroke:'var(--grid)'});
- grid+=svg('text',{x:px(t),y:bottom+22,'text-anchor':'middle',class:'axis'},t);
-}
-grid+=svg('path',{d:'M '+left+' '+top+' V '+bottom+' H '+right,stroke:'var(--axis)','stroke-width':1.4,fill:'none'});
-grid+=svg('text',{x:(left+right)/2,y:324,'text-anchor':'middle',class:'axis'},'Temperatur (°C)');
-grid+=svg('text',{transform:'translate(20 147) rotate(-90)','text-anchor':'middle',class:'axis'},'Relative Masse (%)');
-el('axes').innerHTML=grid;
-let active=0, hint=0, pts=[], lockTimer=null;
-function unlockCheck(){
- clearInterval(lockTimer);
- lockTimer=null;
- el('check').disabled=false;
- el('check').textContent='Antworten prüfen';
-}
-function lockCheck(){
- let remaining=10;
- const show=()=>{el('check').textContent='Erneut prüfen ('+remaining+' s)';};
- el('check').disabled=true;
- show();
- lockTimer=setInterval(()=>{if(--remaining>0)show();else unlockCheck();},1000);
+const nice=(range,max)=>[.1,.2,.5,1,2,5,10,20,50,100,200].find(s=>range/s<=max);
+function drawAxes(){
+ const lo=Math.min(...cur.m), hi=Math.max(...cur.m), ys=nice(hi-lo,6);
+ yMin=Math.floor((lo-(hi-lo)*.08)/ys)*ys; yMax=Math.ceil((hi+(hi-lo)*.05+1e-9)/ys)*ys;
+ [tMin,tMax]=cur.t;
+ const xs=nice(tMax-tMin,7), yd=ys<1?1:0;
+ let g='';
+ for(let m=yMin;m<=yMax+1e-9;m+=ys){g+=svg('line',{x1:left,x2:right,y1:py(m),y2:py(m),stroke:'var(--grid)'});g+=svg('text',{x:left-9,y:py(m)+5,'text-anchor':'end',class:'axis'},fmt(m,yd));}
+ for(let t=Math.ceil(tMin/xs)*xs;t<=tMax;t+=xs){g+=svg('line',{x1:px(t),x2:px(t),y1:topY,y2:bottom,stroke:'var(--grid)'});g+=svg('text',{x:px(t),y:bottom+22,'text-anchor':'middle',class:'axis'},t);}
+ g+=svg('path',{d:'M '+left+' '+topY+' V '+bottom+' H '+right,stroke:'var(--axis)','stroke-width':1.4,fill:'none'});
+ g+=svg('text',{x:(left+right)/2,y:324,'text-anchor':'middle',class:'axis'},'Temperatur (°C)');
+ g+=svg('text',{transform:'translate(18 147) rotate(-90)','text-anchor':'middle',class:'axis'},cur.unit==='%'?'Relative Masse (%)':'Masse (g)');
+ el('axes').innerHTML=g;
 }
 const blend=(a,b,z)=>a+(b-a)*z*z*(3-2*z);
 function mass(t){
- for(let i=1;i<pts.length;i++){
-  if(t<=pts[i][0]){
-   const [a,u]=pts[i-1], [b,v]=pts[i];
-   return blend(u,v,(t-a)/(b-a));
-  }
- }
+ for(let i=1;i<pts.length;i++) if(t<=pts[i][0]){const [a,u]=pts[i-1],[b,v]=pts[i];return b===a?v:blend(u,v,(t-a)/(b-a));}
  return pts.at(-1)[1];
 }
+const dec=()=>cur.dec??1;
 function read(){
  const t=Number(el('temperature').value), m=mass(t), x=px(t), y=py(m);
- el('readout').textContent=t+' °C · '+fmt(m)+' % Restmasse';
- el('temperature').setAttribute('aria-valuetext',t+' Grad Celsius, '+fmt(m)+' Prozent Restmasse');
- for(const [id,coords] of Object.entries({vx:[x,y,x,bottom],hy:[left,y,x,y]}))
-  ['x1','y1','x2','y2'].forEach((name,i)=>el(id).setAttribute(name,coords[i]));
+ const ms=fmt(m,dec())+(cur.unit==='%'?' % Restmasse':' g');
+ el('readout').textContent=t+' °C · '+ms;
+ el('temperature').setAttribute('aria-valuetext',t+' Grad Celsius, '+ms);
+ for(const [id,c] of Object.entries({vx:[x,y,x,bottom],hy:[left,y,x,y]})) ['x1','y1','x2','y2'].forEach((n,i)=>el(id).setAttribute(n,c[i]));
  el('dot').setAttribute('cx',x);el('dot').setAttribute('cy',y);
 }
-function load(i){
- active=i;hint=0;unlockCheck();
- const d=cases[i], [a,b,c,e]=d.t;
- pts=[[25,100],[a,100],[b,d.mid],[c,d.mid],[e,d.end],[300,d.end]];
- el('curve').setAttribute('d',Array.from({length:276},(_,j)=>(j?'L':'M')+px(25+j).toFixed(2)+','+py(mass(25+j)).toFixed(2)).join(' '));
- cases.forEach((_,j)=>el('case'+j).setAttribute('aria-pressed',String(i===j)));
- el('temperature').value='25';
- el('prompt').innerHTML='Die Ausgangsprobe ist '+d.formula+' · <em>x</em> H<sub>2</sub>O. In beiden Stufen tritt nur Wasser aus. Am Ende bleibt wasserfreies '+d.formula+' zurück.';
- el('given').innerHTML='Molare Massen: <strong>'+fmt(d.mol,2)+' g/mol</strong> ('+d.formula+') und <strong>18,02 g/mol</strong> (H<sub>2</sub>O).';
- el('exercise').reset();el('summary').textContent='';
- for(let k=0;k<3;k++) feedback(k,'','');
- el('hints').replaceChildren();el('hints').hidden=true;el('hintButton').disabled=false;el('hintButton').textContent='Nächster Tipp';
- el('solution').open=false;
- const w=100-d.end, nSalt=d.end/d.mol, nWater=w/18.02;
- el('worked').innerHTML='<ol><li>Stufe 1: 100,0 − '+fmt(d.mid)+' = <strong>'+fmt(100-d.mid)+' Prozentpunkte</strong>. Stufe 2: '+fmt(d.mid)+' − '+fmt(d.end)+' = <strong>'+fmt(d.mid-d.end)+' Prozentpunkte</strong>.</li><li>Für eine gedachte 100-g-Probe: '+fmt(d.end)+' g '+d.formula+' bleiben zurück; '+fmt(w)+' g Wasser entweichen.</li><li>Stoffmengen: <em>n</em>(Salz) ≈ '+fmt(nSalt,3)+' mol; <em>n</em>(Wasser) ≈ '+fmt(nWater,3)+' mol.</li><li><em>x</em> = <em>n</em>(Wasser) / <em>n</em>(Salz) ≈ <strong>'+d.x+'</strong> → '+d.formula+' · '+d.x+' H<sub>2</sub>O.</li></ol>';
+function drawCurve(){
+ drawAxes();
+ pts=[[tMin,cur.m[0]]];cur.steps.forEach(([a,b],i)=>{pts.push([a,cur.m[i]],[b,cur.m[i+1]]);});pts.push([tMax,cur.m.at(-1)]);
+ const N=300;
+ el('curve').setAttribute('d',Array.from({length:N+1},(_,j)=>{const t=tMin+(tMax-tMin)*j/N;return (j?'L':'M')+px(t).toFixed(2)+','+py(mass(t)).toFixed(2);}).join(' '));
+ el('temperature').min=tMin;el('temperature').max=tMax;el('temperature').value=tMin;
+ const jumps=[['Start',tMin]];
+ cur.steps.forEach(([,b],i)=>{const nx=i+1<cur.steps.length?cur.steps[i+1][0]:tMax;if(i+1<cur.steps.length)jumps.push(['Plateau '+(i+1),Math.round((b+nx)/2)]);});
+ jumps.push(['Endplateau',tMax]);
+ el('jump').replaceChildren(...jumps.map(([lab,t])=>{const b=document.createElement('button');b.type='button';b.textContent=lab;b.onclick=()=>{el('temperature').value=t;read();};return b;}));
+ el('caption').textContent=cur.unit==='%'?'Masse in Prozent der Ausgangsmasse.':'Masse der Probe in Gramm.';
  read();
 }
-function feedback(i,msg,type){
- el('f'+i).textContent=msg;el('f'+i).className='status '+type;
- if(type==='bad') el('a'+i).setAttribute('aria-invalid','true');else el('a'+i).removeAttribute('aria-invalid');
+
+/* ---------- Prüfsperre ---------- */
+function unlockCheck(){clearInterval(lockTimer);lockTimer=null;el('check').disabled=false;el('check').textContent='Prüfen';}
+function lockCheck(){
+ unlockCheck();let left=10;
+ const show=()=>{el('check').textContent='Prüfen ('+left+' s)';};
+ el('check').disabled=true;show();
+ lockTimer=setInterval(()=>{if(--left>0)show();else unlockCheck();},1000);
 }
-function parse(value){
- const s=value.trim().replace(',','.');
- return /^\d+(?:\.\d+)?$/.test(s) ? Number(s) : NaN;
+
+/* ---------- Aufgabe laden ---------- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function renderNav(){
+ const list=CASES.filter(c=>c.level===level);
+ el('cases').replaceChildren(...list.map(c=>{
+  const b=document.createElement('button');b.type='button';
+  const mark=c.random?(store.rnd?' ('+store.rnd+' ✓)':''):store.first[c.id]?' ✓':store.done[c.id]?' ○':'';
+  b.textContent=c.name+mark;b.setAttribute('aria-pressed',String(cur&&cur.id===c.id));
+  b.onclick=()=>load(c);return b;}));
+ const fixed=CASES.filter(c=>!c.random), f=fixed.filter(c=>store.first[c.id]).length, d=fixed.filter(c=>store.done[c.id]).length;
+ el('score').textContent='Olympiade-Aufgaben: '+f+' von '+fixed.length+' im ersten Versuch gelöst (✓), '+(d-f)+' später (○) · Zufallssalze im ersten Versuch: '+store.rnd;
+ [0,1,2].forEach(i=>el('lv'+i).setAttribute('aria-pressed',String(i===level)));
 }
-el('exercise').addEventListener('submit',event=>{
- event.preventDefault();
+function load(c){
+ cur=c.random?makeRandom():c;
+ hint=0;attempts=0;solved=false;unlockCheck();
+ el('calcTitle').textContent=cur.name;
+ el('src').textContent=cur.src;
+ el('prompt').innerHTML='<p>'+cur.prompt+'</p>';
+ el('given').innerHTML=cur.given;
+ picks=cur.fields.map(()=>null);
+ const box=el('fields');box.replaceChildren();
+ cur.fields.forEach((f,i)=>{
+  const lab=document.createElement(f.pick?'p':'label');lab.className='field';lab.id='l'+i;lab.innerHTML=(i+1)+'. '+f.label;
+  if(!f.pick)lab.htmlFor='a'+i;
+  box.append(lab);
+  if(f.pick){
+   const g=document.createElement('div');g.className='choices';g.id='a'+i;g.setAttribute('role','group');g.setAttribute('aria-labelledby','l'+i);
+   for(const o of shuffle(f.pick)){
+    const b=document.createElement('button');b.type='button';b.innerHTML=F(o);b.dataset.v=o;b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{picks[i]=o;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));clearFb(i);};
+    g.append(b);
+   }
+   box.append(g);
+  }else{
+   const e=document.createElement('div');e.className='entry';
+   e.innerHTML='<input id="a'+i+'" type="text" inputmode="decimal" autocomplete="off" aria-describedby="f'+i+'">'+(f.unit?'<span>'+f.unit+'</span>':'');
+   box.append(e);
+   e.querySelector('input').addEventListener('input',()=>clearFb(i));
+  }
+  const s=document.createElement('p');s.className='status';s.id='f'+i;box.append(s);
+ });
+ el('summary').textContent='';
+ el('hints').replaceChildren();el('hints').hidden=true;el('hintButton').disabled=false;el('hintButton').textContent='Tipp';
+ el('worked').innerHTML='<ol>'+cur.worked.map(w=>'<li>'+w+'</li>').join('')+'</ol>';
+ el('next').textContent=cur.random?'Neue Aufgabe':'Nächste Aufgabe';
+ updateSolution();
+ drawCurve();renderNav();
+}
+function updateSolution(){
+ const open=solved||attempts>=2;
+ el('solution').classList.toggle('locked',!open);
+ if(!open)el('solution').open=false;
+ el('solSum').textContent=open?'Rechenweg aufklappen':'Rechenweg (gesperrt: erst nach '+(2-attempts===2?'zwei Prüfversuchen':'einem weiteren Prüfversuch')+' oder richtiger Lösung)';
+}
+el('solution').addEventListener('toggle',()=>{if(el('solution').open&&!(solved||attempts>=2))el('solution').open=false;});
+function fb(i,msg,type){
+ el('f'+i).innerHTML=msg;el('f'+i).className='status '+type;
+ if(type==='bad')el('a'+i).setAttribute('aria-invalid','true');else el('a'+i).removeAttribute('aria-invalid');
+}
+function clearFb(i){fb(i,'','');el('summary').textContent='';}
+function parse(v){const s=v.trim().replace(/\s/g,'').replace(',','.');return /^-?\d+(?:\.\d+)?$|^-?\.\d+$/.test(s)?Number(s):NaN;}
+const near=(a,b,t)=>Math.abs(a-b)<=t+1e-9;
+
+el('exercise').addEventListener('submit',ev=>{
+ ev.preventDefault();
  if(lockTimer!==null)return;
- const d=cases[active], want=[100-d.mid,d.mid-d.end,d.x];
- const raw=want.map((_,i)=>el('a'+i).value);
- const values=raw.map(parse);
- for(let i=0;i<want.length;i++)feedback(i,'','');
- if(raw.some(value=>!value.trim())){
-  el('summary').textContent='Trage zuerst in alle drei Felder einen Wert ein.';
-  return;
+ const fs=cur.fields;
+ fs.forEach((_,i)=>fb(i,'',''));
+ const raw=fs.map((f,i)=>f.pick?(picks[i]||''):el('a'+i).value.trim());
+ const empty=raw.filter(v=>!v).length;
+ if(empty){el('summary').textContent=empty===1?'Ein Feld ist noch leer.':'Es sind noch '+empty+' Felder leer.';return;}
+ const vals=fs.map((f,i)=>f.pick?raw[i]:parse(raw[i]));
+ const bad=fs.findIndex((f,i)=>!f.pick&&!Number.isFinite(vals[i]));
+ if(bad!==-1){el('summary').textContent='Gib in Feld '+(bad+1)+' nur eine Zahl ein, z. B. 12,3.';return;}
+ const i=fs.findIndex((f,k)=>f.pick?vals[k]!==f.ans:!near(vals[k],f.ans,f.int||f.half?1e-6:f.tol));
+ if(i===-1){
+  if(!solved){
+   if(cur.random){if(attempts===0)store.rnd++;}
+   else{store.done[cur.id]=1;if(attempts===0)store.first[cur.id]=1;}
+   save();
+  }
+  solved=true;fs.forEach((_,k)=>fb(k,'','good'));
+  el('summary').textContent=(attempts===0?'Alles richtig im ersten Versuch! ':'Alles richtig! ')+'Der Rechenweg ist freigeschaltet.';
+  updateSolution();renderNav();return;
  }
- const invalid=values.findIndex(value=>!Number.isFinite(value));
- if(invalid!==-1){
-  el('summary').textContent='Gib in Feld '+(invalid+1)+' nur eine Zahl ein, z. B. 12,3.';
-  return;
+ attempts++;
+ const f=fs[i], v=vals[i];
+ let msg=f.hint||(f.pick?pickHint:'Rechne diesen Wert noch einmal nach.');
+ if(!f.pick){
+  const w=(f.wrong||[]).find(([x,t])=>near(v,x,t));
+  if(w)msg=w[2];
+  else if(f.int&&Math.abs(v-f.ans)<.5)msg='Du bist nah dran. Gesucht ist eine ganze Zahl; runde sinnvoll.';
+  else if(f.half&&Math.abs(v-f.ans)<.25)msg='Du bist nah dran. Runde auf eine ganze oder halbe Zahl.';
  }
- const near=(a,b,t)=>Math.abs(a-b)<=t+1e-8;
- const i=want.findIndex((answer,k)=>!near(values[k],answer,k<2?.15:.1));
- if(i===-1){el('summary').textContent='Alle drei Antworten stimmen.';return;}
- let hintText='Prüfe das Verhältnis der Stoffmengen: Wasser geteilt durch wasserfreies Salz.';
- if(i<2)hintText=near(values[i],i?d.end:d.mid,.15)
-  ?'Das ist die Restmasse. Gesucht ist die Differenz der beiden Plateaus.'
-  :'Vergleiche die Kurvenwerte unmittelbar vor und nach dieser Stufe.';
- feedback(i,hintText,'bad');
- el('summary').textContent='Überprüfe Feld '+(i+1)+'.';
- lockCheck();
+ fb(i,msg,'bad');
+ el('summary').textContent='Feld '+(i+1)+' stimmt noch nicht.';
+ lockCheck();updateSolution();
 });
-for(let i=0;i<3;i++) el('a'+i).addEventListener('input',()=>{feedback(i,'','');el('summary').textContent='';});
-const tips=[
- 'Die Kurve zeigt Restmasse. Den Verlust einer Stufe erhältst du, indem du die beiden Plateauwerte voneinander abziehst.',
- 'Rechne mit einer gedachten Ausgangsprobe von 100 g. Dann kannst du die abgelesenen Prozentwerte direkt als Grammzahlen verwenden. Das Endplateau gehört zum wasserfreien Salz.',
- 'Wandle die Masse des gesamten abgegebenen Wassers und die Masse des Rückstands jeweils in Mol um: n = m/M. Teile dann n(Wasser) durch n(Salz).'
-];
 el('hintButton').addEventListener('click',()=>{
- if(hint>=tips.length)return;
- const li=document.createElement('li');li.textContent=tips[hint++];el('hints').hidden=false;el('hints').append(li);
- if(hint===tips.length){el('hintButton').textContent='Alle Tipps sichtbar';el('hintButton').disabled=true;}
+ if(hint>=cur.tips.length)return;
+ const li=document.createElement('li');li.innerHTML=cur.tips[hint++];el('hints').hidden=false;el('hints').append(li);
+ if(hint===cur.tips.length){el('hintButton').textContent='Alle Tipps sichtbar';el('hintButton').disabled=true;}
+});
+el('next').addEventListener('click',()=>{
+ if(cur.random){load(CASES.find(c=>c.random));return;}
+ const list=CASES.filter(c=>c.level===level), k=list.findIndex(c=>c.id===cur.id);
+ load(list[(k+1)%list.length]);
 });
 el('temperature').addEventListener('input',read);
-el('plot').addEventListener('click',event=>{
- const plot=el('plot'), matrix=plot.getScreenCTM();
- if(!matrix)return;
- const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
- if(p.x<left||p.x>right||p.y<top||p.y>bottom)return;
- el('temperature').value=Math.round(25+275*(p.x-left)/(right-left));read();
+el('plot').addEventListener('click',ev=>{
+ const m=el('plot').getScreenCTM();if(!m)return;
+ const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse());
+ if(p.x<left||p.x>right||p.y<topY||p.y>bottom)return;
+ el('temperature').value=Math.round(tMin+(tMax-tMin)*(p.x-left)/(right-left));read();
 });
-document.querySelectorAll('[data-pos]').forEach(button=>button.addEventListener('click',()=>{
- const d=cases[active];
- el('temperature').value={start:25,middle:Math.round((d.t[1]+d.t[2])/2),end:300}[button.dataset.pos];read();
-}));
-cases.forEach((_,i)=>el('case'+i).addEventListener('click',()=>{if(i!==active)load(i);}));
-load(0);
+[0,1,2].forEach(i=>el('lv'+i).addEventListener('click',()=>{if(i===level)return;level=i;load(CASES.find(c=>c.level===i));}));
+el('reset').addEventListener('click',()=>{
+ if(!confirm('Gesamten Fortschritt (Häkchen und Zähler) löschen?'))return;
+ store={first:{},done:{},rnd:0};save();renderNav();
+});
+load(CASES[0]);
 </script>
 </body>
 </html>
