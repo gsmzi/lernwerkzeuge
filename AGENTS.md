@@ -1,11 +1,13 @@
 # Projekt-Regeln für KI-Assistenten
 
 ## 1. Didaktische Tools allgemein
-Alle interaktiven Tools in diesem Repository (Single-Page-Apps ohne Build-Schritt) folgen den Konventionen in [SKILL.md](file:///.claude/skills/didaktische-tools/SKILL.md):
+Alle interaktiven Tools in diesem Repository (Single-Page-Apps ohne Build-Schritt) folgen den Konventionen in [`.claude/skills/didaktische-tools/SKILL.md`](.claude/skills/didaktische-tools/SKILL.md).
+
+**Lies diese Datei vollständig, bevor du ein Tool baust, änderst oder testest.** Sie ist die maßgebliche Quelle, auch wenn du nicht Claude bist; der Ordner `.claude/` ist nur der Ablageort. Bei Abweichungen gilt SKILL.md. Kurzfassung:
 - Lösungen dürfen nicht erratbar sein (10s Prüfsperre bei Fehlern, grobe Rückmeldungen).
 - Desktop und Mobilgeräte (iOS/Android) müssen ohne horizontales Scrollen funktionieren.
 - Stand/Fortschritt nur in `localStorage` speichern (keine externen Server/APIs).
-- Eigenständige HTML-Dateien ohne Build-Tools oder CDN-Abhängigkeiten (muss offline per Doppelklick und via GitHub Pages laufen).
+- Eigenständige HTML-Dateien ohne Build-Tools oder CDN-Abhängigkeiten (muss offline per Doppelklick und via GitHub Pages laufen; bestehende Ausnahmen stehen in SKILL.md).
 
 ## 2. AES-Prüfungstrainer: Relevanz für den Abschlussjahrgang 2027
 Bei allen bestehenden und künftigen Aufgaben, Inhalten und Modulen im **AES-Prüfungstrainer** (`aes/pruefungsvorbereitung/aes-pruefungstrainer/`) muss zwingend geprüft werden, ob sie für die **Realschulabschlussprüfung 2027 in Baden-Württemberg** relevant sind (gemäß amtlichen Ausführungsbestimmungen 2026/2027):
