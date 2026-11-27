@@ -277,7 +277,7 @@
     .igrid-top span { width: 34px; }
     table.vals th { white-space: normal; }
     table.vals th, table.vals td { padding: 4px 5px; }
-    table.vals input { width: 52px; }
+    table.vals input { width: 46px; }
   }
 </style>
 </head>
@@ -1777,7 +1777,7 @@ function buildSpur() {
   const lv = APP.level;
   if (lv === 'leicht') return Math.random() < 0.55 ? spurNestedFor() : spurArraySimple();
   if (lv === 'mittel') return Math.random() < 0.55 ? spurWhileReturn() : spurIfMethod();
-  return Math.random() < 0.55 ? spurNestedArrayBool() : spurWhileBranch();
+  return pick([spurNestedArrayBool, spurWhileBranch, spurNestedWhile])();
 }
 
 function spurNestedFor() {
@@ -1924,8 +1924,14 @@ function spurIfMethod() {
 }
 
 function spurNestedArrayBool() {
+  // Schwer: Reihenfolge der Durchläufe (j, i) wird selbst bestimmt, nicht vorgegeben
   const arr = [pick([10, 15]), pick([25, 30])];
-  const s = pick([20, 30]);
+  const s = pick([20, 30]), cols = pick([2, 3]);
+  const cond = pick([
+    { c: 'i == 0 || j == 1', fn: (i, j) => i === 0 || j === 1, w: 'ODER: mindestens eine Teilbedingung wahr' },
+    { c: 'i != 1 && j == 0', fn: (i, j) => i !== 1 && j === 0, w: 'UND: beide Teilbedingungen wahr' },
+    { c: '!(i == j)', fn: (i, j) => !(i === j), w: 'NICHT: kehrt den Wahrheitswert von i == j um' },
+  ]);
   const code = [
     `int s = ${s};`,
     `int[] randLinks = {${arr.join(', ')}};`,
@@ -1933,8 +1939,8 @@ function spurNestedArrayBool() {
     `void muster() {`,
     `  int farbe = 0;`,
     `  for (int j = 0; j < 2; j++) {`,
-    `    for (int i = 0; i < 3; i++) {`,
-    `      if (i == 0 || j == 1) {`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      if (${cond.c}) {`,
     `        farbe = 255;`,
     `      } else {`,
     `        farbe = 0;`,
@@ -1946,22 +1952,81 @@ function spurNestedArrayBool() {
     `}`,
   ].join('\n');
   const tableRows = [];
+  let k = 0;
   for (let j = 0; j < 2; j++) {
-    for (let i = 0; i < 3; i++) {
-      const f = (i === 0 || j === 1) ? 255 : 0;
+    for (let i = 0; i < cols; i++) {
+      k++;
       tableRows.push({
-        given: [`j = ${j}, i = ${i}`],
-        want: [arr[j] + i * s, 10 + j * s, f],
-        hint: `Für j = ${j}, i = ${i}: Welcher Wert steht in randLinks[${j}]? Und ist mindestens eine Teilbedingung von (i == 0 || j == 1) wahr?`,
+        given: [`${k}.`],
+        want: [j, i, arr[j] + i * s, 10 + j * s, cond.fn(i, j) ? 255 : 0],
+        hint: k === 1
+          ? 'Beim 1. Aufruf haben beide Zählvariablen ihren Startwert. Setze sie dann in die Bedingung und in rect(…) ein.'
+          : 'Welche Schleife zählt zuerst weiter – die innere oder die äußere? Erst wenn die innere Schleife fertig ist, erhöht sich j.',
       });
     }
   }
   return {
-    intro: 'Hier greifen verschachtelte Schleife, Feldzugriff <code>randLinks[j]</code> und eine ODER-Bedingung (<code>||</code>) ineinander. Trage für alle 6 Aufrufe x, y und <code>farbe</code> ein.',
+    intro: `Hier greifen verschachtelte Schleife, Feldzugriff <code>randLinks[j]</code> und eine verknüpfte Bedingung ineinander. Trage für jeden Aufruf von <code>rect(…)</code> selbst ein, welche Werte <code>j</code> und <code>i</code> gerade haben, und dazu x, y und <code>farbe</code>.`,
     code,
-    headers: ['Schritt', 'x von rect()', 'y von rect()', 'farbe'],
+    headers: ['Aufruf', 'j', 'i', 'x von rect()', 'y von rect()', 'farbe'],
     rows: tableRows,
-    tip: `<code>a || b</code> ist wahr, sobald <b>mindestens eine</b> Teilbedingung stimmt (also immer in Spalte <code>i = 0</code> und in der gesamten Reihe <code>j = 1</code>). Für x gilt <code>randLinks[j] + i * ${s}</code>.`,
+    tip: `Die innere Schleife (<code>i</code>) läuft für jedes <code>j</code> komplett durch. Zur Bedingung <code>${esc(cond.c)}</code>: ${cond.w}. Für x gilt <code>randLinks[j] + i * ${s}</code>.`,
+  };
+}
+
+function spurNestedWhile() {
+  // Schwer: verschachtelte while-Schleifen, wobei das Zurücksetzen von posX fehlen kann
+  const s = pick([20, 30]), cols = pick([2, 3]), rows = 2, x0 = pick([10, 20]);
+  const reset = Math.random() < 0.6;
+  const limX = x0 + cols * s, limY = 10 + rows * s;
+  const code = [
+    `int s = ${s};`,
+    ``,
+    `void kacheln() {`,
+    `  int posX = ${x0};`,
+    `  int posY = 10;`,
+    `  while (posY < ${limY}) {`,
+    `    while (posX < ${limX}) {`,
+    `      rect(posX, posY, s, s);`,
+    `      posX = posX + s;`,
+    `    }`,
+    reset ? `    posX = ${x0};` : ``,
+    `    posY = posY + s;`,
+    `  }`,
+    `}`,
+  ].filter(Boolean).join('\n');
+  const tableRows = [];
+  let k = 0;
+  let posX = x0, posY = 10;
+  while (posY < limY) {
+    while (posX < limX) {
+      k++;
+      tableRows.push({
+        given: [`${k}. Aufruf`],
+        want: [posX, posY],
+        hint: k === 1 ? 'Beim 1. Aufruf gelten die Startwerte, die vor den Schleifen gesetzt werden.' : 'Verfolge posX und posY genau: Welche Werte haben sie, nachdem die innere Schleife beendet ist, und was passiert danach im Rumpf der äußeren Schleife?',
+      });
+      posX += s;
+    }
+    if (reset) posX = x0;
+    posY += s;
+  }
+  // Tabellenlänge darf nicht verraten, ob posX zurückgesetzt wird
+  const maxCalls = rows * cols;
+  const pad = maxCalls - k + R(1, 2);
+  for (let m = 1; m <= pad; m++) {
+    tableRows.push({
+      given: [`${k + m}. Aufruf`], want: ['-', '-'],
+      hint: 'Prüfe vor diesem Aufruf die Bedingungen beider Schleifen mit den aktuellen Werten von posX und posY.',
+    });
+  }
+  return {
+    intro: 'Spiele die verschachtelten <code>while</code>-Schleifen durch und trage für jeden Aufruf von <code>rect(…)</code> die übergebenen Werte ein. Findet ein Aufruf nicht mehr statt, trage in alle Felder seiner Zeile „-“ ein.',
+    allowDash: true,
+    code,
+    headers: ['Aufruf', 'posX bei rect()', 'posY bei rect()'],
+    rows: tableRows,
+    tip: 'Bei verschachtelten <code>while</code>-Schleifen wird die Bedingung der inneren Schleife für jede Reihe neu geprüft. Achte darauf, ob <code>posX</code> nach der inneren Schleife wieder auf den Startwert gesetzt wird – oder nicht.',
   };
 }
 
