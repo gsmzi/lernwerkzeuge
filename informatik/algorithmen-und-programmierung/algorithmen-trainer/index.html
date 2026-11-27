@@ -1,0 +1,3929 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithmen-Trainer – Klassenarbeitsübung (IMP 9)</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #eef1f5;
+    --panel: #ffffff;
+    --soft: #f4f6fa;
+    --code-bg: #f8fafd;
+    --ink: #1d2330;
+    --muted: #596375;
+    --line: #cbd2de;
+    --accent: #1964bf;
+    --accent-strong: #0f4c96;
+    --accent-soft: #e6f0fc;
+    --ok: #1b823c;
+    --ok-soft: #e5f5ea;
+    --ok-ink: #124d25;
+    --err: #c22727;
+    --err-soft: #fdecea;
+    --err-ink: #7f1818;
+    --warn: #b87d00;
+    --warn-soft: #fff6dc;
+    --warn-ink: #664900;
+    --c-kw: #178a2c;
+    --c-type: #d46500;
+    --c-fn: #1469c7;
+    --c-void: #237c66;
+    --c-com: #6d7788;
+    --c-bool: #8a2be2;
+    --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #12161d;
+      --panel: #1b212b;
+      --soft: #232b38;
+      --code-bg: #151a22;
+      --ink: #e6ebf2;
+      --muted: #9aa5b5;
+      --line: #323c4b;
+      --accent: #6bb2f8;
+      --accent-strong: #9bceff;
+      --accent-soft: #1f334d;
+      --ok: #58c97b;
+      --ok-soft: #1a3324;
+      --ok-ink: #b9f3ca;
+      --err: #f2827c;
+      --err-soft: #3b2020;
+      --err-ink: #ffd2cf;
+      --warn: #f0b946;
+      --warn-soft: #382e18;
+      --warn-ink: #ffe6a8;
+      --c-kw: #6bdb7d;
+      --c-type: #ffaa54;
+      --c-fn: #75baff;
+      --c-void: #5cd4b6;
+      --c-com: #8390a3;
+      --c-bool: #c896ff;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #12161d;
+    --panel: #1b212b;
+    --soft: #232b38;
+    --code-bg: #151a22;
+    --ink: #e6ebf2;
+    --muted: #9aa5b5;
+    --line: #323c4b;
+    --accent: #6bb2f8;
+    --accent-strong: #9bceff;
+    --accent-soft: #1f334d;
+    --ok: #58c97b;
+    --ok-soft: #1a3324;
+    --ok-ink: #b9f3ca;
+    --err: #f2827c;
+    --err-soft: #3b2020;
+    --err-ink: #ffd2cf;
+    --warn: #f0b946;
+    --warn-soft: #382e18;
+    --warn-ink: #ffe6a8;
+    --c-kw: #6bdb7d;
+    --c-type: #ffaa54;
+    --c-fn: #75baff;
+    --c-void: #5cd4b6;
+    --c-com: #8390a3;
+    --c-bool: #c896ff;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: hidden; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.48; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 7px; padding: 6px 13px; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  :root[data-theme="dark"] button.primary { color: #0b1320; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.primary { color: #0b1320; } }
+  button.primary:hover:not(:disabled) { filter: brightness(0.95); }
+  button.toggle.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); font-weight: 600; }
+  button.danger-subtle { color: var(--muted); border-color: var(--line); background: transparent; font-size: 13.5px; }
+  button.danger-subtle:hover:not(:disabled) { color: var(--err); border-color: var(--err); }
+  code, .mono { font-family: var(--mono); }
+  p code, li code, .fb code, .task-text code, dd code, .note code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: 0.94em; }
+
+  /* Kopfzeile */
+  .topbar { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 10px 20px; background: linear-gradient(180deg, #3b82d6, #13539c); color: #fff; }
+  .topbar h1 { margin: 0; font-size: 19px; letter-spacing: .03em; font-weight: 700; }
+  .topbar h1 small { font-weight: 400; opacity: .9; letter-spacing: 0; margin-left: 6px; font-size: 14.5px; }
+  .topbar .spacer { flex: 1; }
+  .topbar button { background: rgba(255,255,255,.94); color: #162235; border-color: transparent; padding: 5px 11px; font-size: 14px; }
+  .topbar button.toggle.on { background: #fff; color: #0f4584; box-shadow: inset 0 0 0 2px #ffd24c; font-weight: 600; }
+
+  /* Aufgabentyp-Reiter */
+  .modes { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 20px 0; max-width: 1220px; margin: 0 auto; }
+  .modes button { display: flex; align-items: baseline; gap: 7px; border-radius: 8px; padding: 7px 12px; }
+  .modes button .nr { font-weight: 700; color: var(--accent); }
+  .modes button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  :root[data-theme="dark"] .modes button.on { color: #0b1320; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .modes button.on { color: #0b1320; } }
+  .modes button.on .nr { color: inherit; }
+  .modes .cnt { font-size: 12px; color: var(--ok); font-weight: 600; }
+  .modes button.on .cnt { color: inherit; opacity: .9; }
+
+  main { padding: 12px 20px 32px; max-width: 1220px; margin: 0 auto; }
+
+  /* Auffällige Stufenwahl (Kartenblock über der Aufgabe) */
+  .level-strip { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px 13px; margin-bottom: 12px; }
+  .ls-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .ls-head strong { font-size: 15px; }
+  .score { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+  .ls-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .ls-card { position: relative; text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border: 2px solid var(--line); border-radius: 9px; background: var(--soft); }
+  .ls-card:hover { border-color: var(--accent); background: var(--panel); }
+  .ls-card.on { border-color: var(--accent); background: var(--accent-soft); }
+  .ls-top { display: flex; align-items: baseline; gap: 7px; }
+  .ls-stars { color: #d99b00; font-size: 15px; letter-spacing: 1px; }
+  .ls-title { font-size: 16px; font-weight: 700; }
+  .ls-blurb { font-size: 12.8px; color: var(--muted); line-height: 1.35; }
+  .ls-here { position: absolute; top: -9px; right: 10px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+  :root[data-theme="dark"] .ls-here { color: #0b1320; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ls-here { color: #0b1320; } }
+
+  /* Karten & Spaltenlayout */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 15px 16px 17px; margin-bottom: 14px; }
+  .card.solved { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok-soft); }
+  .card h2 { margin: 0 0 6px; font-size: 17.5px; }
+  .card h3 { margin: 12px 0 6px; font-size: 15px; }
+  .intro { margin: 0 0 10px; color: var(--muted); font-size: 14.2px; }
+  .task-text { margin: 4px 0 10px; font-size: 15.5px; }
+  .note { font-size: 13.5px; color: var(--muted); background: var(--soft); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 0 6px 6px 0; margin: 8px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; min-width: 0; }
+  .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; max-width: 100%; }
+  .work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  #side { display: none; min-width: 0; }
+  .work.two #side { display: block; }
+  @media (min-width: 860px) {
+    .work.two { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 20px; }
+  }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  .btns .far-right { margin-left: auto; }
+  .scroll { overflow-x: auto; max-width: 100%; }
+
+  /* Code & Syntaxhervorhebung */
+  pre.code { margin: 0; font-family: var(--mono); font-size: 14.2px; line-height: 1.48; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; overflow-x: auto; max-width: 100%; }
+  .k-kw { color: var(--c-kw); font-weight: 600; }
+  .k-type { color: var(--c-type); font-weight: 600; }
+  .k-fn { color: var(--c-fn); }
+  .k-void { color: var(--c-void); font-weight: 600; }
+  .k-com { color: var(--c-com); font-style: italic; }
+  .k-bool { color: var(--c-bool); font-weight: 600; }
+
+  /* Processing-Fenster */
+  .pwin-wrap { max-width: 100%; min-width: 0; }
+  .wlabel { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 3px; text-transform: uppercase; letter-spacing: .04em; min-height: 18px; }
+  .wlabel .coords { font-family: var(--mono); font-size: 12px; color: var(--accent); text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 8px; }
+  .pwin { display: inline-block; max-width: 100%; border: 1.5px solid #2b3240; background: #fff; border-radius: 4px; overflow: hidden; }
+  .pbar { display: flex; align-items: center; gap: 7px; height: 23px; padding: 0 8px; font-size: 12px; color: #222; background: #f1f3f6; border-bottom: 1px solid #d0d5de; white-space: nowrap; overflow: hidden; }
+  .pbar .play { width: 13px; height: 13px; border-radius: 50%; background: #1d2330; position: relative; flex: none; }
+  .pbar .play::after { content: ""; position: absolute; left: 4.5px; top: 3px; border-left: 5.5px solid #fff; border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent; }
+  .pwin canvas { display: block; max-width: 100%; height: auto; cursor: crosshair; touch-action: manipulation; }
+  .empty-win { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13.5px; background: var(--soft); border: 1.5px dashed var(--line); border-radius: 6px; padding: 18px; min-width: 180px; min-height: 80px; text-align: center; max-width: 100%; }
+
+  /* Auswahl-Bilder (Code -> Bild) */
+  .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); gap: 10px; }
+  .choice { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 9px; border: 2px solid var(--line); border-radius: 10px; background: var(--panel); text-align: center; }
+  .choice:hover { border-color: var(--accent); }
+  .choice.sel { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .choice.right { border-color: var(--ok); background: var(--ok-soft); }
+  .choice.wrong { border-color: var(--err); background: var(--err-soft); }
+  .choice .lbl { font-weight: 700; font-size: 14.5px; }
+
+  /* Vorhersage-Box */
+  .predict { border: 1px solid var(--warn); background: var(--warn-soft); color: var(--warn-ink); border-radius: 8px; padding: 9px 12px; margin: 8px 0; }
+  .predict h4 { margin: 0 0 6px; font-size: 14.5px; }
+  .predict .pf { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  .predict input { width: 66px; font: 14px var(--mono); text-align: center; border: 1px solid var(--line); border-radius: 5px; padding: 4px; background: var(--panel); color: var(--ink); }
+
+  /* Tabellen (Spurtabelle) */
+  table.vals { border-collapse: collapse; font-size: 14px; background: var(--panel); }
+  table.vals th, table.vals td { border: 1px solid var(--line); padding: 5px 9px; text-align: center; }
+  table.vals th { background: var(--soft); font-weight: 600; white-space: nowrap; }
+  table.vals tr.bad-row th:first-child { background: var(--err-soft); color: var(--err-ink); }
+  table.vals td.given { color: var(--muted); background: var(--code-bg); font-family: var(--mono); }
+  table.vals input { width: 70px; font: 14px var(--mono); text-align: center; border: 1px solid var(--line); border-radius: 5px; padding: 4px; background: var(--panel); color: var(--ink); }
+
+  /* Lückenprogramm & feste Auswahlliste */
+  .skel { font-family: var(--mono); font-size: 14px; line-height: 1.85; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; overflow-x: auto; max-width: 100%; white-space: pre; }
+  .slot { display: inline-flex; align-items: center; gap: 5px; font: 13.8px var(--mono); padding: 1px 8px; margin: 1px 0; border: 1.5px dashed var(--accent); border-radius: 5px; background: var(--panel); color: var(--accent-strong); min-width: 96px; vertical-align: baseline; white-space: nowrap; }
+  .slot.filled { border-style: solid; color: var(--ink); background: var(--accent-soft); }
+  .slot.active { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--accent-soft); }
+  .slot.bad-slot { border-color: var(--err); background: var(--err-soft); color: var(--err-ink); }
+  .slot .tag { font-weight: 700; color: var(--accent); font-family: var(--sans); font-size: 12.5px; }
+  .picklist { display: flex; flex-direction: column; gap: 6px; max-height: 58vh; overflow-y: auto; padding: 2px; }
+  .pickbtn { display: flex; align-items: baseline; gap: 9px; text-align: left; font: 13.8px/1.4 var(--mono); padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--panel); word-break: break-word; white-space: normal; }
+  .pickbtn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .pickbtn.used { opacity: .62; }
+  .pickbtn.sel { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .pickbtn .ltr { font-family: var(--sans); font-weight: 700; color: var(--accent); flex: none; }
+
+  /* Interaktives Gitter (Arrays & Bedingungen) */
+  .igrid-wrap { display: inline-block; max-width: 100%; overflow-x: auto; padding: 2px; }
+  .igrid-top { display: flex; margin-left: 44px; font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+  .igrid-top span { width: 40px; text-align: center; }
+  .igrid-row { display: flex; align-items: center; }
+  .igrid-ylbl { width: 44px; font-family: var(--mono); font-size: 12.5px; color: var(--muted); text-align: right; padding-right: 7px; flex: none; }
+  .igrid-cell { width: 40px; height: 40px; border: 1px solid #6b7485; background: #ffffff; padding: 0; border-radius: 0; flex: none; }
+  .igrid-cell.dark { background: #1e2430; }
+  .igrid-cell.clickable:hover { outline: 2px solid var(--accent); z-index: 1; }
+  .array-boxes { display: inline-flex; flex-wrap: wrap; gap: 0; margin: 6px 0; }
+  .abox { display: flex; flex-direction: column; align-items: center; }
+  .abox .idx { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .abox .val { min-width: 46px; height: 38px; border: 1.5px solid var(--ink); margin-right: -1.5px; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 700; background: var(--code-bg); padding: 0 6px; }
+  .abox input { width: 52px; height: 38px; border: 1.5px solid var(--accent); text-align: center; font: 700 14px var(--mono); background: var(--panel); color: var(--ink); border-radius: 0; margin-right: -1.5px; }
+
+  /* Editor */
+  .editor { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--code-bg); width: 100%; min-width: 0; }
+  .editor .tb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; background: var(--soft); border-bottom: 1px solid var(--line); font-size: 12.8px; color: var(--muted); }
+  .editor textarea { display: block; width: 100%; min-height: 240px; resize: vertical; border: none; padding: 9px 12px; font: 14.2px/1.48 var(--mono); background: var(--code-bg); color: var(--ink); tab-size: 2; outline: none; }
+  .console { background: #181c24; color: #d8dee9; font-family: var(--mono); font-size: 13px; padding: 7px 12px; min-height: 32px; white-space: pre-wrap; border-top: 1px solid var(--line); }
+  .console.err { color: #ff948a; }
+  .console.ok { color: #8ce99a; }
+
+  /* Rückmeldung */
+  .fb { margin-top: 12px; padding: 10px 13px; border-radius: 8px; display: none; white-space: pre-line; }
+  .fb.show { display: block; }
+  .fb.ok { background: var(--ok-soft); color: var(--ok-ink); border-left: 4px solid var(--ok); }
+  .fb.err { background: var(--err-soft); color: var(--err-ink); border-left: 4px solid var(--err); }
+  .fb.info { background: var(--warn-soft); color: var(--warn-ink); border-left: 4px solid var(--warn); }
+
+  /* Begriffe */
+  details.terms { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; margin-bottom: 14px; }
+  details.terms summary { cursor: pointer; font-weight: 600; color: var(--accent-strong); }
+  details.terms dl { margin: 10px 0 4px; display: grid; grid-template-columns: minmax(140px, max-content) minmax(0, 1fr); gap: 6px 14px; }
+  details.terms dt { font-weight: 600; }
+  details.terms dd { margin: 0; color: var(--ink); }
+
+  input.inline-num { width: 88px; font: 14.5px var(--mono); padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; text-align: center; background: var(--panel); color: var(--ink); }
+
+  footer { padding: 0 20px 28px; color: var(--muted); font-size: 12.8px; max-width: 1220px; margin: 0 auto; }
+
+  @media (max-width: 720px) {
+    .topbar, .modes, main, footer { padding-left: 12px; padding-right: 12px; }
+    .ls-row { grid-template-columns: 1fr; }
+    details.terms dl { grid-template-columns: 1fr; gap: 2px; }
+    details.terms dd { margin-bottom: 6px; }
+    .igrid-cell { width: 34px; height: 34px; }
+    .igrid-top span { width: 34px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1>ALGORITHMEN-TRAINER <small>IMP 9 · Klassenarbeitsübung (Blatt 1–9)</small></h1>
+  <span class="spacer"></span>
+  <button id="btn-predict" class="toggle" type="button" title="Bei Code → Bild erst die Anzahl der Formen vorhersagen – wie auf Papier">Erst vorhersagen</button>
+  <button id="btn-grid" class="toggle" type="button" title="Hilfslinien alle 10 Pixel in allen Zeichenfenstern einblenden">Raster</button>
+  <button id="btn-theme" type="button" title="Zwischen heller und dunkler Ansicht wechseln">Ansicht</button>
+</header>
+
+<nav class="modes" id="modes" aria-label="Aufgabentyp"></nav>
+
+<main>
+  <section class="level-strip" aria-label="Schwierigkeitsstufe">
+    <div class="ls-head">
+      <strong>Schwierigkeitsstufe wählen:</strong>
+      <span class="score" id="score"></span>
+    </div>
+    <div class="ls-row" id="levels"></div>
+  </section>
+
+  <section class="card" id="card">
+    <h2 id="m-title"></h2>
+    <p class="intro" id="m-intro"></p>
+    <div class="work" id="work">
+      <div id="task-main" class="col"></div>
+      <div id="side" class="col"></div>
+    </div>
+    <div class="btns" id="btns">
+      <button class="primary" id="check" type="button">Prüfen</button>
+      <button id="tip" type="button">Tipp</button>
+      <button id="new" type="button">Neue Aufgabe</button>
+      <button id="reset-code" class="danger-subtle far-right" type="button" style="display:none">Vorlage wiederherstellen</button>
+    </div>
+    <div class="fb" id="fb"></div>
+  </section>
+
+  <details class="terms">
+    <summary>Nachschlagen: Wichtige Begriffe &amp; Schreibweisen (Blatt 1–9)</summary>
+    <dl>
+      <dt>Bezugspunkte</dt>
+      <dd>Ursprung <code>(0|0)</code> links oben, x nach rechts, y nach unten. <code>rect(x, y, b, h)</code>: linke obere Ecke · <code>ellipse(x, y, b, h)</code>: Mittelpunkt · <code>line(x1, y1, x2, y2)</code>: Anfangs- und Endpunkt · <code>quad(x1, y1, …, x4, y4)</code>: vier Eckpunkte.</dd>
+      <dt>Globale vs. lokale Variable</dt>
+      <dd>Vor allen Methoden deklarierte Variablen (z. B. <code>int seitenlaenge = 40;</code>) sind überall im Programm bekannt (global). Zählvariablen wie <code>int i = 0</code> oder Parameter gelten nur in ihrer Schleife bzw. Methode (lokal).</dd>
+      <dt>Verschachtelte Zählschleife</dt>
+      <dd>Eine äußere Schleife (oft <code>j</code> für die Reihen nach unten) umschließt eine innere Schleife (oft <code>i</code> für die Figuren einer Reihe nach rechts). Bei 4 Reihen zu je 6 Quadraten läuft der Rumpf <code>4 · 6 = 24</code>-mal.</dd>
+      <dt>Bedingte Schleife (<code>while</code>)</dt>
+      <dd><code>while (posX &lt; 400) { … posX = posX + s; }</code> wiederholt den Rumpf, solange die Bedingung <code>true</code> ist. Startwert vor der Schleife setzen, Veränderung im Rumpf nicht vergessen (sonst Endlosschleife!) – und bei verschachtelten <code>while</code>-Schleifen die innere Variable für jede Reihe zurücksetzen.</dd>
+      <dt>Verzweigung &amp; Bedingungen</dt>
+      <dd><code>if (farbe == 255) { … } else { … }</code>. Vergleich mit <code>==</code> (zwei Gleichheitszeichen!), ungleich <code>!=</code>, kleiner/größer <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>. Verknüpfungen: <code>&amp;&amp;</code> (UND – beides wahr), <code>||</code> (ODER – mindestens eins wahr), <code>!</code> (NICHT).</dd>
+      <dt>Datentyp <code>boolean</code></dt>
+      <dd>Speichert einen Wahrheitswert: <code>true</code> oder <code>false</code>, z. B. <code>boolean links = true;</code>.</dd>
+      <dt>Methoden, Parameter &amp; <code>return</code></dt>
+      <dd>Ohne Rückgabewert steht <code>void</code> vor dem Namen: <code>void zeichneKachel(int x, int y)</code>. Mit Rückgabewert steht dort der Rückgabetyp und am Ende <code>return …;</code>, z. B. <code>int farbwechsel(int farbe)</code>. Beim Aufruf muss der Rückgabewert weiterverarbeitet werden, z. B. <code>farbe = farbwechsel(farbe);</code>.</dd>
+      <dt>Feld (Array)</dt>
+      <dd><code>int[] abstaende = {10, 20, 30, 20};</code> speichert mehrere Werte desselben Typs. Die Nummerierung (der <b>Index</b>) beginnt bei <code>0</code>: <code>abstaende[0]</code> ist <code>10</code>, der größte erlaubte Index ist <code>abstaende.length - 1</code>.</dd>
+    </dl>
+  </details>
+</main>
+
+<footer>
+  Passend zur Einheit <i>I02_alg – Algorithmen</i> in IMP Klasse 9 (Blätter 01 bis 09: Zeichnen, Methoden mit Parametern und Rückgabewerten, verschachtelte <code>for</code>- und <code>while</code>-Schleifen, Verzweigungen mit <code>boolean</code>, <code>&amp;&amp;</code>/<code>||</code> und 1D-Arrays). Fortschritt bleibt lokal im Browser.
+</footer>
+
+<script>
+(() => {
+'use strict';
+
+// =====================================================================
+//  Hilfsfunktionen
+// =====================================================================
+const $ = s => document.querySelector(s);
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const LETTERS = 'ABCDEFGH';
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+}
+
+// Syntaxhervorhebung für gezeigten Code
+function hl(src) {
+  const lines = Array.isArray(src) ? src : String(src).split('\n');
+  return lines.map(line => {
+    const comIdx = line.indexOf('//');
+    const codePart = comIdx >= 0 ? line.slice(0, comIdx) : line;
+    const comPart = comIdx >= 0 ? line.slice(comIdx) : '';
+    let h = esc(codePart)
+      .replace(/\b(for|while|if|else|return|new)\b/g, '<span class="k-kw">$1</span>')
+      .replace(/\b(int|float|boolean)\b/g, '<span class="k-type">$1</span>')
+      .replace(/\b(void)\b/g, '<span class="k-void">$1</span>')
+      .replace(/\b(true|false)\b/g, '<span class="k-bool">$1</span>')
+      .replace(/\b(size|rect|ellipse|line|point|triangle|quad|fill|stroke|noFill|noStroke|strokeWeight|background|setup)\b(?=\s*\()/g, '<span class="k-fn">$1</span>');
+    if (comPart) h += `<span class="k-com">${esc(comPart)}</span>`;
+    return h;
+  }).join('\n');
+}
+const codeBox = src => el('pre', { class: 'code', html: hl(src) });
+
+// =====================================================================
+//  Processing / Java-Interpreter (IMP 9 bis Blatt 9)
+//  Unterstützt: int, float, boolean, int[], boolean[], void/Typ-Methoden,
+//  return, for, while, if/else, &&, ||, !, ==, !=, <, <=, >, >=, #RRGGBB
+// =====================================================================
+const BUILTIN = {
+  size: [2], rect: [4], ellipse: [4], line: [4], point: [2], triangle: [6], quad: [8],
+  fill: [1, 3], stroke: [1, 3], noFill: [0], noStroke: [0], strokeWeight: [1], background: [1, 3],
+};
+const EXPR_BUILTIN = {
+  abs: [1, a => Math.abs(a[0])],
+  min: [2, a => Math.min(a[0], a[1])],
+  max: [2, a => Math.max(a[0], a[1])],
+};
+const DRAWING = new Set(['rect', 'ellipse', 'line', 'point', 'triangle', 'quad', 'background']);
+const TYPES = new Set(['int', 'float', 'boolean']);
+
+function tokenize(src) {
+  const toks = []; let p = 0, line = 1;
+  while (p < src.length) {
+    const c = src[p];
+    if (c === '\n') { line++; p++; continue; }
+    if (/\s/.test(c)) { p++; continue; }
+    if (src.startsWith('//', p)) { while (p < src.length && src[p] !== '\n') p++; continue; }
+    if (src.startsWith('/*', p)) {
+      const e = src.indexOf('*/', p + 2);
+      const end = e < 0 ? src.length : e + 2;
+      line += (src.slice(p, end).match(/\n/g) || []).length;
+      p = end; continue;
+    }
+    let m;
+    if ((m = /^#[0-9A-Fa-f]{6}\b/.exec(src.slice(p)))) {
+      const n = (0xFF000000 | parseInt(m[0].slice(1), 16)) | 0;
+      toks.push({ t: 'num', v: n, isInt: true, s: m[0], line });
+      p += m[0].length; continue;
+    }
+    if ((m = /^\d+(\.\d+)?/.exec(src.slice(p)))) {
+      toks.push({ t: 'num', v: parseFloat(m[0]), isInt: !m[0].includes('.'), s: m[0], line });
+      p += m[0].length; continue;
+    }
+    if ((m = /^[A-Za-z_]\w*/.exec(src.slice(p)))) {
+      toks.push({ t: 'id', v: m[0], s: m[0], line });
+      p += m[0].length; continue;
+    }
+    const two = src.slice(p, p + 2);
+    if (['++', '--', '+=', '-=', '*=', '<=', '>=', '==', '!=', '&&', '||'].includes(two)) {
+      toks.push({ t: 'sym', v: two, s: two, line }); p += 2; continue;
+    }
+    if ('(){}[];,.+-*/%<>=!'.includes(c)) {
+      toks.push({ t: 'sym', v: c, s: c, line }); p++; continue;
+    }
+    throw { msg: `Zeile ${line}: Das Zeichen „${c}“ ist hier nicht erlaubt.`, line, syntax: true };
+  }
+  toks.push({ t: 'eof', v: null, s: 'Programmende', line });
+  return toks;
+}
+
+let CALL_UID = 0;
+function parseProgram(src) {
+  const T = tokenize(src); let p = 0;
+  const peek = (o = 0) => T[p + o] || T[T.length - 1];
+  const isSym = (v, o = 0) => peek(o).t === 'sym' && peek(o).v === v;
+  const isId = (v, o = 0) => peek(o).t === 'id' && peek(o).v === v;
+  const isType = (o = 0) => peek(o).t === 'id' && TYPES.has(peek(o).v);
+  function err(msg, tok) { tok = tok || peek(); throw { msg: `Zeile ${tok.line}: ${msg}`, line: tok.line, syntax: true }; }
+  function expectSym(v, hint) {
+    if (!isSym(v)) {
+      const t = peek();
+      if (v === ';') err(`Hier fehlt ein Semikolon „;“ (vor „${t.s}“).`, T[p - 1] && T[p - 1].line < t.line ? T[p - 1] : t);
+      err(`Erwartet wird „${v}“, hier steht aber „${t.s}“.${hint ? ' ' + hint : ''}`);
+    }
+    return T[p++];
+  }
+  function expectId() {
+    if (peek().t !== 'id') err(`Hier wird ein Bezeichner (Name) erwartet, es steht aber „${peek().s}“ da.`);
+    return T[p++];
+  }
+  function parseType(allowVoid = false) {
+    const t = peek();
+    if (allowVoid && isId('void')) { p++; return { base: 'void', arr: false, line: t.line }; }
+    if (!isType()) err(`Hier wird ein Datentyp (z. B. int oder boolean) erwartet, es steht aber „${t.s}“ da.`);
+    p++;
+    let arr = false;
+    if (isSym('[') && isSym(']', 1)) { p += 2; arr = true; }
+    return { base: t.v, arr, line: t.line };
+  }
+
+  function expr() { return orE(); }
+  function bin(next, ops) {
+    return function () {
+      let l = next();
+      while (peek().t === 'sym' && ops.includes(peek().v)) {
+        const op = T[p++]; const r = next();
+        l = { k: 'bin', op: op.v, l, r, line: op.line };
+      }
+      return l;
+    };
+  }
+  function unary() {
+    if (isSym('-')) { const t = T[p++]; return { k: 'neg', e: unary(), line: t.line }; }
+    if (isSym('+')) { p++; return unary(); }
+    if (isSym('!')) { const t = T[p++]; return { k: 'not', e: unary(), line: t.line }; }
+    return primary();
+  }
+  function primary() {
+    const t = peek();
+    if (t.t === 'num') { p++; return { k: 'num', v: t.v, isInt: t.isInt, line: t.line }; }
+    if (isId('true') || isId('false')) { p++; return { k: 'bool', v: t.v === 'true', line: t.line }; }
+    if (t.t === 'id') {
+      p++;
+      if (isSym('(')) {
+        p++; const args = [];
+        if (!isSym(')')) { args.push(expr()); while (isSym(',')) { p++; args.push(expr()); } }
+        expectSym(')', 'Prüfe Klammern und Kommas beim Methodenaufruf.');
+        return { k: 'callExpr', name: t.v, args, line: t.line, id: ++CALL_UID };
+      }
+      if (isSym('[')) {
+        p++; const idx = expr(); expectSym(']', 'Nach dem Feld-Index fehlt „]“.');
+        return { k: 'index', name: t.v, idx, line: t.line };
+      }
+      if (isSym('.')) {
+        p++; const prop = expectId();
+        if (prop.v !== 'length') err(`Unbekannte Eigenschaft „.${prop.v}“. Bei Arrays gibt es „.length“.`, prop);
+        if (isSym('(')) err(`Bei Arrays ist „length“ keine Methode – schreibe „${t.v}.length“ ohne Klammern.`, prop);
+        return { k: 'len', name: t.v, line: t.line };
+      }
+      return { k: 'var', name: t.v, line: t.line };
+    }
+    if (isSym('(')) { p++; const e = expr(); expectSym(')'); return e; }
+    err(`Hier wird ein Wert, eine Variable oder eine Rechnung erwartet, nicht „${t.s}“.`);
+  }
+  const mulE = bin(unary, ['*', '/', '%']);
+  const addE = bin(mulE, ['+', '-']);
+  const cmpE = bin(addE, ['<', '<=', '>', '>=']);
+  const eqE = bin(cmpE, ['==', '!=']);
+  const andE = bin(eqE, ['&&']);
+  const orE = bin(andE, ['||']);
+
+  function parseDeclRest(tp) {
+    const items = [];
+    do {
+      if (items.length) p++; // Komma
+      const name = expectId();
+      let isArr = tp.arr;
+      if (isSym('[') && isSym(']', 1)) { p += 2; isArr = true; }
+      let init = null;
+      if (isSym('=')) {
+        p++;
+        if (isArr && isSym('{')) {
+          p++; const els = [];
+          if (!isSym('}')) { els.push(expr()); while (isSym(',')) { p++; if (isSym('}')) break; els.push(expr()); } }
+          expectSym('}', 'Am Ende der Feld-Werte fehlt „}“.');
+          init = { k: 'arrLit', els, line: name.line };
+        } else if (isArr && isId('new')) {
+          p++; const et = expectId();
+          if (et.v !== tp.base) err(`Erwartet wird „new ${tp.base}[…]“.`, et);
+          expectSym('['); const sz = expr(); expectSym(']');
+          init = { k: 'arrNew', sz, line: name.line };
+        } else {
+          init = expr();
+        }
+      }
+      items.push({ k: 'decl', base: tp.base, arr: isArr, name: name.v, init, line: name.line });
+    } while (isSym(','));
+    return items.length === 1 ? items[0] : { k: 'multi', items, line: tp.line };
+  }
+
+  function simple() {
+    const t = peek();
+    if (isType()) return parseDeclRest(parseType(false));
+    if (t.t === 'id') {
+      if (isSym('(', 1)) {
+        p += 2; const args = [];
+        if (!isSym(')')) { args.push(expr()); while (isSym(',')) { p++; args.push(expr()); } }
+        expectSym(')', 'Prüfe Klammern und Kommas beim Aufruf.');
+        return { k: 'call', name: t.v, args, line: t.line, id: ++CALL_UID };
+      }
+      if (isSym('[', 1)) {
+        p += 2; const idx = expr(); expectSym(']');
+        if (isSym('++') || isSym('--')) {
+          const op = T[p++].v;
+          return { k: 'arrAssign', name: t.v, idx, op: op === '++' ? '+=' : '-=', e: { k: 'num', v: 1, isInt: true }, line: t.line };
+        }
+        if (isSym('=') || isSym('+=') || isSym('-=') || isSym('*=')) {
+          const op = T[p++].v;
+          return { k: 'arrAssign', name: t.v, idx, op, e: expr(), line: t.line };
+        }
+        err('Nach „' + t.v + '[…]“ fehlt eine Zuweisung mit „=“.', t);
+      }
+      if (isSym('++', 1) || isSym('--', 1)) {
+        p += 2;
+        return { k: 'assign', name: t.v, op: T[p - 1].v === '++' ? '+=' : '-=', e: { k: 'num', v: 1, isInt: true }, line: t.line };
+      }
+      if (isSym('=', 1) || isSym('+=', 1) || isSym('-=', 1) || isSym('*=', 1)) {
+        p++; const op = T[p++].v;
+        return { k: 'assign', name: t.v, op, e: expr(), line: t.line };
+      }
+      err(`„${t.v}“ steht hier allein. Fehlt „(…)“ für einen Methodenaufruf oder „= …“ für eine Zuweisung?`, t);
+    }
+    err(`„${t.s}“ kann hier nicht stehen.`);
+  }
+
+  function parseCondition(construct) {
+    expectSym('(', `Nach „${construct}“ folgt die Bedingung in runden Klammern.`);
+    if (peek().t === 'id' && isSym('=', 1)) {
+      err(`In der Bedingung von „${construct}“ steht ein einzelnes „=“ (Zuweisung). Zum Vergleichen brauchst du zwei Gleichheitszeichen „==“.`, peek(1));
+    }
+    const c = expr();
+    expectSym(')', `Nach der Bedingung von „${construct}“ fehlt „)“.`);
+    return c;
+  }
+
+  function statement() {
+    const t = peek();
+    if (isId('for')) {
+      p++; expectSym('(', 'Nach „for“ kommt „(“.');
+      const init = isSym(';') ? null : simple();
+      expectSym(';', 'Im Schleifenkopf trennen Semikolons Startwert, Bedingung und Veränderung.');
+      if (peek().t === 'id' && isSym('=', 1)) err('In der Schleifenbedingung steht „=“ statt „==“ oder „<“.', peek(1));
+      const cond = isSym(';') ? null : expr();
+      expectSym(';', 'Im Schleifenkopf trennen Semikolons Startwert, Bedingung und Veränderung.');
+      const upd = isSym(')') ? null : simple();
+      expectSym(')', 'Der Schleifenkopf endet mit „)“.');
+      const body = statement();
+      return { k: 'for', init, cond, upd, body, line: t.line };
+    }
+    if (isId('while')) {
+      p++;
+      const cond = parseCondition('while');
+      const body = statement();
+      return { k: 'while', cond, body, line: t.line };
+    }
+    if (isId('if')) {
+      p++;
+      const cond = parseCondition('if');
+      const thenB = statement();
+      let elseB = null;
+      if (isId('else')) { p++; elseB = statement(); }
+      return { k: 'if', cond, thenB, elseB, line: t.line };
+    }
+    if (isId('return')) {
+      p++;
+      const val = isSym(';') ? null : expr();
+      expectSym(';');
+      return { k: 'return', val, line: t.line };
+    }
+    if (isSym('{')) return block();
+    if (isSym(';')) { p++; return { k: 'empty' }; }
+    if (isId('void') && peek(1).t === 'id' && isSym('(', 2)) {
+      err('Beim Aufruf einer Methode steht kein „void“ davor – oder fehlt vor einer neuen Methode eine schließende „}“?', t);
+    }
+    const s = simple(); expectSym(';'); return s;
+  }
+
+  function block() {
+    const open = expectSym('{'); const body = [];
+    while (!isSym('}')) {
+      if (peek().t === 'eof') err('Zu einer öffnenden Klammer „{“ fehlt die schließende Klammer „}“.', open);
+      body.push(statement());
+    }
+    p++; return { k: 'block', body };
+  }
+
+  // Prüfen, ob an Position p ein Methodenkopf <Typ> <Name>(...) beginnt
+  function looksLikeMethod() {
+    let o = 0;
+    if (isId('void', o)) o++;
+    else if (isType(o)) { o++; if (isSym('[', o) && isSym(']', o + 1)) o += 2; }
+    else return false;
+    return peek(o).t === 'id' && isSym('(', o + 1);
+  }
+
+  const methods = {}, top = [];
+  while (peek().t !== 'eof') {
+    if (isSym('}')) err('Zu dieser schließenden Klammer „}“ gibt es keine passende öffnende Klammer „{“.');
+    if (peek().t === 'id' && !isId('void') && !isType() && isSym('(', 1) && isSym(')', 2) && isSym('{', 3)) {
+      err(`Vor dem Methodennamen „${peek().v}“ fehlt der Rückgabetyp (z. B. „void“ oder „int“).`);
+    }
+    if (looksLikeMethod()) {
+      const ret = parseType(true);
+      const name = expectId();
+      expectSym('(');
+      const params = [];
+      if (!isSym(')')) {
+        do {
+          if (params.length) expectSym(',');
+          const pt = parseType(false);
+          const pn = expectId();
+          let pArr = pt.arr;
+          if (isSym('[') && isSym(']', 1)) { p += 2; pArr = true; }
+          params.push({ name: pn.v, base: pt.base, arr: pArr });
+        } while (isSym(','));
+      }
+      expectSym(')');
+      if (!isSym('{')) err('Nach dem Methodenkopf muss eine geschweifte Klammer „{“ folgen.');
+      if (methods[name.v]) err(`Die Methode „${name.v}()“ ist doppelt definiert.`, name);
+      methods[name.v] = { ret, params, body: block(), line: name.line };
+    } else {
+      top.push(statement());
+    }
+  }
+  return { methods, top };
+}
+
+function colorFrom1(v) {
+  if (v < 0) return [(v >>> 16) & 255, (v >>> 8) & 255, v & 255];
+  const g = Math.max(0, Math.min(255, Math.round(v)));
+  return [g, g, g];
+}
+
+function runProgram(src, opts = {}) {
+  const prog = parseProgram(src);
+  const ops = [];
+  let W = null, H = null, steps = 0, loopDepth = 0, maxLoopDepth = 0;
+  let forCount = 0, whileCount = 0, ifCount = 0;
+  const calledMethods = new Set();
+  const st = { fill: [255, 255, 255], stroke: [0, 0, 0], sw: 1, noFill: false, noStroke: false };
+  const setupMode = !!prog.methods.setup;
+
+  function rt(msg, line, extra = {}) { throw Object.assign({ msg: line ? `Zeile ${line}: ${msg}` : msg, line }, extra); }
+  function lookup(sc, name) {
+    for (let k = sc.length - 1; k >= 0; k--) if (name in sc[k]) return sc[k];
+    return null;
+  }
+  function coerceScalar(val, base, line) {
+    if (base === 'boolean') {
+      if (typeof val !== 'boolean') rt('Hier wird ein Wahrheitswert (true/false) erwartet, keine Zahl.', line);
+      return val;
+    }
+    if (typeof val !== 'number' || Number.isNaN(val)) rt('Hier wird eine Zahl erwartet.', line);
+    return base === 'int' ? Math.trunc(val) : val;
+  }
+  function defaultVal(base) { return base === 'boolean' ? false : 0; }
+  function needBool(v, line, where) {
+    if (typeof v !== 'boolean') rt(`${where} muss einen Wahrheitswert (true oder false) ergeben, z. B. durch einen Vergleich mit == oder <.`, line);
+    return v;
+  }
+  function needNum(v, line) {
+    if (typeof v !== 'number') rt('Mit Wahrheitswerten (true/false) kann man nicht rechnen.', line);
+    return v;
+  }
+
+  function ev(e, sc) {
+    switch (e.k) {
+      case 'num': return e.v;
+      case 'bool': return e.v;
+      case 'var': {
+        const s = lookup(sc, e.name);
+        if (!s) {
+          if (e.name === 'width') return W ?? opts.W ?? 100;
+          if (e.name === 'height') return H ?? opts.H ?? 100;
+          rt(`Die Variable „${e.name}“ ist hier nicht bekannt.${/^[ij]$/.test(e.name) ? ' Eine Zählvariable gilt nur innerhalb ihrer Schleife.' : ''}`, e.line);
+        }
+        return s[e.name].v;
+      }
+      case 'len': {
+        const s = lookup(sc, e.name);
+        if (!s || !s[e.name].arr) rt(`„${e.name}“ ist kein Feld (Array).`, e.line);
+        return s[e.name].v.length;
+      }
+      case 'index': {
+        const s = lookup(sc, e.name);
+        if (!s || !s[e.name].arr) rt(`„${e.name}“ ist kein Feld (Array).`, e.line);
+        const idx = Math.trunc(needNum(ev(e.idx, sc), e.line));
+        const arr = s[e.name].v;
+        if (idx < 0 || idx >= arr.length) rt(`Feld-Index ${idx} liegt außerhalb von „${e.name}“ (erlaubt sind 0 bis ${arr.length - 1}).`, e.line);
+        return arr[idx];
+      }
+      case 'callExpr': {
+        if (EXPR_BUILTIN[e.name]) {
+          const [arity, fn] = EXPR_BUILTIN[e.name];
+          const args = e.args.map(a => needNum(ev(a, sc), e.line));
+          if (args.length !== arity) rt(`„${e.name}()“ erwartet ${arity} Wert(e).`, e.line);
+          return fn(args);
+        }
+        const m = prog.methods[e.name];
+        if (m && m.ret.base === 'void') rt(`„${e.name}()“ hat den Typ „void“ (keinen Rückgabewert) und kann nicht in einem Ausdruck stehen.`, e.line);
+        return callMethod(e, sc, true);
+      }
+      case 'neg': return -needNum(ev(e.e, sc), e.line);
+      case 'not': return !needBool(ev(e.e, sc), e.line, 'Der Operator „!“');
+      case 'bin': {
+        if (e.op === '&&') {
+          const lv = needBool(ev(e.l, sc), e.line, 'Die linke Seite von „&&“');
+          if (!lv) return false;
+          return needBool(ev(e.r, sc), e.line, 'Die rechte Seite von „&&“');
+        }
+        if (e.op === '||') {
+          const lv = needBool(ev(e.l, sc), e.line, 'Die linke Seite von „||“');
+          if (lv) return true;
+          return needBool(ev(e.r, sc), e.line, 'Die rechte Seite von „||“');
+        }
+        const a = ev(e.l, sc), b = ev(e.r, sc);
+        if (e.op === '==' || e.op === '!=') {
+          if (typeof a !== typeof b) rt('Hier werden unpassende Typen miteinander verglichen (z. B. Zahl mit boolean).', e.line);
+          return e.op === '==' ? a === b : a !== b;
+        }
+        const na = needNum(a, e.line), nb = needNum(b, e.line);
+        switch (e.op) {
+          case '+': return na + nb;
+          case '-': return na - nb;
+          case '*': return na * nb;
+          case '/':
+            if (nb === 0) rt('Division durch 0.', e.line);
+            return (Number.isInteger(na) && Number.isInteger(nb)) ? Math.trunc(na / nb) : na / nb;
+          case '%':
+            if (nb === 0) rt('Division durch 0.', e.line);
+            return na % nb;
+          case '<': return na < nb;
+          case '<=': return na <= nb;
+          case '>': return na > nb;
+          case '>=': return na >= nb;
+        }
+      }
+    }
+  }
+
+  function exec(s, sc) {
+    if (++steps > 250000) rt('Das Programm läuft zu lange (Endlosschleife). Prüfe Schleifenbedingung und Veränderung.', s.line, { infinite: true });
+    switch (s.k) {
+      case 'empty': return null;
+      case 'multi': { for (const it of s.items) exec(it, sc); return null; }
+      case 'block': {
+        sc.push({});
+        try {
+          for (const x of s.body) { const r = exec(x, sc); if (r && r.__ret) return r; }
+        } finally { sc.pop(); }
+        return null;
+      }
+      case 'decl': {
+        const top = sc[sc.length - 1];
+        if (s.name in top) rt(`Die Variable „${s.name}“ ist in diesem Bereich schon deklariert.`, s.line);
+        if (s.arr) {
+          let arr = [];
+          if (!s.init) arr = [];
+          else if (s.init.k === 'arrLit') arr = s.init.els.map(elE => coerceScalar(ev(elE, sc), s.base, s.line));
+          else if (s.init.k === 'arrNew') {
+            const sz = Math.trunc(needNum(ev(s.init.sz, sc), s.line));
+            if (sz < 0 || sz > 2000) rt(`Ungültige Feldgröße ${sz}.`, s.line);
+            arr = new Array(sz).fill(defaultVal(s.base));
+          } else {
+            const v = ev(s.init, sc);
+            if (!Array.isArray(v)) rt(`Dem Feld „${s.name}“ muss ein Feld zugewiesen werden (z. B. mit { … }).`, s.line);
+            arr = v.slice();
+          }
+          top[s.name] = { v: arr, base: s.base, arr: true };
+        } else {
+          const val = s.init ? coerceScalar(ev(s.init, sc), s.base, s.line) : defaultVal(s.base);
+          top[s.name] = { v: val, base: s.base, arr: false };
+        }
+        return null;
+      }
+      case 'assign': {
+        const scope = lookup(sc, s.name);
+        if (!scope) rt(`Die Variable „${s.name}“ ist nicht deklariert. Fehlt der Datentyp (z. B. „int“)?`, s.line);
+        const o = scope[s.name];
+        if (o.arr && s.op !== '=') rt(`Auf das gesamte Feld „${s.name}“ kann „${s.op}“ nicht angewendet werden. Fehlt der Index „[…]“?`, s.line);
+        const rhs = ev(s.e, sc);
+        let nv;
+        if (s.op === '=') nv = o.arr ? rhs : coerceScalar(rhs, o.base, s.line);
+        else {
+          const cur = needNum(o.v, s.line), d = needNum(rhs, s.line);
+          nv = s.op === '+=' ? cur + d : s.op === '-=' ? cur - d : cur * d;
+          nv = coerceScalar(nv, o.base, s.line);
+        }
+        o.v = nv;
+        return null;
+      }
+      case 'arrAssign': {
+        const scope = lookup(sc, s.name);
+        if (!scope || !scope[s.name].arr) rt(`„${s.name}“ ist kein Feld (Array).`, s.line);
+        const o = scope[s.name];
+        const idx = Math.trunc(needNum(ev(s.idx, sc), s.line));
+        if (idx < 0 || idx >= o.v.length) rt(`Feld-Index ${idx} liegt außerhalb von „${s.name}“ (0 bis ${o.v.length - 1}).`, s.line);
+        const rhs = ev(s.e, sc);
+        if (s.op === '=') o.v[idx] = coerceScalar(rhs, o.base, s.line);
+        else {
+          const cur = needNum(o.v[idx], s.line), d = needNum(rhs, s.line);
+          o.v[idx] = coerceScalar(s.op === '+=' ? cur + d : s.op === '-=' ? cur - d : cur * d, o.base, s.line);
+        }
+        return null;
+      }
+      case 'if': {
+        ifCount++;
+        const c = needBool(ev(s.cond, sc), s.line, 'Die Bedingung in „if“');
+        if (c) return exec(s.thenB, sc);
+        if (s.elseB) return exec(s.elseB, sc);
+        return null;
+      }
+      case 'for': {
+        forCount++;
+        sc.push({});
+        loopDepth++; if (loopDepth > maxLoopDepth) maxLoopDepth = loopDepth;
+        let guard = 0;
+        try {
+          if (s.init) exec(s.init, sc);
+          while (s.cond ? needBool(ev(s.cond, sc), s.line, 'Die Schleifenbedingung') : true) {
+            if (++guard > 15000) rt('Die for-Schleife hört nicht auf. Prüfe Bedingung und Schrittweite.', s.line, { infinite: true });
+            const r = exec(s.body, sc);
+            if (r && r.__ret) return r;
+            if (s.upd) exec(s.upd, sc);
+          }
+        } finally { loopDepth--; sc.pop(); }
+        return null;
+      }
+      case 'while': {
+        whileCount++;
+        loopDepth++; if (loopDepth > maxLoopDepth) maxLoopDepth = loopDepth;
+        let guard = 0;
+        try {
+          while (needBool(ev(s.cond, sc), s.line, 'Die Bedingung in „while“')) {
+            if (++guard > 15000) rt('Die while-Schleife hört nicht auf (Endlosschleife). Wird die Variable aus der Bedingung im Schleifenrumpf verändert?', s.line, { infinite: true });
+            const r = exec(s.body, sc);
+            if (r && r.__ret) return r;
+          }
+        } finally { loopDepth--; }
+        return null;
+      }
+      case 'return': {
+        const val = s.val ? ev(s.val, sc) : undefined;
+        return { __ret: true, val, line: s.line };
+      }
+      case 'call': {
+        callMethod(s, sc, false);
+        return null;
+      }
+    }
+    return null;
+  }
+
+  function callMethod(s, sc, inExpr) {
+    const args = s.args.map(a => ev(a, sc));
+    if (BUILTIN[s.name]) {
+      if (inExpr) rt(`„${s.name}()“ ist ein Zeichenbefehl ohne Rückgabewert.`, s.line);
+      const allowed = BUILTIN[s.name];
+      if (!allowed.includes(args.length)) rt(`„${s.name}()“ braucht ${allowed.join(' oder ')} Werte, übergeben wurden ${args.length}.`, s.line);
+      args.forEach(v => needNum(v, s.line));
+      if (s.name === 'size') {
+        if (ops.length) rt('size() muss vor allen Zeichenbefehlen in setup() stehen.', s.line);
+        W = Math.round(args[0]); H = Math.round(args[1]); return;
+      }
+      if (DRAWING.has(s.name) && W === null) { W = opts.W || 200; H = opts.H || 200; }
+      if (ops.length > 6000) rt('Es werden zu viele Figuren gezeichnet. Prüfe deine Schleifen.', s.line, { infinite: true });
+      switch (s.name) {
+        case 'fill': st.fill = args.length === 1 ? colorFrom1(args[0]) : args.map(v => Math.max(0, Math.min(255, Math.round(v)))); st.noFill = false; return;
+        case 'stroke': st.stroke = args.length === 1 ? colorFrom1(args[0]) : args.map(v => Math.max(0, Math.min(255, Math.round(v)))); st.noStroke = false; return;
+        case 'noFill': st.noFill = true; return;
+        case 'noStroke': st.noStroke = true; return;
+        case 'strokeWeight': st.sw = Math.max(0.5, args[0]); return;
+        case 'background': ops.push({ t: 'background', c: args.length === 1 ? colorFrom1(args[0]) : args.map(v => Math.max(0, Math.min(255, Math.round(v)))) }); return;
+        default:
+          ops.push({
+            t: s.name, a: args.slice(),
+            fill: st.noFill ? null : st.fill.slice(),
+            stroke: st.noStroke ? null : st.stroke.slice(),
+            sw: st.sw, line: s.line, src: s.id, inLoop: loopDepth > 0,
+          });
+          return;
+      }
+    }
+    const m = prog.methods[s.name];
+    if (!m) {
+      const allNames = [...Object.keys(BUILTIN), ...Object.keys(EXPR_BUILTIN), ...Object.keys(prog.methods)];
+      const low = allNames.find(n => n.toLowerCase() === s.name.toLowerCase());
+      rt(`Die Methode „${s.name}()“ gibt es nicht.${low ? ` Meintest du „${low}()“? Achte auf Groß- und Kleinschreibung.` : ''}`, s.line);
+    }
+    if (m.params.length !== args.length) rt(`„${s.name}()“ erwartet ${m.params.length} Übergabeparameter, hier sind es ${args.length}.`, s.line);
+    if (sc.length > 70) rt('Zu viele verschachtelte Methodenaufrufe.', s.line);
+    calledMethods.add(s.name);
+    const paramScope = {};
+    m.params.forEach((par, k) => {
+      if (par.arr) {
+        if (!Array.isArray(args[k])) rt(`Parameter ${k + 1} („${par.name}“) von „${s.name}()“ muss ein Feld sein.`, s.line);
+        paramScope[par.name] = { v: args[k], base: par.base, arr: true };
+      } else {
+        paramScope[par.name] = { v: coerceScalar(args[k], par.base, s.line), base: par.base, arr: false };
+      }
+    });
+    const r = exec(m.body, [sc[0], paramScope]);
+    if (m.ret.base === 'void') {
+      if (r && r.__ret && r.val !== undefined) rt(`Die void-Methode „${s.name}()“ darf keinen Wert mit „return“ zurückgeben.`, r.line);
+      return undefined;
+    }
+    if (!r || !r.__ret || r.val === undefined) {
+      rt(`Die Methode „${s.name}()“ hat den Rückgabetyp „${m.ret.base}“, gibt aber nicht auf jedem Pfad einen Wert mit „return“ zurück.`, m.line);
+    }
+    return m.ret.arr ? r.val : coerceScalar(r.val, m.ret.base, r.line);
+  }
+
+  const globals = {};
+  const sc = [globals];
+  const names = Object.keys(prog.methods);
+  if (setupMode) {
+    for (const s of prog.top) {
+      if (s.k !== 'decl' && s.k !== 'multi') rt('Außerhalb von Methoden dürfen nur globale Variablen deklariert werden.', s.line);
+      exec(s, sc);
+    }
+    callMethod({ name: 'setup', args: [], line: prog.methods.setup.line }, sc, false);
+  } else {
+    for (const s of prog.top) exec(s, sc);
+    const entry = opts.entry && prog.methods[opts.entry] ? opts.entry : names.length === 1 ? names[0] : null;
+    if (entry && prog.methods[entry].params.length === 0 && prog.methods[entry].ret.base === 'void') {
+      callMethod({ name: entry, args: [], line: prog.methods[entry].line }, sc, false);
+    }
+  }
+  if (W === null) { W = opts.W || 200; H = opts.H || 200; }
+  return { W, H, ops, prog, globals, forCount, whileCount, ifCount, maxLoopDepth, calledMethods };
+}
+
+// =====================================================================
+//  Zeichnen & Bildvergleich
+// =====================================================================
+let GRID = false;
+try { GRID = localStorage.getItem('algTrainer.grid') === '1'; } catch (e) {}
+const rgb = c => `rgb(${c.map(v => Math.max(0, Math.min(255, Math.round(v)))).join(',')})`;
+
+function paint(ctx, res) {
+  const { W, H } = res;
+  ctx.save();
+  ctx.fillStyle = 'rgb(204,204,204)';
+  ctx.fillRect(0, 0, W, H);
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+  for (const op of res.ops) {
+    if (op.t === 'background') { ctx.fillStyle = rgb(op.c); ctx.fillRect(0, 0, W, H); continue; }
+    ctx.lineWidth = op.sw; ctx.lineJoin = 'miter'; ctx.lineCap = 'butt';
+    ctx.beginPath();
+    const a = op.a;
+    switch (op.t) {
+      case 'rect': ctx.rect(a[0], a[1], a[2], a[3]); break;
+      case 'ellipse': ctx.ellipse(a[0], a[1], Math.abs(a[2] / 2), Math.abs(a[3] / 2), 0, 0, Math.PI * 2); break;
+      case 'line': ctx.moveTo(a[0], a[1]); ctx.lineTo(a[2], a[3]); break;
+      case 'point': ctx.rect(a[0] - 0.5, a[1] - 0.5, 1, 1); break;
+      case 'triangle': ctx.moveTo(a[0], a[1]); ctx.lineTo(a[2], a[3]); ctx.lineTo(a[4], a[5]); ctx.closePath(); break;
+      case 'quad': ctx.moveTo(a[0], a[1]); ctx.lineTo(a[2], a[3]); ctx.lineTo(a[4], a[5]); ctx.lineTo(a[6], a[7]); ctx.closePath(); break;
+    }
+    if (op.fill && op.t !== 'line' && op.t !== 'point') { ctx.fillStyle = rgb(op.fill); ctx.fill(); }
+    if (op.stroke) { ctx.strokeStyle = rgb(op.stroke); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+
+function drawGrid(ctx, W, H, k) {
+  ctx.save();
+  for (let x = 10; x < W; x += 10) {
+    ctx.strokeStyle = x % 50 ? 'rgba(25,100,191,.22)' : 'rgba(25,100,191,.52)';
+    ctx.lineWidth = 1 / k;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 10; y < H; y += 10) {
+    ctx.strokeStyle = y % 50 ? 'rgba(25,100,191,.22)' : 'rgba(25,100,191,.52)';
+    ctx.lineWidth = 1 / k;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+const WINDOWS = new Set();
+function makeWin(res, o = {}) {
+  const coords = el('span', { class: 'coords' });
+  const label = el('div', { class: 'wlabel' }, o.label || '', coords);
+  const canvas = el('canvas');
+  const bar = el('div', { class: 'pbar' }, el('span', { class: 'play' }), o.title || `${res.W} × ${res.H}`);
+  const win = el('div', { class: 'pwin' }, bar, canvas);
+  const wrap = el('div', { class: 'pwin-wrap' }, label, win);
+  const maxW = o.maxW || 340, maxH = o.maxH || 260;
+  const w = { res, o, canvas, wrap };
+  w.draw = () => {
+    const { W, H } = w.res;
+    const k = Math.min(2.4, maxW / W, maxH / H);
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(W * k * dpr);
+    canvas.height = Math.round(H * k * dpr);
+    canvas.style.width = Math.round(W * k) + 'px';
+    bar.style.width = Math.max(110, Math.round(W * k)) + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+    paint(ctx, w.res);
+    if (GRID) drawGrid(ctx, W, H, k);
+  };
+  canvas.addEventListener('pointermove', e => {
+    const r = canvas.getBoundingClientRect();
+    const x = Math.max(0, Math.min(w.res.W - 1, Math.floor((e.clientX - r.left) / r.width * w.res.W)));
+    const y = Math.max(0, Math.min(w.res.H - 1, Math.floor((e.clientY - r.top) / r.height * w.res.H)));
+    coords.textContent = `x = ${x}, y = ${y}`;
+  });
+  canvas.addEventListener('pointerleave', () => { coords.textContent = ''; });
+  w.draw();
+  WINDOWS.add(w);
+  return w;
+}
+function redrawAll() { for (const w of WINDOWS) if (w.wrap.isConnected) w.draw(); else WINDOWS.delete(w); }
+
+function pixels(res) {
+  const c = document.createElement('canvas');
+  c.width = res.W; c.height = res.H;
+  const ctx = c.getContext('2d');
+  paint(ctx, res);
+  return ctx.getImageData(0, 0, res.W, res.H).data;
+}
+function diffCount(a, b) {
+  if (!a || !b || a.W !== b.W || a.H !== b.H) return Infinity;
+  const pa = pixels(a), pb = pixels(b);
+  let diff = 0;
+  for (let k = 0; k < pa.length; k += 4) {
+    if (Math.abs(pa[k] - pb[k]) > 35 || Math.abs(pa[k + 1] - pb[k + 1]) > 35 || Math.abs(pa[k + 2] - pb[k + 2]) > 35) diff++;
+  }
+  return diff;
+}
+function geomKey(res) {
+  const r2 = v => Math.round(v * 10) / 10;
+  const out = [];
+  for (const op of res.ops) {
+    if (op.t === 'background') continue;
+    const a = op.a.slice(); let k;
+    if (op.t === 'rect') {
+      let [x, y, w, h] = a;
+      if (w < 0) { x += w; w = -w; }
+      if (h < 0) { y += h; h = -h; }
+      k = ['r', x, y, w, h];
+    } else if (op.t === 'ellipse') {
+      k = ['e', a[0], a[1], Math.abs(a[2]), Math.abs(a[3])];
+    } else if (op.t === 'line') {
+      const pts = [[a[0], a[1]], [a[2], a[3]]].sort((u, v) => u[0] - v[0] || u[1] - v[1]);
+      k = ['l', ...pts[0], ...pts[1]];
+    } else k = [op.t, ...a];
+    out.push(k.map(v => typeof v === 'number' ? r2(v) : v).join(',') + '|' + (op.fill || '-') + '|' + (op.stroke || '-'));
+  }
+  return out.sort().join(';');
+}
+function samePicture(a, b) {
+  if (!a || !b || a.W !== b.W || a.H !== b.H) return false;
+  const d = diffCount(a, b);
+  if (d <= 6) return true;
+  return d <= 0.012 * a.W * a.H && geomKey(a) === geomKey(b);
+}
+function looksAlike(a, b) {
+  if (!a || !b || a.W !== b.W || a.H !== b.H) return false;
+  if (geomKey(a) === geomKey(b)) return true;
+  return diffCount(a, b) <= Math.max(8, 0.004 * a.W * a.H);
+}
+function usesRealLoop(res) {
+  const d = res.ops.filter(o => o.t !== 'background');
+  if (d.length < 2) return false;
+  const looped = d.filter(o => o.inLoop);
+  return looped.length >= 2 && new Set(looped.map(o => o.src)).size < looped.length;
+}
+
+// =====================================================================
+//  Zustand, Punkte & 10-Sekunden-Prüfsperre
+// =====================================================================
+const STORE_KEY = 'algTrainer.v1';
+const APP = { mode: 'bild', level: 'leicht', predict: false, task: null, score: {} };
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+  if (saved && typeof saved === 'object') {
+    if (saved.score && typeof saved.score === 'object') APP.score = saved.score;
+    if (['leicht', 'mittel', 'schwer'].includes(saved.level)) APP.level = saved.level;
+    if (typeof saved.mode === 'string') APP.mode = saved.mode;
+    if (typeof saved.predict === 'boolean') APP.predict = saved.predict;
+  }
+} catch (e) {}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      mode: APP.mode, level: APP.level, predict: APP.predict, score: APP.score,
+    }));
+  } catch (e) {}
+}
+
+const LOCK_SECONDS = 10;
+let lockTimer = null;
+function unlockCheck() {
+  clearInterval(lockTimer);
+  lockTimer = null;
+  const b = $('#check');
+  if (b) { b.disabled = false; b.textContent = 'Prüfen'; }
+}
+function lockCheck() {
+  unlockCheck();
+  const b = $('#check');
+  let left = LOCK_SECONDS;
+  const show = () => { b.textContent = `Prüfen (${left} s)`; };
+  b.disabled = true; show();
+  lockTimer = setInterval(() => { if (--left > 0) show(); else unlockCheck(); }, 1000);
+}
+
+function count(ok) {
+  if (!ok) lockCheck();
+  const s = APP.score[APP.mode] || (APP.score[APP.mode] = { r: 0, n: 0 });
+  if (APP.task && !APP.task.counted) {
+    s.n++;
+    if (ok) s.r++;
+    APP.task.counted = true;
+    saveState();
+  }
+  if (ok) $('#card').classList.add('solved');
+  renderHeaderStats();
+}
+
+function fb(kind, html) {
+  const f = $('#fb');
+  if (!kind) { f.className = 'fb'; f.innerHTML = ''; return; }
+  f.className = 'fb show ' + kind;
+  f.innerHTML = html;
+}
+
+// Komfort-Editor (mit Tab und Auto-Einrückung)
+function makeEditor(initial, minH = 240) {
+  const ta = el('textarea', { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': 'Programmtext', style: `min-height:${minH}px` });
+  ta.value = initial;
+  const cons = el('div', { class: 'console' }, 'Klicke unten auf „Prüfen“, um dein Programm auszuführen und zu prüfen.');
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const s = ta.selectionStart, en = ta.selectionEnd;
+      ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(en);
+      ta.selectionStart = ta.selectionEnd = s + 2;
+    } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      const b = $('#check'); if (b && !b.disabled) b.click();
+    } else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      e.preventDefault();
+      const s = ta.selectionStart;
+      const before = ta.value.slice(0, s);
+      const ln = before.slice(before.lastIndexOf('\n') + 1);
+      let ind = ln.match(/^\s*/)[0];
+      if (/\{\s*$/.test(ln)) ind += '  ';
+      ta.value = before + '\n' + ind + ta.value.slice(ta.selectionEnd);
+      ta.selectionStart = ta.selectionEnd = s + 1 + ind.length;
+    }
+  });
+  const box = el('div', { class: 'editor' },
+    el('div', { class: 'tb' }, el('span', {}, 'Processing / Java · Strg + Enter prüft')),
+    ta, cons);
+  box.ta = ta; box.cons = cons; box.initial = initial;
+  return box;
+}
+
+// Palette gut unterscheidbarer Farben (Hex + Name)
+const PALETTE = [
+  { name: 'blau', hex: '#2B6CB0', dark: '#1E4E8C', light: '#90CDF4' },
+  { name: 'grün', hex: '#25855A', dark: '#1C6544', light: '#9AE6B4' },
+  { name: 'orange', hex: '#D97706', dark: '#B45309', light: '#FCD34D' },
+  { name: 'violett', hex: '#6B46C1', dark: '#553C9A', light: '#D6BCFA' },
+];
+
+// =====================================================================
+//  MODUS 1: Code -> Bild („Was wird gezeichnet?“)
+// =====================================================================
+function buildCode2Bild() {
+  const lv = APP.level;
+  for (let tries = 0; tries < 120; tries++) {
+    let spec;
+    if (lv === 'leicht') spec = pick([c2bGridBasic, c2bGridIf, c2bWhileRow])();
+    else if (lv === 'mittel') spec = pick([c2bKaffeehaus, c2bWellenTile, c2bChessToggle, c2bNestedWhile])();
+    else spec = pick([c2bBoolMethod, c2bCutoutChess, c2bArrayBarsIf])();
+
+    const rightRes = runProgram(spec.code);
+    const chosen = [{ res: rightRes, ok: true, why: 'Richtig!' }];
+    for (const d of shuffle(spec.distractors)) {
+      if (chosen.length >= 4) break;
+      let dRes;
+      try { dRes = runProgram(d.code); } catch (e) { continue; }
+      if (!chosen.some(x => looksAlike(x.res, dRes))) {
+        chosen.push({ res: dRes, ok: false, why: d.why });
+      }
+    }
+    if (chosen.length === 4) {
+      const opts = shuffle(chosen);
+      const shapeCount = rightRes.ops.filter(o => o.t !== 'background').length;
+      return {
+        code: spec.code, tip: spec.tip, opts, chosenIdx: null,
+        predDone: !APP.predict, predVal: null, shapeCount,
+      };
+    }
+  }
+}
+
+function c2bGridBasic() {
+  const s = pick([20, 30]), g = pick([10, 15]), cols = R(3, 5), rows = R(2, 4);
+  if (cols === rows) return c2bGridBasic();
+  const shape = pick(['rect', 'ellipse']);
+  const W = 20 + cols * (s + g) + 10, H = 20 + rows * (s + g) + 10;
+  const x0 = shape === 'ellipse' ? 20 + s / 2 : 20;
+  const y0 = shape === 'ellipse' ? 20 + s / 2 : 20;
+  const mk = (cBound, rBound, op, stepX, stepY, diag) => [
+    `int seitenlaenge = ${s};`,
+    `int abstand = ${g};`,
+    ``,
+    `void muster() {`,
+    `  fill(40);`,
+    `  for (int j = 0; j ${op} ${rBound}; j++) {`,
+    `    for (int i = 0; i ${op} ${cBound}; i++) {`,
+    `      ${shape}(${x0} + i * ${stepX}, ${y0} + ${diag ? 'i' : 'j'} * ${stepY}, seitenlaenge, seitenlaenge);`,
+    `    }`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(255);`,
+    `  muster();`,
+    `}`,
+  ].join('\n');
+  const stepExpr = '(seitenlaenge + abstand)';
+  return {
+    code: mk(cols, rows, '<', stepExpr, stepExpr, false),
+    tip: `Zähle zuerst die Durchläufe: Die äußere Schleife (<code>j</code>, y-Richtung) läuft von 0 bis ${rows - 1} (${rows} Reihen), die innere (<code>i</code>, x-Richtung) von 0 bis ${cols - 1} (${cols} Spalten). Zwischen den Figuren liegt <code>abstand = ${g}</code>.`,
+    distractors: [
+      { code: mk(rows, cols, '<', stepExpr, stepExpr, false), why: `Hier sind Reihen- und Spaltenanzahl vertauscht: <code>i</code> verschiebt x (${cols} Spalten), <code>j</code> verschiebt y (${rows} Reihen).` },
+      { code: mk(cols, rows, '<=', stepExpr, stepExpr, false), why: `So sähe es mit <code>&lt;=</code> statt <code>&lt;</code> aus: Es wären ${cols + 1} Spalten und ${rows + 1} Reihen.` },
+      { code: mk(cols, rows, '<', 'seitenlaenge', stepExpr, false), why: `Hier berühren sich die Figuren waagerecht – im Programm steht aber <code>i * (seitenlaenge + abstand)</code>.` },
+      { code: mk(cols, rows, '<', stepExpr, stepExpr, true), why: `Hier wurde auch für y die Variable <code>i</code> statt <code>j</code> benutzt, sodass eine Diagonale entsteht.` },
+    ],
+  };
+}
+
+function c2bGridIf() {
+  const n = pick([4, 5]), s = 30, g = 10, W = 20 + n * 40, H = W;
+  const k = R(1, n - 2);
+  const mode = pick(['row', 'col', 'diag']);
+  const cond = mode === 'row' ? `j == ${k}` : mode === 'col' ? `i == ${k}` : `i == j`;
+  const swapped = mode === 'row' ? `i == ${k}` : mode === 'col' ? `j == ${k}` : `i == ${n - 1} - j`;
+  const off1 = mode === 'row' ? `j == ${k - 1}` : mode === 'col' ? `i == ${k - 1}` : `i < j`;
+  const mk = (c, inv) => [
+    `int s = ${s};`,
+    ``,
+    `void gitter() {`,
+    `  for (int j = 0; j < ${n}; j++) {`,
+    `    for (int i = 0; i < ${n}; i++) {`,
+    `      if (${c}) {`,
+    `        fill(${inv ? 255 : 30});`,
+    `      } else {`,
+    `        fill(${inv ? 30 : 255});`,
+    `      }`,
+    `      rect(15 + i * 40, 15 + j * 40, s, s);`,
+    `    }`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(235);`,
+    `  gitter();`,
+    `}`,
+  ].join('\n');
+  return {
+    code: mk(cond, false),
+    tip: `Prüfe die Bedingung <code>if (${cond})</code>: <code>i</code> zählt die Spalten von links (ab 0!), <code>j</code> die Reihen von oben (ab 0!). Trifft die Bedingung zu, wird dunkel gefüllt.`,
+    distractors: [
+      { code: mk(swapped, false), why: mode === 'diag' ? 'Das ist die Gegendiagonale. Für <code>i == j</code> sind Spalten- und Reihennummer gleich (links oben nach rechts unten).' : 'Hier wurden Spalte <code>i</code> (x) und Reihe <code>j</code> (y) verwechselt.' },
+      { code: mk(cond, true), why: 'Hier sind die Füllfarben von <code>if</code>- und <code>else</code>-Zweig genau vertauscht.' },
+      { code: mk(off1, false), why: mode === 'diag' ? 'Hier wurden alle Felder oberhalb der Diagonale gefärbt, im Code steht aber <code>==</code>.' : `Achtung bei der Zählung ab 0: Index ${k} ist die ${k + 1}. Reihe bzw. Spalte, nicht die ${k}.` },
+    ],
+  };
+}
+
+function c2bWhileRow() {
+  const s = pick([20, 30]), gap = pick([10, 20]), step = s + gap;
+  const countN = R(4, 6), start = pick([10, 20]);
+  const limit = start + countN * step;
+  const W = limit + 30, H = 90;
+  const mk = (op, st, swapXY) => [
+    `int seitenlaenge = ${s};`,
+    ``,
+    `void streifen() {`,
+    `  fill(50);`,
+    `  int pos = ${start};`,
+    `  while (pos ${op} ${limit}) {`,
+    `    ${swapXY ? `rect(25, pos, seitenlaenge, 40);` : `rect(pos, 25, seitenlaenge, 40);`}`,
+    `    pos = pos + ${st};`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${swapXY ? H + 40 : W}, ${swapXY ? W : H});`,
+    `  background(255);`,
+    `  streifen();`,
+    `}`,
+  ].join('\n');
+  return {
+    code: mk('<', step, false),
+    tip: `Spiele die <code>while</code>-Schleife mit <code>pos = ${start}</code> durch: Bei welchen Werten von <code>pos</code> ist <code>pos &lt; ${limit}</code> noch wahr, wenn jedes Mal ${step} addiert wird?`,
+    distractors: [
+      { code: mk('<=', step, false), why: `Bei <code>pos &lt; ${limit}</code> wird für <code>pos = ${limit}</code> nicht mehr gezeichnet – dieses Bild hat ein Rechteck zu viel (wie bei <code>&lt;=</code>).` },
+      { code: mk('<', s, false), why: `Hier rücken die Rechtecke nur um <code>${s}</code> weiter (ohne Lücke) statt um <code>${step}</code>.` },
+      { code: mk('<', step + 10, false), why: `Hier ist die Schrittweite zu groß, dadurch entstehen zu wenige Rechtecke mit größerem Abstand.` },
+      { code: [
+        `void setup() { size(${W}, ${H}); background(255); fill(50);`,
+        `  int pos = ${start + step}; while (pos < ${limit}) { rect(pos, 25, ${s}, 40); pos = pos + ${step}; } }`,
+      ].join('\n'), why: `Hier fehlt das erste Rechteck bei <code>x = ${start}</code>.` },
+    ],
+  };
+}
+
+function c2bKaffeehaus() {
+  const s = 30, rows = 5, cols = 4;
+  const patterns = [
+    [5, 18, 31, 18, 5],
+    [30, 18, 6, 18, 30],
+    [6, 22, 6, 22, 6],
+    [8, 16, 24, 32, 8],
+  ];
+  const pIdx = R(0, patterns.length - 1);
+  const arr = patterns[pIdx];
+  const W = 40 + cols * 2 * s, H = rows * s + 20;
+  const mk = (aExpr, stepMul) => [
+    `int s = ${s};`,
+    `int[] versatz = {${arr.join(', ')}};`,
+    ``,
+    `void kaffeehaus() {`,
+    `  stroke(130);`,
+    `  fill(20);`,
+    `  for (int j = 0; j < ${rows}; j++) {`,
+    `    line(0, 10 + j * s, ${W}, 10 + j * s);`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      rect(${aExpr} + i * ${stepMul} * s, 10 + j * s, s, s);`,
+    `    }`,
+    `  }`,
+    `  line(0, 10 + ${rows} * s, ${W}, 10 + ${rows} * s);`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(255);`,
+    `  kaffeehaus();`,
+    `}`,
+  ].join('\n');
+  const rev = arr.slice().reverse();
+  const inv = arr.map(v => 36 - v);
+  return {
+    code: mk('versatz[j]', 2),
+    tip: `In Reihe <code>j</code> startet das erste Quadrat bei <code>x = versatz[j]</code>. Prüfe <code>versatz[0] = ${arr[0]}</code> (oberste Reihe) und <code>versatz[1] = ${arr[1]}</code> (zweite Reihe).`,
+    distractors: [
+      { code: mk(String(arr[0]), 2), why: `Hier haben alle Reihen denselben linken Abstand ${arr[0]} – im Code wird aber <code>versatz[j]</code> aus dem Feld gelesen.` },
+      { code: mk('versatz[i]', 2), why: `Hier wurde <code>versatz[i]</code> statt <code>versatz[j]</code> verwendet, sodass alle Reihen gleich aussehen.` },
+      { code: mk('versatz[j]', 2).replace(arr.join(', '), inv.join(', ')), why: `Hier verschieben sich die Reihen genau in die entgegengesetzte Richtung (verglichen mit <code>versatz[0] = ${arr[0]}</code>, <code>versatz[1] = ${arr[1]}</code>).` },
+      { code: mk('versatz[j]', 1), why: `Hier stehen die schwarzen Quadrate direkt nebeneinander (<code>i * s</code> statt <code>i * 2 * s</code>).` },
+    ],
+  };
+}
+
+function c2bWellenTile() {
+  const s = 40, cols = 4, rows = 3, W = 20 + cols * s, H = 20 + rows * s;
+  const startLinks = Math.random() < 0.5;
+  const mk = (flipSide, rowToggleLinks, rowToggleColor) => [
+    `int s = ${s};`,
+    ``,
+    `int farbwechsel(int f) {`,
+    `  if (f == 255) { return 0; } else { return 255; }`,
+    `}`,
+    ``,
+    `void zeichneKachel(int x, int y, int farbe, boolean links) {`,
+    `  noStroke();`,
+    `  fill(farbe);`,
+    `  rect(x, y, s, s);`,
+    `  fill(farbwechsel(farbe));`,
+    `  if (links == ${flipSide ? 'false' : 'true'}) {`,
+    `    ellipse(x + 9, y + 10, 10, 10);`,
+    `    ellipse(x + 9, y + 30, 10, 10);`,
+    `  } else {`,
+    `    ellipse(x + 31, y + 10, 10, 10);`,
+    `    ellipse(x + 31, y + 30, 10, 10);`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(210);`,
+    `  int farbe = 255;`,
+    `  boolean links = ${startLinks};`,
+    `  for (int j = 0; j < ${rows}; j++) {`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      zeichneKachel(10 + i * s, 10 + j * s, farbe, links);`,
+    `      farbe = farbwechsel(farbe);`,
+    `    }`,
+    rowToggleColor ? `    farbe = farbwechsel(farbe);` : ``,
+    rowToggleLinks ? `    links = !links;` : ``,
+    `  }`,
+    `}`,
+  ].filter(Boolean).join('\n');
+  return {
+    code: mk(false, true, true),
+    tip: `Prüfe zwei Dinge: 1. In der ersten Reihe ist <code>links = ${startLinks}</code> – auf welcher Seite liegen die kleinen Punkte dort? 2. Nach jeder Reihe (4 Kacheln, gerade Anzahl!) werden sowohl <code>farbe</code> als auch <code>links</code> gewechselt.`,
+    distractors: [
+      { code: mk(true, true, true), why: `Hier liegen die kleinen Punkte auf der falschen Seite: Für <code>links == true</code> wird bei <code>x + 9</code> (links) gezeichnet, für <code>false</code> bei <code>x + 31</code> (rechts).` },
+      { code: mk(false, false, true), why: `Hier liegen die Punkte in jeder Reihe auf derselben Seite – im Code wechselt <code>links = !links;</code> aber nach jeder Reihe.` },
+      { code: mk(false, true, false), why: `Hier entstehen senkrechte Streifen statt eines Schachbretts. Da nach der inneren Schleife ein weiteres <code>farbe = farbwechsel(farbe);</code> steht, muss jede Reihe mit der Gegenfarbe beginnen.` },
+    ],
+  };
+}
+
+function c2bChessToggle() {
+  const s = 34, cols = 6, rows = 4, W = 20 + cols * s, H = 20 + rows * s;
+  const pal = pick(PALETTE);
+  const extraToggle = Math.random() < 0.5; // Beides kommt in Klassenarbeiten vor!
+  const mk = (rowTog, startFirst, innerSame) => [
+    `int s = ${s};`,
+    `int hell = 255;`,
+    `int dunkel = ${pal.hex};`,
+    ``,
+    `int farbwechsel(int f) {`,
+    `  if (f == hell) { return dunkel; } else { return hell; }`,
+    `}`,
+    ``,
+    `void zeichneRahmen(int x, int y, int f) {`,
+    `  noStroke();`,
+    `  fill(f);`,
+    `  rect(x, y, s, s);`,
+    `  fill(${innerSame ? 'f' : 'farbwechsel(f)'});`,
+    `  rect(x + 7, y + 7, s - 14, s - 14);`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(220);`,
+    `  int farbe = ${startFirst ? 'dunkel' : 'hell'};`,
+    `  for (int j = 0; j < ${rows}; j++) {`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      zeichneRahmen(10 + i * s, 10 + j * s, farbe);`,
+    `      farbe = farbwechsel(farbe);`,
+    `    }`,
+    rowTog ? `    farbe = farbwechsel(farbe);` : ``,
+    `  }`,
+    `}`,
+  ].filter(Boolean).join('\n');
+  return {
+    code: mk(extraToggle, true, false),
+    tip: `Achte genau auf das Ende der äußeren Schleife: Eine Reihe hat ${cols} Kacheln (gerade Zahl!). Nach ${cols}-maligem Wechsel hat <code>farbe</code> wieder den Startwert der Reihe.${extraToggle ? ' Weil danach noch einmal <code>farbe = farbwechsel(farbe);</code> folgt, entsteht ein Schachbrett.' : ' Da nach der inneren Schleife KEIN weiterer Farbwechsel steht, beginnt die nächste Reihe mit derselben Farbe (Streifen)!'}`,
+    distractors: [
+      { code: mk(!extraToggle, true, false), why: extraToggle ? `Bei ${cols} Spalten und einem zusätzlichen <code>farbwechsel</code> am Reihenende entsteht ein Schachbrett, keine Streifen.` : `Achtung Falle: Nach den ${cols} Durchläufen der inneren Schleife fehlt ein weiterer <code>farbwechsel</code> – bei gerader Spaltenzahl entstehen deshalb Streifen statt eines Schachbretts!` },
+      { code: mk(extraToggle, false, false), why: `Die erste Kachel links oben muss außen <code>dunkel</code> (farbig) und innen weiß sein, hier ist es umgekehrt.` },
+      { code: mk(extraToggle, true, true), why: `In <code>zeichneRahmen</code> wird vor dem inneren Quadrat <code>fill(farbwechsel(f))</code> aufgerufen – innen muss also die Gegenfarbe erscheinen.` },
+    ],
+  };
+}
+
+function c2bNestedWhile() {
+  const s = 30, W = 180, H = 120;
+  const resetTo = pick([0, s]);
+  const mk = (doReset, rVal, stepX) => [
+    `int s = ${s};`,
+    ``,
+    `void kacheln() {`,
+    `  int x = 0;`,
+    `  int y = 0;`,
+    `  fill(60);`,
+    `  while (y < ${H}) {`,
+    `    while (x < ${W}) {`,
+    `      rect(x + 4, y + 4, s - 8, s - 8);`,
+    `      x = x + ${stepX};`,
+    `    }`,
+    doReset ? `    x = ${rVal};` : ``,
+    `    y = y + s;`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(255);`,
+    `  kacheln();`,
+    `}`,
+  ].filter(Boolean).join('\n');
+  return {
+    code: mk(true, resetTo, '2 * s'),
+    tip: `Verfolge <code>x</code> nach der ersten Reihe: Nach der inneren <code>while</code>-Schleife wird <code>x = ${resetTo};</code> gesetzt! Wo beginnt also die zweite (und jede weitere) Reihe?`,
+    distractors: [
+      { code: mk(false, 0, '2 * s'), why: `So sähe es aus, wenn <code>x</code> nach der inneren Schleife NICHT zurückgesetzt würde – im Code steht aber <code>x = ${resetTo};</code>.` },
+      { code: mk(true, resetTo === 0 ? s : 0, '2 * s'), why: resetTo === 0 ? `<code>x</code> wird nach jeder Reihe auf <code>0</code> gesetzt, nicht auf <code>s</code>.` : `Ab der zweiten Reihe wird <code>x = s</code> gesetzt (nicht <code>0</code>) – alle Reihen unter der ersten rücken um <code>s</code> nach rechts!` },
+      { code: mk(true, resetTo, 's'), why: `In der inneren Schleife wächst <code>x</code> um <code>2 * s</code> (jede zweite Kachel), nicht um <code>s</code>.` },
+    ],
+  };
+}
+
+function c2bBoolMethod() {
+  const n = 6, s = 28, W = 20 + n * s, H = W;
+  const variants = [
+    {
+      cond: '(i == 0 || i == 5) || (j == 0 || j == 5)',
+      d1: { c: '(i == 0 || i == 5) && (j == 0 || j == 5)', w: 'Das sind nur die vier Ecken (<code>&amp;&amp;</code>). Im Code steht zwischen Spalten- und Reihenbedingung aber <code>||</code> (ganzer Rahmen).' },
+      d2: { c: 'i == 0 || i == 5', w: 'Hier fehlen oberer und unterer Rand (<code>j == 0 || j == 5</code>).' },
+      d3: { c: '!((i == 0 || i == 5) || (j == 0 || j == 5))', w: 'Hier wurde das Innere statt des Rahmens gezeichnet (<code>true</code> und <code>false</code> verwechselt).' },
+    },
+    {
+      cond: '(i == 2 || i == 3) || (j == 2 || j == 3)',
+      d1: { c: '(i == 2 || i == 3) && (j == 2 || j == 3)', w: 'Das sind nur die 4 mittleren Felder (<code>&amp;&amp;</code> statt <code>||</code>). Mit <code>||</code> entsteht ein breites Kreuz.' },
+      d2: { c: 'i == 2 || j == 2', w: 'Hier ist das Kreuz nur ein Feld breit, im Code stehen aber <code>2</code> ODER <code>3</code>.' },
+      d3: { c: '(i < 2 || i > 3) && (j < 2 || j > 3)', w: 'Hier wurden die vier Ecken statt des Kreuzes gezeichnet.' },
+    },
+    {
+      cond: '!((j == 0 || j == 5) && (i < 2 || i > 3))',
+      d1: { c: '(j == 0 || j == 5) && (i < 2 || i > 3)', w: 'Achte auf das Ausrufezeichen <code>!</code> bzw. <code>ergebnis = false</code>: Diese Ecken werden ausgespart, nicht als Einzige gezeichnet!' },
+      d2: { c: '!(j == 0 || j == 5)', w: 'Hier fehlen die oberste und unterste Reihe komplett – ausgespart wird aber nur für <code>i &lt; 2 || i &gt; 3</code>.' },
+      d3: { c: '!((i == 0 || i == 5) && (j < 2 || j > 3))', w: 'Hier wurden <code>i</code> (Spalte) und <code>j</code> (Reihe) in der Bedingung vertauscht.' },
+    },
+  ];
+  const v = pick(variants);
+  const mk = c => [
+    `int s = ${s};`,
+    ``,
+    `boolean sollZeichnen(int i, int j) {`,
+    `  if (${c}) {`,
+    `    return true;`,
+    `  } else {`,
+    `    return false;`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(245);`,
+    `  fill(35);`,
+    `  for (int j = 0; j < ${n}; j++) {`,
+    `    for (int i = 0; i < ${n}; i++) {`,
+    `      if (sollZeichnen(i, j) == true) {`,
+    `        rect(10 + i * s, 10 + j * s, s - 2, s - 2);`,
+    `      }`,
+    `    }`,
+    `  }`,
+    `}`,
+  ].join('\n');
+  return {
+    code: mk(v.cond),
+    tip: `Teste gezielt drei Punkte in <code>sollZeichnen(i, j)</code>: die Ecke <code>(0, 0)</code>, den Rand <code>(2, 0)</code> und die Mitte <code>(2, 2)</code>. Wann liefert die Methode <code>true</code>?`,
+    distractors: [
+      { code: mk(v.d1.c), why: v.d1.w },
+      { code: mk(v.d2.c), why: v.d2.w },
+      { code: mk(v.d3.c), why: v.d3.w },
+    ],
+  };
+}
+
+function c2bCutoutChess() {
+  const n = 6, s = 28, W = 20 + n * s, H = W;
+  const mk = (skipMidToggle, rowMidToggle, swapIJ) => [
+    `int s = ${s};`,
+    ``,
+    `void muster() {`,
+    `  int farbe = 0;`,
+    `  for (int j = 0; j < ${n}; j++) {`,
+    `    for (int i = 0; i < ${n}; i++) {`,
+    `      fill(farbe);`,
+    `      rect(10 + i * s, 10 + j * s, s, s);`,
+    skipMidToggle
+      ? `      if (${swapIJ ? 'j' : 'i'} != 2) {\n        farbe = 255 - farbe;\n      }`
+      : `      farbe = 255 - farbe;`,
+    `    }`,
+    rowMidToggle ? `    if (j == 2) {\n      farbe = 255 - farbe;\n    }` : ``,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(220);`,
+    `  muster();`,
+    `}`,
+  ].filter(Boolean).join('\n');
+  return {
+    code: mk(true, true, false),
+    tip: `Verfolge <code>farbe</code> in Reihe <code>j = 0</code>: Für <code>i = 0, 1</code> wechselt die Farbe, aber bei <code>i = 2</code> ist <code>i != 2</code> falsch – also haben Spalte 2 und Spalte 3 dieselbe Farbe! Und wie viele Farbwechsel passieren insgesamt in einer Reihe mit 6 Feldern? (5 Wechsel = ungerade!)`,
+    distractors: [
+      { code: mk(false, false, false), why: `Hier fehlt die Sonderregel bei <code>i == 2</code> und <code>j == 2</code> (wie in Blatt 9).` },
+      { code: mk(true, false, false), why: `Hier fehlt der zusätzliche Wechsel nach Reihe <code>j == 2</code>: Zeile 2 und Zeile 3 müssen in der Mitte gleichfarbig aneinandergrenzen.` },
+      { code: mk(true, true, true), why: `Hier wurde in der inneren Bedingung <code>j != 2</code> statt <code>i != 2</code> geprüft.` },
+    ],
+  };
+}
+
+function c2bArrayBarsIf() {
+  const anz = shuffle([2, 3, 4, 5, 1]).slice(0, 4);
+  const s = 26, W = 20 + 6 * s, H = 20 + 4 * s;
+  const mk = (op, hiLast, useJ) => [
+    `int s = ${s};`,
+    `int[] anzahl = {${anz.join(', ')}};`,
+    ``,
+    `void balken() {`,
+    `  for (int j = 0; j < 4; j++) {`,
+    `    for (int i = 0; i ${op} anzahl[${useJ ? 'j' : '0'}]; i++) {`,
+    `      if (i == ${hiLast ? 'anzahl[j] - 1' : '0'}) {`,
+    `        fill(#D97706);`,
+    `      } else {`,
+    `        fill(255);`,
+    `      }`,
+    `      rect(10 + i * s, 10 + j * s, s - 3, s - 3);`,
+    `    }`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(230);`,
+    `  balken();`,
+    `}`,
+  ].join('\n');
+  return {
+    code: mk('<', true, true),
+    tip: `In Reihe <code>j</code> läuft <code>i</code> von <code>0</code> bis <code>anzahl[j] - 1</code>: Für <code>j = 0</code> werden also ${anz[0]} Quadrate gezeichnet, und das letzte (<code>i == anzahl[j] - 1</code>) wird orange hervorgehoben.`,
+    distractors: [
+      { code: mk('<=', true, true), why: `Bei <code>i &lt; anzahl[j]</code> werden in Reihe 0 genau ${anz[0]} Quadrate gezeichnet, nicht ${anz[0] + 1} (wie bei <code>&lt;=</code>).` },
+      { code: mk('<', false, true), why: `Gefärbt wird für <code>i == anzahl[j] - 1</code> (das jeweils letzte Quadrat einer Reihe), nicht für <code>i == 0</code> (das erste).` },
+      { code: mk('<', true, false), why: `Hier sind alle Reihen gleich lang, im Code wird aber <code>anzahl[j]</code> für jede Reihe einzeln ausgelesen.` },
+    ],
+  };
+}
+
+function renderCode2Bild() {
+  const t = APP.task, main = $('#task-main'), side = $('#side');
+  main.innerHTML = ''; side.innerHTML = '';
+  $('#work').classList.add('two');
+  main.append(el('p', { class: 'task-text' }, 'Lies das Programm genau durch: Welches Bild entsteht beim Ausführen? Wähle ein Bild und klicke auf „Prüfen“.'));
+  main.append(codeBox(t.code));
+
+  if (!t.predDone) {
+    const inp = el('input', { type: 'text', inputmode: 'numeric', 'aria-label': 'Anzahl Figuren' });
+    const msg = el('span', { style: 'font-size:13px' });
+    const btn = el('button', { class: 'primary', type: 'button', onclick: () => {
+      const v = inp.value.trim();
+      if (v === '' || Number.isNaN(Number(v))) { msg.textContent = 'Bitte eine Zahl eintragen.'; return; }
+      t.predVal = Number(v);
+      t.predDone = true;
+      renderCode2Bild();
+    } }, 'Vorhersage festhalten & Bilder zeigen');
+    side.append(el('div', { class: 'predict' },
+      el('h4', {}, 'Erst vorhersagen (wie in der Klassenarbeit auf Papier):'),
+      el('div', { class: 'pf' }, el('label', {}, 'Wie viele Figuren (Rechtecke, Kreise, Linien) zeichnet das Programm insgesamt? ', inp), btn, msg)));
+    $('#check').style.display = 'none';
+    return;
+  }
+  $('#check').style.display = '';
+  if (t.predVal !== null) {
+    side.append(el('div', { class: 'note', style: 'margin-top:0' }, `Deine Vorhersage zur Figurenzahl: ${t.predVal} (wird nach der richtigen Lösung ausgewertet).`));
+  }
+
+  side.append(el('h3', { style: 'margin-top:0' }, 'Auswahlbilder:'));
+  const grid = el('div', { class: 'choices' });
+  t.opts.forEach((c, idx) => {
+    const w = makeWin(c.res, { maxW: 205, maxH: 165 });
+    const card = el('button', { type: 'button', class: 'choice' + (t.chosenIdx === idx ? ' sel' : '') },
+      el('span', { class: 'lbl' }, 'Bild ' + LETTERS[idx]), w.wrap);
+    card.addEventListener('click', () => {
+      t.chosenIdx = idx;
+      [...grid.children].forEach((ch, k) => ch.classList.toggle('sel', k === idx));
+    });
+    grid.append(card);
+  });
+  side.append(grid);
+}
+
+function checkCode2Bild() {
+  const t = APP.task;
+  if (!t.predDone) return fb('info', 'Halte zuerst deine Vorhersage fest.');
+  if (t.chosenIdx === null) return fb('info', 'Wähle zuerst eines der vier Bilder aus.');
+  const ch = t.opts[t.chosenIdx];
+  const cards = document.querySelectorAll('.choices .choice');
+  cards.forEach(c => c.classList.remove('right', 'wrong'));
+  if (ch.ok) {
+    cards[t.chosenIdx].classList.add('right');
+    count(true);
+    let extra = '';
+    if (t.predVal !== null) {
+      extra = t.predVal === t.shapeCount
+        ? `\nAuch deine Vorhersage (${t.shapeCount} Figuren) war genau richtig!`
+        : `\nZur Vorhersage: Tatsächlich werden ${t.shapeCount} Figuren gezeichnet (du hattest ${t.predVal} vermutet).`;
+    }
+    return fb('ok', `<b>Richtig!</b> Bild ${LETTERS[t.chosenIdx]} entsteht beim Ausführen.` + extra);
+  }
+  cards[t.chosenIdx].classList.add('wrong');
+  count(false);
+  fb('err', `<b>Bild ${LETTERS[t.chosenIdx]} stimmt nicht:</b> ${ch.why}`);
+}
+
+// =====================================================================
+//  MODUS 2: Spurtabelle („Programm durchspielen“)
+// =====================================================================
+function buildSpur() {
+  const lv = APP.level;
+  if (lv === 'leicht') return Math.random() < 0.55 ? spurNestedFor() : spurArraySimple();
+  if (lv === 'mittel') return Math.random() < 0.55 ? spurWhileReturn() : spurIfMethod();
+  return Math.random() < 0.55 ? spurNestedArrayBool() : spurWhileBranch();
+}
+
+function spurNestedFor() {
+  const s = pick([20, 30]), g = pick([5, 10]), x0 = pick([10, 20]), y0 = pick([10, 15]);
+  const rows = 2, cols = 3;
+  const code = [
+    `int s = ${s};`,
+    `int abstand = ${g};`,
+    ``,
+    `void gitter() {`,
+    `  for (int j = 0; j < ${rows}; j++) {`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      rect(${x0} + i * (s + abstand), ${y0} + j * (s + abstand), s, s);`,
+    `    }`,
+    `  }`,
+    `}`,
+  ].join('\n');
+  const tableRows = [];
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      tableRows.push({
+        given: [`j = ${j}, i = ${i}`],
+        want: [x0 + i * (s + g), y0 + j * (s + g)],
+        hint: `Für j = ${j}, i = ${i}: s + abstand = ${s + g}. Damit ist x = ${x0} + ${i} · ${s + g} und y = ${y0} + ${j} · ${s + g}.`,
+      });
+    }
+  }
+  return {
+    intro: 'Spiele die verschachtelte Zählschleife der Reihe nach durch: Welche Werte für x und y werden bei jedem Aufruf von <code>rect(…)</code> übergeben?',
+    code,
+    headers: ['Durchlauf', 'x-Koordinate', 'y-Koordinate'],
+    rows: tableRows,
+    tip: `Rechne zuerst die Klammer aus: <code>s + abstand = ${s} + ${g} = ${s + g}</code>. In der inneren Schleife läuft erst <code>i = 0, 1, 2</code> für <code>j = 0</code> durch, danach für <code>j = 1</code>.`,
+  };
+}
+
+function spurArraySimple() {
+  const arr = [pick([10, 20]), pick([30, 40]), pick([15, 25]), pick([35, 50])];
+  const step = pick([25, 30]), x0 = pick([10, 15]);
+  const code = [
+    `int[] versatz = {${arr.join(', ')}};`,
+    ``,
+    `void zeichne() {`,
+    `  for (int i = 0; i < 4; i++) {`,
+    `    rect(${x0} + versatz[i], 10 + i * ${step}, 20, 20);`,
+    `  }`,
+    `}`,
+  ].join('\n');
+  const tableRows = arr.map((v, i) => ({
+    given: [`i = ${i}`],
+    want: [v, x0 + v, 10 + i * step],
+    hint: `Für i = ${i}: Das Element mit Index ${i} im Feld ist versatz[${i}] = ${v}. Dazu wird ${x0} addiert; y ist 10 + ${i} · ${step}.`,
+  }));
+  return {
+    intro: 'Verfolge den Zugriff auf das Feld <code>versatz</code> in jedem Schleifendurchlauf. Achte darauf, dass der Index bei 0 beginnt.',
+    code,
+    headers: ['Durchlauf', 'versatz[i]', 'x von rect()', 'y von rect()'],
+    rows: tableRows,
+    tip: `Der Index beginnt bei 0: <code>versatz[0]</code> ist der 1. Wert (${arr[0]}), <code>versatz[1]</code> der 2. Wert (${arr[1]}), usw.`,
+  };
+}
+
+function spurWhileReturn() {
+  const start = pick([10, 20]), step = pick([25, 30, 40]), n = 3;
+  const limit = start + n * step;
+  const cA = 0, cB = 255;
+  const startC = pick([0, 255]);
+  const code = [
+    `int farbwechsel(int f) {`,
+    `  if (f == 255) {`,
+    `    return 0;`,
+    `  } else {`,
+    `    return 255;`,
+    `  }`,
+    `}`,
+    ``,
+    `void reihe() {`,
+    `  int posX = ${start};`,
+    `  int farbe = ${startC};`,
+    `  while (posX < ${limit}) {`,
+    `    fill(farbe);`,
+    `    rect(posX, 20, 20, 20);`,
+    `    farbe = farbwechsel(farbe);`,
+    `    posX = posX + ${step};`,
+    `  }`,
+    `}`,
+  ].join('\n');
+  const tableRows = [];
+  let px = start, f = startC;
+  for (let k = 1; k <= n; k++) {
+    const fCall = f, pxCall = px;
+    f = f === 255 ? 0 : 255;
+    px += step;
+    tableRows.push({
+      given: [`${k}. Durchlauf`],
+      want: [pxCall, fCall, px],
+      hint: `Im ${k}. Durchlauf wird zuerst mit dem aktuellen posX und der aktuellen farbe gezeichnet, und erst danach werden farbe und posX verändert.`,
+    });
+  }
+  return {
+    intro: 'Spiele die <code>while</code>-Schleife mit Methodenaufruf <code>farbwechsel(…)</code> Schritt für Schritt durch. Achte auf die Reihenfolge der Befehle im Rumpf!',
+    code,
+    headers: ['Schritt', 'posX bei rect()', 'farbe bei fill()', 'posX am Ende des Durchlaufs'],
+    rows: tableRows,
+    tip: `Im Rumpf stehen <code>fill(farbe)</code> und <code>rect(posX, …)</code> <b>vor</b> <code>farbe = farbwechsel(farbe)</code> und <code>posX = posX + ${step}</code>. Beim 1. Durchlauf gilt also noch <code>posX = ${start}</code> und <code>farbe = ${startC}</code>.`,
+  };
+}
+
+function spurIfMethod() {
+  const f = pick([10, 15, 20]), base = pick([20, 30]), cut = pick([1, 2]);
+  const code = [
+    `int berechneBreite(int spalte) {`,
+    `  if (spalte <= ${cut}) {`,
+    `    return ${base} + spalte * ${f};`,
+    `  } else {`,
+    `    return ${base + 3 * f} - spalte * ${f};`,
+    `  }`,
+    `}`,
+    ``,
+    `void zeichne() {`,
+    `  for (int i = 0; i < 4; i++) {`,
+    `    int b = berechneBreite(i);`,
+    `    rect(10, 10 + i * 25, b, 20);`,
+    `  }`,
+    `}`,
+  ].join('\n');
+  const tableRows = [0, 1, 2, 3].map(i => {
+    const b = i <= cut ? base + i * f : base + 3 * f - i * f;
+    return {
+      given: [`i = ${i}`],
+      want: [b, 10 + i * 25],
+      hint: `Für i = ${i}: Prüfe spalte <= ${cut}. Das ist ${i <= cut ? 'wahr (if-Zweig)' : 'falsch (else-Zweig)'}.`,
+    };
+  });
+  return {
+    intro: 'Für jedes <code>i</code> wird die Methode <code>berechneBreite(i)</code> aufgerufen und ihr Rückgabewert in <code>b</code> gespeichert.',
+    code,
+    headers: ['Durchlauf', 'Rückgabewert b', 'y von rect()'],
+    rows: tableRows,
+    tip: `Setze <code>spalte = i</code> in <code>berechneBreite</code> ein: Für <code>i &lt;= ${cut}</code> gilt der <code>if</code>-Zweig, ab <code>i = ${cut + 1}</code> der <code>else</code>-Zweig.`,
+  };
+}
+
+function spurNestedArrayBool() {
+  const arr = [pick([10, 15]), pick([25, 30])];
+  const s = pick([20, 30]);
+  const code = [
+    `int s = ${s};`,
+    `int[] randLinks = {${arr.join(', ')}};`,
+    ``,
+    `void muster() {`,
+    `  int farbe = 0;`,
+    `  for (int j = 0; j < 2; j++) {`,
+    `    for (int i = 0; i < 3; i++) {`,
+    `      if (i == 0 || j == 1) {`,
+    `        farbe = 255;`,
+    `      } else {`,
+    `        farbe = 0;`,
+    `      }`,
+    `      fill(farbe);`,
+    `      rect(randLinks[j] + i * s, 10 + j * s, s, s);`,
+    `    }`,
+    `  }`,
+    `}`,
+  ].join('\n');
+  const tableRows = [];
+  for (let j = 0; j < 2; j++) {
+    for (let i = 0; i < 3; i++) {
+      const f = (i === 0 || j === 1) ? 255 : 0;
+      tableRows.push({
+        given: [`j = ${j}, i = ${i}`],
+        want: [arr[j] + i * s, 10 + j * s, f],
+        hint: `Für j = ${j}, i = ${i}: randLinks[${j}] = ${arr[j]}. Die ODER-Bedingung (i == 0 || j == 1) ist ${(i === 0 || j === 1) ? 'wahr -> farbe = 255' : 'falsch -> farbe = 0'}.`,
+      });
+    }
+  }
+  return {
+    intro: 'Hier greifen verschachtelte Schleife, Feldzugriff <code>randLinks[j]</code> und eine ODER-Bedingung (<code>||</code>) ineinander. Trage für alle 6 Aufrufe x, y und <code>farbe</code> ein.',
+    code,
+    headers: ['Schritt', 'x von rect()', 'y von rect()', 'farbe'],
+    rows: tableRows,
+    tip: `<code>a || b</code> ist wahr, sobald <b>mindestens eine</b> Teilbedingung stimmt (also immer in Spalte <code>i = 0</code> und in der gesamten Reihe <code>j = 1</code>). Für x gilt <code>randLinks[j] + i * ${s}</code>.`,
+  };
+}
+
+function spurWhileBranch() {
+  const sSmall = 20, sBig = 40, mid = 50, limit = 130;
+  const start = pick([10, 15]);
+  const code = [
+    `void stufen() {`,
+    `  int x = ${start};`,
+    `  int nr = 0;`,
+    `  while (x < ${limit}) {`,
+    `    rect(x, 20, 15, 30);`,
+    `    if (x < ${mid} && nr < 2) {`,
+    `      x = x + ${sSmall};`,
+    `    } else {`,
+    `      x = x + ${sBig};`,
+    `    }`,
+    `    nr++;`,
+    `  }`,
+    `}`,
+  ].join('\n');
+  const tableRows = [];
+  let x = start, nr = 0;
+  while (x < limit) {
+    const xBefore = x, nrBefore = nr;
+    const cond = x < mid && nr < 2;
+    x = cond ? x + sSmall : x + sBig;
+    nr++;
+    tableRows.push({
+      given: [`${nr}. Durchlauf`],
+      want: [xBefore, nrBefore, x],
+      hint: `Zu Beginn des ${nr}. Durchlaufs ist x = ${xBefore}, nr = ${nrBefore}. Prüfe (x < ${mid} && nr < 2): beide müssen wahr sein!`,
+    });
+  }
+  return {
+    intro: 'Spiele die <code>while</code>-Schleife mit verknüpfter UND-Bedingung (<code>&amp;&amp;</code>) durch.',
+    code,
+    headers: ['Schritt', 'x bei rect()', 'nr vor if', 'x am Ende des Durchlaufs'],
+    rows: tableRows,
+    tip: `Bei <code>&amp;&amp;</code> müssen <b>beide</b> Bedingungen wahr sein, damit <code>${sSmall}</code> addiert wird – sonst wird im <code>else</code>-Zweig <code>${sBig}</code> addiert.`,
+  };
+}
+
+function renderSpur() {
+  const t = APP.task, main = $('#task-main');
+  main.innerHTML = '';
+  $('#work').classList.remove('two');
+  $('#check').style.display = '';
+  main.append(el('p', { class: 'task-text', html: t.intro }));
+
+  const tbl = el('table', { class: 'vals', id: 'spur-tbl' });
+  tbl.append(el('tr', {}, ...t.headers.map(h => el('th', {}, h))));
+  t.inputs = [];
+  t.rows.forEach((r, rIdx) => {
+    const tr = el('tr', { 'data-row': rIdx });
+    r.given.forEach((g, k) => tr.append(el(k === 0 ? 'th' : 'td', k === 0 ? {} : { class: 'given' }, g)));
+    const rowInps = [];
+    r.want.forEach((w, cIdx) => {
+      const inp = el('input', { type: 'text', inputmode: 'numeric', 'aria-label': `Zeile ${rIdx + 1} Spalte ${cIdx + 1}` });
+      inp.addEventListener('input', () => {
+        tbl.querySelectorAll('tr').forEach(x => x.classList.remove('bad-row'));
+      });
+      rowInps.push(inp);
+      tr.append(el('td', {}, inp));
+    });
+    t.inputs.push(rowInps);
+    tbl.append(tr);
+  });
+  main.append(el('div', { class: 'row' }, codeBox(t.code), el('div', { class: 'scroll' }, tbl)));
+}
+
+function checkSpur() {
+  const t = APP.task;
+  let empty = 0;
+  t.inputs.forEach(row => row.forEach(inp => { if (inp.value.trim() === '') empty++; }));
+  if (empty > 0) return fb('info', `Fülle zuerst die gesamte Tabelle aus. Es ${empty === 1 ? 'ist noch 1 Feld' : `sind noch ${empty} Felder`} leer.`);
+
+  const trs = document.querySelectorAll('#spur-tbl tr[data-row]');
+  trs.forEach(tr => tr.classList.remove('bad-row'));
+
+  // Nur die erste fehlerhafte Zeile zurückmelden, damit keine Teillösungen verraten werden
+  for (let r = 0; r < t.rows.length; r++) {
+    const want = t.rows[r].want;
+    const bad = t.inputs[r].some((inp, c) => Number(inp.value.trim()) !== want[c] || Number.isNaN(Number(inp.value.trim())));
+    if (bad) {
+      trs[r].classList.add('bad-row');
+      count(false);
+      return fb('err', `Zeile „${t.rows[r].given[0]}“ stimmt noch nicht. ${t.rows[r].hint}`);
+    }
+  }
+  count(true);
+  fb('ok', '<b>Alles richtig!</b> Du hast das Programm fehlerfrei Schritt für Schritt durchgespielt.');
+}
+
+// =====================================================================
+//  MODUS 3: for <-> while („Schleifen umwandeln“)
+// =====================================================================
+function buildSchleifen() {
+  const lv = APP.level;
+  const dir = Math.random() < 0.65 ? 'for2while' : 'while2for';
+  let givenCode, starterCode, W, H, wantNested = false, tip;
+
+  if (lv === 'leicht') {
+    const s = pick([20, 30]), g = pick([10, 15]), n = R(4, 6), step = s + g, x0 = pick([10, 20]);
+    const limit = x0 + n * step;
+    W = limit + 20; H = 80;
+    const shape = pick(['rect', 'ellipse']);
+    const y0 = shape === 'ellipse' ? 40 : 25;
+    const xBase = shape === 'ellipse' ? x0 + s / 2 : x0;
+    const limE = shape === 'ellipse' ? xBase + n * step : limit;
+    if (dir === 'for2while') {
+      givenCode = [
+        `int s = ${s};`,
+        ``,
+        `void reihe() {`,
+        `  fill(50);`,
+        `  for (int i = 0; i < ${n}; i++) {`,
+        `    ${shape}(${xBase} + i * ${step}, ${y0}, s, s);`,
+        `  }`,
+        `}`,
+        ``,
+        `void setup() {`,
+        `  size(${W}, ${H});`,
+        `  background(255);`,
+        `  reihe();`,
+        `}`,
+      ].join('\n');
+      starterCode = `int s = ${s};\n\nvoid reihe() {\n  fill(50);\n  // Schreibe die Schleife hier mit while statt for:\n  \n}\n\nvoid setup() {\n  size(${W}, ${H});\n  background(255);\n  reihe();\n}`;
+      tip = `Bei <code>while</code> stehen drei Dinge an getrennten Plätzen:\n1. Vor der Schleife: Startwert setzen (z. B. <code>int i = 0;</code> oder <code>int posX = ${xBase};</code>).\n2. Im Kopf: <code>while (i &lt; ${n})</code> bzw. <code>while (posX &lt; ${limE})</code>.\n3. Am Ende des Rumpfs: Variable erhöhen (<code>i++;</code> bzw. <code>posX = posX + ${step};</code>).`;
+    } else {
+      givenCode = [
+        `int s = ${s};`,
+        ``,
+        `void reihe() {`,
+        `  fill(50);`,
+        `  int posX = ${xBase};`,
+        `  while (posX < ${limE}) {`,
+        `    ${shape}(posX, ${y0}, s, s);`,
+        `    posX = posX + ${step};`,
+        `  }`,
+        `}`,
+        ``,
+        `void setup() {`,
+        `  size(${W}, ${H});`,
+        `  background(255);`,
+        `  reihe();`,
+        `}`,
+      ].join('\n');
+      starterCode = `int s = ${s};\n\nvoid reihe() {\n  fill(50);\n  // Schreibe die Schleife hier mit einer for-Schleife:\n  \n}\n\nvoid setup() {\n  size(${W}, ${H});\n  background(255);\n  reihe();\n}`;
+      tip = `Zähle, wie oft die <code>while</code>-Schleife läuft (${n}-mal, von ${xBase} in ${step}er-Schritten). Du kannst <code>for (int i = 0; i &lt; ${n}; i++)</code> mit <code>${xBase} + i * ${step}</code> oder <code>for (int posX = ${xBase}; posX &lt; ${limE}; posX = posX + ${step})</code> schreiben.`;
+    }
+  } else if (lv === 'mittel') {
+    wantNested = true;
+    const s = 26, g = 10, step = s + g, cols = R(4, 5), rows = R(3, 4);
+    W = 15 + cols * step + 5; H = 15 + rows * step + 5;
+    if (dir === 'for2while') {
+      givenCode = [
+        `int s = ${s};`,
+        ``,
+        `void gitter() {`,
+        `  fill(#2B6CB0);`,
+        `  for (int j = 0; j < ${rows}; j++) {`,
+        `    for (int i = 0; i < ${cols}; i++) {`,
+        `      rect(15 + i * ${step}, 15 + j * ${step}, s, s);`,
+        `    }`,
+        `  }`,
+        `}`,
+        ``,
+        `void setup() {`,
+        `  size(${W}, ${H});`,
+        `  background(255);`,
+        `  gitter();`,
+        `}`,
+      ].join('\n');
+      starterCode = `int s = ${s};\n\nvoid gitter() {\n  fill(#2B6CB0);\n  // Wandle beide for-Schleifen in verschachtelte while-Schleifen um:\n  \n}\n\nvoid setup() {\n  size(${W}, ${H});\n  background(255);\n  gitter();\n}`;
+      tip = `Wichtig bei verschachtelten <code>while</code>-Schleifen: Die innere Variable (z. B. <code>i = 0;</code> oder <code>posX = 15;</code>) muss für <b>jede</b> Reihe wieder auf ihren Startwert zurückgesetzt werden – sonst wird nur die erste Reihe gezeichnet!`;
+    } else {
+      givenCode = [
+        `int s = ${s};`,
+        ``,
+        `void gitter() {`,
+        `  fill(#25855A);`,
+        `  int posY = 15;`,
+        `  while (posY < ${15 + rows * step}) {`,
+        `    int posX = 15;`,
+        `    while (posX < ${15 + cols * step}) {`,
+        `      rect(posX, posY, s, s);`,
+        `      posX = posX + ${step};`,
+        `    }`,
+        `    posY = posY + ${step};`,
+        `  }`,
+        `}`,
+        ``,
+        `void setup() {`,
+        `  size(${W}, ${H});`,
+        `  background(255);`,
+        `  gitter();`,
+        `}`,
+      ].join('\n');
+      starterCode = `int s = ${s};\n\nvoid gitter() {\n  fill(#25855A);\n  // Wandle beide while-Schleifen in verschachtelte for-Schleifen um:\n  \n}\n\nvoid setup() {\n  size(${W}, ${H});\n  background(255);\n  gitter();\n}`;
+      tip = `Es entstehen ${rows} Reihen (<code>j</code> von 0 bis ${rows - 1}) und ${cols} Spalten (<code>i</code> von 0 bis ${cols - 1}), jeweils mit Abstand ${step} ab Position 15.`;
+    }
+  } else {
+    wantNested = true;
+    const s = 30, cols = 6, rows = 4;
+    W = 20 + cols * s; H = 20 + rows * s;
+    if (dir === 'for2while') {
+      givenCode = [
+        `int s = ${s};`,
+        ``,
+        `int farbwechsel(int f) {`,
+        `  if (f == 255) { return 40; } else { return 255; }`,
+        `}`,
+        ``,
+        `void schachbrett() {`,
+        `  int farbe = 40;`,
+        `  for (int j = 0; j < ${rows}; j++) {`,
+        `    for (int i = 0; i < ${cols}; i++) {`,
+        `      fill(farbe);`,
+        `      rect(10 + i * s, 10 + j * s, s, s);`,
+        `      farbe = farbwechsel(farbe);`,
+        `    }`,
+        `    farbe = farbwechsel(farbe);`,
+        `  }`,
+        `}`,
+        ``,
+        `void setup() {`,
+        `  size(${W}, ${H});`,
+        `  background(220);`,
+        `  schachbrett();`,
+        `}`,
+      ].join('\n');
+      starterCode = `int s = ${s};\n\nint farbwechsel(int f) {\n  if (f == 255) { return 40; } else { return 255; }\n}\n\nvoid schachbrett() {\n  int farbe = 40;\n  // Schreibe schachbrett() ausschließlich mit while-Schleifen:\n  \n}\n\nvoid setup() {\n  size(${W}, ${H});\n  background(220);\n  schachbrett();\n}`;
+      tip = `Achte auf drei Punkte in der äußeren <code>while</code>-Schleife:\n• Innere Variable (z. B. <code>posX = 10;</code> oder <code>i = 0;</code>) vor der inneren Schleife setzen,\n• nach der inneren Schleife <code>farbe = farbwechsel(farbe);</code> aufrufen,\n• und die äußere Variable erhöhen (<code>posY = posY + s;</code> bzw. <code>j++;</code>).`;
+    } else {
+      const vers = [8, 22, 8, 22];
+      W = 30 + 4 * 2 * s; H = 20 + 4 * s;
+      givenCode = [
+        `int s = ${s};`,
+        `int[] versatz = {${vers.join(', ')}};`,
+        ``,
+        `void muster() {`,
+        `  fill(30);`,
+        `  int j = 0;`,
+        `  while (j < 4) {`,
+        `    int i = 0;`,
+        `    while (i < 4) {`,
+        `      rect(versatz[j] + i * 2 * s, 10 + j * s, s, s);`,
+        `      i++;`,
+        `    }`,
+        `    j++;`,
+        `  }`,
+        `}`,
+        ``,
+        `void setup() {`,
+        `  size(${W}, ${H});`,
+        `  background(255);`,
+        `  muster();`,
+        `}`,
+      ].join('\n');
+      starterCode = `int s = ${s};\nint[] versatz = {${vers.join(', ')}};\n\nvoid muster() {\n  fill(30);\n  // Schreibe muster() mit verschachtelten for-Schleifen:\n  \n}\n\nvoid setup() {\n  size(${W}, ${H});\n  background(255);\n  muster();\n}`;
+      tip = `Beide Zählvariablen laufen von 0 bis 3 (<code>j &lt; 4</code> und <code>i &lt; 4</code>). In <code>for</code>-Schleifen stehen Startwert, Bedingung und <code>j++</code> bzw. <code>i++</code> direkt im Schleifenkopf.`;
+    }
+  }
+
+  const targetRes = runProgram(givenCode);
+  return { dir, givenCode, starterCode, targetRes, wantNested, tip };
+}
+
+function renderSchleifen() {
+  const t = APP.task, main = $('#task-main');
+  main.innerHTML = '';
+  $('#work').classList.remove('two');
+  $('#check').style.display = '';
+  $('#reset-code').style.display = '';
+
+  const goalTxt = t.dir === 'for2while'
+    ? 'Wandle die <code>for</code>-Schleife(n) in gleichwertige <b><code>while</code>-Schleife(n)</b> um, sodass genau dasselbe Bild entsteht.'
+    : 'Wandle die <code>while</code>-Schleife(n) in gleichwertige <b><code>for</code>-Schleife(n)</b> um, sodass genau dasselbe Bild entsteht.';
+  main.append(el('p', { class: 'task-text', html: goalTxt }));
+
+  const targetWin = makeWin(t.targetRes, { label: 'Zielbild (Vorlage)', maxW: 320, maxH: 220 });
+  const outSlot = el('div', {}, el('div', { class: 'empty-win' }, 'Dein Bild erscheint beim Prüfen.'));
+  t.outSlot = outSlot;
+  t.ed = makeEditor(t.starterCode, 230);
+
+  main.append(
+    el('div', { class: 'row' }, el('div', { class: 'col' }, el('div', { class: 'wlabel' }, 'Gegebenes Programm'), codeBox(t.givenCode)), targetWin.wrap, outSlot),
+    el('h3', {}, 'Deine Umwandlung'),
+    t.ed
+  );
+}
+
+function checkSchleifen() {
+  const t = APP.task, src = t.ed.ta.value;
+  if (src.trim() === t.starterCode.trim()) return fb('info', 'Schreibe zuerst deine umgewandelte Schleife in den Editor.');
+
+  let r;
+  try {
+    r = runProgram(src);
+    t.ed.cons.textContent = 'Programm ausgeführt.';
+    t.ed.cons.className = 'console ok';
+  } catch (e) {
+    t.ed.cons.textContent = e.msg || String(e);
+    t.ed.cons.className = 'console err';
+    if (e.syntax) return fb('info', 'Dein Programm enthält noch einen Schreibfehler (siehe Meldung unter dem Editor). Behebe ihn und prüfe erneut.');
+    count(false);
+    return fb('err', e.msg);
+  }
+
+  t.outSlot.innerHTML = '';
+  t.outSlot.append(makeWin(r, { label: 'Dein Bild', maxW: 320, maxH: 220 }).wrap);
+
+  if (!samePicture(r, t.targetRes)) {
+    count(false);
+    return fb('err', 'Dein Bild stimmt noch nicht mit dem Zielbild überein. Vergleiche Anzahl, Startposition und Abstand – oder ob eine innere Variable zurückgesetzt wurde.');
+  }
+  if (!usesRealLoop(r) || (t.wantNested && r.maxLoopDepth < 2)) {
+    count(false);
+    return fb('err', 'Das Bild stimmt, aber die Figuren müssen wie in der Vorlage durch Schleifen gezeichnet werden.');
+  }
+  if (t.dir === 'for2while' && (r.forCount > 0 || r.whileCount === 0)) {
+    count(false);
+    return fb('err', 'Das Bild stimmt, aber im Programm steht noch eine <code>for</code>-Schleife. Ersetze alle <code>for</code>-Schleifen durch <code>while</code>.');
+  }
+  if (t.dir === 'while2for' && (r.whileCount > 0 || r.forCount === 0)) {
+    count(false);
+    return fb('err', 'Das Bild stimmt, aber im Programm steht noch eine <code>while</code>-Schleife. Ersetze alle <code>while</code>-Schleifen durch <code>for</code>.');
+  }
+  count(true);
+  fb('ok', '<b>Richtig umgewandelt!</b> Dein Programm nutzt die geforderte Schleifenart und zeichnet exakt dasselbe Bild.');
+}
+
+// =====================================================================
+//  MODUS 4: Methoden & Verzweigung („Lückenprogramm“)
+// =====================================================================
+function buildLuecken() {
+  const lv = APP.level;
+  const tpl = lv === 'leicht'
+    ? pick([gapTplTileVoid, gapTplArrayRow])()
+    : lv === 'mittel'
+    ? pick([gapTplFarbwechsel, gapTplWhileGrid])()
+    : pick([gapTplBoolMethod, gapTplWellenFull])();
+
+  const slots = tpl.gaps; // [{ id, ok, role }]
+  const allOpts = shuffle([
+    ...slots.map(g => ({ txt: g.ok, forId: g.id, why: null })),
+    ...tpl.distractors.map(d => ({ txt: d.txt, forId: null, why: d.why })),
+  ]);
+  const targetRes = runProgram(tpl.fullSrc);
+  return {
+    desc: tpl.desc, tip: tpl.tip, lines: tpl.lines, slots, opts: allOpts,
+    filled: {}, activeSlot: slots[0].id, targetRes,
+  };
+}
+
+function gapTplTileVoid() {
+  const s = pick([30, 36]), d = 10, cols = 4, W = 20 + cols * (s + 10), H = 90;
+  const gaps = [
+    { id: 1, ok: `void zeichneKachel(int x, int y, int farbe) {` },
+    { id: 2, ok: `if (farbe == 255) {` },
+    { id: 3, ok: `zeichneKachel(15 + i * ${s + 10}, 25, 255);` },
+  ];
+  const lines = [
+    `int s = ${s};`,
+    ``,
+    { gap: 1 },
+    `  fill(farbe);`,
+    `  rect(x, y, s, s);`,
+    `  `, { gap: 2 }, `\n`,
+    `    fill(0);`,
+    `  } else {`,
+    `    fill(255);`,
+    `  }`,
+    `  ellipse(x + s / 2, y + s / 2, ${d}, ${d});`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(220);`,
+    `  for (int i = 0; i < ${cols}; i++) {`,
+    `    `, { gap: 3 }, `\n`,
+    `  }`,
+    `}`,
+  ];
+  const fullSrc = renderTemplateSrc(lines, Object.fromEntries(gaps.map(g => [g.id, g.ok])));
+  return {
+    desc: 'Die Methode <code>zeichneKachel</code> zeichnet ein Quadrat mit einem Punkt in der Gegenfarbe und wird in <code>setup()</code> mehrfach aufgerufen.',
+    tip: 'Unterscheide Methodenkopf (mit <code>void</code> und Datentypen der Parameter) und Methodenaufruf (ohne <code>void</code>, mit konkreten Werten). In <code>if (...)</code> vergleicht man mit <code>==</code>.',
+    lines: packLines(lines), gaps, fullSrc,
+    distractors: [
+      { txt: `zeichneKachel(int x, int y, int farbe) {`, why: 'Im Methodenkopf fehlt der Rückgabetyp <code>void</code> vor dem Methodennamen.' },
+      { txt: `if (farbe = 255) {`, why: 'Ein einzelnes <code>=</code> ist eine Zuweisung. Zum Vergleichen in <code>if (...)</code> brauchst du <code>==</code>.' },
+      { txt: `void zeichneKachel(15 + i * ${s + 10}, 25, 255);`, why: 'Beim Aufruf einer Methode steht kein <code>void</code> davor – <code>void</code> gehört nur in den Methodenkopf.' },
+    ],
+  };
+}
+
+function gapTplArrayRow() {
+  const arr = [10, 28, 46, 28, 10];
+  const s = 26, W = 180, H = 20 + 5 * s;
+  const gaps = [
+    { id: 1, ok: `int[] abstaende = {10, 28, 46, 28, 10};` },
+    { id: 2, ok: `for (int j = 0; j < 5; j++) {` },
+    { id: 3, ok: `rect(abstaende[j], 10 + j * s, 80, s - 4);` },
+  ];
+  const lines = [
+    `int s = ${s};`,
+    { gap: 1 },
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(255);`,
+    `  fill(45);`,
+    `  `, { gap: 2 }, `\n`,
+    `    `, { gap: 3 }, `\n`,
+    `  }`,
+    `}`,
+  ];
+  const fullSrc = renderTemplateSrc(lines, Object.fromEntries(gaps.map(g => [g.id, g.ok])));
+  return {
+    desc: 'Das Programm liest für jede der 5 Reihen den linken Abstand aus einem Feld (Array).',
+    tip: 'Ein Feld mit 5 Elementen hat die Indizes <code>0</code> bis <code>4</code> (also <code>j &lt; 5</code>). Auf das Element der aktuellen Reihe <code>j</code> greifst du mit <code>abstaende[j]</code> zu.',
+    lines: packLines(lines), gaps, fullSrc,
+    distractors: [
+      { txt: `int abstaende = {10, 28, 46, 28, 10};`, why: 'Für ein Feld (Array) fehlen die eckigen Klammern hinter dem Typ: <code>int[]</code>.' },
+      { txt: `for (int j = 0; j <= 5; j++) {`, why: 'Das Feld hat 5 Werte (Index 0 bis 4). Mit <code>j &lt;= 5</code> würde auf <code>abstaende[5]</code> zugegriffen – diesen Index gibt es nicht!' },
+      { txt: `rect(abstaende[0], 10 + j * s, 80, s - 4);`, why: 'Mit <code>abstaende[0]</code> hätten alle Reihen denselben Abstand 10 statt des jeweiligen Reihenwerts <code>abstaende[j]</code>.' },
+    ],
+  };
+}
+
+function gapTplFarbwechsel() {
+  const s = 32, cols = 6, rows = 4, W = 20 + cols * s, H = 20 + rows * s;
+  const pal = pick(PALETTE);
+  const gaps = [
+    { id: 1, ok: `int farbwechsel(int farbe) {` },
+    { id: 2, ok: `return weiss;` },
+    { id: 3, ok: `farbe = farbwechsel(farbe);` },
+    { id: 4, ok: `fill(farbwechsel(rahmen));` },
+  ];
+  const lines = [
+    `int s = ${s};`,
+    `int weiss = 255;`,
+    `int bunt = ${pal.hex};`,
+    ``,
+    { gap: 1 },
+    `  if (farbe == weiss) {`,
+    `    return bunt;`,
+    `  } else {`,
+    `    `, { gap: 2 }, `\n`,
+    `  }`,
+    `}`,
+    ``,
+    `void zeichneQuadrat(int x, int y, int rahmen) {`,
+    `  noStroke();`,
+    `  fill(rahmen);`,
+    `  rect(x, y, s, s);`,
+    `  `, { gap: 4 }, `\n`,
+    `  rect(x + 6, y + 6, s - 12, s - 12);`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(220);`,
+    `  int farbe = bunt;`,
+    `  for (int j = 0; j < ${rows}; j++) {`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      zeichneQuadrat(10 + i * s, 10 + j * s, farbe);`,
+    `      `, { gap: 3 }, `\n`,
+    `    }`,
+    `    farbe = farbwechsel(farbe);`,
+    `  }`,
+    `}`,
+  ];
+  const fullSrc = renderTemplateSrc(lines, Object.fromEntries(gaps.map(g => [g.id, g.ok])));
+  return {
+    desc: '<code>farbwechsel</code> gibt die jeweils andere Farbe zurück und wird sowohl für das innere Quadrat als auch zum Wechseln von Kachel zu Kachel genutzt (wie auf Blatt 7).',
+    tip: 'Eine Methode mit <code>return</code> braucht ihren Rückgabetyp (<code>int</code>) statt <code>void</code>. Und ein bloßer Aufruf <code>farbwechsel(farbe);</code> ohne Zuweisung speichert den neuen Wert nicht!',
+    lines: packLines(lines), gaps, fullSrc,
+    distractors: [
+      { txt: `void farbwechsel(int farbe) {`, why: '<code>farbwechsel</code> gibt mit <code>return</code> eine Farbe (Typ <code>int</code>) zurück – deshalb muss <code>int</code> statt <code>void</code> im Methodenkopf stehen.' },
+      { txt: `farbwechsel(farbe);`, why: 'Hier wird der Rückgabewert nicht gespeichert! Damit sich <code>farbe</code> ändert, musst du ihn zuweisen: <code>farbe = farbwechsel(farbe);</code>.' },
+      { txt: `fill(rahmen);`, why: 'Dann hätte das innere Quadrat dieselbe Farbe wie der Rahmen und wäre unsichtbar.' },
+    ],
+  };
+}
+
+function gapTplWhileGrid() {
+  const s = 30, W = 180, H = 120;
+  const gaps = [
+    { id: 1, ok: `while (posY < ${H}) {` },
+    { id: 2, ok: `while (posX < ${W}) {` },
+    { id: 3, ok: `posX = posX + s;` },
+    { id: 4, ok: `posX = 0;` },
+  ];
+  const lines = [
+    `int s = ${s};`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(255);`,
+    `  fill(#25855A);`,
+    `  int posX = 0;`,
+    `  int posY = 0;`,
+    `  `, { gap: 1 }, `\n`,
+    `    `, { gap: 2 }, `\n`,
+    `      rect(posX + 3, posY + 3, s - 6, s - 6);`,
+    `      `, { gap: 3 }, `\n`,
+    `    }`,
+    `    `, { gap: 4 }, `\n`,
+    `    posY = posY + s;`,
+    `  }`,
+    `}`,
+  ];
+  const fullSrc = renderTemplateSrc(lines, Object.fromEntries(gaps.map(g => [g.id, g.ok])));
+  return {
+    desc: 'Zwei verschachtelte <code>while</code>-Schleifen füllen das gesamte Fenster <code>180 × 120</code> mit grünen Quadraten.',
+    tip: 'Die äußere Schleife prüft <code>posY</code> (Höhe), die innere <code>posX</code> (Breite). Nach einer fertigen Reihe muss <code>posX</code> wieder an den linken Rand (<code>0</code>) zurückgesetzt werden.',
+    lines: packLines(lines), gaps, fullSrc,
+    distractors: [
+      { txt: `posY = 0;`, why: 'Würde <code>posY</code> auf 0 zurückgesetzt, entstünde eine Endlosschleife! Zurückgesetzt werden muss <code>posX</code> für den Start der nächsten Reihe.' },
+      { txt: `while (posX <= ${W}) {`, why: `Bei <code>posX = ${W}</code> läge das Quadrat schon rechts außerhalb des Fensters.` },
+      { txt: `posY = posY + s;`, why: 'An dieser Stelle in der inneren Schleife muss <code>posX</code> nach rechts wandern, nicht <code>posY</code>.' },
+    ],
+  };
+}
+
+function gapTplBoolMethod() {
+  const n = 6, s = 28, W = 20 + n * s, H = W;
+  const gaps = [
+    { id: 1, ok: `boolean istRahmen(int i, int j) {` },
+    { id: 2, ok: `if (i == 0 || i == 5 || j == 0 || j == 5) {` },
+    { id: 3, ok: `return true;` },
+    { id: 4, ok: `if (istRahmen(i, j) == true) {` },
+    { id: 5, ok: `rect(10 + i * s, 10 + j * s, s - 2, s - 2);` },
+  ];
+  const lines = [
+    `int s = ${s};`,
+    ``,
+    { gap: 1 },
+    `  `, { gap: 2 }, `\n`,
+    `    `, { gap: 3 }, `\n`,
+    `  } else {`,
+    `    return false;`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(245);`,
+    `  for (int j = 0; j < ${n}; j++) {`,
+    `    for (int i = 0; i < ${n}; i++) {`,
+    `      `, { gap: 4 }, `\n`,
+    `        fill(#1E4E8C);`,
+    `      } else {`,
+    `        fill(255);`,
+    `      }`,
+    `      `, { gap: 5 }, `\n`,
+    `    }`,
+    `  }`,
+    `}`,
+  ];
+  const fullSrc = renderTemplateSrc(lines, Object.fromEntries(gaps.map(g => [g.id, g.ok])));
+  return {
+    desc: 'Die Methode <code>istRahmen(i, j)</code> gibt einen Wahrheitswert zurück: Am Rand des 6×6-Gitters werden die Kacheln dunkelblau gefärbt, innen weiß.',
+    tip: 'Ein Feld liegt am Rand, wenn <code>i == 0</code> ODER <code>i == 5</code> ODER <code>j == 0</code> ODER <code>j == 5</code> gilt (<code>||</code>, nicht <code>&amp;&amp;</code>!). Der Rückgabetyp für <code>true</code>/<code>false</code> heißt <code>boolean</code>.',
+    lines: packLines(lines), gaps, fullSrc,
+    distractors: [
+      { txt: `int istRahmen(int i, int j) {`, why: 'Die Methode gibt <code>true</code> oder <code>false</code> zurück – der Rückgabetyp muss deshalb <code>boolean</code> sein, nicht <code>int</code>.' },
+      { txt: `if (i == 0 && i == 5 && j == 0 && j == 5) {`, why: '<code>i</code> kann niemals gleichzeitig 0 UND 5 sein! Für den Rand brauchst du ODER (<code>||</code>).' },
+      { txt: `if (istRahmen(int i, int j) == true) {`, why: 'Beim Aufruf einer Methode werden nur die Variablen übergeben (<code>istRahmen(i, j)</code>), ohne <code>int</code> davor.' },
+    ],
+  };
+}
+
+function gapTplWellenFull() {
+  const s = 36, cols = 4, rows = 3, W = 20 + cols * s, H = 20 + rows * s;
+  const gaps = [
+    { id: 1, ok: `void zeichneKachel(int x, int y, int farbe, boolean oben) {` },
+    { id: 2, ok: `if (oben == true) {` },
+    { id: 3, ok: `zeichneKachel(10 + i * s, 10 + j * s, farbe, oben);` },
+    { id: 4, ok: `farbe = 255 - farbe;` },
+    { id: 5, ok: `oben = !oben;` },
+  ];
+  const lines = [
+    `int s = ${s};`,
+    ``,
+    { gap: 1 },
+    `  noStroke();`,
+    `  fill(farbe);`,
+    `  rect(x, y, s, s);`,
+    `  fill(255 - farbe);`,
+    `  `, { gap: 2 }, `\n`,
+    `    rect(x + 5, y + 4, 8, 8);`,
+    `    rect(x + s - 13, y + 4, 8, 8);`,
+    `  } else {`,
+    `    rect(x + 5, y + s - 12, 8, 8);`,
+    `    rect(x + s - 13, y + s - 12, 8, 8);`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(210);`,
+    `  int farbe = 0;`,
+    `  boolean oben = true;`,
+    `  for (int j = 0; j < ${rows}; j++) {`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      `, { gap: 3 }, `\n`,
+    `      farbe = 255 - farbe;`,
+    `    }`,
+    `    `, { gap: 4 }, `\n`,
+    `    `, { gap: 5 }, `\n`,
+    `  }`,
+    `}`,
+  ];
+  const fullSrc = renderTemplateSrc(lines, Object.fromEntries(gaps.map(g => [g.id, g.ok])));
+  return {
+    desc: 'Vervollständige das Programm für die Kachel-Täuschung: Schachbrettwechsel und reihenweiser Wechsel von <code>oben</code> (<code>true</code> / <code>false</code>).',
+    tip: 'Achte auf die vier Übergabeparameter von <code>zeichneKachel</code> (drei <code>int</code>, ein <code>boolean</code>) sowie auf den Wechsel von <code>farbe</code> und <code>oben</code> nach jeder 4er-Reihe.',
+    lines: packLines(lines), gaps, fullSrc,
+    distractors: [
+      { txt: `void zeichneKachel(int x, int y, int farbe, int oben) {`, why: 'Für <code>oben</code> wird <code>true</code> bzw. <code>false</code> übergeben – der Parameter braucht den Typ <code>boolean</code>, nicht <code>int</code>.' },
+      { txt: `zeichneKachel(10 + j * s, 10 + i * s, farbe, oben);`, why: 'Hier sind x (Spalte <code>i</code>) und y (Reihe <code>j</code>) beim Aufruf vertauscht (4 Spalten, 3 Reihen).' },
+      { txt: `oben = true;`, why: 'Dann lägen die kleinen Quadrate in jeder Reihe oben, im Zielbild wechseln sie aber von Reihe zu Reihe.' },
+    ],
+  };
+}
+
+// Hilfen zum Zusammensetzen von Lückenvorlagen
+function packLines(parts) {
+  const rows = [[]];
+  for (const p of parts) {
+    if (typeof p === 'string') {
+      if (p.includes('\n')) {
+        const segs = p.split('\n');
+        segs.forEach((sg, idx) => {
+          if (sg) rows[rows.length - 1].push(sg);
+          if (idx < segs.length - 1) rows.push([]);
+        });
+      } else {
+        rows[rows.length - 1].push(p);
+        rows.push([]);
+      }
+    } else {
+      rows[rows.length - 1].push(p);
+    }
+  }
+  if (rows.length && rows[rows.length - 1].length === 0) rows.pop();
+  return rows;
+}
+function renderTemplateSrc(parts, map) {
+  const rows = Array.isArray(parts[0]) ? parts : packLines(parts);
+  return rows.map(r => r.map(x => typeof x === 'string' ? x : map[x.gap]).join('')).join('\n');
+}
+
+function renderLuecken() {
+  const t = APP.task, main = $('#task-main'), side = $('#side');
+  main.innerHTML = ''; side.innerHTML = '';
+  $('#work').classList.add('two');
+  $('#check').style.display = '';
+
+  main.append(el('p', { class: 'task-text', html: t.desc + ' Klicke links eine Lücke an und wähle rechts den passenden Baustein (einige Bausteine sind Ablenker).' }));
+  main.append(makeWin(t.targetRes, { label: 'Zielbild', maxW: 320, maxH: 205 }).wrap);
+
+  const skel = el('div', { class: 'skel', id: 'gap-skel' });
+  t.lines.forEach(row => {
+    const lineDiv = el('div');
+    row.forEach(part => {
+      if (typeof part === 'string') {
+        lineDiv.append(el('span', { html: part ? hl(part) : '&nbsp;' }));
+      } else {
+        const id = part.gap;
+        const optIdx = t.filled[id];
+        const hasVal = optIdx !== undefined;
+        const btn = el('button', {
+          type: 'button',
+          'data-gap': id,
+          class: 'slot' + (hasVal ? ' filled' : '') + (t.activeSlot === id ? ' active' : ''),
+          onclick: () => { t.activeSlot = id; renderLuecken(); },
+        }, el('span', { class: 'tag' }, `(${id})`), hasVal ? `${LETTERS[optIdx]}: ${t.opts[optIdx].txt}` : 'wählen …');
+        lineDiv.append(btn);
+      }
+    });
+    if (row.length === 0) lineDiv.innerHTML = '&nbsp;';
+    skel.append(lineDiv);
+  });
+  main.append(skel);
+  t.outBox = el('div');
+  main.append(t.outBox);
+
+  const usedSet = new Set(Object.values(t.filled));
+  side.append(el('h3', { style: 'margin-top:0' }, `Bausteine für Lücke (${t.activeSlot})`));
+  const list = el('div', { class: 'picklist' });
+  t.opts.forEach((o, idx) => {
+    const isCur = t.filled[t.activeSlot] === idx;
+    const b = el('button', {
+      type: 'button',
+      class: 'pickbtn' + (isCur ? ' sel' : usedSet.has(idx) ? ' used' : ''),
+      onclick: () => {
+        if (isCur) delete t.filled[t.activeSlot];
+        else {
+          for (const k of Object.keys(t.filled)) if (t.filled[k] === idx) delete t.filled[k];
+          t.filled[t.activeSlot] = idx;
+          const nextEmpty = t.slots.find(s => t.filled[s.id] === undefined);
+          if (nextEmpty) t.activeSlot = nextEmpty.id;
+        }
+        renderLuecken();
+      },
+    }, el('span', { class: 'ltr' }, LETTERS[idx]), el('span', { html: hl(o.txt) }));
+    list.append(b);
+  });
+  side.append(list);
+}
+
+function checkLuecken() {
+  const t = APP.task;
+  const missing = t.slots.filter(s => t.filled[s.id] === undefined);
+  if (missing.length > 0) {
+    return fb('info', `Fülle zuerst alle Lücken aus. Es ${missing.length === 1 ? `ist noch Lücke (${missing[0].id})` : `sind noch ${missing.length} Lücken`} offen.`);
+  }
+  document.querySelectorAll('#gap-skel .slot').forEach(b => b.classList.remove('bad-slot'));
+
+  const map = {};
+  t.slots.forEach(s => { map[s.id] = t.opts[t.filled[s.id]].txt; });
+  const src = renderTemplateSrc(t.lines, map);
+  let res = null;
+  try { res = runProgram(src); } catch (e) { res = null; }
+
+  if (res && samePicture(res, t.targetRes)) {
+    count(true);
+    t.outBox.innerHTML = '';
+    t.outBox.append(makeWin(res, { label: 'Dein Programm zeichnet:', maxW: 300, maxH: 190 }).wrap);
+    return fb('ok', `<b>Richtig!</b> Alle ${t.slots.length} Lücken passen zusammen, die übrigen ${t.opts.length - t.slots.length} Bausteine waren Ablenker.`);
+  }
+
+  // Erste fehlerhafte Lücke bestimmen (verrät nicht alle gleichzeitig)
+  const badSlot = t.slots.find(s => t.opts[t.filled[s.id]].txt !== s.ok) || t.slots[0];
+  const chosenOpt = t.opts[t.filled[badSlot.id]];
+  const slotBtn = document.querySelector(`#gap-skel .slot[data-gap="${badSlot.id}"]`);
+  if (slotBtn) slotBtn.classList.add('bad-slot');
+  count(false);
+
+  let reason = chosenOpt.why || 'Dieser Baustein gehört an eine andere Stelle des Programms.';
+  fb('err', `<b>Lücke (${badSlot.id})</b> passt noch nicht: ${reason}`);
+}
+
+// =====================================================================
+//  MODUS 5: Arrays & Bedingungen („Indizes und Wahrheitswerte“)
+// =====================================================================
+function buildGitter() {
+  const lv = APP.level;
+  const kind = pick(['markGrid', 'pickCond', 'arrayTask']);
+  if (kind === 'arrayTask') return buildArrayTask(lv);
+  return buildCondGridTask(lv, kind);
+}
+
+const COND_POOL = {
+  leicht: [
+    { c: 'j == 1', fn: (i, j) => j === 1 },
+    { c: 'i == 2', fn: (i, j) => i === 2 },
+    { c: 'j < 2', fn: (i, j) => j < 2 },
+    { c: 'i >= 3', fn: (i, j) => i >= 3 },
+    { c: 'i == j', fn: (i, j) => i === j },
+    { c: 'j != 2', fn: (i, j) => j !== 2 },
+    { c: 'i > 0 && i < 4', fn: (i, j) => i > 0 && i < 4 },
+  ],
+  mittel: [
+    { c: 'i == 0 || i == 4', fn: (i, j) => i === 0 || i === 4 },
+    { c: 'j == 0 || j == 3', fn: (i, j) => j === 0 || j === 3 },
+    { c: 'i >= 1 && j >= 1', fn: (i, j) => i >= 1 && j >= 1 },
+    { c: 'i < 2 && j < 2', fn: (i, j) => i < 2 && j < 2 },
+    { c: 'i == 2 || j == 1', fn: (i, j) => i === 2 || j === 1 },
+    { c: 'i != 2 && j != 1', fn: (i, j) => i !== 2 && j !== 1 },
+    { c: 'j >= 1 && j <= 2 && i >= 1 && i <= 3', fn: (i, j) => j >= 1 && j <= 2 && i >= 1 && i <= 3 },
+  ],
+  schwer: [
+    { c: '(i == 0 || i == 4) || (j == 0 || j == 3)', fn: (i, j) => (i === 0 || i === 4) || (j === 0 || j === 3) },
+    { c: '(i == 0 || i == 4) && (j == 0 || j == 3)', fn: (i, j) => (i === 0 || i === 4) && (j === 0 || j === 3) },
+    { c: '!((j == 0 || j == 3) && (i == 0 || i == 4))', fn: (i, j) => !((j === 0 || j === 3) && (i === 0 || i === 4)) },
+    { c: '(i < 2 && j < 2) || (i > 2 && j >= 2)', fn: (i, j) => (i < 2 && j < 2) || (i > 2 && j >= 2) },
+    { c: '(i == 1 || i == 3) && j != 0', fn: (i, j) => (i === 1 || i === 3) && j !== 0 },
+    { c: '!(i >= 1 && i <= 3 && j >= 1 && j <= 2)', fn: (i, j) => !(i >= 1 && i <= 3 && j >= 1 && j <= 2) },
+    { c: '(j == 0 && i < 3) || (i == 0 && j < 3)', fn: (i, j) => (j === 0 && i < 3) || (i === 0 && j < 3) },
+  ],
+};
+
+function gridSignature(fn, W, H) {
+  let s = '';
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) s += fn(i, j) ? '1' : '0';
+  return s;
+}
+
+function buildCondGridTask(lv, kind) {
+  const W = 5, H = 4;
+  const all = [...COND_POOL.leicht, ...COND_POOL.mittel, ...COND_POOL.schwer];
+  const target = pick(COND_POOL[lv]);
+  const sig = gridSignature(target.fn, W, H);
+  if (kind === 'markGrid') {
+    const code = lv === 'schwer'
+      ? `boolean sollSchwarz(int i, int j) {\n  if (${target.c}) {\n    return true;\n  } else {\n    return false;\n  }\n}\n\n// In einer verschachtelten Schleife (j = 0..3, i = 0..4):\nif (sollSchwarz(i, j) == true) {\n  fill(0);\n} else {\n  fill(255);\n}`
+      : `for (int j = 0; j < ${H}; j++) {\n  for (int i = 0; i < ${W}; i++) {\n    if (${target.c}) {\n      fill(0);   // schwarz\n    } else {\n      fill(255); // weiß\n    }\n    rect(10 + i * 30, 10 + j * 30, 30, 30);\n  }\n}`;
+    return {
+      sub: 'markGrid', W, H, target, code,
+      marked: Array.from({ length: H }, () => new Array(W).fill(false)),
+      touched: false,
+      tip: `Prüfe für einige Kästchen gezielt Spaltenindex <code>i</code> (oben, 0 bis ${W - 1}) und Reihenindex <code>j</code> (links, 0 bis ${H - 1}). Denke daran: <code>&amp;&amp;</code> heißt „beides wahr“, <code>||</code> heißt „mindestens eins wahr“, <code>!</code> kehrt den Wahrheitswert um.`,
+    };
+  }
+  // pickCond: Gitter gegeben -> passende Bedingung aus 4 eindeutigen wählen
+  const distractors = [];
+  const seen = new Set([sig]);
+  for (const cand of shuffle(all)) {
+    if (distractors.length >= 3) break;
+    const cs = gridSignature(cand.fn, W, H);
+    if (!seen.has(cs)) { seen.add(cs); distractors.push(cand); }
+  }
+  const opts = shuffle([target, ...distractors]);
+  return {
+    sub: 'pickCond', W, H, target, opts, chosenIdx: null,
+    tip: `Suche ein Kästchen im Gitter, z. B. <code>(i = 0, j = 0)</code> oder <code>(i = 2, j = 1)</code>, und setze die Zahlen in die vier Bedingungen ein. So kannst du falsche Bedingungen sicher ausschließen!`,
+  };
+}
+
+function buildArrayTask(lv) {
+  if (lv === 'leicht') {
+    const len = R(5, 7);
+    const vals = [];
+    while (vals.length < len) { const v = R(1, 9) * 10; if (!vals.includes(v)) vals.push(v); }
+    const k = R(1, len - 2);
+    const code = `int[] werte = {${vals.join(', ')}};`;
+    return {
+      sub: 'arrQuiz', code, vals,
+      questions: [
+        { lbl: 'Anzahl der Elemente (werte.length):', want: len },
+        { lbl: 'Größter erlaubter Index:', want: len - 1 },
+        { lbl: `Wert von werte[0]:`, want: vals[0] },
+        { lbl: `Wert von werte[${k}]:`, want: vals[k] },
+      ],
+      tip: `Zähle alle Zahlen in <code>{ … }</code> für <code>werte.length</code>. Weil der Index bei <code>0</code> startet, ist der größte erlaubte Index immer <code>length - 1</code>, und <code>werte[${k}]</code> ist die ${k + 1}. Zahl von links.`,
+    };
+  }
+  if (lv === 'mittel') {
+    const vals = [pick([10, 20]), pick([35, 45]), pick([15, 25]), pick([40, 50]), pick([5, 30])];
+    const i1 = R(0, 3), step = pick([20, 30]);
+    const code = [
+      `int[] abstaende = {${vals.join(', ')}};`,
+      ``,
+      `// In einer Methode:`,
+      `for (int j = 0; j < abstaende.length; j++) {`,
+      `  rect(abstaende[j], 10 + j * ${step}, 40, 18);`,
+      `}`,
+    ].join('\n');
+    const maxVal = Math.max(...vals);
+    const maxIdx = vals.findIndex(v => v === maxVal);
+    return {
+      sub: 'arrQuiz', code, vals,
+      questions: [
+        { lbl: `x-Koordinate des Rechtecks für j = ${i1}:`, want: vals[i1] },
+        { lbl: `y-Koordinate des Rechtecks für j = ${i1}:`, want: 10 + i1 * step },
+        { lbl: `Wert von abstaende[${i1}] + abstaende[${i1 + 1}]:`, want: vals[i1] + vals[i1 + 1] },
+        { lbl: 'Für welchen Index j liegt das Rechteck am weitesten rechts?', want: maxIdx },
+      ],
+      tip: `Schreibe dir die Indizes <code>0, 1, 2, 3, 4</code> über die Zahlen in <code>{${vals.join(', ')}}</code>. Am weitesten rechts bedeutet: größter x-Wert <code>abstaende[j]</code> – gefragt ist dort der <b>Index</b> <code>j</code>, nicht der Wert!`,
+    };
+  }
+  // schwer: Aus dem Bild die Array-Werte int[] versatz = { ?, ?, ?, ? } ablesen!
+  const vers = [0, 1, 2, 3].map(() => pick([10, 20, 30, 40, 50]));
+  if (new Set(vers).size < 3) vers[1] = vers[0] === 10 ? 40 : 10;
+  const s = 26, W = 60 + 3 * 2 * s, H = 20 + 4 * s;
+  const fullSrc = [
+    `int s = ${s};`,
+    `int[] versatz = {${vers.join(', ')}};`,
+    `void setup() {`,
+    `  size(${W}, ${H}); background(255); stroke(140); fill(25);`,
+    `  for (int j = 0; j < 4; j++) {`,
+    `    line(0, 10 + j * s, ${W}, 10 + j * s);`,
+    `    for (int i = 0; i < 3; i++) {`,
+    `      rect(versatz[j] + i * 2 * s, 10 + j * s, s, s);`,
+    `    }`,
+    `  }`,
+    `}`,
+  ].join('\n');
+  const shownCode = [
+    `int s = ${s};`,
+    `int[] versatz = { ?, ?, ?, ? };`,
+    ``,
+    `for (int j = 0; j < 4; j++) {`,
+    `  for (int i = 0; i < 3; i++) {`,
+    `    rect(versatz[j] + i * 2 * s, 10 + j * s, s, s);`,
+    `  }`,
+    `}`,
+  ].join('\n');
+  return {
+    sub: 'arrFromPic', vers, shownCode, res: runProgram(fullSrc),
+    tip: `Für das erste Quadrat einer Reihe (<code>i = 0</code>) ist <code>i * 2 * s = 0</code>, also beginnt es genau bei <code>x = versatz[j]</code>! Schalte oben <b>Raster</b> ein oder fahre mit der Maus an die linke Kante des ersten Quadrats jeder Reihe (<code>j = 0, 1, 2, 3</code>).`,
+  };
+}
+
+function makeStaticGrid(W, H, fn) {
+  const wrap = el('div', { class: 'igrid-wrap' });
+  const top = el('div', { class: 'igrid-top' });
+  for (let i = 0; i < W; i++) top.append(el('span', {}, `i=${i}`));
+  wrap.append(top);
+  for (let j = 0; j < H; j++) {
+    const r = el('div', { class: 'igrid-row' }, el('span', { class: 'igrid-ylbl' }, `j=${j}`));
+    for (let i = 0; i < W; i++) {
+      r.append(el('div', { class: 'igrid-cell' + (fn(i, j) ? ' dark' : '') }));
+    }
+    wrap.append(r);
+  }
+  return wrap;
+}
+
+function renderGitter() {
+  const t = APP.task, main = $('#task-main'), side = $('#side');
+  main.innerHTML = ''; side.innerHTML = '';
+  $('#check').style.display = '';
+
+  if (t.sub === 'markGrid') {
+    $('#work').classList.remove('two');
+    main.append(el('p', { class: 'task-text' }, 'Klicke im Gitter genau die Kästchen schwarz an, für die die Bedingung wahr (<code>true</code>) ist.'));
+    main.append(codeBox(t.code));
+    const wrap = el('div', { class: 'igrid-wrap', style: 'margin-top:8px' });
+    const top = el('div', { class: 'igrid-top' });
+    for (let i = 0; i < t.W; i++) top.append(el('span', {}, `i=${i}`));
+    wrap.append(top);
+    for (let j = 0; j < t.H; j++) {
+      const r = el('div', { class: 'igrid-row' }, el('span', { class: 'igrid-ylbl' }, `j=${j}`));
+      for (let i = 0; i < t.W; i++) {
+        const cell = el('button', {
+          type: 'button',
+          class: 'igrid-cell clickable' + (t.marked[j][i] ? ' dark' : ''),
+          'aria-label': `Feld i=${i}, j=${j}`,
+          onclick: () => {
+            t.marked[j][i] = !t.marked[j][i];
+            t.touched = true;
+            cell.classList.toggle('dark', t.marked[j][i]);
+          },
+        });
+        r.append(cell);
+      }
+      wrap.append(r);
+    }
+    main.append(wrap);
+    return;
+  }
+
+  if (t.sub === 'pickCond') {
+    $('#work').classList.add('two');
+    main.append(el('p', { class: 'task-text' }, 'Welche <code>if</code>-Bedingung färbt in einer verschachtelten Schleife (<code>j</code> = Reihe, <code>i</code> = Spalte) genau die abgebildeten Kästchen schwarz?'));
+    main.append(makeStaticGrid(t.W, t.H, t.target.fn));
+    side.append(el('h3', { style: 'margin-top:0' }, 'Bedingung auswählen:'));
+    const list = el('div', { class: 'picklist' });
+    t.opts.forEach((o, idx) => {
+      const b = el('button', {
+        type: 'button',
+        class: 'pickbtn' + (t.chosenIdx === idx ? ' sel' : ''),
+        onclick: () => { t.chosenIdx = idx; renderGitter(); },
+      }, el('span', { class: 'ltr' }, LETTERS[idx]), el('span', { html: hl(`if (${o.c})`) }));
+      list.append(b);
+    });
+    side.append(list);
+    return;
+  }
+
+  $('#work').classList.remove('two');
+  if (t.sub === 'arrQuiz') {
+    main.append(el('p', { class: 'task-text' }, 'Beantworte die Fragen zum folgenden Feld (Array):'));
+    main.append(codeBox(t.code));
+    t.inps = t.questions.map(q => {
+      const inp = el('input', { type: 'text', inputmode: 'numeric', class: 'inline-num' });
+      main.append(el('div', { class: 'row', style: 'align-items:center;margin-top:6px' }, el('label', {}, q.lbl + ' ', inp)));
+      return inp;
+    });
+    return;
+  }
+
+  // arrFromPic
+  main.append(el('p', { class: 'task-text' }, 'Bestimme aus dem Zielbild die vier Werte im Feld <code>versatz</code> (Tipp: Mauszeiger oder Knopf „Raster“ oben nutzen!):'));
+  main.append(el('div', { class: 'row' }, codeBox(t.shownCode), makeWin(t.res, { label: 'Gezeichnetes Bild', maxW: 320, maxH: 200 }).wrap));
+  const boxes = el('div', { class: 'array-boxes' });
+  t.inps = t.vers.map((_, j) => {
+    const inp = el('input', { type: 'text', inputmode: 'numeric', 'aria-label': `versatz[${j}]` });
+    boxes.append(el('div', { class: 'abox' }, el('span', { class: 'idx' }, `[${j}]`), inp));
+    return inp;
+  });
+  main.append(el('h3', {}, 'Werte in int[] versatz:'), boxes);
+}
+
+function checkGitter() {
+  const t = APP.task;
+  if (t.sub === 'markGrid') {
+    const anyMarked = t.marked.some(r => r.some(Boolean));
+    if (!t.touched && !anyMarked) return fb('info', 'Klicke zuerst die passenden Kästchen im Gitter an.');
+    let firstMismatch = null, diffN = 0;
+    for (let j = 0; j < t.H; j++) {
+      for (let i = 0; i < t.W; i++) {
+        if (t.marked[j][i] !== t.target.fn(i, j)) {
+          diffN++;
+          if (!firstMismatch) firstMismatch = { i, j, want: t.target.fn(i, j) };
+        }
+      }
+    }
+    if (!firstMismatch) {
+      count(true);
+      return fb('ok', `<b>Richtig!</b> Alle Kästchen passen genau zur Bedingung <code>${esc(t.target.c)}</code>.`);
+    }
+    count(false);
+    return fb('err', `Noch nicht ganz (${diffN} ${diffN === 1 ? 'Kästchen weicht' : 'Kästchen weichen'} ab). Prüfe zum Beispiel das Feld <code>(i = ${firstMismatch.i}, j = ${firstMismatch.j})</code>: Setze <code>i = ${firstMismatch.i}</code> und <code>j = ${firstMismatch.j}</code> in die Bedingung ein!`);
+  }
+
+  if (t.sub === 'pickCond') {
+    if (t.chosenIdx === null) return fb('info', 'Wähle zuerst rechts eine Bedingung aus.');
+    const ch = t.opts[t.chosenIdx];
+    if (ch === t.target) {
+      count(true);
+      return fb('ok', `<b>Richtig!</b> <code>if (${esc(ch.c)})</code> erzeugt genau dieses Muster.`);
+    }
+    count(false);
+    let cx = null;
+    for (let j = 0; j < t.H && !cx; j++) {
+      for (let i = 0; i < t.W && !cx; i++) {
+        if (ch.fn(i, j) !== t.target.fn(i, j)) cx = { i, j, got: ch.fn(i, j), want: t.target.fn(i, j) };
+      }
+    }
+    return fb('err', `Nicht passend. Gegenbeispiel bei <code>i = ${cx.i}, j = ${cx.j}</code>: Deine Bedingung liefert dort <code>${cx.got}</code> (${cx.got ? 'schwarz' : 'weiß'}), im Gitter ist dieses Kästchen aber ${cx.want ? 'schwarz' : 'weiß'}.`);
+  }
+
+  if (t.sub === 'arrQuiz') {
+    if (t.inps.some(inp => inp.value.trim() === '')) return fb('info', 'Bitte beantworte zuerst alle vier Teilfragen.');
+    for (let k = 0; k < t.questions.length; k++) {
+      const v = Number(t.inps[k].value.trim());
+      if (Number.isNaN(v) || v !== t.questions[k].want) {
+        count(false);
+        return fb('err', `Teilfrage ${k + 1} („${t.questions[k].lbl}“) stimmt noch nicht. Denke daran: Die Zählung der Indizes beginnt bei 0.`);
+      }
+    }
+    count(true);
+    return fb('ok', '<b>Alles richtig!</b> Länge, Indizes und Elementzugriffe sitzen.');
+  }
+
+  // arrFromPic
+  if (t.inps.some(inp => inp.value.trim() === '')) return fb('info', 'Trage zuerst alle 4 Werte für versatz[0] bis versatz[3] ein.');
+  for (let j = 0; j < t.vers.length; j++) {
+    const v = Number(t.inps[j].value.trim());
+    if (Number.isNaN(v) || v !== t.vers[j]) {
+      count(false);
+      return fb('err', `Der Eintrag bei Index <code>[${j}]</code> (also für Reihe <code>j = ${j}</code>) stimmt noch nicht. Miss die linke Kante des ersten Quadrats in dieser Reihe.`);
+    }
+  }
+  count(true);
+  fb('ok', `<b>Richtig!</b> <code>int[] versatz = {${t.vers.join(', ')}};</code> erzeugt genau dieses Muster.`);
+}
+
+// =====================================================================
+//  MODUS 6: Fehler finden („Fehlersuche im Code“)
+// =====================================================================
+function buildFehler() {
+  const lv = APP.level;
+  const spec = lv === 'leicht'
+    ? pick([bugLeichtOffByOne, bugLeichtWhileStep, bugLeichtIfSwap])()
+    : lv === 'mittel'
+    ? pick([bugMittelChess, bugMittelWhileReset, bugMittelReturnIgnored, bugMittelArrayIdx])()
+    : pick([bugSchwerAndOr, bugSchwerTwoBugsWhile, bugSchwerWellenParams])();
+
+  const targetRes = runProgram(spec.good);
+  const buggyRes = runProgram(spec.bad);
+  return { ...spec, targetRes, buggyRes };
+}
+
+function bugLeichtOffByOne() {
+  const s = 26, g = 10, cols = R(4, 5), rows = R(2, 3), W = 20 + (cols + 1) * 36, H = 20 + (rows + 1) * 36;
+  const mk = op => [
+    `int s = ${s};`,
+    `int abstand = ${g};`,
+    ``,
+    `void gitter() {`,
+    `  fill(#2B6CB0);`,
+    `  for (int j = 0; j ${op} ${rows}; j++) {`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      rect(15 + i * (s + abstand), 15 + j * (s + abstand), s, s);`,
+    `    }`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(255);`,
+    `  gitter();`,
+    `}`,
+  ].join('\n');
+  return {
+    nBugs: 1, good: mk('<'), bad: mk('<='),
+    explain: `In der äußeren Schleife stand <code>j &lt;= ${rows}</code> statt <code>j &lt; ${rows}</code> – dadurch wurde eine Reihe zu viel gezeichnet.`,
+    tip: `Zähle die Reihen im Zielbild (${rows} Reihen) und prüfe die Schleifenbedingung von <code>j</code>.`,
+  };
+}
+
+function bugLeichtWhileStep() {
+  const s = 24, g = 12, n = 5, W = 20 + n * (s + g), H = 80;
+  const mk = step => [
+    `int seitenlaenge = ${s};`,
+    `int abstand = ${g};`,
+    ``,
+    `void reihe() {`,
+    `  fill(45);`,
+    `  int x = 15;`,
+    `  while (x < ${15 + n * (s + g)}) {`,
+    `    rect(x, 25, seitenlaenge, 30);`,
+    `    x = x + ${step};`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(255);`,
+    `  reihe();`,
+    `}`,
+  ].join('\n');
+  return {
+    nBugs: 1, good: mk('seitenlaenge + abstand'), bad: mk('seitenlaenge'),
+    explain: `In der <code>while</code>-Schleife wurde <code>x</code> nur um <code>seitenlaenge</code> statt um <code>seitenlaenge + abstand</code> erhöht – deshalb fehlten die Lücken.`,
+    tip: `Im Zielbild liegt zwischen zwei Rechtecken jeweils <code>abstand</code> Platz. Um wie viel muss <code>x</code> in jedem Durchlauf wachsen?`,
+  };
+}
+
+function bugLeichtIfSwap() {
+  const n = 5, s = 28, W = 20 + n * 34, H = W, rowK = R(1, 3);
+  const mk = v => [
+    `void gitter() {`,
+    `  for (int j = 0; j < ${n}; j++) {`,
+    `    for (int i = 0; i < ${n}; i++) {`,
+    `      if (${v} == ${rowK}) {`,
+    `        fill(#D97706);`,
+    `      } else {`,
+    `        fill(255);`,
+    `      }`,
+    `      rect(12 + i * 34, 12 + j * 34, ${s}, ${s});`,
+    `    }`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(235);`,
+    `  gitter();`,
+    `}`,
+  ].join('\n');
+  return {
+    nBugs: 1, good: mk('j'), bad: mk('i'),
+    explain: `In <code>if (...)</code> wurde <code>i == ${rowK}</code> (Spalte) statt <code>j == ${rowK}</code> (Reihe) geprüft.`,
+    tip: `Im Zielbild ist eine waagerechte <b>Reihe</b> hervorgehoben. Welche Zählvariable steht für die Reihe (y-Koordinate)?`,
+  };
+}
+
+function bugMittelChess() {
+  const s = 30, cols = 6, rows = 4, W = 20 + cols * s, H = 20 + rows * s;
+  const pal = pick(PALETTE);
+  const mk = extra => [
+    `int s = ${s};`,
+    `int weiss = 255;`,
+    `int dunkel = ${pal.hex};`,
+    ``,
+    `int farbwechsel(int f) {`,
+    `  if (f == weiss) { return dunkel; } else { return weiss; }`,
+    `}`,
+    ``,
+    `void schachbrett() {`,
+    `  int farbe = dunkel;`,
+    `  for (int j = 0; j < ${rows}; j++) {`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      fill(farbe);`,
+    `      rect(10 + i * s, 10 + j * s, s, s);`,
+    `      farbe = farbwechsel(farbe);`,
+    `    }`,
+    extra ? `    farbe = farbwechsel(farbe);` : ``,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(220);`,
+    `  schachbrett();`,
+    `}`,
+  ].filter(Boolean).join('\n');
+  return {
+    nBugs: 1, good: mk(true), bad: mk(false),
+    explain: `Nach den ${cols} Kacheln einer Reihe hatte <code>farbe</code> wieder denselben Wert wie am Reihenanfang. Nach der inneren Schleife fehlte ein weiteres <code>farbe = farbwechsel(farbe);</code>.`,
+    tip: `Spiele das Ende der ersten Reihe durch: Nach ${cols} (gerade Zahl!) Aufrufen von <code>farbwechsel</code> hat <code>farbe</code> wieder die Startfarbe. Was muss vor der nächsten Reihe passieren?`,
+  };
+}
+
+function bugMittelWhileReset() {
+  const s = 28, g = 8, step = s + g, cols = 5, rows = 3, W = 14 + cols * step + 6, H = 14 + rows * step + 6;
+  const mk = reset => [
+    `int s = ${s};`,
+    ``,
+    `void punkte() {`,
+    `  fill(#6B46C1);`,
+    `  int posX = 28;`,
+    `  int posY = 28;`,
+    `  while (posY < ${14 + rows * step}) {`,
+    `    while (posX < ${14 + cols * step}) {`,
+    `      ellipse(posX, posY, s, s);`,
+    `      posX = posX + ${step};`,
+    `    }`,
+    reset ? `    posX = 28;` : ``,
+    `    posY = posY + ${step};`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(255);`,
+    `  punkte();`,
+    `}`,
+  ].filter(Boolean).join('\n');
+  return {
+    nBugs: 1, good: mk(true), bad: mk(false),
+    explain: `Nach der ersten Reihe blieb <code>posX</code> am rechten Rand stehen – für die weiteren Reihen war <code>posX &lt; ${14 + cols * step}</code> sofort falsch! Es fehlte <code>posX = 28;</code> nach der inneren Schleife.`,
+    tip: `Welchen Wert hat <code>posX</code>, nachdem die erste Reihe fertig gezeichnet ist – und was passiert dann beim nächsten Test der inneren <code>while</code>-Bedingung?`,
+  };
+}
+
+function bugMittelReturnIgnored() {
+  const s = 32, cols = 5, rows = 3, W = 20 + cols * s, H = 20 + rows * s;
+  const mk = assign => [
+    `int s = ${s};`,
+    ``,
+    `int farbwechsel(int f) {`,
+    `  if (f == 255) { return 30; } else { return 255; }`,
+    `}`,
+    ``,
+    `void kacheln() {`,
+    `  int farbe = 30;`,
+    `  for (int j = 0; j < ${rows}; j++) {`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      fill(farbe);`,
+    `      rect(10 + i * s, 10 + j * s, s, s);`,
+    assign ? `      farbe = farbwechsel(farbe);` : `      farbwechsel(farbe);`,
+    `    }`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(220);`,
+    `  kacheln();`,
+    `}`,
+  ].join('\n');
+  return {
+    nBugs: 1, good: mk(true), bad: mk(false),
+    explain: `<code>farbwechsel(farbe);</code> berechnet zwar die Gegenfarbe und gibt sie mit <code>return</code> zurück, aber ohne Zuweisung <code>farbe = farbwechsel(farbe);</code> bleibt die Variable <code>farbe</code> unverändert 30.`,
+    tip: `Schau genau hin, wie <code>farbwechsel(farbe)</code> in der inneren Schleife aufgerufen wird: Was passiert mit dem Rückgabewert? (Und beachte: Bei 5 Spalten – ungerade! – wechselt die Reihenfarbe automatisch.)`,
+  };
+}
+
+function bugMittelArrayIdx() {
+  const arr = [8, 22, 36, 22, 8];
+  const s = 26, W = 36 + 4 * 2 * s + 10, H = 20 + 5 * s;
+  const mk = (idx, jStart) => [
+    `int s = ${s};`,
+    `int[] versatz = {${arr.join(', ')}};`,
+    ``,
+    `void kaffeehaus() {`,
+    `  stroke(130);`,
+    `  fill(25);`,
+    `  for (int j = ${jStart}; j < 5; j++) {`,
+    `    line(0, 10 + j * s, ${W}, 10 + j * s);`,
+    `    for (int i = 0; i < 4; i++) {`,
+    `      rect(versatz[${idx}] + i * 2 * s, 10 + j * s, s, s);`,
+    `    }`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(255);`,
+    `  kaffeehaus();`,
+    `}`,
+  ].join('\n');
+  return {
+    nBugs: 2, good: mk('j', 0), bad: mk('i', 1),
+    explain: `Zwei Fehler: 1. <code>j</code> startete bei <code>1</code> statt bei <code>0</code> (erste Reihe fehlte). 2. Es stand <code>versatz[i]</code> statt <code>versatz[j]</code> (der Versatz gehört zur Reihe <code>j</code>).`,
+    tip: `Prüfe zwei Stellen: Warum fehlt ganz oben eine Reihe? Und wovon soll der linke Versatz abhängen – von der Spalte <code>i</code> oder der Reihe <code>j</code>?`,
+  };
+}
+
+function bugSchwerAndOr() {
+  const n = 6, s = 28, W = 20 + n * s, H = W;
+  const mk = (op, retInv) => [
+    `int s = ${s};`,
+    ``,
+    `boolean istRand(int i, int j) {`,
+    `  if (i == 0 ${op} i == 5 ${op} j == 0 ${op} j == 5) {`,
+    `    return ${retInv ? 'false' : 'true'};`,
+    `  } else {`,
+    `    return ${retInv ? 'true' : 'false'};`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(240);`,
+    `  for (int j = 0; j < ${n}; j++) {`,
+    `    for (int i = 0; i < ${n}; i++) {`,
+    `      if (istRand(i, j) == true) {`,
+    `        fill(#1E4E8C);`,
+    `      } else {`,
+    `        fill(255);`,
+    `      }`,
+    `      rect(10 + i * s, 10 + j * s, s - 2, s - 2);`,
+    `    }`,
+    `  }`,
+    `}`,
+  ].join('\n');
+  return {
+    nBugs: 2, good: mk('||', false), bad: mk('&&', true),
+    explain: `Zwei Fehler in <code>istRand</code>: 1. Mit <code>&amp;&amp;</code> konnte die Bedingung nie wahr werden (<code>i</code> ist nie zugleich 0 und 5) – richtig ist <code>||</code> (ODER). 2. <code>return true</code> und <code>return false</code> waren vertauscht.`,
+    tip: `Untersuche die Methode <code>istRand(i, j)</code> genau: Kann <code>i == 0 &amp;&amp; i == 5</code> jemals wahr sein? Und welchen Wahrheitswert soll die Methode am Rand zurückgeben?`,
+  };
+}
+
+function bugSchwerTwoBugsWhile() {
+  const s = 32, cols = 6, rows = 4, W = 20 + cols * s, H = 20 + rows * s;
+  const mk = (resetX, rowToggle) => [
+    `int s = ${s};`,
+    ``,
+    `int farbwechsel(int f) {`,
+    `  if (f == 255) { return 35; } else { return 255; }`,
+    `}`,
+    ``,
+    `void zeichneKachel(int x, int y, int f) {`,
+    `  noStroke();`,
+    `  fill(f);`,
+    `  rect(x, y, s, s);`,
+    `  fill(farbwechsel(f));`,
+    `  rect(x + 7, y + 7, s - 14, s - 14);`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(215);`,
+    `  int farbe = 35;`,
+    `  int posX = 10;`,
+    `  int posY = 10;`,
+    `  while (posY < ${10 + rows * s}) {`,
+    `    while (posX < ${10 + cols * s}) {`,
+    `      zeichneKachel(posX, posY, farbe);`,
+    `      farbe = farbwechsel(farbe);`,
+    `      posX = posX + s;`,
+    `    }`,
+    resetX ? `    posX = 10;` : ``,
+    rowToggle ? `    farbe = farbwechsel(farbe);` : ``,
+    `    posY = posY + s;`,
+    `  }`,
+    `}`,
+  ].filter(Boolean).join('\n');
+  return {
+    nBugs: 2, good: mk(true, true), bad: mk(false, false),
+    explain: `Zwei Fehler nach der inneren <code>while</code>-Schleife: 1. <code>posX = 10;</code> fehlte (sonst wird nur die erste Reihe gezeichnet). 2. <code>farbe = farbwechsel(farbe);</code> fehlte (bei 6 Kacheln pro Reihe entstehen sonst Streifen statt eines Schachbretts).`,
+    tip: `Was muss am Ende der äußeren <code>while</code>-Schleife – also nach jeder fertigen 6er-Reihe – sowohl mit <code>posX</code> als auch mit <code>farbe</code> passieren?`,
+  };
+}
+
+function bugSchwerWellenParams() {
+  const s = 38, cols = 4, rows = 3, W = 20 + cols * s, H = 20 + rows * s;
+  const mk = (swapArgs, toggleLinks) => [
+    `int s = ${s};`,
+    ``,
+    `void zeichneKachel(int x, int y, int farbe, boolean links) {`,
+    `  noStroke();`,
+    `  fill(farbe);`,
+    `  rect(x, y, s, s);`,
+    `  fill(255 - farbe);`,
+    `  if (links == true) {`,
+    `    ellipse(x + 9, y + 10, 9, 9);`,
+    `    ellipse(x + 9, y + 28, 9, 9);`,
+    `  } else {`,
+    `    ellipse(x + 29, y + 10, 9, 9);`,
+    `    ellipse(x + 29, y + 28, 9, 9);`,
+    `  }`,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(210);`,
+    `  int farbe = 255;`,
+    `  boolean links = true;`,
+    `  for (int j = 0; j < ${rows}; j++) {`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    swapArgs
+      ? `      zeichneKachel(10 + j * s, 10 + i * s, farbe, links);`
+      : `      zeichneKachel(10 + i * s, 10 + j * s, farbe, links);`,
+    `      farbe = 255 - farbe;`,
+    `    }`,
+    `    farbe = 255 - farbe;`,
+    toggleLinks ? `    links = !links;` : ``,
+    `  }`,
+    `}`,
+  ].filter(Boolean).join('\n');
+  return {
+    nBugs: 2, good: mk(false, true), bad: mk(true, false),
+    explain: `Zwei Fehler in <code>setup()</code>: 1. Beim Aufruf von <code>zeichneKachel</code> waren x- und y-Argument vertauscht (<code>j * s</code> und <code>i * s</code>). 2. Nach der inneren Schleife fehlte der Wechsel von <code>links</code> (z. B. <code>links = !links;</code>).`,
+    tip: `Prüfe die Reihenfolge der Übergabeparameter beim Aufruf von <code>zeichneKachel(x, y, …)</code> (4 Spalten, 3 Reihen!) sowie die Lage der kleinen Punkte von Reihe zu Reihe.`,
+  };
+}
+
+function renderFehler() {
+  const t = APP.task, main = $('#task-main');
+  main.innerHTML = '';
+  $('#work').classList.remove('two');
+  $('#check').style.display = '';
+  $('#reset-code').style.display = '';
+
+  main.append(el('p', { class: 'task-text', html: `Dieses Programm soll das Zielbild zeichnen, enthält aber <b>${t.nBugs === 1 ? 'einen Fehler' : '2 Fehler'}</b>. Finde und verbessere ${t.nBugs === 1 ? 'ihn' : 'sie'} im Editor.` }));
+  const targetWin = makeWin(t.targetRes, { label: 'Zielbild (so soll es aussehen)', maxW: 320, maxH: 210 });
+  const outSlot = el('div');
+  if (APP.level === 'leicht') {
+    outSlot.append(makeWin(t.buggyRes, { label: 'Aktuelles (fehlerhaftes) Bild', maxW: 320, maxH: 210 }).wrap);
+  } else {
+    outSlot.append(el('div', { class: 'empty-win' }, 'Auf Mittel/Schwer erst im Kopf prüfen – dein Bild erscheint beim Klick auf „Prüfen“.'));
+  }
+  t.outSlot = outSlot;
+  t.ed = makeEditor(t.bad, 250);
+  t.starterCode = t.bad;
+  main.append(el('div', { class: 'row' }, targetWin.wrap, outSlot), el('h3', {}, 'Programm verbessern:'), t.ed);
+}
+
+function checkFehler() {
+  const t = APP.task, src = t.ed.ta.value;
+  if (src.trim() === t.bad.trim()) return fb('info', 'Verbessere zuerst den Fehler im Programmtext, bevor du prüfst.');
+
+  let r;
+  try {
+    r = runProgram(src);
+    t.ed.cons.textContent = 'Programm ausgeführt.';
+    t.ed.cons.className = 'console ok';
+  } catch (e) {
+    t.ed.cons.textContent = e.msg || String(e);
+    t.ed.cons.className = 'console err';
+    if (e.syntax) return fb('info', 'Noch ein Schreibfehler im Programm (siehe Meldung unter dem Editor).');
+    count(false);
+    return fb('err', e.msg);
+  }
+
+  t.outSlot.innerHTML = '';
+  t.outSlot.append(makeWin(r, { label: 'Dein Bild', maxW: 320, maxH: 210 }).wrap);
+
+  if (samePicture(r, t.targetRes) && usesRealLoop(r)) {
+    count(true);
+    return fb('ok', `<b>Fehler behoben!</b> ${t.explain}`);
+  }
+  count(false);
+  fb('err', 'Dein Bild weicht noch vom Zielbild ab. Vergleiche Anzahl, Positionen und Farben genau.');
+}
+
+// =====================================================================
+//  MODUS 7: Programmieren („Selbst programmieren“)
+// =====================================================================
+function buildSchreiben() {
+  const lv = APP.level;
+  const spec = lv === 'leicht'
+    ? pick([progLeichtHermann, progLeichtIfGrid])()
+    : lv === 'mittel'
+    ? pick([progMittelKaffeehaus, progMittelTileCall, progMittelWriteTile])()
+    : pick([progSchwerReturnChess, progSchwerBoolCutout])();
+
+  const targetRes = runProgram(spec.solution);
+  return { ...spec, targetRes };
+}
+
+function progLeichtHermann() {
+  const s = pick([26, 30]), g = pick([10, 12]), cols = R(4, 5), rows = R(3, 4);
+  const W = 20 + cols * (s + g), H = 20 + rows * (s + g);
+  const solution = [
+    `int seitenlaenge = ${s};`,
+    `int abstand = ${g};`,
+    `void gitter() {`,
+    `  fill(25);`,
+    `  for (int j = 0; j < ${rows}; j++) {`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      rect(15 + i * (seitenlaenge + abstand), 15 + j * (seitenlaenge + abstand), seitenlaenge, seitenlaenge);`,
+    `    }`,
+    `  }`,
+    `}`,
+    `void setup() { size(${W}, ${H}); background(255); gitter(); }`,
+  ].join('\n');
+  const starterCode = [
+    `int seitenlaenge = ${s};`,
+    `int abstand = ${g};`,
+    ``,
+    `void gitter() {`,
+    `  fill(25);`,
+    `  // Zeichne hier die ${rows} Reihen mit je ${cols} Quadraten (Start links oben bei x = 15, y = 15):`,
+    `  `,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(255);`,
+    `  gitter();`,
+    `}`,
+  ].join('\n');
+  return {
+    taskHtml: `Ergänze die Methode <code>gitter()</code> mit einer <b>verschachtelten Schleife</b>, sodass das abgebildete Hermann-Gitter (${cols} Spalten, ${rows} Reihen, erstes Quadrat bei <code>(15|15)</code>) gezeichnet wird.`,
+    starterCode, solution, needNested: true, needMethod: null,
+    tip: `Für eine Reihe läuft <code>i</code> von 0 bis ${cols - 1} mit <code>x = 15 + i * (seitenlaenge + abstand)</code>. Für alle Reihen läuft außen <code>j</code> von 0 bis ${rows - 1} mit <code>y = 15 + j * (seitenlaenge + abstand)</code>.`,
+  };
+}
+
+function progLeichtIfGrid() {
+  const n = 5, s = 28, step = 34, W = 16 + n * step, H = W, hi = R(1, 3);
+  const byRow = Math.random() < 0.5;
+  const solution = [
+    `int s = ${s};`,
+    `void muster() {`,
+    `  for (int j = 0; j < ${n}; j++) {`,
+    `    for (int i = 0; i < ${n}; i++) {`,
+    `      if (${byRow ? 'j' : 'i'} == ${hi}) { fill(30); } else { fill(255); }`,
+    `      rect(10 + i * ${step}, 10 + j * ${step}, s, s);`,
+    `    }`,
+    `  }`,
+    `}`,
+    `void setup() { size(${W}, ${H}); background(230); muster(); }`,
+  ].join('\n');
+  const starterCode = [
+    `int s = ${s};`,
+    ``,
+    `void muster() {`,
+    `  // ${n}x${n} Quadrate ab (10|10) im Abstand ${step} (also 10 + i * ${step} bzw. 10 + j * ${step}).`,
+    `  // Dunkle Quadrate mit fill(30), weiße mit fill(255):`,
+    `  `,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(230);`,
+    `  muster();`,
+    `}`,
+  ].join('\n');
+  return {
+    taskHtml: `Programmiere <code>muster()</code> mit einer verschachtelten Schleife und einer <code>if</code>/<code>else</code>-Verzweigung: Eine ${byRow ? 'Reihe' : 'Spalte'} wird dunkel (<code>fill(30)</code>), alle übrigen weiß (<code>fill(255)</code>) gezeichnet.`,
+    starterCode, solution, needNested: true, needMethod: null,
+    tip: `Zähle ab 0: Die hervorgehobene ${byRow ? 'Reihe' : 'Spalte'} hat den Index <code>${byRow ? 'j' : 'i'} == ${hi}</code>. Setze <code>fill(...)</code> in <code>if</code>/<code>else</code> <b>vor</b> den Aufruf von <code>rect(...)</code>.`,
+  };
+}
+
+function progMittelKaffeehaus() {
+  const arr = [10, 22, 34, 22, 10];
+  const s = 28, cols = 4, rows = 5, W = 40 + cols * 2 * s, H = 20 + rows * s;
+  const solution = [
+    `int s = ${s};`,
+    `int[] versatz = {${arr.join(', ')}};`,
+    `void kaffeehaus() {`,
+    `  stroke(130); fill(25);`,
+    `  for (int j = 0; j < ${rows}; j++) {`,
+    `    line(0, 10 + j * s, ${W}, 10 + j * s);`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      rect(versatz[j] + i * 2 * s, 10 + j * s, s, s);`,
+    `    }`,
+    `  }`,
+    `}`,
+    `void setup() { size(${W}, ${H}); background(255); kaffeehaus(); }`,
+  ].join('\n');
+  const starterCode = [
+    `int s = ${s};`,
+    `int[] versatz = {${arr.join(', ')}};`,
+    ``,
+    `void kaffeehaus() {`,
+    `  stroke(130);`,
+    `  fill(25);`,
+    `  // In jeder der ${rows} Reihen (y = 10 + j * s):`,
+    `  // 1. Waagerechte Linie von x = 0 bis x = ${W}`,
+    `  // 2. ${cols} schwarze Quadrate (Abstand von Quadrat zu Quadrat: 2 * s, Start-x aus versatz[j])`,
+    `  `,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(255);`,
+    `  kaffeehaus();`,
+    `}`,
+  ].join('\n');
+  return {
+    taskHtml: `Programmiere die Kaffeehaus-Reihen in <code>kaffeehaus()</code> mithilfe des vorgegebenen Feldes <code>versatz</code> und einer verschachtelten Schleife.`,
+    starterCode, solution, needNested: true, needMethod: null,
+    tip: `Für Reihe <code>j</code> liegt die Linie bei <code>line(0, 10 + j * s, ${W}, 10 + j * s);</code>. In der inneren Schleife (<code>i</code> von 0 bis ${cols - 1}) startet jedes Quadrat bei <code>x = versatz[j] + i * 2 * s</code> und <code>y = 10 + j * s</code>.`,
+  };
+}
+
+function progMittelTileCall() {
+  const s = 34, cols = 6, rows = 4, W = 20 + cols * s, H = 20 + rows * s;
+  const pal = pick(PALETTE);
+  const helpers = [
+    `int s = ${s};`,
+    `int weiss = 255;`,
+    `int bunt = ${pal.hex};`,
+    ``,
+    `int farbwechsel(int f) {`,
+    `  if (f == weiss) { return bunt; } else { return weiss; }`,
+    `}`,
+    ``,
+    `void zeichneKachel(int x, int y, int f) {`,
+    `  noStroke();`,
+    `  fill(f);`,
+    `  rect(x, y, s, s);`,
+    `  fill(farbwechsel(f));`,
+    `  rect(x + 7, y + 7, s - 14, s - 14);`,
+    `}`,
+  ].join('\n');
+  const solution = helpers + `\nvoid alleKacheln() {\n  int farbe = bunt;\n  for (int j = 0; j < ${rows}; j++) {\n    for (int i = 0; i < ${cols}; i++) {\n      zeichneKachel(10 + i * s, 10 + j * s, farbe);\n      farbe = farbwechsel(farbe);\n    }\n    farbe = farbwechsel(farbe);\n  }\n}\nvoid setup() { size(${W}, ${H}); background(220); alleKacheln(); }`;
+  const starterCode = helpers + `\n\nvoid alleKacheln() {\n  // Nutze zeichneKachel(...) und farbwechsel(...), um das ${cols}x${rows}-Muster ab (10|10) zu zeichnen:\n  \n}\n\nvoid setup() {\n  size(${W}, ${H});\n  background(220);\n  alleKacheln();\n}`;
+  return {
+    taskHtml: `Die Methoden <code>zeichneKachel(x, y, f)</code> und <code>farbwechsel(f)</code> sind schon fertig. Schreibe <code>alleKacheln()</code> (${cols} Spalten, ${rows} Reihen ab <code>(10|10)</code>, links oben außen farbig).`,
+    starterCode, solution, needNested: true, needMethod: 'zeichneKachel',
+    tip: `Starte mit <code>int farbe = bunt;</code>. Rufe in der inneren Schleife <code>zeichneKachel(10 + i * s, 10 + j * s, farbe);</code> und danach <code>farbe = farbwechsel(farbe);</code> auf. Denke daran: Bei ${cols} Spalten brauchst du am Ende jeder Reihe noch einen weiteren <code>farbwechsel</code>!`,
+  };
+}
+
+function progMittelWriteTile() {
+  const s = 36, pad = 8, cols = 5, rows = 3, W = 20 + cols * s, H = 20 + rows * s;
+  const solution = [
+    `int s = ${s};`,
+    `void zeichneKachel(int x, int y, int farbe) {`,
+    `  noStroke();`,
+    `  fill(farbe);`,
+    `  rect(x, y, s, s);`,
+    `  if (farbe == 255) { fill(30); } else { fill(255); }`,
+    `  rect(x + ${pad}, y + ${pad}, s - ${2 * pad}, s - ${2 * pad});`,
+    `}`,
+    `void setup() {`,
+    `  size(${W}, ${H}); background(215);`,
+    `  int f = 30;`,
+    `  for (int j = 0; j < ${rows}; j++) {`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      zeichneKachel(10 + i * s, 10 + j * s, f);`,
+    `      if (f == 255) { f = 30; } else { f = 255; }`,
+    `    }`,
+    `  }`,
+    `}`,
+  ].join('\n');
+  const starterCode = [
+    `int s = ${s};`,
+    ``,
+    `// Schreibe hier die Methode zeichneKachel(int x, int y, int farbe):`,
+    `// 1. noStroke(); äußeres Quadrat an (x|y) mit Seitenlänge s in der übergebenen farbe`,
+    `// 2. inneres Quadrat mit Randabstand ${pad} rundum (also Größe ${s - 2 * pad}) in der Gegenfarbe (30 bzw. 255)`,
+    `void zeichneKachel(int x, int y, int farbe) {`,
+    `  `,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(215);`,
+    `  int f = 30;`,
+    `  for (int j = 0; j < ${rows}; j++) {`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      zeichneKachel(10 + i * s, 10 + j * s, f);`,
+    `      if (f == 255) { f = 30; } else { f = 255; }`,
+    `    }`,
+    `  }`,
+    `}`,
+  ].join('\n');
+  return {
+    taskHtml: `<code>setup()</code> ruft bereits <code>zeichneKachel(x, y, f)</code> mit den Farben <code>30</code> (dunkel) und <code>255</code> (weiß) auf. Implementiere die Methode <code>zeichneKachel</code> passend zum Zielbild.`,
+    starterCode, solution, needNested: true, needMethod: 'zeichneKachel',
+    tip: `Das äußere Quadrat liegt bei <code>rect(x, y, s, s);</code>. Wähle danach mit <code>if (farbe == 255) { fill(30); } else { fill(255); }</code> die Gegenfarbe und zeichne <code>rect(x + ${pad}, y + ${pad}, s - ${2 * pad}, s - ${2 * pad});</code>.`,
+  };
+}
+
+function progSchwerReturnChess() {
+  const s = 32, cols = 6, rows = 4, W = 20 + cols * s, H = 20 + rows * s;
+  const pal = pick(PALETTE);
+  const solution = [
+    `int s = ${s};`,
+    `int weiss = 255;`,
+    `int dunkel = ${pal.hex};`,
+    `int farbwechsel(int farbe) {`,
+    `  if (farbe == weiss) { return dunkel; } else { return weiss; }`,
+    `}`,
+    `void setup() {`,
+    `  size(${W}, ${H}); background(220); noStroke();`,
+    `  int farbe = dunkel;`,
+    `  for (int j = 0; j < ${rows}; j++) {`,
+    `    for (int i = 0; i < ${cols}; i++) {`,
+    `      fill(farbe); rect(10 + i * s, 10 + j * s, s, s);`,
+    `      fill(farbwechsel(farbe)); ellipse(10 + i * s + s / 2, 10 + j * s + s / 2, 12, 12);`,
+    `      farbe = farbwechsel(farbe);`,
+    `    }`,
+    `    farbe = farbwechsel(farbe);`,
+    `  }`,
+    `}`,
+  ].join('\n');
+  const starterCode = [
+    `int s = ${s};`,
+    `int weiss = 255;`,
+    `int dunkel = ${pal.hex};`,
+    ``,
+    `// 1. Schreibe eine Methode int farbwechsel(int farbe), die zwischen weiss und dunkel wechselt:`,
+    ``,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(220);`,
+    `  noStroke();`,
+    `  // 2. Zeichne das ${cols}x${rows}-Schachbrett ab (10|10) (Seitenlänge s = ${s}).`,
+    `  // In der Mitte jeder Kachel liegt ein Kreis mit Durchmesser 12 in der Gegenfarbe:`,
+    `  `,
+    `}`,
+  ].join('\n');
+  return {
+    taskHtml: `Schreibe selbst eine Methode <code>int farbwechsel(int farbe)</code> mit Rückgabewert und nutze sie, um das abgebildete ${cols}×${rows}-Muster (Kachel + Mittelkreis Durchmesser 12 in der Gegenfarbe, Start bei <code>(10|10)</code>) zu programmieren.`,
+    starterCode, solution, needNested: true, needMethod: 'farbwechsel', needReturnType: 'int',
+    tip: `Der Mittelpunkt einer Kachel bei <code>(x|y)</code> liegt bei <code>(x + s / 2 | y + s / 2)</code>. Vergiss nach einer 6er-Reihe den zusätzlichen Aufruf <code>farbe = farbwechsel(farbe);</code> nicht.`,
+  };
+}
+
+function progSchwerBoolCutout() {
+  const n = 6, s = 28, W = 20 + n * s, H = W;
+  const variant = pick(['corners', 'frame']);
+  const cond = variant === 'corners'
+    ? `!((j == 0 || j == 5) && (i == 0 || i == 5))`
+    : `(i == 0 || i == 5 || j == 0 || j == 5)`;
+  const desc = variant === 'corners'
+    ? `alle Felder des 6×6-Gitters <b>außer den vier Eckfeldern</b>`
+    : `genau die <b>Randfelder</b> des 6×6-Gitters`;
+  const solution = [
+    `int s = ${s};`,
+    `boolean sollZeichnen(int i, int j) {`,
+    `  if (${cond}) { return true; } else { return false; }`,
+    `}`,
+    `void setup() {`,
+    `  size(${W}, ${H}); background(240); fill(35);`,
+    `  for (int j = 0; j < ${n}; j++) {`,
+    `    for (int i = 0; i < ${n}; i++) {`,
+    `      if (sollZeichnen(i, j) == true) {`,
+    `        rect(10 + i * s, 10 + j * s, s - 2, s - 2);`,
+    `      }`,
+    `    }`,
+    `  }`,
+    `}`,
+  ].join('\n');
+  const starterCode = [
+    `int s = ${s};`,
+    ``,
+    `// 1. Schreibe boolean sollZeichnen(int i, int j):`,
+    `boolean sollZeichnen(int i, int j) {`,
+    `  `,
+    `}`,
+    ``,
+    `void setup() {`,
+    `  size(${W}, ${H});`,
+    `  background(240);`,
+    `  fill(35);`,
+    `  // 2. Verschachtelte Schleife (6x6 ab (10|10), Quadratgröße s - 2, Schrittweite s):`,
+    `  // Zeichne nur, wenn sollZeichnen(i, j) den Wert true liefert!`,
+    `  `,
+    `}`,
+  ].join('\n');
+  return {
+    taskHtml: `Programmiere im Stil von Blatt 9 eine Methode <code>boolean sollZeichnen(int i, int j)</code> sowie die verschachtelte Schleife in <code>setup()</code>, sodass ${desc} gezeichnet werden (Position <code>10 + i * s</code>, Breite/Höhe <code>s - 2</code>).`,
+    starterCode, solution, needNested: true, needMethod: 'sollZeichnen', needReturnType: 'boolean',
+    tip: variant === 'corners'
+      ? `Ein Eckfeld erfüllt <code>(i == 0 || i == 5) &amp;&amp; (j == 0 || j == 5)</code>. Gib in diesem Fall <code>return false;</code> zurück und sonst <code>return true;</code>.`
+      : `Ein Randfeld erfüllt <code>i == 0 || i == 5 || j == 0 || j == 5</code>. Gib dort <code>return true;</code> zurück, sonst <code>return false;</code>.`,
+  };
+}
+
+function renderSchreiben() {
+  const t = APP.task, main = $('#task-main');
+  main.innerHTML = '';
+  $('#work').classList.remove('two');
+  $('#check').style.display = '';
+  $('#reset-code').style.display = '';
+
+  main.append(el('p', { class: 'task-text', html: t.taskHtml }));
+  const targetWin = makeWin(t.targetRes, { label: 'Zielbild', maxW: 320, maxH: 215 });
+  const outSlot = el('div', {}, el('div', { class: 'empty-win' }, 'Dein Bild erscheint beim Prüfen.'));
+  t.outSlot = outSlot;
+  t.ed = makeEditor(t.starterCode, 260);
+  main.append(el('div', { class: 'row' }, targetWin.wrap, outSlot), el('h3', {}, 'Dein Programm:'), t.ed);
+}
+
+function checkSchreiben() {
+  const t = APP.task, src = t.ed.ta.value;
+  if (src.trim() === t.starterCode.trim()) return fb('info', 'Ergänze zuerst dein Programm im Editor.');
+
+  let r;
+  try {
+    r = runProgram(src);
+    t.ed.cons.textContent = 'Programm ausgeführt.';
+    t.ed.cons.className = 'console ok';
+  } catch (e) {
+    t.ed.cons.textContent = e.msg || String(e);
+    t.ed.cons.className = 'console err';
+    if (e.syntax) return fb('info', 'Dein Programm enthält noch einen Schreibfehler (siehe Meldung unter dem Editor).');
+    count(false);
+    return fb('err', e.msg);
+  }
+
+  t.outSlot.innerHTML = '';
+  t.outSlot.append(makeWin(r, { label: 'Dein Bild', maxW: 320, maxH: 215 }).wrap);
+
+  if (!samePicture(r, t.targetRes)) {
+    count(false);
+    return fb('err', 'Dein Bild stimmt noch nicht ganz mit dem Zielbild überein. Prüfe mit Mauszeiger oder „Raster“ Positionen, Größen und Farben.');
+  }
+  if (!usesRealLoop(r) || (t.needNested && r.maxLoopDepth < 2)) {
+    count(false);
+    return fb('err', 'Das Bild sieht richtig aus, soll aber mit einer verschachtelten Schleife erzeugt werden (nicht durch einzelne Zeilen).');
+  }
+  if (t.needMethod) {
+    const m = r.prog.methods[t.needMethod];
+    if (!m || !r.calledMethods.has(t.needMethod)) {
+      count(false);
+      return fb('err', `Das Bild stimmt, aber du sollst dafür die Methode <code>${t.needMethod}(…)</code> definieren und aufrufen.`);
+    }
+    if (t.needReturnType && m.ret.base !== t.needReturnType) {
+      count(false);
+      return fb('err', `Die Methode <code>${t.needMethod}</code> soll den Rückgabetyp <code>${t.needReturnType}</code> haben.`);
+    }
+  }
+  count(true);
+  fb('ok', '<b>Klasse!</b> Dein Programm erfüllt alle Vorgaben und zeichnet exakt das Zielbild.');
+}
+
+// =====================================================================
+//  Modi-Konfiguration, Stufen-Karten & Steuerung
+// =====================================================================
+const MODES = [
+  { id: 'bild', title: 'Code → Bild', intro: 'Lies ein Processing-Programm mit Schleifen, Verzweigungen, Methoden oder Arrays und entscheide im Kopf, welches Bild gezeichnet wird.', build: buildCode2Bild, render: renderCode2Bild, check: checkCode2Bild },
+  { id: 'spur', title: 'Spurtabelle', intro: 'Spiele Schleifen, Methoden mit Rückgabewert, Verzweigungen und Array-Zugriffe wie auf Papier Schritt für Schritt durch.', build: buildSpur, render: renderSpur, check: checkSpur },
+  { id: 'schleifen', title: 'for ↔ while', intro: 'Wandle Zählschleifen in bedingte while-Schleifen um und umgekehrt – inklusive verschachtelter Schleifen.', build: buildSchleifen, render: renderSchleifen, check: checkSchleifen },
+  { id: 'luecken', title: 'Methoden & Verzweigung', intro: 'Setze Methodenköpfe, Aufrufe, Rückgabewerte (return), Verzweigungen und Arrays passend ins Lückenprogramm ein.', build: buildLuecken, render: renderLuecken, check: checkLuecken },
+  { id: 'gitter', title: 'Arrays & Bedingungen', intro: 'Übe 0-basierte Feld-Indizes (int[]) sowie Bedingungen mit ==, !=, &&, || und ! am Gitter.', build: buildGitter, render: renderGitter, check: checkGitter },
+  { id: 'fehler', title: 'Fehler finden', intro: 'Finde typische Klassenarbeitsfehler im Code (z. B. fehlender Farbwechsel am Reihenende, vergessenes Zurücksetzen in while, && statt ||).', build: buildFehler, render: renderFehler, check: checkFehler },
+  { id: 'schreiben', title: 'Programmieren', intro: 'Schreibe eigene Methoden und verschachtelte Schleifen passend zum Zielbild. Fahre mit der Maus über das Bild, um Koordinaten abzulesen.', build: buildSchreiben, render: renderSchreiben, check: checkSchreiben },
+];
+if (!MODES.some(m => m.id === APP.mode)) APP.mode = MODES[0].id;
+
+const LEVEL_META = [
+  { id: 'leicht', stars: '★', title: 'Leicht', blurb: 'Einfache Gitter, Grundlagen zu while, if/else, void-Methoden und Array-Index ab 0.' },
+  { id: 'mittel', stars: '★★', title: 'Mittel', blurb: 'Methoden mit Parametern & return (farbwechsel), verschachtelte while-Schleifen, Kaffeehaus-Arrays.' },
+  { id: 'schwer', stars: '★★★', title: 'Schwer', blurb: 'Verknüpfte Bedingungen mit && / || / !, boolean-Methoden, Aussparungen und Kombinationen.' },
+];
+
+function renderModes() {
+  const nav = $('#modes');
+  nav.innerHTML = '';
+  MODES.forEach((m, idx) => {
+    const sc = APP.score[m.id];
+    const b = el('button', {
+      type: 'button',
+      class: m.id === APP.mode ? 'on' : '',
+      onclick: () => { APP.mode = m.id; saveState(); renderModes(); newTask(); },
+    }, el('span', { class: 'nr' }, idx + 1), m.title, sc && sc.r ? el('span', { class: 'cnt' }, `✓ ${sc.r}`) : null);
+    nav.append(b);
+  });
+}
+
+function renderLevels() {
+  const box = $('#levels');
+  box.innerHTML = '';
+  LEVEL_META.forEach(lv => {
+    const on = APP.level === lv.id;
+    const c = el('button', {
+      type: 'button',
+      class: 'ls-card' + (on ? ' on' : ''),
+      onclick: () => { if (APP.level !== lv.id) { APP.level = lv.id; saveState(); renderLevels(); newTask(); } },
+    },
+      on ? el('span', { class: 'ls-here' }, 'Aktiv') : null,
+      el('div', { class: 'ls-top' }, el('span', { class: 'ls-stars' }, lv.stars), el('span', { class: 'ls-title' }, lv.title)),
+      el('div', { class: 'ls-blurb' }, lv.blurb)
+    );
+    box.append(c);
+  });
+}
+
+function renderHeaderStats() {
+  const s = APP.score[APP.mode] || { r: 0, n: 0 };
+  $('#score').textContent = `Richtig beim ersten Versuch: ${s.r} von ${s.n}`;
+  renderModes();
+}
+
+function curMode() { return MODES.find(m => m.id === APP.mode); }
+
+function newTask() {
+  unlockCheck();
+  fb(null);
+  WINDOWS.clear();
+  $('#card').classList.remove('solved');
+  $('#reset-code').style.display = 'none';
+  $('#check').style.display = '';
+
+  const m = curMode();
+  $('#m-title').textContent = m.title;
+  $('#m-intro').textContent = m.intro;
+  APP.task = m.build();
+  m.render();
+  renderHeaderStats();
+}
+
+$('#check').addEventListener('click', () => {
+  if ($('#check').disabled) return;
+  curMode().check();
+});
+$('#tip').addEventListener('click', () => {
+  if (APP.task && APP.task.tip) fb('info', '<b>Tipp:</b> ' + APP.task.tip);
+});
+$('#new').addEventListener('click', newTask);
+$('#reset-code').addEventListener('click', () => {
+  if (APP.task && APP.task.ed && confirm('Deinen geänderten Code auf die Vorlage dieser Aufgabe zurücksetzen?')) {
+    APP.task.ed.ta.value = APP.task.starterCode;
+    APP.task.ed.cons.textContent = 'Vorlage wiederhergestellt.';
+    APP.task.ed.cons.className = 'console';
+    fb(null);
+  }
+});
+
+// Kopfzeilen-Schalter
+const predBtn = $('#btn-predict');
+predBtn.classList.toggle('on', APP.predict);
+predBtn.addEventListener('click', () => {
+  APP.predict = !APP.predict;
+  predBtn.classList.toggle('on', APP.predict);
+  saveState();
+  if (APP.mode === 'bild') newTask();
+});
+
+const gridBtn = $('#btn-grid');
+gridBtn.classList.toggle('on', GRID);
+gridBtn.addEventListener('click', () => {
+  GRID = !GRID;
+  gridBtn.classList.toggle('on', GRID);
+  try { localStorage.setItem('algTrainer.grid', GRID ? '1' : '0'); } catch (e) {}
+  redrawAll();
+});
+
+const themeBtn = $('#btn-theme');
+function applyTheme(th) {
+  if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th);
+  else document.documentElement.removeAttribute('data-theme');
+  const darkNow = th === 'dark' || (!th && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  themeBtn.textContent = darkNow ? '☀ Hell' : '☾ Dunkel';
+}
+let curTheme = '';
+try { curTheme = localStorage.getItem('algTrainer.theme') || ''; } catch (e) {}
+applyTheme(curTheme);
+themeBtn.addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+    (!document.documentElement.getAttribute('data-theme') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  curTheme = isDark ? 'light' : 'dark';
+  try { localStorage.setItem('algTrainer.theme', curTheme); } catch (e) {}
+  applyTheme(curTheme);
+});
+
+// Für automatisierte Massentests exponieren (stört Lernende nicht)
+window.__ALG_TEST__ = { runProgram, MODES, APP, newTask, samePicture };
+
+renderLevels();
+renderModes();
+newTask();
+
+})();
+</script>
+</body>
+</html>
