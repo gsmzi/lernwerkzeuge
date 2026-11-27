@@ -275,6 +275,9 @@
     details.terms dd { margin-bottom: 6px; }
     .igrid-cell { width: 34px; height: 34px; }
     .igrid-top span { width: 34px; }
+    table.vals th { white-space: normal; }
+    table.vals th, table.vals td { padding: 4px 5px; }
+    table.vals input { width: 52px; }
   }
 </style>
 </head>
@@ -1348,7 +1351,7 @@ function c2bGridIf() {
     distractors: [
       { code: mk(swapped, false), why: mode === 'diag' ? 'Das ist die Gegendiagonale. Für <code>i == j</code> sind Spalten- und Reihennummer gleich (links oben nach rechts unten).' : 'Hier wurden Spalte <code>i</code> (x) und Reihe <code>j</code> (y) verwechselt.' },
       { code: mk(cond, true), why: 'Hier sind die Füllfarben von <code>if</code>- und <code>else</code>-Zweig genau vertauscht.' },
-      { code: mk(off1, false), why: mode === 'diag' ? 'Hier wurden alle Felder oberhalb der Diagonale gefärbt, im Code steht aber <code>==</code>.' : `Achtung bei der Zählung ab 0: Index ${k} ist die ${k + 1}. Reihe bzw. Spalte, nicht die ${k}.` },
+      { code: mk(off1, false), why: mode === 'diag' ? 'Hier wurden alle Felder unterhalb der Diagonale gefärbt (<code>i &lt; j</code>), im Code steht aber <code>==</code>.' : `Achtung bei der Zählung ab 0: Index ${k} ist die ${k + 1}. Reihe bzw. Spalte, nicht die ${k}.` },
     ],
   };
 }
@@ -1587,7 +1590,7 @@ function c2bBoolMethod() {
     },
     {
       cond: '!((j == 0 || j == 5) && (i < 2 || i > 3))',
-      d1: { c: '(j == 0 || j == 5) && (i < 2 || i > 3)', w: 'Achte auf das Ausrufezeichen <code>!</code> bzw. <code>ergebnis = false</code>: Diese Ecken werden ausgespart, nicht als Einzige gezeichnet!' },
+      d1: { c: '(j == 0 || j == 5) && (i < 2 || i > 3)', w: 'Achte auf das Ausrufezeichen <code>!</code> vor der Klammer: Diese Ecken werden ausgespart, nicht als Einzige gezeichnet!' },
       d2: { c: '!(j == 0 || j == 5)', w: 'Hier fehlen die oberste und unterste Reihe komplett – ausgespart wird aber nur für <code>i &lt; 2 || i &gt; 3</code>.' },
       d3: { c: '!((i == 0 || i == 5) && (j < 2 || j > 3))', w: 'Hier wurden <code>i</code> (Spalte) und <code>j</code> (Reihe) in der Bedingung vertauscht.' },
     },
@@ -1798,7 +1801,7 @@ function spurNestedFor() {
       tableRows.push({
         given: [`j = ${j}, i = ${i}`],
         want: [x0 + i * (s + g), y0 + j * (s + g)],
-        hint: `Für j = ${j}, i = ${i}: s + abstand = ${s + g}. Damit ist x = ${x0} + ${i} · ${s + g} und y = ${y0} + ${j} · ${s + g}.`,
+        hint: `Setze j = ${j} und i = ${i} in die Rechnungen für x und y von rect(…) ein. Rechne die Klammer zuerst und beachte Punkt vor Strich.`,
       });
     }
   }
@@ -1826,7 +1829,7 @@ function spurArraySimple() {
   const tableRows = arr.map((v, i) => ({
     given: [`i = ${i}`],
     want: [v, x0 + v, 10 + i * step],
-    hint: `Für i = ${i}: Das Element mit Index ${i} im Feld ist versatz[${i}] = ${v}. Dazu wird ${x0} addiert; y ist 10 + ${i} · ${step}.`,
+    hint: `Welches Element hat im Feld den Index ${i}? Die Zählung beginnt bei 0. Für x wird dazu noch ${x0} addiert.`,
   }));
   return {
     intro: 'Verfolge den Zugriff auf das Feld <code>versatz</code> in jedem Schleifendurchlauf. Achte darauf, dass der Index bei 0 beginnt.',
@@ -1838,7 +1841,7 @@ function spurArraySimple() {
 }
 
 function spurWhileReturn() {
-  const start = pick([10, 20]), step = pick([25, 30, 40]), n = 3;
+  const start = pick([10, 20]), step = pick([25, 30, 40]), n = R(3, 4);
   const limit = start + n * step;
   const cA = 0, cB = 255;
   const startC = pick([0, 255]);
@@ -1874,8 +1877,10 @@ function spurWhileReturn() {
       hint: `Im ${k}. Durchlauf wird zuerst mit dem aktuellen posX und der aktuellen farbe gezeichnet, und erst danach werden farbe und posX verändert.`,
     });
   }
+  addEndRows(tableRows, n, 3, `Prüfe vor diesem Durchlauf die Bedingung posX < ${limit} mit dem Wert vom Ende des vorigen Durchlaufs.`);
   return {
-    intro: 'Spiele die <code>while</code>-Schleife mit Methodenaufruf <code>farbwechsel(…)</code> Schritt für Schritt durch. Achte auf die Reihenfolge der Befehle im Rumpf!',
+    intro: 'Spiele die <code>while</code>-Schleife mit Methodenaufruf <code>farbwechsel(…)</code> Schritt für Schritt durch. Achte auf die Reihenfolge der Befehle im Rumpf! Findet ein Durchlauf nicht mehr statt, trage in alle Felder seiner Zeile „-“ ein.',
+    allowDash: true,
     code,
     headers: ['Schritt', 'posX bei rect()', 'farbe bei fill()', 'posX am Ende des Durchlaufs'],
     rows: tableRows,
@@ -1906,7 +1911,7 @@ function spurIfMethod() {
     return {
       given: [`i = ${i}`],
       want: [b, 10 + i * 25],
-      hint: `Für i = ${i}: Prüfe spalte <= ${cut}. Das ist ${i <= cut ? 'wahr (if-Zweig)' : 'falsch (else-Zweig)'}.`,
+      hint: `Setze spalte = ${i} ein und prüfe zuerst, ob spalte <= ${cut} wahr ist. Rechne dann im passenden Zweig weiter.`,
     };
   });
   return {
@@ -1947,7 +1952,7 @@ function spurNestedArrayBool() {
       tableRows.push({
         given: [`j = ${j}, i = ${i}`],
         want: [arr[j] + i * s, 10 + j * s, f],
-        hint: `Für j = ${j}, i = ${i}: randLinks[${j}] = ${arr[j]}. Die ODER-Bedingung (i == 0 || j == 1) ist ${(i === 0 || j === 1) ? 'wahr -> farbe = 255' : 'falsch -> farbe = 0'}.`,
+        hint: `Für j = ${j}, i = ${i}: Welcher Wert steht in randLinks[${j}]? Und ist mindestens eine Teilbedingung von (i == 0 || j == 1) wahr?`,
       });
     }
   }
@@ -1988,16 +1993,29 @@ function spurWhileBranch() {
     tableRows.push({
       given: [`${nr}. Durchlauf`],
       want: [xBefore, nrBefore, x],
-      hint: `Zu Beginn des ${nr}. Durchlaufs ist x = ${xBefore}, nr = ${nrBefore}. Prüfe (x < ${mid} && nr < 2): beide müssen wahr sein!`,
+      hint: nr === 1
+        ? `Im 1. Durchlauf gelten die Startwerte vor der Schleife. Prüfe (x < ${mid} && nr < 2): Nur wenn beide Teile wahr sind, wird ${sSmall} addiert.`
+        : `Übernimm x aus dem Ende des vorigen Durchlaufs und denke an nr++ am Ende jedes Durchlaufs. Prüfe dann (x < ${mid} && nr < 2): Nur wenn beide Teile wahr sind, wird ${sSmall} addiert.`,
     });
   }
+  addEndRows(tableRows, nr, 3, `Prüfe vor diesem Durchlauf die Bedingung x < ${limit} mit dem Wert vom Ende des vorigen Durchlaufs.`);
   return {
-    intro: 'Spiele die <code>while</code>-Schleife mit verknüpfter UND-Bedingung (<code>&amp;&amp;</code>) durch.',
+    intro: 'Spiele die <code>while</code>-Schleife mit verknüpfter UND-Bedingung (<code>&amp;&amp;</code>) durch. Findet ein Durchlauf nicht mehr statt, trage in alle Felder seiner Zeile „-“ ein.',
+    allowDash: true,
     code,
     headers: ['Schritt', 'x bei rect()', 'nr vor if', 'x am Ende des Durchlaufs'],
     rows: tableRows,
     tip: `Bei <code>&amp;&amp;</code> müssen <b>beide</b> Bedingungen wahr sein, damit <code>${sSmall}</code> addiert wird – sonst wird im <code>else</code>-Zweig <code>${sBig}</code> addiert.`,
   };
+}
+
+// Bei while-Schleifen 1–2 Zeilen mehr anbieten, als Durchläufe stattfinden:
+// So verrät die Tabellenlänge nicht, wie oft die Schleife läuft.
+function addEndRows(tableRows, done, cols, hint) {
+  const extra = R(1, 2);
+  for (let k = 1; k <= extra; k++) {
+    tableRows.push({ given: [`${done + k}. Durchlauf`], want: new Array(cols).fill('-'), hint });
+  }
 }
 
 function renderSpur() {
@@ -2015,7 +2033,7 @@ function renderSpur() {
     r.given.forEach((g, k) => tr.append(el(k === 0 ? 'th' : 'td', k === 0 ? {} : { class: 'given' }, g)));
     const rowInps = [];
     r.want.forEach((w, cIdx) => {
-      const inp = el('input', { type: 'text', inputmode: 'numeric', 'aria-label': `Zeile ${rIdx + 1} Spalte ${cIdx + 1}` });
+      const inp = el('input', { type: 'text', inputmode: t.allowDash ? 'text' : 'numeric', 'aria-label': `Zeile ${rIdx + 1} Spalte ${cIdx + 1}` });
       inp.addEventListener('input', () => {
         tbl.querySelectorAll('tr').forEach(x => x.classList.remove('bad-row'));
       });
@@ -2040,7 +2058,10 @@ function checkSpur() {
   // Nur die erste fehlerhafte Zeile zurückmelden, damit keine Teillösungen verraten werden
   for (let r = 0; r < t.rows.length; r++) {
     const want = t.rows[r].want;
-    const bad = t.inputs[r].some((inp, c) => Number(inp.value.trim()) !== want[c] || Number.isNaN(Number(inp.value.trim())));
+    const bad = t.inputs[r].some((inp, c) => {
+      const v = inp.value.trim().replace(/[–—]/g, '-');
+      return want[c] === '-' ? v !== '-' : (v === '-' || Number(v) !== want[c]);
+    });
     if (bad) {
       trs[r].classList.add('bad-row');
       count(false);
@@ -2479,7 +2500,7 @@ function gapTplWhileGrid() {
     lines: packLines(lines), gaps, fullSrc,
     distractors: [
       { txt: `posY = 0;`, why: 'Würde <code>posY</code> auf 0 zurückgesetzt, entstünde eine Endlosschleife! Zurückgesetzt werden muss <code>posX</code> für den Start der nächsten Reihe.' },
-      { txt: `while (posX <= ${W}) {`, why: `Bei <code>posX = ${W}</code> läge das Quadrat schon rechts außerhalb des Fensters.` },
+      { txt: `while (posX < ${H}) {`, why: `Die innere Schleife läuft in x-Richtung. Sie muss bis zur Fensterbreite <code>${W}</code> laufen, nicht bis zur Höhe <code>${H}</code>.` },
       { txt: `posY = posY + s;`, why: 'An dieser Stelle in der inneren Schleife muss <code>posX</code> nach rechts wandern, nicht <code>posY</code>.' },
     ],
   };
@@ -2687,7 +2708,9 @@ function checkLuecken() {
   let res = null;
   try { res = runProgram(src); } catch (e) { res = null; }
 
-  if (res && samePicture(res, t.targetRes)) {
+  // Gleiches Bild genügt nicht, wenn eine Methode der Vorlage gar nicht mehr aufgerufen wird
+  const callsOk = res && [...t.targetRes.calledMethods].every(n => res.calledMethods.has(n));
+  if (res && callsOk && samePicture(res, t.targetRes)) {
     count(true);
     t.outBox.innerHTML = '';
     t.outBox.append(makeWin(res, { label: 'Dein Programm zeichnet:', maxW: 300, maxH: 190 }).wrap);
@@ -2770,7 +2793,8 @@ function buildCondGridTask(lv, kind) {
   // pickCond: Gitter gegeben -> passende Bedingung aus 4 eindeutigen wählen
   const distractors = [];
   const seen = new Set([sig]);
-  for (const cand of shuffle(all)) {
+  // Ablenker zuerst aus derselben Stufe, damit sie auf „schwer“ nicht trivial auszuschließen sind
+  for (const cand of [...shuffle(COND_POOL[lv]), ...shuffle(all)]) {
     if (distractors.length >= 3) break;
     const cs = gridSignature(cand.fn, W, H);
     if (!seen.has(cs)) { seen.add(cs); distractors.push(cand); }
@@ -2879,7 +2903,7 @@ function renderGitter() {
 
   if (t.sub === 'markGrid') {
     $('#work').classList.remove('two');
-    main.append(el('p', { class: 'task-text' }, 'Klicke im Gitter genau die Kästchen schwarz an, für die die Bedingung wahr (<code>true</code>) ist.'));
+    main.append(el('p', { class: 'task-text', html: 'Klicke im Gitter genau die Kästchen schwarz an, für die die Bedingung wahr (<code>true</code>) ist.' }));
     main.append(codeBox(t.code));
     const wrap = el('div', { class: 'igrid-wrap', style: 'margin-top:8px' });
     const top = el('div', { class: 'igrid-top' });
@@ -2908,7 +2932,7 @@ function renderGitter() {
 
   if (t.sub === 'pickCond') {
     $('#work').classList.add('two');
-    main.append(el('p', { class: 'task-text' }, 'Welche <code>if</code>-Bedingung färbt in einer verschachtelten Schleife (<code>j</code> = Reihe, <code>i</code> = Spalte) genau die abgebildeten Kästchen schwarz?'));
+    main.append(el('p', { class: 'task-text', html: 'Welche <code>if</code>-Bedingung färbt in einer verschachtelten Schleife (<code>j</code> = Reihe, <code>i</code> = Spalte) genau die abgebildeten Kästchen schwarz?' }));
     main.append(makeStaticGrid(t.W, t.H, t.target.fn));
     side.append(el('h3', { style: 'margin-top:0' }, 'Bedingung auswählen:'));
     const list = el('div', { class: 'picklist' });
@@ -2937,7 +2961,7 @@ function renderGitter() {
   }
 
   // arrFromPic
-  main.append(el('p', { class: 'task-text' }, 'Bestimme aus dem Zielbild die vier Werte im Feld <code>versatz</code> (Tipp: Mauszeiger oder Knopf „Raster“ oben nutzen!):'));
+  main.append(el('p', { class: 'task-text', html: 'Bestimme aus dem Zielbild die vier Werte im Feld <code>versatz</code> (Tipp: Mauszeiger oder Knopf „Raster“ oben nutzen!):' }));
   main.append(el('div', { class: 'row' }, codeBox(t.shownCode), makeWin(t.res, { label: 'Gezeichnetes Bild', maxW: 320, maxH: 200 }).wrap));
   const boxes = el('div', { class: 'array-boxes' });
   t.inps = t.vers.map((_, j) => {
@@ -2953,13 +2977,10 @@ function checkGitter() {
   if (t.sub === 'markGrid') {
     const anyMarked = t.marked.some(r => r.some(Boolean));
     if (!t.touched && !anyMarked) return fb('info', 'Klicke zuerst die passenden Kästchen im Gitter an.');
-    let firstMismatch = null, diffN = 0;
-    for (let j = 0; j < t.H; j++) {
-      for (let i = 0; i < t.W; i++) {
-        if (t.marked[j][i] !== t.target.fn(i, j)) {
-          diffN++;
-          if (!firstMismatch) firstMismatch = { i, j, want: t.target.fn(i, j) };
-        }
+    let firstMismatch = null;
+    for (let j = 0; j < t.H && !firstMismatch; j++) {
+      for (let i = 0; i < t.W && !firstMismatch; i++) {
+        if (t.marked[j][i] !== t.target.fn(i, j)) firstMismatch = { j };
       }
     }
     if (!firstMismatch) {
@@ -2967,7 +2988,7 @@ function checkGitter() {
       return fb('ok', `<b>Richtig!</b> Alle Kästchen passen genau zur Bedingung <code>${esc(t.target.c)}</code>.`);
     }
     count(false);
-    return fb('err', `Noch nicht ganz (${diffN} ${diffN === 1 ? 'Kästchen weicht' : 'Kästchen weichen'} ab). Prüfe zum Beispiel das Feld <code>(i = ${firstMismatch.i}, j = ${firstMismatch.j})</code>: Setze <code>i = ${firstMismatch.i}</code> und <code>j = ${firstMismatch.j}</code> in die Bedingung ein!`);
+    return fb('err', `Noch nicht ganz: In Reihe <code>j = ${firstMismatch.j}</code> stimmt mindestens ein Kästchen nicht. Setze dort für jedes Kästchen <code>i</code> und <code>j</code> in die Bedingung ein.`);
   }
 
   if (t.sub === 'pickCond') {

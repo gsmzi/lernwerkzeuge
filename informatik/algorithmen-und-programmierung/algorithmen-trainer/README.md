@@ -15,7 +15,7 @@ Interaktive Übungsseite zur Vorbereitung auf die Klassenarbeit in der Unterrich
 ## Aufgabentypen
 
 1. **Code → Bild** – Programm lesen und aus vier Bildern das richtige bestimmen (optional mit Vorhersage der Figurenzahl)
-2. **Spurtabelle** – Verschachtelte Schleifen, `while`, `return`-Methoden und Feldzugriffe wie auf Papier Schritt für Schritt durchspielen
+2. **Spurtabelle** – Verschachtelte Schleifen, `while`, `return`-Methoden und Feldzugriffe wie auf Papier Schritt für Schritt durchspielen; bei `while`-Schleifen hat die Tabelle mehr Zeilen als Durchläufe, nicht stattfindende Durchläufe werden mit „-“ markiert
 3. **for ↔ while** – Zählschleifen in `while`-Schleifen umwandeln und umgekehrt
 4. **Methoden & Verzweigung** – Lückenprogramme mit gezielten Ablenkern (ohne verdeckende Ausklappmenüs)
 5. **Arrays & Bedingungen** – Feld-Indizes (`int[]`) auswerten bzw. ablesen sowie Bedingungen mit `&&` / `||` / `!` am Gitter prüfen
