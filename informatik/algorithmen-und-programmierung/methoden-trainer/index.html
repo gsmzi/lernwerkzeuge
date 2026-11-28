@@ -189,6 +189,62 @@
   .legend-small .lg-p::before { border-color: var(--par); background: var(--par-soft); }
   .legend-small .lg-s::before { border-color: var(--ok); background: var(--ok-soft); }
 
+  /* Die Idee: Bildergeschichten ohne Code */
+  .idea-wrap { max-width: 900px; margin: 0 auto; }
+  .idea-svg { width: 100%; height: auto; display: block; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; }
+  .idea-cap { font-size: 16px; line-height: 1.5; background: var(--panel); border-left: 5px solid var(--accent); border-radius: 0 8px 8px 0; padding: 9px 13px; margin: 10px 0; min-height: 58px; box-shadow: 0 1px 0 var(--line); }
+  .idea-cap code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: .94em; }
+  .i-panel { fill: var(--panel); stroke: var(--accent); stroke-width: 2.5; }
+  .i-panel.wait { stroke: var(--warn); stroke-dasharray: 9 6; }
+  .i-title { font: 700 17px var(--mono); fill: var(--ink); }
+  .i-wait { font: 700 14px var(--sans); fill: var(--warn); }
+  .i-small { font: 13px var(--sans); fill: var(--muted); }
+  .i-head { fill: #f6c99a; stroke: #b9835a; stroke-width: 1.5; }
+  .i-eye { fill: #1d2330; }
+  .i-mouth { fill: none; stroke: #1d2330; stroke-width: 1.8; stroke-linecap: round; }
+  .i-body { fill: var(--accent); }
+  .i-drawer { fill: var(--soft); stroke: var(--line); stroke-width: 2; }
+  .i-drawer.hl { stroke: var(--ok); fill: var(--ok-soft); stroke-width: 3; }
+  .i-dline { stroke: var(--line); stroke-width: 1.5; }
+  .i-name { font: 14px var(--mono); fill: var(--muted); }
+  .i-val { font: 700 23px var(--mono); fill: var(--ink); }
+  .i-bubble { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; }
+  .i-btxt { font: 14.5px var(--sans); fill: var(--ink); }
+  .i-mach { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3; }
+  .i-mach.on { stroke: #d99b00; }
+  .i-plate { fill: var(--panel); stroke: var(--accent); stroke-width: 1.5; }
+  .i-mname { font: 700 17px var(--mono); fill: var(--accent-strong); }
+  .i-funnel { fill: var(--par-soft); stroke: var(--par); stroke-width: 2.5; }
+  .i-par { font: 700 15px var(--mono); fill: var(--par); }
+  .i-screen { fill: #181c24; stroke: #2b3240; stroke-width: 2; }
+  .i-stxt { font-family: var(--mono); fill: #8ce99a; }
+  .i-gear { fill: var(--muted); }
+  .i-hole { fill: var(--accent-soft); }
+  .i-spin { animation: ispin 2.4s linear infinite; transform-box: fill-box; transform-origin: center; }
+  .i-spin.rev { animation-direction: reverse; animation-duration: 1.7s; }
+  @keyframes ispin { to { transform: rotate(360deg); } }
+  .i-lamp { fill: var(--line); }
+  .i-lamp.on { fill: #ffd24c; filter: drop-shadow(0 0 6px #ffd24c); }
+  .i-chute { fill: #2b3240; }
+  .i-novoid { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 4 4; }
+  .i-card rect { fill: #fffbe8; stroke: #d99b00; stroke-width: 2; }
+  .i-card text { font: 700 21px var(--mono); fill: #1d2330; }
+  .i-card.par rect { fill: #f2eafc; stroke: #7b3fc4; }
+  .i-card.ret rect { fill: #e5f5ea; stroke: #1b823c; }
+  .i-card.lost rect { fill: #e5e7eb; stroke: #8a93a3; stroke-dasharray: 5 3; }
+  .i-card.lost text { fill: #6d7788; }
+  .i-card .i-lbl { font: 700 12px var(--sans); fill: var(--par); }
+  .i-lost { font: 700 14px var(--sans); fill: var(--err); }
+  .i-canvas { fill: #fff; stroke: #2b3240; stroke-width: 1.5; }
+  .i-sq { fill: #1964bf; stroke: #0f4c96; }
+  .i-fly { animation: ifly 1.1s ease-in-out both; }
+  @keyframes ifly { from { transform: translate(var(--dx), var(--dy)); } to { transform: translate(0, 0); } }
+  .i-pop { animation: ipop .9s ease-out both; transform-box: fill-box; transform-origin: center; }
+  @keyframes ipop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .i-flash { animation: iflash 1.4s ease-out; }
+  @keyframes iflash { from { fill: #ffd24c; } }
+  @media (prefers-reduced-motion: reduce) { .i-fly, .i-pop, .i-spin, .i-flash { animation: none; } }
+
   /* Aufrufe prüfen */
   .blines { display: flex; flex-direction: column; gap: 9px; }
   .bline { border: 1.5px solid var(--line); border-radius: 9px; padding: 8px 10px; background: var(--panel); min-width: 0; }
@@ -245,6 +301,25 @@
 <nav class="modes" id="modes" aria-label="Bereich"></nav>
 
 <main>
+  <!-- Die Idee (ohne Code) -->
+  <section id="idea-sec" hidden>
+    <div class="card">
+      <h2>Die Idee: Methoden als Maschinen</h2>
+      <p class="intro">Hier geht es noch ganz ohne Code. <b>setup()</b> ist eine Person mit beschrifteten Kästen (ihren Variablen). Eine Methode ist eine <b>Maschine</b>: Oben hat sie Einwürfe für die Übergabeparameter, unten links eine Klappe, aus der der Rückgabewert kommt. Klicke dich mit <b>Weiter ▶</b> (oder der Pfeiltaste →) durch die Geschichten.</p>
+      <div class="exlist" id="idea-list"></div>
+      <div class="idea-wrap">
+        <div id="idea-pic"></div>
+        <div class="idea-cap" id="idea-cap"></div>
+        <div class="ctrl">
+          <button id="i-prev" type="button">◀ Zurück</button>
+          <button id="i-next" type="button" class="primary">Weiter ▶</button>
+          <span class="pos" id="i-pos"></span>
+        </div>
+        <div id="idea-code" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Ablauf ansehen -->
   <section id="viz-sec">
     <div class="card">
@@ -1135,6 +1210,7 @@ int maximum(int x, int y) {
 // Zustand und Speicher
 // ============================================================
 const MODES = [
+  { id: 'idee', nr: '★', name: 'Die Idee (ohne Code)' },
   { id: 'viz', nr: '▶', name: 'Ablauf ansehen' },
   { id: 'A', nr: '1', name: 'Aufruf verfolgen' },
   { id: 'B', nr: '2', name: 'Aufrufe prüfen' },
@@ -1142,7 +1218,7 @@ const MODES = [
   { id: 'D', nr: '4', name: 'Methode schreiben' },
 ];
 const KEY = 'methodenTrainer.v1';
-const APP = { mode: 'viz', level: 0, stats: {}, task: null, tries: 0, solved: false };
+const APP = { mode: 'idee', level: 0, stats: {}, task: null, tries: 0, solved: false };
 try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s.stats) APP.stats = s.stats; if (s.level >= 0 && s.level <= 2) APP.level = s.level; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ stats: APP.stats, level: APP.level })); } catch (e) {} };
 const stat = m => APP.stats[m] || (APP.stats[m] = { r: 0, t: 0 });
@@ -1288,7 +1364,9 @@ function tabKey(ev) {
   ta.selectionStart = ta.selectionEnd = s + 2;
 }
 document.addEventListener('keydown', ev => {
-  if (APP.mode !== 'viz' || /INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) return;
+  if (/INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) return;
+  if (APP.mode === 'idee') { if (ev.key === 'ArrowRight') { ideaStep(1); ev.preventDefault(); } if (ev.key === 'ArrowLeft') { ideaStep(-1); ev.preventDefault(); } return; }
+  if (APP.mode !== 'viz') return;
   if (ev.key === 'ArrowRight') { stopPlay(); stepTo(V.i + 1); ev.preventDefault(); }
   if (ev.key === 'ArrowLeft') { stopPlay(); stepTo(V.i - 1); ev.preventDefault(); }
 });
@@ -1301,6 +1379,234 @@ function openInViz(src, title, focusStart) {
   renderExList();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+// ============================================================
+// Die Idee: Bildergeschichten ohne Code
+// ============================================================
+// Jeder Schritt erbt vom vorigen; fly, hl und code gelten nur für den eigenen Schritt.
+function steps(list) {
+  let prev = {};
+  return list.map(o => { const st = { ...prev, fly: [], hl: [], code: null, ...o }; prev = st; return st; });
+}
+const BASE = { bubble: null, waiting: false, screen: '', working: false, out: null, lost: null, canvas: false, drawn: false };
+const STORIES = [
+  { t: 'Auftrag mit Rückgabe', steps: steps([
+    { ...BASE, vars: [['preis', 4], ['ergebnis', '?']], m: { name: 'verdopple', slots: ['zahl'] }, sv: [null],
+      cap: 'Links siehst du <b>setup()</b> mit zwei beschrifteten Kästen: Das sind ihre Variablen. Rechts steht die Methode <b>verdopple</b> als Maschine. Oben hat sie einen Einwurf mit dem Namen <b>zahl</b>: ihren Übergabeparameter.' },
+    { bubble: 'verdopple, bitte den Wert aus preis!', waiting: true,
+      cap: '<b>Aufruf:</b> setup() beauftragt die Maschine verdopple und gibt den Wert aus dem Kasten <b>preis</b> mit. Bis die Maschine fertig ist, <b>wartet</b> setup().' },
+    { sv: [4], fly: [{ v: 4, from: 'var:0', to: 'slot:0', cls: 'par', lbl: 'Kopie' }],
+      cap: '<b>Übergabe:</b> In den Einwurf kommt eine <b>Kopie</b> des Werts 4. Der Kasten preis behält seine 4.' },
+    { working: true, screen: 'zahl · 2 = 4 · 2 = 8',
+      cap: 'Die Maschine arbeitet. Sie rechnet nur mit dem, was in ihrem Einwurf liegt. Den Kasten preis von setup() kennt sie gar nicht.' },
+    { working: false, screen: 'Ergebnis: 8', out: 8, fly: [{ v: 8, from: 'screen', to: 'out', cls: 'ret' }],
+      cap: '<b>Rückgabe:</b> Das Ergebnis 8 kommt aus der Klappe. Das ist der <b>Rückgabewert</b>.' },
+    { out: null, sv: [null], screen: '', bubble: null, waiting: false, vars: [['preis', 4], ['ergebnis', 8]], fly: [{ v: 8, from: 'out', to: 'var:1', cls: 'ret' }], hl: ['var:1'],
+      cap: 'setup() nimmt den Rückgabewert entgegen und legt ihn in den Kasten <b>ergebnis</b>. Die Maschine ist fertig und vergisst alles: Ihr Einwurf ist wieder leer.' },
+    { cap: '<b>So sieht das im Code aus:</b> Der Einwurf ist der Übergabeparameter <code>int zahl</code>, die Klappe ist <code>return</code>. Vor dem Namen der Methode steht, was herauskommt: <code>int</code>.',
+      code: 'void setup() {\n  int preis = 4;\n  int ergebnis = verdopple(preis);\n}\n\nint verdopple(int zahl) {\n  return zahl * 2;\n}' },
+  ]) },
+  { t: 'Die Reihenfolge zählt', steps: steps([
+    { ...BASE, vars: [['a', 3], ['b', 10], ['d', '?']], m: { name: 'differenz', slots: ['a', 'b'] }, sv: [null, null],
+      cap: 'Die Maschine <b>differenz</b> hat zwei Einwürfe: <b>1. a</b> und <b>2. b</b>. Sie rechnet a − b. Zufällig hat setup() auch zwei Kästen, die a und b heißen.' },
+    { bubble: 'differenz, bitte mit b und a, in dieser Reihenfolge!', waiting: true,
+      cap: 'Der Auftrag nennt <b>zuerst b</b> (Wert 10) und <b>dann a</b> (Wert 3).' },
+    { sv: [10, 3], fly: [{ v: 10, from: 'var:1', to: 'slot:0', cls: 'par', lbl: 'Kopie' }, { v: 3, from: 'var:0', to: 'slot:1', cls: 'par', lbl: 'Kopie', delay: .5 }],
+      cap: 'Die Werte kommen <b>der Reihe nach</b> in die Einwürfe: Der 1. Wert (10) landet im 1. Einwurf, der 2. Wert (3) im 2. Einwurf. Dass der 1. Einwurf a heißt, spielt keine Rolle. Es zählt nur die <b>Position</b>, nicht der Name.' },
+    { working: true, screen: 'a − b = 10 − 3 = 7',
+      cap: 'In der Maschine ist a jetzt 10 und b ist 3. Sie rechnet 10 − 3.' },
+    { working: false, screen: 'Ergebnis: 7', out: 7, fly: [{ v: 7, from: 'screen', to: 'out', cls: 'ret' }],
+      cap: 'Der Rückgabewert 7 kommt aus der Klappe.' },
+    { out: null, sv: [null, null], screen: '', bubble: null, waiting: false, vars: [['a', 3], ['b', 10], ['d', 7]], fly: [{ v: 7, from: 'out', to: 'var:2', cls: 'ret' }], hl: ['var:2'],
+      cap: 'setup() legt die 7 in den Kasten <b>d</b>. Die Kästen a und b von setup() sind unverändert.' },
+    { cap: '<b>So sieht das im Code aus.</b> Hätte setup() <code>differenz(a, b)</code> geschrieben, wäre das Ergebnis −7.',
+      code: 'void setup() {\n  int a = 3;\n  int b = 10;\n  int d = differenz(b, a);\n}\n\nint differenz(int a, int b) {\n  return a - b;\n}' },
+  ]) },
+  { t: 'Nur eine Kopie wird geändert', steps: steps([
+    { ...BASE, vars: [['x', 50]], m: { name: 'verschiebe', slots: ['x'] }, sv: [null],
+      cap: 'Die Maschine <b>verschiebe</b> erhöht eine x-Koordinate um 20. Ihr Einwurf heißt <b>x</b>, genau wie der Kasten in setup().' },
+    { bubble: 'verschiebe, bitte mit x!', waiting: true, sv: [50], fly: [{ v: 50, from: 'var:0', to: 'slot:0', cls: 'par', lbl: 'Kopie' }],
+      cap: 'setup() ruft verschiebe auf. Eine <b>Kopie</b> der 50 wandert in den Einwurf.' },
+    { working: true, screen: 'x = x + 20  →  x = 70', sv: [70], hl: ['slot:0'],
+      cap: 'Die Maschine ändert ihren Einwurf x auf 70. Das ist aber nur die <b>Kopie</b>: Der Kasten x in setup() zeigt weiter <b>50</b>.' },
+    { working: false, screen: 'Ergebnis: 70', out: 70, fly: [{ v: 70, from: 'screen', to: 'out', cls: 'ret' }],
+      cap: 'Der Rückgabewert 70 kommt aus der Klappe.' },
+    { out: null, lost: 70, sv: [null], screen: '', bubble: null, waiting: false, fly: [{ v: 70, from: 'out', to: 'floor', cls: 'lost' }],
+      cap: 'Aber setup() hat nicht gesagt, wohin das Ergebnis soll. Der Rückgabewert fällt herunter und <b>geht verloren</b>. Der Kasten x ist immer noch 50!' },
+    { lost: null, bubble: 'verschiebe, bitte mit x, und das Ergebnis wieder in x!', waiting: true, sv: [50], fly: [{ v: 50, from: 'var:0', to: 'slot:0', cls: 'par', lbl: 'Kopie' }],
+      cap: 'Zweiter Versuch: Diesmal sagt setup() dazu, dass das Ergebnis zurück in den Kasten x soll.' },
+    { working: true, screen: 'x = x + 20  →  x = 70', sv: [70],
+      cap: 'Die Maschine rechnet wie vorher.' },
+    { working: false, screen: 'Ergebnis: 70', out: 70, fly: [{ v: 70, from: 'screen', to: 'out', cls: 'ret' }],
+      cap: 'Der Rückgabewert 70 kommt aus der Klappe.' },
+    { out: null, sv: [null], screen: '', bubble: null, waiting: false, vars: [['x', 70]], fly: [{ v: 70, from: 'out', to: 'var:0', cls: 'ret' }], hl: ['var:0'],
+      cap: 'Jetzt ändert sich x in setup(): weil setup() den <b>Rückgabewert</b> in x legt, nicht weil die Maschine ihren Einwurf geändert hat.' },
+    { cap: '<b>So sieht das im Code aus.</b> Erst <code>x = verschiebe(x);</code> mit Gleichheitszeichen ändert x in setup().',
+      code: 'void setup() {\n  int x = 50;\n  verschiebe(x);       // Ergebnis geht verloren, x bleibt 50\n  x = verschiebe(x);   // x wird 70\n}\n\nint verschiebe(int x) {\n  x = x + 20;\n  return x;\n}' },
+  ]) },
+  { t: 'void: Maschine ohne Klappe', steps: steps([
+    { ...BASE, vars: [['posX', 40], ['posY', 20]], m: { name: 'zeichneQuadrat', slots: ['x', 'y'], void: true }, sv: [null, null], canvas: true,
+      cap: '<b>zeichneQuadrat</b> ist eine <b>void</b>-Maschine. Sie erledigt etwas (hier: ein Quadrat zeichnen), gibt aber nichts zurück. Sie hat deshalb <b>keine Klappe</b>.' },
+    { bubble: 'zeichneQuadrat, bitte bei posX und posY!', waiting: true,
+      cap: 'setup() ruft zeichneQuadrat auf und gibt die Werte aus posX und posY mit.' },
+    { sv: [40, 20], fly: [{ v: 40, from: 'var:0', to: 'slot:0', cls: 'par', lbl: 'Kopie' }, { v: 20, from: 'var:1', to: 'slot:1', cls: 'par', lbl: 'Kopie', delay: .5 }],
+      cap: 'Die Kopien landen der Reihe nach in den Einwürfen x und y.' },
+    { working: true, screen: 'Quadrat bei (40|20)', drawn: true, hl: ['canvas'],
+      cap: 'Die Maschine zeichnet ein Quadrat auf das Zeichenblatt.' },
+    { working: false, screen: '', sv: [null, null], bubble: null, waiting: false,
+      cap: 'Fertig. Es kommt <b>kein Wert</b> zurück, setup() macht einfach weiter. Das Quadrat bleibt auf dem Zeichenblatt.' },
+    { cap: '<b>So sieht das im Code aus.</b> Weil nichts zurückkommt, steht <code>void</code> vor dem Namen, und der Aufruf steht allein in einer Zeile, ohne <code>=</code>.',
+      code: 'void setup() {\n  int posX = 40;\n  int posY = 20;\n  zeichneQuadrat(posX, posY);\n}\n\nvoid zeichneQuadrat(int x, int y) {\n  rect(x, y, 30, 30);\n}' },
+  ]) },
+  { t: 'Anzeigen ist nicht zurückgeben', steps: steps([
+    { ...BASE, vars: [['f', '?']], m: { name: 'flaecheAusgeben', slots: ['breite', 'hoehe'], void: true }, sv: [null, null],
+      cap: 'Zwei ähnliche Maschinen: <b>flaecheAusgeben</b> zeigt die Fläche eines Rechtecks nur auf ihrem Bildschirm an (wie <code>println</code>). Gleich kommt <b>flaecheBerechnen</b>, die sie zurückgibt.' },
+    { bubble: 'flaecheAusgeben, bitte mit 3 und 4!', waiting: true, sv: [3, 4], fly: [{ v: 3, from: 'bubble', to: 'slot:0', cls: 'par' }, { v: 4, from: 'bubble', to: 'slot:1', cls: 'par', delay: .4 }],
+      cap: 'setup() übergibt die Zahlen 3 und 4 direkt.' },
+    { working: true, screen: 'Konsole: 12',
+      cap: 'Die Maschine rechnet 3 · 4 und <b>zeigt</b> 12 auf ihrem Bildschirm an.' },
+    { working: false, sv: [null, null], bubble: null, waiting: false,
+      cap: 'Aber aus der Klappe kommt nichts. setup() hat die 12 nur „gesehen“, kann aber nicht damit weiterrechnen. Der Kasten <b>f</b> bleibt leer.' },
+    { m: { name: 'flaecheBerechnen', slots: ['breite', 'hoehe'] }, screen: '', bubble: 'flaecheBerechnen, bitte mit 3 und 4, Ergebnis in f!', waiting: true, sv: [3, 4],
+      fly: [{ v: 3, from: 'bubble', to: 'slot:0', cls: 'par' }, { v: 4, from: 'bubble', to: 'slot:1', cls: 'par', delay: .4 }],
+      cap: 'Jetzt die Maschine <b>flaecheBerechnen</b>. Sie hat eine Klappe.' },
+    { working: true, screen: 'breite · hoehe = 12',
+      cap: 'Sie rechnet ebenfalls 3 · 4 = 12.' },
+    { working: false, screen: 'Ergebnis: 12', out: 12, fly: [{ v: 12, from: 'screen', to: 'out', cls: 'ret' }],
+      cap: 'Die 12 kommt als <b>Rückgabewert</b> aus der Klappe.' },
+    { out: null, sv: [null, null], screen: '', bubble: null, waiting: false, vars: [['f', 12]], fly: [{ v: 12, from: 'out', to: 'var:0', cls: 'ret' }], hl: ['var:0'],
+      cap: 'Jetzt liegt die 12 im Kasten f, und setup() kann damit weiterrechnen.' },
+    { cap: '<b>So sieht das im Code aus.</b> <code>println</code> zeigt nur an. Zurückgegeben wird mit <code>return</code>.',
+      code: 'void setup() {\n  flaecheAusgeben(3, 4);           // zeigt 12 nur an\n  int f = flaecheBerechnen(3, 4);  // f wird 12\n}\n\nvoid flaecheAusgeben(int breite, int hoehe) {\n  println(breite * hoehe);\n}\n\nint flaecheBerechnen(int breite, int hoehe) {\n  return breite * hoehe;\n}' },
+  ]) },
+];
+
+const LAY = {
+  wide: { W: 780, H: 390, setup: { x: 10, y: 10, w: 320, h: 290 }, person: { x: 48, y: 52 }, bubble: { x: 90, y: 20, w: 230, h: 76 },
+    dr: { x: 26, y: 150, w: 136, h: 70, gap: 16, cols: 2 }, m: { x: 470, y: 112, w: 296, h: 165 }, out: { x: 410, y: 246 }, floor: { x: 300, y: 350 }, cv: { x: 620, y: 298, w: 146, h: 80 } },
+  tall: { W: 380, H: 660, setup: { x: 8, y: 8, w: 364, h: 300 }, person: { x: 44, y: 50 }, bubble: { x: 86, y: 18, w: 276, h: 70 },
+    dr: { x: 22, y: 140, w: 160, h: 66, gap: 16, cols: 2 }, m: { x: 132, y: 420, w: 236, h: 160 }, out: { x: 64, y: 548 }, floor: { x: 64, y: 628 }, cv: { x: 236, y: 596, w: 132, h: 56 } },
+};
+const ID = { s: 0, i: 0 };
+const slotX = (L, n, i) => L.m.x + (i + 1) * L.m.w / (n + 1);
+function anchor(L, st, a) {
+  const [k, n] = a.split(':'); const i = +n;
+  if (k === 'var') { const d = L.dr, c = i % d.cols, r = Math.floor(i / d.cols); return { x: d.x + c * (d.w + d.gap) + d.w / 2, y: d.y + r * (d.h + d.gap) + d.h * .64 }; }
+  if (k === 'slot') return { x: slotX(L, st.m.slots.length, i), y: L.m.y - 24 };
+  if (k === 'screen') return { x: L.m.x + L.m.w / 2, y: L.m.y + 68 };
+  if (k === 'bubble') return { x: L.bubble.x + L.bubble.w / 2, y: L.bubble.y + L.bubble.h / 2 };
+  return L[k];
+}
+function svgCard(x, y, v, cls, lbl) {
+  const t = String(v), w = Math.max(48, t.length * 14 + 22), h = 38;
+  return `<g class="i-card ${cls || ''}">` + (lbl ? `<text class="i-lbl" x="${x}" y="${y - h / 2 - 4}" text-anchor="middle">${esc(lbl)}</text>` : '') +
+    `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/><text x="${x}" y="${y + 7.5}" text-anchor="middle">${esc(t)}</text></g>`;
+}
+function wrapText(t, max) {
+  const words = t.split(' '), lines = []; let cur = '';
+  for (const w of words) { if ((cur + ' ' + w).trim().length > max && cur) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function gearPath(cx, cy, r, n) {
+  let d = ''; const ri = r * .74;
+  for (let k = 0; k < n * 2; k++) {
+    const a1 = k * Math.PI / n, a2 = (k + 1) * Math.PI / n, rr = k % 2 ? ri : r;
+    d += (k ? 'L' : 'M') + (cx + rr * Math.cos(a1)).toFixed(1) + ' ' + (cy + rr * Math.sin(a1)).toFixed(1) + 'L' + (cx + rr * Math.cos(a2)).toFixed(1) + ' ' + (cy + rr * Math.sin(a2)).toFixed(1);
+  }
+  return d + 'Z';
+}
+function ideaSVG(st, wide) {
+  const L = wide ? LAY.wide : LAY.tall;
+  const covered = new Set(st.fly.map(f => f.to)), hl = new Set(st.hl);
+  let s = `<svg class="idea-svg" viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="Bildergeschichte: setup() und die Methode ${esc(st.m.name)}">`;
+  // setup() als Person mit Kästen
+  const S = L.setup, P = L.person;
+  s += `<rect class="i-panel${st.waiting ? ' wait' : ''}" x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="16"/>`;
+  s += `<circle class="i-head" cx="${P.x}" cy="${P.y}" r="18"/><circle class="i-eye" cx="${P.x - 6}" cy="${P.y - 3}" r="2.3"/><circle class="i-eye" cx="${P.x + 6}" cy="${P.y - 3}" r="2.3"/>`;
+  s += st.waiting ? `<path class="i-mouth" d="M${P.x - 5} ${P.y + 8} h10"/>` : `<path class="i-mouth" d="M${P.x - 6} ${P.y + 6} q6 5 12 0"/>`;
+  s += `<path class="i-body" d="M${P.x - 24} ${P.y + 52} q0 -32 24 -32 q24 0 24 32 z"/>`;
+  s += `<text class="i-title" x="${P.x - 26}" y="${P.y + 76}">setup()</text>`;
+  if (st.waiting) s += `<text class="i-wait" x="${P.x + 54}" y="${P.y + 76}">⌛ wartet</text>`;
+  if (st.bubble) {
+    const B = L.bubble, lines = wrapText(st.bubble, Math.floor(B.w / 8.2));
+    s += `<path class="i-bubble" d="M${B.x + 12} ${B.y} h${B.w - 24} q12 0 12 12 v${B.h - 24} q0 12 -12 12 h-${B.w - 40} l-16 14 l2 -14 q-10 0 -10 -12 v-${B.h - 24} q0 -12 12 -12 z"/>`;
+    const y0 = B.y + B.h / 2 - (lines.length - 1) * 9 + 5;
+    lines.forEach((ln, k) => { s += `<text class="i-btxt" x="${B.x + B.w / 2}" y="${y0 + k * 18}" text-anchor="middle">${esc(ln)}</text>`; });
+  }
+  st.vars.forEach(([nm, v], i) => {
+    const d = L.dr, c = i % d.cols, r = Math.floor(i / d.cols), x = d.x + c * (d.w + d.gap), y = d.y + r * (d.h + d.gap);
+    s += `<rect class="i-drawer${hl.has('var:' + i) ? ' hl' : ''}" x="${x}" y="${y}" width="${d.w}" height="${d.h}" rx="9"/>`;
+    s += `<line class="i-dline" x1="${x}" y1="${y + 24}" x2="${x + d.w}" y2="${y + 24}"/><text class="i-name" x="${x + d.w / 2}" y="${y + 17}" text-anchor="middle">${esc(nm)}</text>`;
+    if (!covered.has('var:' + i)) s += `<text class="i-val" x="${x + d.w / 2}" y="${y + 55}" text-anchor="middle">${esc(v)}</text>`;
+  });
+  // Maschine
+  const M = L.m, n = st.m.slots.length;
+  st.m.slots.forEach((nm, i) => {
+    const cx = slotX(L, n, i), hw = Math.min(42, M.w / (n + 1) / 2 - 4);
+    s += `<path class="i-funnel" d="M${cx - hw} ${M.y - 50} H${cx + hw} L${cx + 15} ${M.y} H${cx - 15} Z"/>`;
+    s += `<text class="i-par" x="${cx}" y="${M.y - 72}" text-anchor="middle">${n > 1 ? (i + 1) + '. ' : ''}${esc(nm)}</text>`;
+    if (st.sv[i] != null && !covered.has('slot:' + i)) s += `<g class="${hl.has('slot:' + i) ? 'i-pop' : ''}">${svgCard(cx, M.y - 24, st.sv[i], 'par')}</g>`;
+  });
+  s += `<rect class="i-mach${st.working ? ' on' : ''}" x="${M.x}" y="${M.y}" width="${M.w}" height="${M.h}" rx="16"/>`;
+  const pw = Math.min(M.w - 60, st.m.name.length * 11 + 26);
+  s += `<rect class="i-plate" x="${M.x + M.w / 2 - pw / 2}" y="${M.y + 8}" width="${pw}" height="28" rx="6"/><text class="i-mname" x="${M.x + M.w / 2}" y="${M.y + 28}" text-anchor="middle">${esc(st.m.name)}</text>`;
+  s += `<circle class="i-lamp${st.working ? ' on' : ''}" cx="${M.x + M.w - 18}" cy="${M.y + 22}" r="7"/>`;
+  const sw = M.w - 36, scr = st.screen || '';
+  const fs = Math.min(16, (sw - 14) / Math.max(1, scr.length * .6));
+  s += `<rect class="i-screen" x="${M.x + 18}" y="${M.y + 44}" width="${sw}" height="46" rx="6"/>`;
+  if (scr) s += `<text class="i-stxt" x="${M.x + M.w / 2}" y="${M.y + 67 + fs * .35}" text-anchor="middle" style="font-size:${fs.toFixed(1)}px">${esc(scr)}</text>`;
+  const gy = M.y + M.h - 32;
+  s += `<g class="${st.working ? 'i-spin' : ''}"><path class="i-gear" d="${gearPath(M.x + M.w - 78, gy, 20, 9)}"/><circle class="i-hole" cx="${M.x + M.w - 78}" cy="${gy}" r="6"/></g>`;
+  s += `<g class="${st.working ? 'i-spin rev' : ''}"><path class="i-gear" d="${gearPath(M.x + M.w - 42, gy + 6, 14, 7)}"/><circle class="i-hole" cx="${M.x + M.w - 42}" cy="${gy + 6}" r="4"/></g>`;
+  if (st.m.void) {
+    s += `<rect class="i-novoid" x="${M.x - 14}" y="${M.y + M.h - 64}" width="14" height="44"/><text class="i-small" x="${M.x + 16}" y="${M.y + M.h - 14}">void: keine Klappe</text>`;
+  } else {
+    s += `<rect class="i-chute" x="${M.x - 16}" y="${M.y + M.h - 66}" width="16" height="46" rx="3"/><text class="i-small" x="${M.x + 16}" y="${M.y + M.h - 14}">Klappe: Rückgabe</text>`;
+  }
+  if (st.canvas) {
+    const C = L.cv;
+    s += `<rect class="i-canvas" x="${C.x}" y="${C.y}" width="${C.w}" height="${C.h}" rx="3"/><text class="i-small" x="${C.x}" y="${C.y - 6}">Zeichenblatt</text>`;
+    if (st.drawn) s += `<rect class="i-sq${hl.has('canvas') ? ' i-pop' : ''}" x="${C.x + C.w * .28}" y="${C.y + C.h * .22}" width="${C.h * .42}" height="${C.h * .42}"/>`;
+  }
+  if (st.out != null && !covered.has('out')) s += svgCard(L.out.x, L.out.y, st.out, 'ret');
+  if (st.lost != null && !covered.has('floor')) s += `<g transform="rotate(-8 ${L.floor.x} ${L.floor.y})">${svgCard(L.floor.x, L.floor.y, st.lost, 'lost')}</g><text class="i-lost" x="${L.floor.x + 40}" y="${L.floor.y + 6}">verloren!</text>`;
+  st.fly.forEach(f => {
+    const a = anchor(L, st, f.from), b = anchor(L, st, f.to);
+    let card = svgCard(b.x, b.y, f.v, f.cls, f.lbl);
+    if (f.to === 'floor') card = `<g transform="rotate(-8 ${b.x} ${b.y})">${card}</g><text class="i-lost" x="${b.x + 40}" y="${b.y + 6}">verloren!</text>`;
+    s += `<g class="i-fly" style="--dx:${(a.x - b.x).toFixed(1)}px;--dy:${(a.y - b.y).toFixed(1)}px;animation-delay:${f.delay || 0}s">${card}</g>`;
+  });
+  return s + '</svg>';
+}
+function renderIdeaList() {
+  const box = $('#idea-list'); box.innerHTML = '';
+  STORIES.forEach((st, i) => box.append(el('button', { type: 'button', class: 'exbtn' + (ID.s === i ? ' on' : ''), onclick: () => { ID.s = i; ID.i = 0; renderIdea(); } }, `${i + 1}. ${st.t}`)));
+}
+function renderIdea() {
+  renderIdeaList();
+  const story = STORIES[ID.s], st = story.steps[ID.i];
+  const wide = $('#idea-pic').clientWidth >= 600 || ($('#idea-pic').clientWidth === 0 && window.innerWidth >= 700);
+  $('#idea-pic').innerHTML = ideaSVG(st, wide);
+  $('#idea-cap').innerHTML = st.cap;
+  const code = $('#idea-code'); code.innerHTML = '';
+  if (st.code) code.append(codeBox(st.code));
+  $('#i-prev').disabled = ID.s === 0 && ID.i === 0;
+  const lastStep = ID.i === story.steps.length - 1, lastStory = ID.s === STORIES.length - 1;
+  $('#i-next').disabled = lastStep && lastStory;
+  $('#i-next').textContent = lastStep ? (lastStory ? 'Fertig' : 'Nächste Geschichte ▶') : 'Weiter ▶';
+  $('#i-pos').textContent = `Bild ${ID.i + 1} von ${story.steps.length}`;
+}
+function ideaStep(d) {
+  const story = STORIES[ID.s];
+  if (d > 0) { if (ID.i < story.steps.length - 1) ID.i++; else if (ID.s < STORIES.length - 1) { ID.s++; ID.i = 0; } }
+  else { if (ID.i > 0) ID.i--; else if (ID.s > 0) { ID.s--; ID.i = STORIES[ID.s].steps.length - 1; } }
+  renderIdea();
+}
+$('#i-next').addEventListener('click', () => ideaStep(1));
+$('#i-prev').addEventListener('click', () => ideaStep(-1));
+let ideaW = 0;
+window.addEventListener('resize', () => { if (APP.mode !== 'idee') return; const w = $('#idea-pic').clientWidth; if ((w >= 600) !== (ideaW >= 600)) renderIdea(); ideaW = w; });
 
 // ============================================================
 // Gemeinsames für die Übungen
@@ -1800,7 +2106,7 @@ function renderModes() {
   MODES.forEach(m => {
     const s = APP.stats[m.id];
     nav.append(el('button', { type: 'button', class: APP.mode === m.id ? 'on' : '', onclick: () => setMode(m.id) },
-      el('span', { class: 'nr' }, m.nr), m.name, m.id !== 'viz' && s && s.r ? el('span', { class: 'cnt' }, '✓ ' + s.r) : null));
+      el('span', { class: 'nr' }, m.nr), m.name, EX[m.id] && s && s.r ? el('span', { class: 'cnt' }, '✓ ' + s.r) : null));
   });
 }
 function renderLevels() {
@@ -1817,9 +2123,11 @@ function renderLevels() {
 }
 function setMode(id) {
   APP.mode = id;
-  const isViz = id === 'viz';
-  $('#viz-sec').hidden = !isViz; $('#ex-sec').hidden = isViz;
-  if (!isViz) { stopPlay(); renderLevels(); newTask(); }
+  const isViz = id === 'viz', isIdea = id === 'idee';
+  $('#viz-sec').hidden = !isViz; $('#idea-sec').hidden = !isIdea; $('#ex-sec').hidden = isViz || isIdea;
+  if (!isViz) stopPlay();
+  if (isIdea) renderIdea();
+  else if (!isViz) { renderLevels(); newTask(); }
   renderModes();
 }
 function newTask() {
@@ -1874,10 +2182,10 @@ themeBtn.addEventListener('click', () => {
 });
 
 // Für automatisierte Tests (stört Lernende nicht)
-window.__MT__ = { parse, execute, EX, APP, EXAMPLES, genA, genB, genC, genD, checkA, checkB, checkC, checkD, CT, DT, BM, setMode, newTask, loadExample, V };
+window.__MT__ = { STORIES, ID, renderIdea, ideaSVG, parse, execute, EX, APP, EXAMPLES, genA, genB, genC, genD, checkA, checkB, checkC, checkD, CT, DT, BM, setMode, newTask, loadExample, V };
 
-renderModes();
 loadExample(0);
+setMode('idee');
 </script>
 </body>
 </html>
