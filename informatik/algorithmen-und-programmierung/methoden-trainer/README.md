@@ -8,7 +8,7 @@ Die Maschine `verdopple` bekommt eine Kopie des Preises. Vor der Rückgabe trage
 
 Danach läuft dieselbe Bilderfolge mit der Zeile `int ergebnis = verdopple(preis);` erneut ab. Die Markierung folgt dem gelesenen Wert, dem Methodenaufruf, seinem Rückgabewert und dem Ziel der Zuweisung. Anschließend lässt sich genau dieses Programm im Interpreter verfolgen.
 
-Vier frei wählbare Vertiefungen haben eigene Vorhersagen zur Reihenfolge der Übergabeparameter, zum Ändern einer Kopie, zur Rückgabe bei `void` und zum Unterschied zwischen Konsolenausgabe und Rückgabe. Die Vorhersagen sind unbewertet.
+Vier frei wählbare Vertiefungen haben eigene Vorhersagen zur Reihenfolge der Übergabeparameter, zum Ändern einer Kopie, zur Rückgabe bei `void` und zum Unterschied zwischen Konsolenausgabe und Rückgabe. Beim Vergleich erklärt der Trainer für jedes abweichende Feld kurz, wie der tatsächliche Wert zustande kommt. Die Vorhersagen sind unbewertet.
 
 ## Ablauf ansehen (Visualisierung)
 

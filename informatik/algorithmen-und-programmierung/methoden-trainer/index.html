@@ -1407,7 +1407,10 @@ const doubleRun = steps([
       cap: 'Die Maschine verdoppelt die Zahl in ihrem Einwurf.' },
     { working: false, screen: 'Ergebnis: 8', out: 8, fly: [{ v: 8, from: 'screen', to: 'out', cls: 'ret' }],
       cap: '<b>Rückgabe:</b> Das Ergebnis 8 kommt aus der Klappe. Das ist der <b>Rückgabewert</b>.' },
-    { out: null, sv: [null], screen: '', bubble: null, waiting: false, vars: [['preis', 4], ['ergebnis', 8]], compare: true, fly: [{ v: 8, from: 'out', to: 'var:1', cls: 'ret' }], hl: ['var:1'],
+    { out: null, sv: [null], screen: '', bubble: null, waiting: false, vars: [['preis', 4], ['ergebnis', 8]], compare: [
+        [4, 'In preis bleibt die 4. Die Maschine verdoppelt eine Kopie aus diesem Kasten.'],
+        [8, 'In ergebnis landet die 8. Die Maschine rechnet 4 · 2 und setup() legt die zurückgegebene Zahl in diesen Kasten.'],
+      ], fly: [{ v: 8, from: 'out', to: 'var:1', cls: 'ret' }], hl: ['var:1'],
       cap: 'setup() nimmt den Rückgabewert entgegen und legt ihn in den Kasten <b>ergebnis</b>. Die Maschine ist fertig und vergisst alles: Ihr Einwurf ist wieder leer.' },
 ]);
 const doubleSource = 'void setup() {\n  int preis = 4;\n  int ergebnis = verdopple(preis);\n}\n\nint verdopple(int zahl) {\n  return zahl * 2;\n}';
@@ -1439,7 +1442,10 @@ const STORIES = [
       ask: { q: 'Welche Werte liegen gleich in der Maschine?', fields: ['1. Einwurf a', '2. Einwurf b'] },
       cap: 'Der Auftrag nennt <b>zuerst b</b> (Wert 10) und <b>dann a</b> (Wert 3).' },
     { sv: [10, 3], fly: [{ v: 10, from: 'var:1', to: 'slot:0', cls: 'par', lbl: 'Kopie' }, { v: 3, from: 'var:0', to: 'slot:1', cls: 'par', lbl: 'Kopie', delay: .5 }],
-      compare: true, cap: 'Die Werte kommen <b>der Reihe nach</b> in die Einwürfe: Der 1. Wert (10) landet im 1. Einwurf, der 2. Wert (3) im 2. Einwurf. Dass der 1. Einwurf a heißt, spielt keine Rolle. Es zählt nur die <b>Position</b>, nicht der Name.' },
+      compare: [
+        [10, 'Im ersten Einwurf a liegt die 10 aus b, weil der Auftrag b zuerst nennt.'],
+        [3, 'Im zweiten Einwurf b liegt die 3 aus a, weil der Auftrag a an zweiter Stelle nennt.'],
+      ], cap: 'Die Werte kommen <b>der Reihe nach</b> in die Einwürfe: Der 1. Wert (10) landet im 1. Einwurf, der 2. Wert (3) im 2. Einwurf. Dass der 1. Einwurf a heißt, spielt keine Rolle. Es zählt nur die <b>Position</b>, nicht der Name.' },
     { working: true, screen: 'a − b = 10 − 3 = 7',
       cap: 'In der Maschine ist a jetzt 10 und b ist 3. Sie rechnet 10 − 3.' },
     { working: false, screen: 'Ergebnis: 7', out: 7, fly: [{ v: 7, from: 'screen', to: 'out', cls: 'ret' }],
@@ -1460,7 +1466,7 @@ const STORIES = [
     { working: false, screen: 'Ergebnis: 70', out: 70, fly: [{ v: 70, from: 'screen', to: 'out', cls: 'ret' }],
       cap: 'Der Rückgabewert 70 kommt aus der Klappe.' },
     { out: null, lost: 70, sv: [null], screen: '', bubble: null, waiting: false, fly: [{ v: 70, from: 'out', to: 'floor', cls: 'lost' }],
-      compare: true, cap: 'Aber setup() hat nicht gesagt, wohin das Ergebnis soll. Der Rückgabewert fällt herunter und <b>geht verloren</b>. Der Kasten x ist immer noch 50!' },
+      compare: [[50, 'In x bleibt die 50. Die Maschine erhöht ihre eigene Kopie auf 70. Beim Aufruf fehlt die Zuweisung, die die 70 in x speichern würde.']], cap: 'Aber setup() hat nicht gesagt, wohin das Ergebnis soll. Der Rückgabewert fällt herunter und <b>geht verloren</b>. Der Kasten x ist immer noch 50!' },
     { lost: null, bubble: 'verschiebe, bitte mit x, und das Ergebnis wieder in x!', waiting: true, sv: [50], fly: [{ v: 50, from: 'var:0', to: 'slot:0', cls: 'par', lbl: 'Kopie' }],
       cap: 'Zweiter Versuch: Diesmal sagt setup() dazu, dass das Ergebnis zurück in den Kasten x soll.' },
     { working: true, screen: 'x = x + 20  →  x = 70', sv: [70],
@@ -1483,7 +1489,7 @@ const STORIES = [
     { working: true, screen: 'Quadrat bei (40|20)', drawn: true, hl: ['canvas'],
       cap: 'Die Maschine zeichnet ein Quadrat auf das Zeichenblatt.' },
     { working: false, screen: '', sv: [null, null], bubble: null, waiting: false,
-      compare: true, cap: 'Fertig. Es kommt <b>kein Wert</b> zurück, setup() macht einfach weiter. Das Quadrat bleibt auf dem Zeichenblatt.' },
+      compare: [['keinen Wert', 'Das Quadrat erscheint auf dem Zeichenblatt. Der Rückgabetyp void bedeutet, dass setup() vom Aufruf keinen Wert erhält.']], cap: 'Fertig. Es kommt <b>kein Wert</b> zurück, setup() macht einfach weiter. Das Quadrat bleibt auf dem Zeichenblatt.' },
     { cap: '<b>So sieht das im Code aus.</b> Weil nichts zurückkommt, steht <code>void</code> vor dem Namen, und der Aufruf steht allein in einer Zeile, ohne <code>=</code>.',
       code: 'void setup() {\n  int posX = 40;\n  int posY = 20;\n  zeichneQuadrat(posX, posY);\n}\n\nvoid zeichneQuadrat(int x, int y) {\n  rect(x, y, 30, 30);\n}' },
   ]) },
@@ -1496,7 +1502,7 @@ const STORIES = [
       ask: { q: 'Auf der Konsole steht 12. Was liegt nach diesem ersten Auftrag im Kasten f?', fields: ['f'], options: ['0', '12', 'noch kein Wert'] },
       cap: 'Die Maschine rechnet 3 · 4 und <b>zeigt</b> 12 auf ihrem Bildschirm an.' },
     { working: false, sv: [null, null], bubble: null, waiting: false,
-      compare: true, cap: 'Diese Maschine hat keine Rückgabeklappe. setup() hat die 12 nur „gesehen“, kann aber nicht damit weiterrechnen. Der Kasten <b>f</b> bleibt leer.' },
+      compare: [['noch kein Wert', 'Der Kasten f bleibt leer. println schreibt die 12 auf die Konsole. Dieser Aufruf legt nichts in f ab.']], cap: 'Diese Maschine hat keine Rückgabeklappe. setup() hat die 12 nur „gesehen“, kann aber nicht damit weiterrechnen. Der Kasten <b>f</b> bleibt leer.' },
     { m: { name: 'flaecheBerechnen', slots: ['breite', 'hoehe'] }, screen: '', bubble: 'flaecheBerechnen, bitte mit 3 und 4, Ergebnis in f!', waiting: true, sv: [3, 4],
       fly: [{ v: 3, from: 'bubble', to: 'slot:0', cls: 'par' }, { v: 4, from: 'bubble', to: 'slot:1', cls: 'par', delay: .4 }],
       cap: 'Jetzt die Maschine <b>flaecheBerechnen</b>. Sie hat eine Klappe.' },
@@ -1631,6 +1637,10 @@ function renderPrediction(st) {
   } else if (st.compare) {
     const ask = STORIES[ID.s].steps.find(step => step.ask).ask;
     box.append(el('p', {}, 'Deine Vorhersage: ' + ask.fields.map((name, i) => name + ' = ' + ID.guesses[i]).join(', ')));
+    st.compare.forEach(([expected, reason], i) => {
+      const guess = typeof expected === 'number' ? Number(ID.guesses[i]) : ID.guesses[i];
+      if (guess !== expected) box.append(el('p', {}, reason));
+    });
   }
 }
 function renderIdea() {
