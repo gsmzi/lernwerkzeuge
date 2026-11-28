@@ -1,0 +1,1883 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methoden-Trainer – Übergabe und Rückgabe (IMP 9)</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #eef1f5; --panel: #ffffff; --soft: #f4f6fa; --code-bg: #f8fafd;
+    --ink: #1d2330; --muted: #596375; --line: #cbd2de;
+    --accent: #1964bf; --accent-strong: #0f4c96; --accent-soft: #e6f0fc;
+    --ok: #1b823c; --ok-soft: #e5f5ea; --ok-ink: #124d25;
+    --err: #c22727; --err-soft: #fdecea; --err-ink: #7f1818;
+    --warn: #b87d00; --warn-soft: #fff6dc; --warn-ink: #664900;
+    --par: #7b3fc4; --par-soft: #f2eafc;
+    --c-kw: #178a2c; --c-type: #d46500; --c-fn: #1469c7; --c-void: #237c66; --c-com: #6d7788; --c-bool: #8a2be2; --c-str: #a3461f;
+    --mark: rgba(255, 196, 0, .32);
+    --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #12161d; --panel: #1b212b; --soft: #232b38; --code-bg: #151a22;
+      --ink: #e6ebf2; --muted: #9aa5b5; --line: #323c4b;
+      --accent: #6bb2f8; --accent-strong: #9bceff; --accent-soft: #1f334d;
+      --ok: #58c97b; --ok-soft: #1a3324; --ok-ink: #b9f3ca;
+      --err: #f2827c; --err-soft: #3b2020; --err-ink: #ffd2cf;
+      --warn: #f0b946; --warn-soft: #382e18; --warn-ink: #ffe6a8;
+      --par: #c39bff; --par-soft: #2c2340;
+      --c-kw: #6bdb7d; --c-type: #ffaa54; --c-fn: #75baff; --c-void: #5cd4b6; --c-com: #8390a3; --c-bool: #c896ff; --c-str: #f0a07a;
+      --mark: rgba(255, 196, 0, .22);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #12161d; --panel: #1b212b; --soft: #232b38; --code-bg: #151a22;
+    --ink: #e6ebf2; --muted: #9aa5b5; --line: #323c4b;
+    --accent: #6bb2f8; --accent-strong: #9bceff; --accent-soft: #1f334d;
+    --ok: #58c97b; --ok-soft: #1a3324; --ok-ink: #b9f3ca;
+    --err: #f2827c; --err-soft: #3b2020; --err-ink: #ffd2cf;
+    --warn: #f0b946; --warn-soft: #382e18; --warn-ink: #ffe6a8;
+    --par: #c39bff; --par-soft: #2c2340;
+    --c-kw: #6bdb7d; --c-type: #ffaa54; --c-fn: #75baff; --c-void: #5cd4b6; --c-com: #8390a3; --c-bool: #c896ff; --c-str: #f0a07a;
+    --mark: rgba(255, 196, 0, .22);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: hidden; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.48; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 7px; padding: 6px 13px; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  :root[data-theme="dark"] button.primary { color: #0b1320; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.primary { color: #0b1320; } }
+  button.danger-subtle { color: var(--muted); background: transparent; font-size: 13.5px; }
+  button.danger-subtle:hover:not(:disabled) { color: var(--err); border-color: var(--err); }
+  code, .mono { font-family: var(--mono); }
+  p code, li code, .fb code, .task-text code, dd code, .note code, .msg code, .legend code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: .94em; }
+
+  .topbar { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 10px 20px; background: linear-gradient(180deg, #3b82d6, #13539c); color: #fff; }
+  .topbar h1 { margin: 0; font-size: 19px; letter-spacing: .03em; font-weight: 700; }
+  .topbar h1 small { font-weight: 400; opacity: .9; letter-spacing: 0; margin-left: 6px; font-size: 14.5px; }
+  .topbar .spacer { flex: 1; }
+  .topbar button { background: rgba(255,255,255,.94); color: #162235; border-color: transparent; padding: 5px 11px; font-size: 14px; }
+
+  .modes { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 20px 0; max-width: 1240px; margin: 0 auto; }
+  .modes button { display: flex; align-items: baseline; gap: 7px; border-radius: 8px; padding: 7px 12px; }
+  .modes button .nr { font-weight: 700; color: var(--accent); }
+  .modes button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  :root[data-theme="dark"] .modes button.on { color: #0b1320; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .modes button.on { color: #0b1320; } }
+  .modes button.on .nr { color: inherit; }
+  .modes .cnt { font-size: 12px; color: var(--ok); font-weight: 600; }
+  .modes button.on .cnt { color: inherit; opacity: .9; }
+
+  main { padding: 12px 20px 32px; max-width: 1240px; margin: 0 auto; }
+
+  .level-strip { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px 13px; margin-bottom: 12px; }
+  .ls-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .score { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+  .ls-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .ls-card { position: relative; text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border: 2px solid var(--line); border-radius: 9px; background: var(--soft); }
+  .ls-card:hover { border-color: var(--accent); background: var(--panel); }
+  .ls-card.on { border-color: var(--accent); background: var(--accent-soft); }
+  .ls-top { display: flex; align-items: baseline; gap: 7px; }
+  .ls-stars { color: #d99b00; font-size: 15px; letter-spacing: 1px; }
+  .ls-title { font-size: 16px; font-weight: 700; }
+  .ls-blurb { font-size: 12.8px; color: var(--muted); line-height: 1.35; }
+  .ls-here { position: absolute; top: -9px; right: 10px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 15px 16px 17px; margin-bottom: 14px; }
+  .card.solved { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok-soft); }
+  .card h2 { margin: 0 0 6px; font-size: 17.5px; }
+  .intro { margin: 0 0 10px; color: var(--muted); font-size: 14.2px; }
+  .task-text { margin: 4px 0 10px; font-size: 15.3px; }
+  .note { font-size: 13.5px; color: var(--muted); background: var(--soft); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 0 6px 6px 0; margin: 8px 0; }
+  .work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  @media (min-width: 900px) { .work.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; } }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  .panel-h { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 4px 0 2px; }
+
+  /* Code */
+  .codebox { font-family: var(--mono); font-size: 14px; line-height: 1.55; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 0; overflow: auto; max-height: 64vh; position: relative; }
+  .cl { display: flex; min-width: max-content; padding-right: 14px; }
+  .cl .no { flex: none; width: 2.7em; text-align: right; padding-right: .9em; color: var(--muted); user-select: none; font-size: 12.5px; }
+  .cl .tx { white-space: pre; }
+  .cl.act { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); }
+  .cl.wait { background: var(--warn-soft); box-shadow: inset 4px 0 0 var(--warn); }
+  .cl.errl { background: var(--err-soft); box-shadow: inset 4px 0 0 var(--err); }
+  .k-kw { color: var(--c-kw); font-weight: 600; }
+  .k-type { color: var(--c-type); font-weight: 600; }
+  .k-fn { color: var(--c-fn); }
+  .k-void { color: var(--c-void); font-weight: 600; }
+  .k-com { color: var(--c-com); font-style: italic; }
+  .k-bool { color: var(--c-bool); font-weight: 600; }
+  .k-str { color: var(--c-str); }
+  .mk-call { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 3px; }
+  .mk-wait { outline: 2px dashed var(--warn); outline-offset: 1px; border-radius: 3px; }
+  .mk-target { background: var(--mark); outline: 2px solid #d99b00; outline-offset: 1px; border-radius: 3px; }
+  .ph { color: var(--muted); border: 1.5px dashed var(--accent); border-radius: 4px; padding: 0 6px; }
+
+  /* Ablauf ansehen */
+  .exlist { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+  .exbtn { font-size: 13.5px; padding: 5px 11px; border-radius: 999px; }
+  .exbtn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); font-weight: 600; }
+  .focus { font-size: 14px; background: var(--warn-soft); color: var(--warn-ink); border-left: 4px solid var(--warn); border-radius: 0 8px 8px 0; padding: 7px 11px; margin-bottom: 12px; }
+  .viz { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (min-width: 900px) { .viz { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .msg { border-left: 5px solid var(--line); background: var(--soft); border-radius: 0 8px 8px 0; padding: 8px 12px; min-height: 72px; }
+  .msg .kind { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .msg.k-call, .msg.k-enter { border-color: var(--accent); background: var(--accent-soft); }
+  .msg.k-return, .msg.k-back { border-color: var(--ok); background: var(--ok-soft); }
+  .msg.k-lost { border-color: var(--warn); background: var(--warn-soft); }
+  .msg.k-error { border-color: var(--err); background: var(--err-soft); color: var(--err-ink); }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ctrl .pos { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .ctrl button { padding: 6px 11px; }
+  .stack { display: flex; flex-direction: column; }
+  .frame { border: 2px solid var(--line); border-radius: 10px; background: var(--panel); padding: 7px 10px 9px; }
+  .frame.active { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .frame.waiting { border-style: dashed; border-color: var(--warn); }
+  .frame.ending { border-color: var(--ok); opacity: .8; }
+  .frame.global { border-style: dotted; margin-bottom: 10px; }
+  .fhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; align-items: baseline; }
+  .fsig { font-family: var(--mono); font-weight: 600; font-size: 14px; }
+  .fstate { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .frame.active .fstate { color: var(--accent); }
+  .frame.waiting .fstate { color: var(--warn); }
+  .frame.ending .fstate { color: var(--ok); }
+  .vars { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 7px; }
+  .var { border: 1.5px solid var(--line); border-radius: 7px; min-width: 70px; text-align: center; background: var(--soft); overflow: hidden; }
+  .var .nm { font-family: var(--mono); font-size: 12.5px; color: var(--muted); padding: 1px 7px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .var .vl { font-family: var(--mono); font-size: 17px; font-weight: 700; padding: 2px 8px; }
+  .var.param { border-color: var(--par); background: var(--par-soft); }
+  .var.param .nm { color: var(--par); }
+  .var .tag { display: block; font-family: var(--sans); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--par); padding-top: 1px; }
+  .var.chg .vl, .var.new .vl { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { background: #ffd24c; color: #1d2330; } to { background: transparent; } }
+  .var input { width: 76px; font: 700 16px var(--mono); text-align: center; border: none; border-top: 1px solid transparent; padding: 4px; background: var(--panel); color: var(--ink); }
+  .var input.bad { background: var(--err-soft); }
+  .novars { font-size: 13px; color: var(--muted); margin-top: 5px; }
+  .fline { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .fline code { display: inline-block; color: var(--ink); font-size: 13.5px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; margin-top: 2px; white-space: pre-wrap; word-break: break-word; }
+  .sub { background: var(--ok-soft); color: var(--ok-ink); border: 1.5px solid var(--ok); border-radius: 4px; padding: 0 4px; font-weight: 700; }
+  .waitcall { border-bottom: 2px dashed var(--warn); }
+  .band { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; padding: 7px 4px; font-size: 13.5px; color: var(--muted); text-align: center; }
+  .band .arrow { font-size: 18px; line-height: 1; }
+  .chip { font-family: var(--mono); font-size: 13.5px; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); border: 1.5px solid var(--accent); white-space: nowrap; }
+  .chip.up { background: var(--ok-soft); border-color: var(--ok); }
+  .chip.none { background: var(--soft); border-color: var(--line); color: var(--muted); }
+  .chip b { color: var(--par); }
+  .fly-down { animation: down .7s ease-out; }
+  .fly-up { animation: up .7s ease-out; }
+  @keyframes down { from { transform: translateY(-16px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes up { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .out { background: #181c24; color: #d8dee9; font-family: var(--mono); font-size: 13.5px; padding: 7px 12px; border-radius: 8px; min-height: 34px; white-space: pre-wrap; word-break: break-word; }
+  .out .empty { color: #7d8797; font-style: italic; }
+  .canvas-wrap canvas { display: block; max-width: 100%; height: auto; border: 1.5px solid #2b3240; border-radius: 4px; background: #fff; }
+  .edit-area { display: block; width: 100%; min-height: 300px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font: 14px/1.5 var(--mono); background: var(--code-bg); color: var(--ink); tab-size: 2; }
+  .legend-small { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .legend-small span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 2px solid var(--line); }
+  .legend-small .lg-a::before { border-color: var(--accent); background: var(--accent-soft); }
+  .legend-small .lg-w::before { border-color: var(--warn); border-style: dashed; }
+  .legend-small .lg-p::before { border-color: var(--par); background: var(--par-soft); }
+  .legend-small .lg-s::before { border-color: var(--ok); background: var(--ok-soft); }
+
+  /* Aufrufe prüfen */
+  .blines { display: flex; flex-direction: column; gap: 9px; }
+  .bline { border: 1.5px solid var(--line); border-radius: 9px; padding: 8px 10px; background: var(--panel); min-width: 0; }
+  .bline .bcode { font-family: var(--mono); font-size: 14px; background: var(--code-bg); border-radius: 5px; padding: 4px 8px; overflow-x: auto; white-space: pre; margin-bottom: 6px; }
+  .bline .bnr { font-weight: 700; color: var(--accent); margin-right: 6px; font-family: var(--sans); }
+  .seg { display: flex; flex-wrap: wrap; gap: 5px; }
+  .seg button { font-size: 13px; padding: 4px 9px; border-radius: 6px; }
+  .seg button.sel { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent); }
+  .legend { font-size: 13.5px; margin: 0; display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 4px 12px; }
+  .legend dt { font-weight: 600; }
+  .legend dd { margin: 0; color: var(--muted); }
+
+  /* Methodenkopf / Editor */
+  .hdr-form { display: flex; flex-direction: column; gap: 10px; background: var(--soft); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; }
+  .hdr-form label { font-weight: 600; font-size: 14px; }
+  .hdr-form input[type=text] { width: 100%; font: 15px var(--mono); padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); }
+  .preview { font-family: var(--mono); font-size: 14.5px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; overflow-x: auto; white-space: pre; }
+  .desc { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: 8px 12px; }
+  .desc .ex { font-family: var(--mono); font-size: 14px; margin-top: 4px; }
+
+  .fb { margin-top: 12px; padding: 10px 13px; border-radius: 8px; display: none; }
+  .fb.show { display: block; }
+  .fb.ok { background: var(--ok-soft); color: var(--ok-ink); border-left: 4px solid var(--ok); }
+  .fb.err { background: var(--err-soft); color: var(--err-ink); border-left: 4px solid var(--err); }
+  .fb.info { background: var(--warn-soft); color: var(--warn-ink); border-left: 4px solid var(--warn); }
+  .fb button { margin-top: 8px; }
+
+  details.terms { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; margin-bottom: 14px; }
+  details.terms summary { cursor: pointer; font-weight: 600; color: var(--accent-strong); }
+  details.terms dl { margin: 10px 0 4px; display: grid; grid-template-columns: minmax(140px, max-content) minmax(0, 1fr); gap: 7px 14px; }
+  details.terms dt { font-weight: 600; }
+  details.terms dd { margin: 0; }
+  footer { padding: 0 20px 28px; color: var(--muted); font-size: 12.8px; max-width: 1240px; margin: 0 auto; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 720px) {
+    .topbar, .modes, main, footer { padding-left: 12px; padding-right: 12px; }
+    .ls-row { grid-template-columns: 1fr; }
+    details.terms dl, .legend { grid-template-columns: 1fr; gap: 2px; }
+    details.terms dd, .legend dd { margin-bottom: 6px; }
+    .codebox { font-size: 13px; max-height: 46vh; }
+    .ctrl .pos { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1>METHODEN-TRAINER <small>IMP 9 · Übergabeparameter &amp; Rückgabewerte</small></h1>
+  <span class="spacer"></span>
+  <button id="btn-theme" type="button" title="Zwischen heller und dunkler Ansicht wechseln">Ansicht</button>
+</header>
+
+<nav class="modes" id="modes" aria-label="Bereich"></nav>
+
+<main>
+  <!-- Ablauf ansehen -->
+  <section id="viz-sec">
+    <div class="card">
+      <h2>Ablauf ansehen: Was passiert bei einem Methodenaufruf?</h2>
+      <p class="intro">Wähle ein Beispiel und gehe mit <b>Weiter ▶</b> (oder der Pfeiltaste →) Schritt für Schritt durch das Programm. Rechts siehst du für jede laufende Methode einen eigenen <b>Kasten</b> mit ihren Variablen. Beobachte, wie Werte beim Aufruf als <b>Kopie</b> in die Übergabeparameter wandern und wie der <b>Rückgabewert</b> den Aufruf ersetzt.</p>
+      <div class="exlist" id="exlist"></div>
+      <div class="focus" id="ex-focus"></div>
+      <div class="viz">
+        <div class="col">
+          <div class="panel-h">Programm</div>
+          <div id="viz-code"></div>
+          <textarea id="viz-edit" class="edit-area" spellcheck="false" hidden></textarea>
+          <div class="btns" style="margin-top:4px">
+            <button id="viz-editbtn" type="button">Code bearbeiten</button>
+            <button id="viz-run" type="button" class="primary" hidden>Übernehmen und ausführen</button>
+          </div>
+          <div class="legend-small">
+            <span class="lg-a">wird gerade ausgeführt</span>
+            <span class="lg-w">wartet auf die aufgerufene Methode</span>
+            <span class="lg-p">Übergabeparameter</span>
+            <span class="lg-s">Rückgabewert ersetzt den Aufruf</span>
+          </div>
+        </div>
+        <div class="col">
+          <div class="msg" id="viz-msg"></div>
+          <div class="ctrl">
+            <button id="v-first" type="button" title="Zum Anfang">⏮</button>
+            <button id="v-prev" type="button">◀ Zurück</button>
+            <button id="v-next" type="button" class="primary">Weiter ▶</button>
+            <button id="v-play" type="button">Abspielen</button>
+            <button id="v-last" type="button" title="Zum Ende">⏭</button>
+            <span class="pos" id="v-pos"></span>
+          </div>
+          <div class="panel-h">Speicher: ein Kasten pro laufender Methode</div>
+          <div id="viz-stack" class="stack"></div>
+          <div id="viz-canvas-wrap" class="canvas-wrap" hidden>
+            <div class="panel-h">Zeichenfenster</div>
+            <canvas id="viz-canvas" width="300" height="100"></canvas>
+          </div>
+          <div class="panel-h">Konsole (println)</div>
+          <div class="out" id="viz-out"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Übungen -->
+  <section id="ex-sec" hidden>
+    <section class="level-strip" aria-label="Schwierigkeitsstufe">
+      <div class="ls-head">
+        <strong>Schwierigkeitsstufe wählen:</strong>
+        <span class="score" id="score"></span>
+      </div>
+      <div class="ls-row" id="levels"></div>
+    </section>
+    <section class="card" id="card">
+      <h2 id="m-title"></h2>
+      <p class="intro" id="m-intro"></p>
+      <div class="work" id="work"></div>
+      <div class="btns">
+        <button class="primary" id="check" type="button">Prüfen</button>
+        <button id="tip" type="button">Tipp</button>
+        <button id="new" type="button">Neue Aufgabe</button>
+      </div>
+      <div class="fb" id="fb"></div>
+    </section>
+  </section>
+
+  <details class="terms">
+    <summary>Nachschlagen: Wichtige Begriffe zu Methoden</summary>
+    <dl>
+      <dt>Methode</dt>
+      <dd>Ein Programmteil mit Namen, der erst ausgeführt wird, wenn er <b>aufgerufen</b> wird. Fertige Methoden kennst du schon: <code>rect(…)</code>, <code>fill(…)</code>. Mit <code>setup()</code> startet jedes Programm.</dd>
+      <dt>Methodenkopf</dt>
+      <dd><code>int summe(int a, int b)</code>: zuerst der Typ des Rückgabewerts (oder <code>void</code>), dann der Name, dann in Klammern die Übergabeparameter.</dd>
+      <dt>Übergabeparameter</dt>
+      <dd>Variablen im Methodenkopf, z. B. <code>int a, int b</code>. Beim Aufruf bekommen sie <b>der Reihe nach</b> die Werte aus der Klammer des Aufrufs: 1. Wert → 1. Parameter, 2. Wert → 2. Parameter. Die Namen der Variablen beim Aufrufer spielen dafür keine Rolle.</dd>
+      <dt>Kopie</dt>
+      <dd>Übergeben wird nur der <b>Wert</b>, nicht die Variable. Ändert die Methode ihren Parameter, bleibt die Variable beim Aufrufer unverändert.</dd>
+      <dt>Aufruf</dt>
+      <dd><code>summe(3, x)</code> führt die Methode aus. Anzahl und Typen der Werte in der Klammer müssen zu den Übergabeparametern passen.</dd>
+      <dt>Rückgabewert, <code>return</code></dt>
+      <dd><code>return a + b;</code> beendet die Methode <b>sofort</b> und gibt den Wert zurück. Er <b>ersetzt den Aufruf</b>: Aus <code>int e = summe(3, 4) + 1;</code> wird <code>int e = 7 + 1;</code>. Wird der Rückgabewert nicht gespeichert oder weiterverwendet, geht er verloren.</dd>
+      <dt><code>void</code></dt>
+      <dd>Die Methode gibt <b>nichts</b> zurück, sie führt nur etwas aus (z. B. zeichnen). Ihr Aufruf steht allein in einer Zeile: <code>zeichneQuadrat(50, 100, 255, true);</code></dd>
+      <dt><code>println</code> ≠ <code>return</code></dt>
+      <dd><code>println(x)</code> zeigt einen Wert nur in der Konsole an. Das Programm kann mit diesem Wert nicht weiterrechnen. Dazu braucht man <code>return</code>.</dd>
+      <dt>Lokale Variable</dt>
+      <dd>Wird in einer Methode deklariert (auch die Übergabeparameter) und gehört zu deren Kasten. Andere Methoden sehen sie nicht. Am Ende der Methode wird sie gelöscht.</dd>
+      <dt>Globale Variable</dt>
+      <dd>Wird vor allen Methoden deklariert und ist überall im Programm bekannt.</dd>
+    </dl>
+  </details>
+</main>
+
+<footer>
+  Inhaltlich angelehnt an die Unterrichtseinheit <i>I02_alg – Algorithmen</i> der ZPG IMP Baden-Württemberg (Blätter „Infos zu Methoden in Java“ und „Weitere optische Täuschungen“). Läuft offline, Fortschritt wird nur in diesem Browser gespeichert.
+</footer>
+
+<script>
+'use strict';
+// ============================================================
+// Hilfsfunktionen
+// ============================================================
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+}
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const fmt = v => v === undefined ? '?' : String(v);
+const typeOf = v => typeof v === 'number' ? 'int' : typeof v === 'boolean' ? 'boolean' : 'Text';
+const anz = n => n === 0 ? 'keinen Wert' : n === 1 ? 'einen Wert' : `${n} Werte`;
+
+// ============================================================
+// Mini-Java: Tokenizer, Parser, Interpreter mit Schrittaufzeichnung
+// ============================================================
+class JErr extends Error { constructor(msg, line, kind) { super(msg); this.line = line; this.kind = kind; } }
+const KEYWORDS = new Set(['if', 'else', 'while', 'for', 'return', 'void', 'int', 'boolean', 'true', 'false']);
+
+function tokenize(src, loose) {
+  const T = []; let i = 0, line = 1; const n = src.length;
+  while (i < n) {
+    const c = src[i];
+    if (c === '\n') { line++; i++; continue; }
+    if (c === ' ' || c === '\t' || c === '\r') { i++; continue; }
+    const s = i, l0 = line;
+    if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; T.push({ t: 'com', s, e: i, line: l0 }); continue; }
+    if (c === '/' && src[i + 1] === '*') {
+      i += 2; while (i < n && !(src[i] === '*' && src[i + 1] === '/')) { if (src[i] === '\n') line++; i++; }
+      i = Math.min(n, i + 2); T.push({ t: 'com', s, e: i, line: l0 }); continue;
+    }
+    if (/[0-9]/.test(c)) {
+      while (i < n && /[0-9]/.test(src[i])) i++;
+      if (src[i] === '.' && /[0-9]/.test(src[i + 1] || '')) {
+        if (!loose) throw new JErr('Kommazahlen kommen hier nicht vor. Nutze ganze Zahlen (int).', line, 'syn');
+        i++; while (i < n && /[0-9]/.test(src[i])) i++;
+      }
+      T.push({ t: 'num', v: parseInt(src.slice(s, i), 10), s, e: i, line }); continue;
+    }
+    if (/[A-Za-z_À-ɏ]/.test(c)) {
+      while (i < n && /[A-Za-z0-9_À-ɏ]/.test(src[i])) i++;
+      T.push({ t: 'id', v: src.slice(s, i), s, e: i, line }); continue;
+    }
+    if (c === '"') {
+      i++; while (i < n && src[i] !== '"' && src[i] !== '\n') i++;
+      if (src[i] === '"') { i++; T.push({ t: 'str', v: src.slice(s + 1, i - 1), s, e: i, line }); continue; }
+      if (!loose) throw new JErr('Ein Text in Anführungszeichen " … " wird nicht geschlossen.', line, 'syn');
+      T.push({ t: 'str', v: src.slice(s + 1, i), s, e: i, line }); continue;
+    }
+    const two = src.substr(i, 2);
+    if (['==', '!=', '<=', '>=', '&&', '||', '++', '--', '+=', '-='].includes(two)) { i += 2; T.push({ t: 'sym', v: two, s, e: i, line }); continue; }
+    if ('+-*/%<>=!(){};,'.includes(c)) { i++; T.push({ t: 'sym', v: c, s, e: i, line }); continue; }
+    if (!loose) throw new JErr(`Das Zeichen „${c}“ ist hier nicht erlaubt.`, line, 'syn');
+    i++;
+  }
+  return T;
+}
+
+function parse(src) {
+  const T = tokenize(src).filter(t => t.t !== 'com');
+  let p = 0, uid = 0;
+  const at = (k = 0) => T[p + k];
+  const sym = (v, k = 0) => { const t = T[p + k]; return !!t && t.t === 'sym' && t.v === v; };
+  const idv = (v, k = 0) => { const t = T[p + k]; return !!t && t.t === 'id' && t.v === v; };
+  const isType = (k = 0) => idv('int', k) || idv('boolean', k);
+  const curLine = () => (T[p] || T[T.length - 1] || { line: 1 }).line;
+  const prevLine = () => (T[p - 1] || T[0] || { line: 1 }).line;
+  const fail = (msg, line) => { throw new JErr(msg, line == null ? curLine() : line, 'syn'); };
+  const need = (v, msg) => { if (!sym(v)) fail(msg || `Hier fehlt „${v}“.`, (v === ';' || v === ')') ? prevLine() : curLine()); return T[p++]; };
+  const name = what => { const t = T[p]; if (!t || t.t !== 'id' || KEYWORDS.has(t.v)) fail(`Hier fehlt ${what}.`); p++; return t; };
+  const SEMI = 'Hier fehlt ein Semikolon „;“.';
+  const prog = { src, globals: [], methods: Object.create(null), list: [] };
+
+  while (p < T.length) {
+    const t = T[p];
+    if ((idv('void') || isType()) && at(1) && at(1).t === 'id' && sym('(', 2)) parseMethod();
+    else if (isType()) { const d = decl(); d.en = need(';', SEMI).e; prog.globals.push(d); }
+    else if (t.t === 'id' && at(1) && at(1).t === 'id' && !KEYWORDS.has(t.v)) fail(`Den Datentyp „${t.v}“ gibt es hier nicht. Nutze int, boolean oder void.`);
+    else if (sym('}')) fail('Hier steht eine „}“ zu viel.');
+    else fail('Außerhalb von Methoden dürfen nur Variablen deklariert werden. Steht hier etwas außerhalb der geschweiften Klammern { … }?');
+  }
+  return prog;
+
+  function parseMethod() {
+    const rt = T[p++]; const nm = name('der Name der Methode'); need('(');
+    const params = [];
+    if (!sym(')')) {
+      for (;;) {
+        if (!isType()) {
+          const t = at();
+          if (t && t.t === 'id' && !KEYWORDS.has(t.v) && at(1) && at(1).t === 'id') fail(`Den Datentyp „${t.v}“ gibt es hier nicht. Nutze int oder boolean.`);
+          fail('Jeder Übergabeparameter braucht einen Datentyp und einen Namen, z. B. int x.');
+        }
+        const ty = T[p++].v; const pn = name('der Name des Übergabeparameters');
+        if (params.some(q => q.name === pn.v)) fail(`Den Übergabeparameter „${pn.v}“ gibt es zweimal.`, pn.line);
+        params.push({ type: ty, name: pn.v });
+        if (sym(',')) { p++; continue; }
+        break;
+      }
+    }
+    need(')', 'Hier fehlt „)“ oder ein Komma zwischen den Übergabeparametern.');
+    if (!sym('{')) fail('Nach dem Methodenkopf muss „{“ folgen.', prevLine());
+    const body = block();
+    if (prog.methods[nm.v]) fail(`Die Methode „${nm.v}“ gibt es zweimal.`, nm.line);
+    const m = { ret: rt.v, name: nm.v, params, body, line: rt.line, endLine: body.endLine };
+    prog.methods[nm.v] = m; prog.list.push(m);
+  }
+  function block() {
+    const o = need('{'); const body = [];
+    while (!sym('}')) { if (p >= T.length) fail('Hier fehlt eine schließende Klammer „}“.', prevLine()); body.push(stmt()); }
+    const c = T[p++];
+    return { k: 'block', body, line: o.line, endLine: c.line };
+  }
+  function stmt() {
+    const t = at();
+    if (sym('{')) return block();
+    if (sym(';')) { p++; return { k: 'empty', line: t.line }; }
+    if (idv('if')) {
+      p++; need('(', 'Nach if muss eine Bedingung in runden Klammern folgen.'); const c = expr(); need(')');
+      const th = stmt(); let els = null; if (idv('else')) { p++; els = stmt(); }
+      return { k: 'if', c, th, els, line: t.line };
+    }
+    if (idv('else')) fail('Zu diesem else gibt es kein passendes if.');
+    if (idv('while')) { p++; need('(', 'Nach while muss eine Bedingung in runden Klammern folgen.'); const c = expr(); need(')'); const body = stmt(); return { k: 'while', c, body, line: t.line }; }
+    if (idv('for')) {
+      p++; need('(');
+      const init = isType() ? decl() : simple(); need(';', 'In der for-Klammer fehlt ein Semikolon „;“.');
+      const c = expr(); need(';', 'In der for-Klammer fehlt ein Semikolon „;“.');
+      const upd = simple(); need(')'); const body = stmt();
+      return { k: 'for', init, c, upd, body, line: t.line };
+    }
+    if (idv('return')) { p++; let e = null; if (!sym(';')) e = expr(); need(';', SEMI); return { k: 'ret', e, line: t.line }; }
+    if (isType()) { const d = decl(); d.en = need(';', SEMI).e; return d; }
+    if (idv('void')) fail('Eine Methode darf nicht in einer anderen Methode stehen. Fehlt vorher eine „}“?');
+    const s = simple(); s.en = need(';', SEMI).e; return s;
+  }
+  function decl() {
+    const tt = T[p++]; const nm = name('der Name der Variablen'); let init = null;
+    if (sym('=')) { p++; init = expr(); }
+    return { k: 'decl', type: tt.v, name: nm.v, init, line: tt.line, s: tt.s };
+  }
+  function simple() {
+    const t = at();
+    if (!t) fail('Hier fehlt eine Anweisung.', prevLine());
+    if (t.t === 'id' && !KEYWORDS.has(t.v)) {
+      if (sym('=', 1)) { p += 2; const e = expr(); return { k: 'assign', name: t.v, e, line: t.line, s: t.s }; }
+      if (sym('++', 1) || sym('--', 1)) { const op = T[p + 1].v; p += 2; return { k: 'inc', name: t.v, d: op === '++' ? 1 : -1, op, line: t.line, s: t.s }; }
+      if (sym('+=', 1) || sym('-=', 1)) {
+        const op = T[p + 1].v; p += 2; const r = expr();
+        return { k: 'assign', name: t.v, line: t.line, s: t.s, e: { k: 'bin', op: op[0], l: { k: 'var', name: t.v, s: t.s, en: t.e, line: t.line }, r, s: t.s, en: r.en, line: t.line } };
+      }
+      if (sym('(', 1)) { const c = primary(); return { k: 'exprStmt', e: c, line: t.line, s: t.s }; }
+      if (at(1) && at(1).t === 'id') fail(`Den Datentyp „${t.v}“ gibt es hier nicht. Nutze int oder boolean.`);
+    }
+    fail('Diese Anweisung ist unvollständig oder unbekannt.');
+  }
+  function expr(lv = 0) {
+    const LV = [['||'], ['&&'], ['==', '!='], ['<', '<=', '>', '>='], ['+', '-'], ['*', '/', '%']];
+    if (lv === LV.length) return unary();
+    let l = expr(lv + 1);
+    while (at() && at().t === 'sym' && LV[lv].includes(at().v)) {
+      const op = T[p++]; const r = expr(lv + 1);
+      l = { k: 'bin', op: op.v, l, r, s: l.s, en: r.en, line: op.line };
+    }
+    return l;
+  }
+  function unary() {
+    const t = at();
+    if (sym('!')) { p++; const e = unary(); return { k: 'not', e, s: t.s, en: e.en, line: t.line }; }
+    if (sym('-')) { p++; const e = unary(); return { k: 'neg', e, s: t.s, en: e.en, line: t.line }; }
+    return primary();
+  }
+  function primary() {
+    const t = at();
+    if (!t) fail('Hier fehlt ein Wert.', prevLine());
+    if (t.t === 'num' || t.t === 'str') { p++; return { k: 'lit', v: t.v, s: t.s, en: t.e, line: t.line }; }
+    if (idv('true') || idv('false')) { p++; return { k: 'lit', v: t.v === 'true', s: t.s, en: t.e, line: t.line }; }
+    if (t.t === 'id' && !KEYWORDS.has(t.v)) {
+      p++;
+      if (sym('(')) {
+        p++; const args = [];
+        if (!sym(')')) for (;;) { args.push(expr()); if (sym(',')) { p++; continue; } break; }
+        const c = need(')', 'Hier fehlt „)“ oder ein Komma zwischen den Werten.');
+        return { k: 'call', name: t.v, args, s: t.s, en: c.e, line: t.line, id: ++uid };
+      }
+      return { k: 'var', name: t.v, s: t.s, en: t.e, line: t.line };
+    }
+    if (sym('(')) { p++; const e = expr(); const c = need(')'); return { k: 'par', e, s: t.s, en: c.e, line: t.line }; }
+    if (t.t === 'id') fail(`„${t.v}“ darf hier nicht stehen.`);
+    fail('Hier fehlt ein Wert oder eine Variable.');
+  }
+}
+
+const BUILT = {
+  println: { n: [0, 1] }, size: { n: [2, 2] }, background: { n: [1, 3] }, fill: { n: [1, 3] }, stroke: { n: [1, 3] },
+  noStroke: { n: [0, 0] }, noFill: { n: [0, 0] }, strokeWeight: { n: [1, 1] },
+  rect: { n: [4, 4] }, ellipse: { n: [4, 4] }, line: { n: [4, 4] },
+  min: { n: [2, 2], ret: true }, max: { n: [2, 2], ret: true }, abs: { n: [1, 1], ret: true },
+};
+const sigOf = m => `${m.ret} ${m.name}(${m.params.map(q => q.type + ' ' + q.name).join(', ')})`;
+
+// Führt ein Programm aus. opt.trace: Schritte aufzeichnen; opt.entry: {name, args} ruft eine Methode direkt auf (Tests);
+// opt.watch: Startposition eines Aufrufs, dessen Werte festgehalten werden.
+function execute(prog, opt = {}) {
+  const src = prog.src, trace = !!opt.trace;
+  const st = { frames: [], out: [], draw: [], snaps: [], ops: 0, canvas: null, uid: 0, calls: [], quiet: false };
+  const res = { snaps: st.snaps, out: st.out, draw: st.draw, error: null, calls: st.calls, setupVars: null, watch: null, ret: undefined };
+  const sOf = n => (n.s >= 0 ? src.slice(n.s, n.en) : '');
+  const MAXSNAP = 3000, MAXOPS = 400000;
+  const fail = (msg, line) => { throw new JErr(msg, line, 'run'); };
+  const flat = f => { const o = []; for (const sc of f.scopes) for (const v of sc) o.push({ name: v.name, type: v.type, val: v.val, param: !!v.param }); return o; };
+  const makeSnap = (kind, line, msg, extra) => Object.assign({
+    kind, line, msg, out: st.out.slice(), drawN: st.draw.length,
+    frames: st.frames.map(f => ({ uid: f.uid, name: f.name, sig: f.sig, global: !!f.global, vars: flat(f), stmtLine: f.stmtLine,
+      done: f.done ? [...f.done.values()] : [], wait: f.wait ? { s: f.wait.s, en: f.wait.en } : null, ending: !!f.ending })),
+  }, extra || {});
+  function snap(kind, line, msg, extra) {
+    if (!trace || st.quiet) return;
+    if (st.snaps.length >= MAXSNAP) fail('Das sind zu viele Schritte für die Anzeige. Läuft eine Schleife endlos?', line);
+    st.snaps.push(makeSnap(kind, line, msg, extra));
+  }
+  const tick = line => { if (++st.ops > MAXOPS) fail('Das Programm rechnet zu lange. Läuft eine Schleife endlos?', line); };
+
+  function findVar(nm, fr) {
+    for (let i = fr.scopes.length - 1; i >= 0; i--) { const v = fr.scopes[i].find(x => x.name === nm); if (v) return v; }
+    const g = st.frames[0];
+    if (g && g.global && g !== fr) { const v = g.scopes[0].find(x => x.name === nm); if (v) return v; }
+    return null;
+  }
+  function unknownVar(nm, fr, line) {
+    const other = st.frames.find(f => f !== fr && !f.global && f.scopes.some(sc => sc.some(v => v.name === nm)));
+    let msg = `Die Variable „${nm}“ ist in ${fr.name}() nicht bekannt.`;
+    if (other) msg += ` Sie gehört zu ${other.name}(). Eine Methode sieht nur ihre eigenen Variablen und die globalen. Übergib den Wert als Parameter.`;
+    else msg += ' Ist sie deklariert, und stimmt die Schreibweise?';
+    fail(msg, line);
+  }
+  const checkType = (type, val, what, line) => {
+    if (typeOf(val) !== type) fail(`${what} hat den Typ ${type}, bekommt aber den Wert ${fmt(val)} (Typ ${typeOf(val)}).`, line);
+  };
+  function withVals(e, fr) {
+    switch (e.k) {
+      case 'lit': return typeof e.v === 'string' ? '"' + e.v + '"' : String(e.v);
+      case 'par': return '(' + withVals(e.e, fr) + ')';
+      case 'var': { const v = findVar(e.name, fr); if (v && v.val !== undefined) return fmt(v.val); if (st.canvas && (e.name === 'width' || e.name === 'height')) return String(st.canvas[e.name === 'width' ? 'w' : 'h']); return e.name; }
+      case 'not': return '!' + withVals(e.e, fr);
+      case 'neg': return '-' + withVals(e.e, fr);
+      case 'bin': return withVals(e.l, fr) + ' ' + e.op + ' ' + withVals(e.r, fr);
+      case 'call': { const d = fr.done && fr.done.get(e.id); if (d) return fmt(d.val); return e.name + '(' + e.args.map(a => withVals(a, fr)).join(', ') + ')'; }
+    }
+    return '';
+  }
+  const calcNote = (e, fr, val) => { if (!e || e.k === 'lit') return ''; const w = withVals(e, fr); return w !== fmt(val) ? ` (<code>${esc(w)}</code> ergibt ${esc(fmt(val))})` : ''; };
+
+  function ev(e, fr) {
+    tick(e.line);
+    switch (e.k) {
+      case 'lit': return e.v;
+      case 'par': return ev(e.e, fr);
+      case 'var': {
+        const v = findVar(e.name, fr);
+        if (!v) {
+          if (st.canvas && e.name === 'width') return st.canvas.w;
+          if (st.canvas && e.name === 'height') return st.canvas.h;
+          unknownVar(e.name, fr, e.line);
+        }
+        if (v.val === undefined) fail(`Die Variable „${e.name}“ hat noch keinen Wert.`, e.line);
+        return v.val;
+      }
+      case 'not': { const v = ev(e.e, fr); if (typeof v !== 'boolean') fail('Hinter ! muss ein Wahrheitswert (boolean) stehen.', e.line); return !v; }
+      case 'neg': { const v = ev(e.e, fr); if (typeof v !== 'number') fail('Vor einem Minuszeichen muss eine Zahl stehen.', e.line); return (-v) | 0; }
+      case 'bin': return bin(e, fr);
+      case 'call': return callExpr(e, fr);
+    }
+  }
+  function bin(e, fr) {
+    const op = e.op;
+    if (op === '&&' || op === '||') {
+      const a = ev(e.l, fr);
+      if (typeof a !== 'boolean') fail(`Bei ${op} müssen links und rechts Wahrheitswerte (boolean) stehen.`, e.line);
+      if (op === '&&' && !a) return false;
+      if (op === '||' && a) return true;
+      const b = ev(e.r, fr);
+      if (typeof b !== 'boolean') fail(`Bei ${op} müssen links und rechts Wahrheitswerte (boolean) stehen.`, e.line);
+      return b;
+    }
+    const a = ev(e.l, fr), b = ev(e.r, fr);
+    if (op === '+' && (typeof a === 'string' || typeof b === 'string')) return String(a) + String(b);
+    if (op === '==' || op === '!=') {
+      if (typeOf(a) !== typeOf(b)) fail(`${fmt(a)} und ${fmt(b)} haben verschiedene Typen und lassen sich nicht vergleichen.`, e.line);
+      return op === '==' ? a === b : a !== b;
+    }
+    if (typeof a !== 'number' || typeof b !== 'number') fail(`Mit „${op}“ kann man nur Zahlen verknüpfen, hier steht aber ${typeof a !== 'number' ? fmt(a) : fmt(b)}.`, e.line);
+    switch (op) {
+      case '+': return (a + b) | 0;
+      case '-': return (a - b) | 0;
+      case '*': return Math.imul(a, b);
+      case '/': if (b === 0) fail('Division durch 0 ist nicht erlaubt.', e.line); return Math.trunc(a / b) | 0;
+      case '%': if (b === 0) fail('Division durch 0 ist nicht erlaubt.', e.line); return a % b;
+      case '<': return a < b; case '<=': return a <= b; case '>': return a > b; case '>=': return a >= b;
+    }
+  }
+  function callExpr(c, fr) {
+    const m = prog.methods[c.name];
+    if (!m) {
+      const b = BUILT[c.name];
+      if (b && b.ret) return builtin(c, fr);
+      if (b) fail(`${c.name}(…) liefert keinen Wert und kann deshalb nicht in einer Rechnung, Bedingung oder Zuweisung stehen.`, c.line);
+      fail(`Eine Methode „${c.name}“ gibt es nicht.`, c.line);
+    }
+    if (m.ret === 'void') fail(`${c.name} ist eine void-Methode und liefert keinen Rückgabewert. Ihr Aufruf kann deshalb nicht in einer Rechnung, Bedingung, Zuweisung oder als übergebener Wert stehen.`, c.line);
+    return callUser(m, c, fr);
+  }
+  function ensureCanvas() { if (!st.canvas) { st.canvas = { w: 100, h: 100 }; st.draw.push({ op: 'size', a: [100, 100] }); } }
+  function builtin(c, fr) {
+    const b = BUILT[c.name];
+    const vals = c.args.map(a => ev(a, fr));
+    if (vals.length < b.n[0] || vals.length > b.n[1]) fail(`${c.name} erwartet ${b.n[0] === b.n[1] ? anz(b.n[0]) : b.n[0] + ' bis ' + b.n[1] + ' Werte'}, übergeben ${vals.length === 1 ? 'wird' : 'werden'} ${anz(vals.length)}.`, c.line);
+    if (c.name !== 'println') vals.forEach(v => { if (typeof v !== 'number') fail(`${c.name} erwartet Zahlen, übergeben wurde ${fmt(v)}.`, c.line); });
+    switch (c.name) {
+      case 'println': st.out.push(vals.length ? String(vals[0]) : ''); return;
+      case 'min': return Math.min(vals[0], vals[1]);
+      case 'max': return Math.max(vals[0], vals[1]);
+      case 'abs': return Math.abs(vals[0]) | 0;
+      case 'size': st.canvas = { w: vals[0], h: vals[1] }; st.draw.push({ op: 'size', a: vals }); return;
+      default: ensureCanvas(); st.draw.push({ op: c.name, a: vals }); return;
+    }
+  }
+  function afterStmt(s, fr) {
+    if (opt.watch != null && !res.watch && fr.name === 'setup' && s.s <= opt.watch && opt.watch < s.en) res.watch = flat(fr);
+  }
+  const begin = (s, fr) => { tick(s.line); fr.stmtLine = s.line; fr.done = new Map(); };
+
+  function execBlock(stmts, fr, scope) {
+    if (scope) fr.scopes.push([]);
+    try { for (const s of stmts) { const r = execStmt(s, fr); if (r) return r; } }
+    finally { if (scope) fr.scopes.pop(); }
+  }
+  function execStmt(s, fr) {
+    switch (s.k) {
+      case 'block': return execBlock(s.body, fr, true);
+      case 'empty': return;
+      case 'decl': {
+        begin(s, fr);
+        const old = fr.scopes.some(sc => sc.some(v => v.name === s.name));
+        if (old) fail(`Die Variable „${s.name}“ gibt es in ${fr.name}() schon. Wähle einen anderen Namen.`, s.line);
+        const val = s.init ? ev(s.init, fr) : undefined;
+        if (val !== undefined) checkType(s.type, val, `Die Variable ${s.name}`, s.line);
+        const note = calcNote(s.init, fr, val);
+        fr.scopes[fr.scopes.length - 1].push({ name: s.name, type: s.type, val });
+        afterStmt(s, fr);
+        snap('stmt', s.line, val === undefined ? `Die Variable <b>${s.name}</b> wird angelegt, hat aber noch keinen Wert.` : `Die Variable <b>${s.name}</b> wird angelegt und bekommt den Wert <b>${esc(fmt(val))}</b>${note}.`);
+        return;
+      }
+      case 'assign': {
+        begin(s, fr);
+        const v = findVar(s.name, fr);
+        if (!v) unknownVar(s.name, fr, s.line);
+        const val = ev(s.e, fr);
+        checkType(v.type, val, `Die Variable ${s.name}`, s.line);
+        const note = calcNote(s.e, fr, val);
+        v.val = val;
+        afterStmt(s, fr);
+        const own = fr.scopes.some(sc => sc.includes(v));
+        snap('stmt', s.line, `<b>${s.name}</b> bekommt den Wert <b>${esc(fmt(val))}</b>${note}.` +
+          (v.param ? ' Das ist der Übergabeparameter, also nur die Kopie: Beim Aufrufer ändert sich dadurch nichts.' : !own ? ' (globale Variable)' : ''));
+        return;
+      }
+      case 'inc': {
+        begin(s, fr);
+        const v = findVar(s.name, fr);
+        if (!v) unknownVar(s.name, fr, s.line);
+        if (typeof v.val !== 'number') fail(`${s.op} geht nur bei Zahlen.`, s.line);
+        v.val = (v.val + s.d) | 0;
+        afterStmt(s, fr);
+        snap('stmt', s.line, `<code>${s.name}${s.op}</code>: <b>${s.name}</b> ist jetzt <b>${v.val}</b>.`);
+        return;
+      }
+      case 'exprStmt': {
+        begin(s, fr);
+        const c = s.e, m = prog.methods[c.name];
+        if (!m) {
+          if (!BUILT[c.name]) fail(`Eine Methode „${c.name}“ gibt es nicht.`, c.line);
+          const r = builtin(c, fr);
+          afterStmt(s, fr);
+          if (c.name === 'println') snap('stmt', s.line, `<code>println</code> zeigt <b>${esc(st.out[st.out.length - 1])}</b> in der Konsole an. Das ist nur eine Anzeige, kein Rückgabewert.`);
+          else if (BUILT[c.name].ret) snap('lost', s.line, `Der Wert <b>${r}</b> wird nicht verwendet und geht verloren.`);
+          else { const d = st.draw[st.draw.length - 1]; snap('stmt', s.line, `Der Zeichenbefehl <code>${c.name}(${d && d.op === c.name ? d.a.join(', ') : ''})</code> wird ausgeführt.`); }
+          return;
+        }
+        const val = callUser(m, c, fr);
+        afterStmt(s, fr);
+        if (m.ret !== 'void') snap('lost', s.line, `Der Rückgabewert <b>${esc(fmt(val))}</b> wird weder in einer Variablen gespeichert noch weiterverwendet. Er geht verloren!`);
+        return;
+      }
+      case 'if': {
+        begin(s, fr);
+        const c = ev(s.c, fr);
+        if (typeof c !== 'boolean') fail('Die Bedingung muss true oder false ergeben.', s.line);
+        snap('stmt', s.line, `Die Bedingung <code>${esc(sOf(s.c))}</code>${condVals(s.c, fr)} ist <b>${c}</b> → ` + (c ? 'der if-Teil wird ausgeführt.' : s.els ? 'der else-Teil wird ausgeführt.' : 'der if-Teil wird übersprungen.'));
+        if (c) return execStmt(s.th, fr);
+        if (s.els) return execStmt(s.els, fr);
+        return;
+      }
+      case 'while':
+        for (;;) {
+          begin(s, fr);
+          const c = ev(s.c, fr);
+          if (typeof c !== 'boolean') fail('Die Bedingung muss true oder false ergeben.', s.line);
+          snap('stmt', s.line, `Die Bedingung <code>${esc(sOf(s.c))}</code>${condVals(s.c, fr)} ist <b>${c}</b> → ` + (c ? 'die Schleife läuft (weiter).' : 'die Schleife ist beendet.'));
+          if (!c) return;
+          const r = execStmt(s.body, fr); if (r) return r;
+        }
+      case 'for': {
+        fr.scopes.push([]);
+        try {
+          execStmt(s.init, fr);
+          for (;;) {
+            begin(s, fr);
+            const c = ev(s.c, fr);
+            if (typeof c !== 'boolean') fail('Die Bedingung muss true oder false ergeben.', s.line);
+            snap('stmt', s.line, `Die Bedingung <code>${esc(sOf(s.c))}</code>${condVals(s.c, fr)} ist <b>${c}</b> → ` + (c ? 'die Schleife läuft (weiter).' : 'die Schleife ist beendet.'));
+            if (!c) return;
+            const r = execStmt(s.body, fr); if (r) return r;
+            execStmt(s.upd, fr);
+          }
+        } finally { fr.scopes.pop(); }
+      }
+      case 'ret': {
+        begin(s, fr);
+        const m = fr.m;
+        if (!m) fail('return darf hier nicht stehen.', s.line);
+        if (m.ret === 'void') {
+          if (s.e) fail(`${m.name} ist eine void-Methode und darf keinen Wert zurückgeben. Soll sie etwas zurückgeben, muss statt void der Typ (z. B. int) vor dem Namen stehen.`, s.line);
+          return { ret: true, line: s.line };
+        }
+        if (!s.e) fail(`Hinter return fehlt der Wert, den ${m.name} zurückgeben soll.`, s.line);
+        const val = ev(s.e, fr);
+        if (typeOf(val) !== m.ret) fail(`${m.name} soll laut Methodenkopf einen Wert vom Typ ${m.ret} zurückgeben, return liefert aber ${fmt(val)} (Typ ${typeOf(val)}).`, s.line);
+        return { ret: true, val, line: s.line, note: calcNote(s.e, fr, val) };
+      }
+    }
+  }
+  function condVals(e, fr) { const w = withVals(e, fr); return w !== sOf(e) ? `, also <code>${esc(w)}</code>,` : ''; }
+
+  function callUser(m, c, fr) {
+    const vals = c.args.map(a => ev(a, fr));
+    if (vals.length !== m.params.length) fail(`${m.name} erwartet ${anz(m.params.length)}, beim Aufruf ${vals.length === 1 ? 'wird' : 'werden'} aber ${anz(vals.length)} übergeben.`, c.line);
+    m.params.forEach((q, i) => {
+      if (typeOf(vals[i]) !== q.type) fail(`Der ${i + 1}. übergebene Wert (${fmt(vals[i])}) hat den Typ ${typeOf(vals[i])}, der ${i + 1}. Übergabeparameter „${q.type} ${q.name}“ verlangt aber ${q.type}.`, c.line);
+    });
+    if (st.frames.length > 60) fail('Zu viele Methodenaufrufe ineinander. Ruft sich eine Methode immer wieder selbst auf?', c.line);
+    const items = m.params.map((q, i) => ({ from: c.args[i].s >= 0 ? sOf(c.args[i]) : fmt(vals[i]), val: vals[i], to: q.name }));
+    const span = { s: c.s, en: c.en };
+    const rec = { s: c.s, name: m.name, params: items.map(x => ({ name: x.to, type: '', val: x.val })), ret: undefined, done: false };
+    m.params.forEach((q, i) => { rec.params[i].type = q.type; });
+    st.calls.push(rec);
+    fr.wait = c;
+    const calc = items.filter(x => x.from !== fmt(x.val));
+    snap('call', c.line, `Aufruf von <b>${m.name}</b>: ` +
+      (items.length ? (calc.length ? `Zuerst werden die Werte in der Klammer bestimmt: ${calc.map(x => `<code>${esc(x.from)}</code> ist <b>${esc(fmt(x.val))}</b>`).join(', ')}. ` : '') +
+        `Übergeben werden die Werte ${items.map(x => `<b>${esc(fmt(x.val))}</b>`).join(', ')}.` : 'Es werden keine Werte übergeben.') +
+      ` ${fr.name}() wartet jetzt, bis ${m.name} fertig ist.`, { transfer: { dir: 'down', items, name: m.name }, span });
+    const nf = { uid: ++st.uid, name: m.name, m, sig: sigOf(m), scopes: [m.params.map((q, i) => ({ name: q.name, type: q.type, val: vals[i], param: true }))], stmtLine: m.line, done: new Map(), wait: null };
+    st.frames.push(nf);
+    snap('enter', m.line, items.length
+      ? `Für <b>${m.name}</b> wird ein eigener Kasten angelegt. Die Übergabeparameter bekommen <b>Kopien</b> der Werte, der Reihe nach: ${items.map((x, i) => `${i + 1}. Wert → <b>${x.to}</b> = ${esc(fmt(x.val))}`).join(', ')}.`
+      : `Für <b>${m.name}</b> wird ein eigener Kasten angelegt. Es gibt keine Übergabeparameter.`, { transfer: { dir: 'down', items, name: m.name, arrived: true }, span });
+    const r = execBlock(m.body.body, nf, false);
+    let val;
+    nf.ending = true;
+    if (m.ret === 'void') {
+      snap('return', r ? r.line : m.endLine, `${r ? '<code>return;</code> beendet' : 'Das Ende von'} <b>${m.name}</b>${r ? '' : ' ist erreicht'}. Weil die Methode <code>void</code> ist, gibt sie <b>nichts</b> zurück. Ihr Kasten mit allen Variablen wird gelöscht.`, { transfer: { dir: 'up', none: true, name: m.name }, span });
+    } else {
+      if (!r) fail(`${m.name} ist am Ende angekommen, ohne mit return einen Wert zurückzugeben. Eine Methode mit dem Typ ${m.ret} vor dem Namen muss immer mit return einen Wert zurückgeben.`, m.endLine);
+      val = r.val;
+      snap('return', r.line, `<code>return</code> liefert den Rückgabewert <b>${esc(fmt(val))}</b>${r.note}. Damit ist <b>${m.name}</b> sofort beendet, ihr Kasten mit allen Variablen wird gelöscht.`, { transfer: { dir: 'up', val, name: m.name }, span });
+    }
+    st.frames.pop();
+    fr.wait = null;
+    rec.ret = val; rec.done = true;
+    if (m.ret !== 'void') fr.done.set(c.id, { s: c.s, en: c.en, val });
+    snap('back', c.line, m.ret === 'void'
+      ? `Zurück in <b>${fr.name}()</b>. ${m.name} hat nichts zurückgegeben, es geht direkt nach dem Aufruf weiter.`
+      : `Zurück in <b>${fr.name}()</b>: Der Rückgabewert <b>${esc(fmt(val))}</b> ersetzt den Aufruf <code>${esc(sOf(c) || m.name + '(…)')}</code>.`, { transfer: { dir: 'up', val, none: m.ret === 'void', name: m.name, arrived: true }, span });
+    return val;
+  }
+
+  try {
+    const g = { uid: 0, name: 'global', global: true, scopes: [[]], sig: 'globale Variablen', stmtLine: 0, done: new Map() };
+    st.frames.push(g);
+    st.quiet = true;
+    for (const d of prog.globals) execStmt(d, g);
+    st.quiet = false;
+    if (opt.entry) {
+      const m = prog.methods[opt.entry.name];
+      const tf = { uid: ++st.uid, name: 'Test', scopes: [[]], sig: 'Test', stmtLine: 0, done: new Map() };
+      st.frames.push(tf);
+      const c = { k: 'call', name: m.name, args: opt.entry.args.map(v => ({ k: 'lit', v, s: -1, en: -1, line: 0 })), s: -1, en: -1, line: 0, id: -1 };
+      res.ret = m.ret === 'void' ? (callUser(m, c, tf), undefined) : callUser(m, c, tf);
+    } else {
+      const m = prog.methods.setup;
+      if (!m) fail('Es gibt keine Methode setup(). Mit ihr startet jedes Programm.', 1);
+      if (m.ret !== 'void' || m.params.length) fail('Die Methode setup() muss so beginnen: void setup()', m.line);
+      const sf = { uid: ++st.uid, name: 'setup', m, sig: 'void setup()', scopes: [[]], stmtLine: m.line, done: new Map() };
+      st.frames.push(sf);
+      snap('start', m.line, prog.globals.length
+        ? 'Programmstart: Die globalen Variablen sind angelegt. Jetzt wird <b>setup()</b> ausgeführt und bekommt einen eigenen Kasten für seine Variablen.'
+        : 'Programmstart: <b>setup()</b> wird ausgeführt und bekommt einen eigenen Kasten für seine Variablen.');
+      const r = execBlock(m.body.body, sf, false);
+      res.setupVars = flat(sf);
+      sf.ending = true;
+      snap('end', r ? r.line : m.endLine, 'Das Ende von setup() ist erreicht. Das Programm ist fertig.');
+    }
+  } catch (e) {
+    let err = e;
+    if (!(e instanceof JErr)) { console.error(e); err = new JErr('Interner Fehler: ' + e.message, 0, 'run'); }
+    res.error = err;
+    if (trace) st.snaps.push(makeSnap('error', err.line, `Fehler in Zeile ${err.line}: ${esc(err.message)}`));
+  }
+  res.canvas = st.canvas;
+  return res;
+}
+
+// ============================================================
+// Darstellung von Code
+// ============================================================
+function hlLines(src, marks = []) {
+  const n = src.length, cls = new Array(n).fill(''), mk = new Array(n).fill('');
+  let toks = [];
+  try { toks = tokenize(src, true); } catch (e) { toks = []; }
+  toks.forEach((t, i) => {
+    let c = '';
+    if (t.t === 'com') c = 'k-com';
+    else if (t.t === 'str') c = 'k-str';
+    else if (t.t === 'id') {
+      if (['if', 'else', 'while', 'for', 'return'].includes(t.v)) c = 'k-kw';
+      else if (t.v === 'int' || t.v === 'boolean') c = 'k-type';
+      else if (t.v === 'void') c = 'k-void';
+      else if (t.v === 'true' || t.v === 'false') c = 'k-bool';
+      else if (toks[i + 1] && toks[i + 1].t === 'sym' && toks[i + 1].v === '(') c = 'k-fn';
+    }
+    for (let k = t.s; k < t.e; k++) cls[k] = c;
+  });
+  for (const m of marks) for (let k = Math.max(0, m.s); k < Math.min(n, m.en); k++) if (src[k] !== '\n') mk[k] = m.cls;
+  const lines = []; let cur = '', i = 0;
+  const inner = (a, b) => {
+    let h = '', j = a;
+    while (j < b) { let k = j; while (k < b && cls[k] === cls[j]) k++; const t = esc(src.slice(j, k)); h += cls[j] ? `<span class="${cls[j]}">${t}</span>` : t; j = k; }
+    return h;
+  };
+  while (i < n) {
+    if (src[i] === '\n') { lines.push(cur); cur = ''; i++; continue; }
+    let j = i; while (j < n && src[j] !== '\n' && mk[j] === mk[i]) j++;
+    const h = inner(i, j);
+    cur += mk[i] ? `<span class="${mk[i]}">${h}</span>` : h;
+    i = j;
+  }
+  lines.push(cur);
+  return lines;
+}
+function codeBox(src, o = {}) {
+  const lines = hlLines(src, o.marks || []);
+  const box = el('div', { class: 'codebox' });
+  lines.forEach((h, idx) => {
+    const n = idx + 1;
+    const c = 'cl' + (o.active === n ? ' act' : '') + ((o.wait || []).includes(n) && o.active !== n ? ' wait' : '') + (o.errLine === n ? ' errl' : '');
+    box.append(el('div', { class: c, 'data-line': n }, el('span', { class: 'no' }, n), el('span', { class: 'tx', html: h || ' ' })));
+  });
+  return box;
+}
+function scrollToLine(box, n) {
+  const row = box.querySelector(`.cl[data-line="${n}"]`);
+  if (!row) return;
+  const top = row.offsetTop, bottom = top + row.offsetHeight;
+  if (top < box.scrollTop + 10 || bottom > box.scrollTop + box.clientHeight - 10) box.scrollTop = Math.max(0, top - box.clientHeight / 3);
+}
+function lineStarts(src) { const a = [0]; for (let i = 0; i < src.length; i++) if (src[i] === '\n') a.push(i + 1); return a; }
+// Zeile mit eingesetzten Rückgabewerten (grün) und dem gerade laufenden Aufruf (gestrichelt)
+function lineWithSubs(src, ln, done, wait) {
+  const st = lineStarts(src);
+  if (ln < 1 || ln > st.length) return '';
+  const a = st[ln - 1], b = ln < st.length ? st[ln] - 1 : src.length;
+  const items = done.filter(d => d.s >= a && d.en <= b).map(d => ({ ...d, t: 'sub' }));
+  if (wait && wait.s >= a && wait.en <= b) items.push({ ...wait, t: 'wait' });
+  items.sort((x, y) => x.s - y.s || y.en - x.en);
+  const build = (from, to, list) => {
+    let h = '', pos = from;
+    for (let i = 0; i < list.length; i++) {
+      const it = list[i];
+      if (it.s < pos || it.en > to) continue;
+      h += esc(src.slice(pos, it.s));
+      if (it.t === 'sub') h += `<span class="sub">${esc(fmt(it.val))}</span>`;
+      else h += `<span class="waitcall">${build(it.s, it.en, list.filter(x => x !== it && x.s >= it.s && x.en <= it.en))}</span>`;
+      pos = it.en;
+    }
+    return h + esc(src.slice(pos, to));
+  };
+  let txt = build(a, b, items);
+  return txt.replace(/^\s+/, '');
+}
+
+// ============================================================
+// Zeichenfenster
+// ============================================================
+function drawOps(canvas, ops, n) {
+  const sz = ops.find(o => o.op === 'size') || { a: [100, 100] };
+  const W = Math.max(10, Math.min(1200, sz.a[0])), H = Math.max(10, Math.min(900, sz.a[1]));
+  const scale = Math.min(2, 600 / W);
+  canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  const col = a => a.length >= 3 ? `rgb(${a[0]},${a[1]},${a[2]})` : `rgb(${a[0]},${a[0]},${a[0]})`;
+  let fill = 'rgb(255,255,255)', stroke = 'rgb(0,0,0)', doFill = true, doStroke = true;
+  ctx.fillStyle = 'rgb(204,204,204)'; ctx.fillRect(0, 0, W, H); ctx.lineWidth = 1;
+  for (let i = 0; i < n && i < ops.length; i++) {
+    const { op, a } = ops[i];
+    switch (op) {
+      case 'size': ctx.fillStyle = 'rgb(204,204,204)'; ctx.fillRect(0, 0, W, H); break;
+      case 'background': ctx.fillStyle = col(a); ctx.fillRect(0, 0, W, H); break;
+      case 'fill': fill = col(a); doFill = true; break;
+      case 'noFill': doFill = false; break;
+      case 'stroke': stroke = col(a); doStroke = true; break;
+      case 'noStroke': doStroke = false; break;
+      case 'strokeWeight': ctx.lineWidth = a[0]; break;
+      case 'rect': if (doFill) { ctx.fillStyle = fill; ctx.fillRect(a[0], a[1], a[2], a[3]); } if (doStroke) { ctx.strokeStyle = stroke; ctx.strokeRect(a[0], a[1], a[2], a[3]); } break;
+      case 'ellipse': ctx.beginPath(); ctx.ellipse(a[0], a[1], Math.abs(a[2]) / 2, Math.abs(a[3]) / 2, 0, 0, 2 * Math.PI); if (doFill) { ctx.fillStyle = fill; ctx.fill(); } if (doStroke) { ctx.strokeStyle = stroke; ctx.stroke(); } break;
+      case 'line': if (doStroke) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[2], a[3]); ctx.strokeStyle = stroke; ctx.stroke(); } break;
+    }
+  }
+}
+
+// ============================================================
+// Beispiele für „Ablauf ansehen“
+// ============================================================
+const EXAMPLES = [
+  { t: 'Werte werden kopiert', focus: 'Beim Aufruf wird nicht die Variable <code>zahl</code> übergeben, sondern nur ihr <b>Wert</b> 4. Er landet als Kopie im Übergabeparameter <code>x</code>. Der Rückgabewert ersetzt dann den Aufruf.', src:
+`void setup() {
+  int zahl = 4;
+  int ergebnis = verdopple(zahl);
+  println(ergebnis);
+}
+
+int verdopple(int x) {
+  int doppelt = x * 2;
+  return doppelt;
+}` },
+  { t: 'Die Reihenfolge zählt', focus: 'Die Namen sind egal, nur die <b>Position</b> zählt: Der 1. Wert in der Klammer kommt in den 1. Übergabeparameter. Achte darauf, was mit <code>a</code> und <code>b</code> beim zweiten Aufruf passiert.', src:
+`void setup() {
+  int a = 10;
+  int b = 3;
+  int d1 = differenz(a, b);
+  int d2 = differenz(b, a);
+}
+
+int differenz(int a, int b) {
+  return a - b;
+}` },
+  { t: 'Parameter ändern ≠ Original ändern', focus: '<code>verschiebe</code> ändert seinen Parameter <code>x</code>. Das ist aber nur die <b>Kopie</b>: Das <code>x</code> in <code>setup()</code> bleibt gleich, bis der Rückgabewert mit <code>=</code> zugewiesen wird.', src:
+`void setup() {
+  int x = 50;
+  verschiebe(x);
+  println(x);
+  x = verschiebe(x);
+  println(x);
+}
+
+int verschiebe(int x) {
+  x = x + 20;
+  return x;
+}` },
+  { t: 'Rückgabewert verwenden', focus: 'Ein Rückgabewert muss gespeichert oder weiterverwendet werden, sonst geht er verloren. Er kann auch direkt in einer Rechnung oder in <code>println</code> stehen.', src:
+`void setup() {
+  int preis = 12;
+  verdopple(preis);
+  println(preis);
+  int neu = verdopple(preis);
+  println(neu);
+  println(verdopple(neu) + 1);
+}
+
+int verdopple(int zahl) {
+  return zahl * 2;
+}` },
+  { t: 'println ist keine Rückgabe', focus: 'Beide Methoden zeigen dasselbe Ergebnis, aber nur <code>flaecheBerechnen</code> gibt es zurück. <code>flaecheAusgeben</code> zeigt die Zahl nur in der Konsole an, damit kann setup() nicht weiterrechnen.', src:
+`void setup() {
+  int f = flaecheBerechnen(3, 4);
+  flaecheAusgeben(3, 4);
+  println(f + 1);
+}
+
+int flaecheBerechnen(int breite, int hoehe) {
+  return breite * hoehe;
+}
+
+void flaecheAusgeben(int breite, int hoehe) {
+  println(breite * hoehe);
+}` },
+  { t: 'return beendet die Methode', focus: 'Sobald ein <code>return</code> erreicht ist, ist die Methode sofort fertig. Die Zeilen danach werden dann nicht mehr ausgeführt.', src:
+`void setup() {
+  int farbe = 0;
+  farbe = farbwechsel(farbe);
+  farbe = farbwechsel(farbe);
+}
+
+int farbwechsel(int farbe) {
+  if (farbe == 0) {
+    return 255;
+  }
+  return 0;
+}` },
+  { t: 'Methode ruft Methode auf', focus: 'Eine Methode kann selbst andere Methoden aufrufen. Dann liegen mehrere Kästen übereinander, und jede Methode wartet auf die, die sie aufgerufen hat.', src:
+`void setup() {
+  int u = umfang(4, 3);
+  println(u);
+}
+
+int umfang(int breite, int hoehe) {
+  int s = summe(breite, hoehe);
+  return verdopple(s);
+}
+
+int summe(int a, int b) {
+  return a + b;
+}
+
+int verdopple(int zahl) {
+  return zahl * 2;
+}` },
+  { t: 'zeichneQuadrat (Unterricht)', focus: 'Wie bei den optischen Täuschungen: <code>zeichneQuadrat</code> ist <code>void</code> und zeichnet nur. <code>farbwechsel</code> gibt die andere Farbe zurück. Achte darauf, dass <code>farbe</code> in setup() und in zeichneQuadrat zwei verschiedene Variablen sind.', src:
+`int seitenlaenge = 50;
+
+void setup() {
+  size(280, 100);
+  int farbe = 0;
+  for (int i = 0; i < 5; i++) {
+    zeichneQuadrat(15 + i * seitenlaenge, 25, farbe, true);
+    farbe = farbwechsel(farbe);
+  }
+}
+
+void zeichneQuadrat(int x, int y, int farbe, boolean links) {
+  fill(farbe);
+  rect(x, y, seitenlaenge, seitenlaenge);
+  fill(farbwechsel(farbe));
+  if (links) {
+    ellipse(x + 8, y + 10, 10, 10);
+  } else {
+    ellipse(x + seitenlaenge - 8, y + 10, 10, 10);
+  }
+}
+
+int farbwechsel(int farbe) {
+  if (farbe == 0) {
+    return 255;
+  } else {
+    return 0;
+  }
+}` },
+  { t: 'Eigener Code', own: true, focus: 'Schreibe ein eigenes Programm mit <code>void setup()</code> und eigenen Methoden und sieh dir den Ablauf an. Erlaubt sind <code>int</code>, <code>boolean</code>, <code>if</code>, <code>while</code>, <code>for</code>, <code>println</code> und einfache Zeichenbefehle.', src:
+`void setup() {
+  int a = 7;
+  int b = 5;
+  int m = maximum(a, b);
+  println(m);
+}
+
+int maximum(int x, int y) {
+  if (x > y) {
+    return x;
+  }
+  return y;
+}` },
+];
+
+// ============================================================
+// Zustand und Speicher
+// ============================================================
+const MODES = [
+  { id: 'viz', nr: '▶', name: 'Ablauf ansehen' },
+  { id: 'A', nr: '1', name: 'Aufruf verfolgen' },
+  { id: 'B', nr: '2', name: 'Aufrufe prüfen' },
+  { id: 'C', nr: '3', name: 'Methodenkopf ergänzen' },
+  { id: 'D', nr: '4', name: 'Methode schreiben' },
+];
+const KEY = 'methodenTrainer.v1';
+const APP = { mode: 'viz', level: 0, stats: {}, task: null, tries: 0, solved: false };
+try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s.stats) APP.stats = s.stats; if (s.level >= 0 && s.level <= 2) APP.level = s.level; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ stats: APP.stats, level: APP.level })); } catch (e) {} };
+const stat = m => APP.stats[m] || (APP.stats[m] = { r: 0, t: 0 });
+
+// ============================================================
+// Ablauf ansehen
+// ============================================================
+const V = { ex: 0, src: '', res: null, i: 0, timer: null, editing: false, custom: null, parseErr: null };
+
+function renderExList() {
+  const box = $('#exlist'); box.innerHTML = '';
+  EXAMPLES.forEach((ex, i) => box.append(el('button', { class: 'exbtn' + (V.custom == null && V.ex === i ? ' on' : ''), type: 'button', onclick: () => { V.custom = null; loadExample(i); } }, `${i + 1}. ${ex.t}`)));
+  if (V.custom) box.append(el('button', { class: 'exbtn on', type: 'button' }, V.custom.title));
+}
+function loadExample(i) {
+  V.ex = i; stopPlay();
+  const ex = EXAMPLES[i];
+  $('#ex-focus').innerHTML = '<b>Achte auf:</b> ' + ex.focus;
+  setEditing(!!ex.own);
+  loadSrc(ex.src, 0);
+  renderExList();
+}
+function loadSrc(src, jumpTo) {
+  V.src = src; V.parseErr = null; V.res = null;
+  try { const prog = parse(src); V.res = execute(prog, { trace: true }); }
+  catch (e) { if (e instanceof JErr) V.parseErr = e; else { console.error(e); V.parseErr = new JErr('Interner Fehler: ' + e.message, 1, 'syn'); } }
+  V.i = 0;
+  if (V.res && typeof jumpTo === 'function') { const k = V.res.snaps.findIndex(jumpTo); if (k >= 0) V.i = k; }
+  if (V.editing) $('#viz-edit').value = src;
+  renderViz();
+}
+function setEditing(on) {
+  V.editing = on;
+  $('#viz-edit').hidden = !on; $('#viz-run').hidden = !on;
+  $('#viz-editbtn').textContent = on ? 'Bearbeiten beenden' : 'Code bearbeiten';
+  if (on) $('#viz-edit').value = V.src;
+}
+function renderViz() {
+  const codeHost = $('#viz-code'), msg = $('#viz-msg'), stack = $('#viz-stack'), out = $('#viz-out');
+  codeHost.innerHTML = ''; stack.innerHTML = ''; out.innerHTML = '';
+  const total = V.res ? V.res.snaps.length : 0;
+  ['#v-first', '#v-prev'].forEach(s => { $(s).disabled = !total || V.i <= 0; });
+  ['#v-next', '#v-last', '#v-play'].forEach(s => { $(s).disabled = !total || V.i >= total - 1; });
+  if (V.parseErr) {
+    codeHost.append(codeBox(V.src, { errLine: V.parseErr.line }));
+    msg.className = 'msg k-error';
+    msg.innerHTML = `<div class="kind">Das Programm lässt sich nicht lesen</div>Zeile ${V.parseErr.line}: ${esc(V.parseErr.message)}`;
+    $('#v-pos').textContent = '';
+    $('#viz-canvas-wrap').hidden = true;
+    out.append(el('span', { class: 'empty' }, '(noch leer)'));
+    return;
+  }
+  const snaps = V.res.snaps, sn = snaps[V.i], prev = snaps[V.i - 1];
+  const top = sn.frames[sn.frames.length - 1];
+  const marks = [], wait = [];
+  sn.frames.forEach((f, k) => { if (f.wait && k < sn.frames.length - 1) { marks.push({ ...f.wait, cls: 'mk-wait' }); wait.push(f.stmtLine); } });
+  if (sn.span && sn.span.s >= 0 && ['call', 'enter', 'return', 'back'].includes(sn.kind)) marks.push({ ...sn.span, cls: 'mk-call' });
+  if (['call', 'back'].includes(sn.kind)) { const k = wait.indexOf(sn.line); if (k >= 0) wait.splice(k, 1); }
+  const cb = codeBox(V.src, { active: sn.kind === 'error' ? null : sn.line, wait, marks, errLine: sn.kind === 'error' ? sn.line : null });
+  codeHost.append(cb);
+  requestAnimationFrame(() => scrollToLine(cb, sn.line));
+  const KIND = { start: 'Start', stmt: 'Anweisung', call: 'Aufruf', enter: 'Übergabe', return: 'Rückgabe', back: 'Zurück beim Aufrufer', lost: 'Achtung', end: 'Ende', error: 'Fehler' };
+  msg.className = 'msg k-' + sn.kind;
+  msg.innerHTML = `<div class="kind">${KIND[sn.kind] || ''} · Zeile ${sn.line}</div>${sn.msg}`;
+  $('#v-pos').textContent = `Schritt ${V.i + 1} von ${total}`;
+  stack.append(renderStack(sn, prev, V.src));
+  if (sn.out.length) out.textContent = sn.out.join('\n'); else out.append(el('span', { class: 'empty' }, '(noch leer)'));
+  const hasDraw = V.res.draw.length > 0;
+  $('#viz-canvas-wrap').hidden = !hasDraw;
+  if (hasDraw) drawOps($('#viz-canvas'), V.res.draw, sn.drawN);
+}
+function renderStack(sn, prev, src) {
+  const box = el('div', { class: 'stack' });
+  const prevVals = new Map();
+  if (prev) prev.frames.forEach(f => f.vars.forEach(v => prevVals.set(f.uid + ':' + v.name, v.val)));
+  const frames = sn.frames.filter(f => !(f.global && f.vars.length === 0));
+  const last = frames.length - 1;
+  const t = sn.transfer;
+  frames.forEach((f, idx) => {
+    const isTop = idx === last && !f.global;
+    const state = f.global ? 'global' : f.ending ? 'ending' : isTop ? 'active' : 'waiting';
+    const label = { global: 'überall bekannt', ending: 'ist fertig – wird gelöscht', active: 'wird ausgeführt', waiting: 'wartet' }[state];
+    const card = el('div', { class: 'frame ' + state });
+    card.append(el('div', { class: 'fhead' }, el('span', { class: 'fsig', html: f.global ? 'Globale Variablen' : hlLines(f.sig)[0] }), el('span', { class: 'fstate' }, label)));
+    if (f.vars.length) {
+      const vs = el('div', { class: 'vars' });
+      f.vars.forEach(v => {
+        const key = f.uid + ':' + v.name;
+        const isNew = prev && !prevVals.has(key), chg = prev && prevVals.has(key) && prevVals.get(key) !== v.val;
+        vs.append(el('div', { class: 'var' + (v.param ? ' param' : '') + (chg ? ' chg' : '') + (isNew ? ' new' : '') },
+          el('div', { class: 'nm' }, v.param ? el('span', { class: 'tag' }, 'Parameter') : null, `${v.type} ${v.name}`),
+          el('div', { class: 'vl' }, fmt(v.val))));
+      });
+      card.append(vs);
+    } else if (!f.global) card.append(el('div', { class: 'novars' }, 'noch keine Variablen'));
+    if (!f.global && (state === 'waiting' || f.done.length || (f.wait && isTop))) {
+      card.append(el('div', { class: 'fline' }, (state === 'waiting' ? 'wartet in Zeile ' : 'Zeile ') + f.stmtLine + ': ', el('code', { html: lineWithSubs(src, f.stmtLine, f.done, f.wait) })));
+    }
+    box.append(card);
+    if (idx < last && !f.global) {
+      if (t && (sn.kind === 'enter' || sn.kind === 'return') && idx + 1 === last) box.append(transferBand(sn));
+      else box.append(el('div', { class: 'band' }, el('span', { class: 'arrow' }, '↓'), `ruft ${frames[idx + 1].name} auf`));
+    }
+  });
+  if (t && (sn.kind === 'call' || sn.kind === 'back')) box.append(transferBand(sn));
+  return box;
+}
+function transferBand(sn) {
+  const t = sn.transfer, b = el('div', { class: 'band' });
+  if (t.dir === 'down') {
+    if (!t.items.length) { b.append(el('span', { class: 'arrow' }, '↓'), 'keine Werte zu übergeben'); return b; }
+    b.append(el('span', { class: 'arrow' }, '↓'), sn.kind === 'call' ? 'Diese Werte werden übergeben:' : 'Kopien:');
+    t.items.forEach(x => b.append(el('span', { class: 'chip fly-down', html: sn.kind === 'call'
+      ? `${esc(fmt(x.val))}`
+      : `${esc(fmt(x.val))} → <b>${esc(x.to)}</b>` })));
+  } else if (t.none) {
+    b.append(el('span', { class: 'arrow' }, '↑'), el('span', { class: 'chip none fly-up' }, 'nichts (void)'));
+  } else {
+    b.append(el('span', { class: 'arrow' }, '↑'), sn.kind === 'back' ? 'angekommen, ersetzt den Aufruf:' : 'Rückgabewert:', el('span', { class: 'chip up fly-up' }, fmt(t.val)));
+  }
+  return b;
+}
+function stepTo(i) { if (!V.res) return; V.i = Math.max(0, Math.min(V.res.snaps.length - 1, i)); renderViz(); }
+function stopPlay() { if (V.timer) { clearInterval(V.timer); V.timer = null; } $('#v-play').textContent = 'Abspielen'; }
+$('#v-first').addEventListener('click', () => { stopPlay(); stepTo(0); });
+$('#v-prev').addEventListener('click', () => { stopPlay(); stepTo(V.i - 1); });
+$('#v-next').addEventListener('click', () => { stopPlay(); stepTo(V.i + 1); });
+$('#v-last').addEventListener('click', () => { stopPlay(); stepTo(Infinity); });
+$('#v-play').addEventListener('click', () => {
+  if (V.timer) { stopPlay(); return; }
+  $('#v-play').textContent = 'Anhalten';
+  V.timer = setInterval(() => { if (!V.res || V.i >= V.res.snaps.length - 1) { stopPlay(); renderViz(); return; } stepTo(V.i + 1); $('#v-play').disabled = false; $('#v-play').textContent = 'Anhalten'; }, 1300);
+  $('#v-play').disabled = false;
+});
+$('#viz-editbtn').addEventListener('click', () => setEditing(!V.editing));
+$('#viz-run').addEventListener('click', () => { stopPlay(); loadSrc($('#viz-edit').value, 0); });
+$('#viz-edit').addEventListener('keydown', tabKey);
+function tabKey(ev) {
+  if (ev.key !== 'Tab' || ev.shiftKey) return;
+  ev.preventDefault();
+  const ta = ev.target, s = ta.selectionStart;
+  ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(ta.selectionEnd);
+  ta.selectionStart = ta.selectionEnd = s + 2;
+}
+document.addEventListener('keydown', ev => {
+  if (APP.mode !== 'viz' || /INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) return;
+  if (ev.key === 'ArrowRight') { stopPlay(); stepTo(V.i + 1); ev.preventDefault(); }
+  if (ev.key === 'ArrowLeft') { stopPlay(); stepTo(V.i - 1); ev.preventDefault(); }
+});
+function openInViz(src, title, focusStart) {
+  V.custom = { title };
+  setMode('viz');
+  $('#ex-focus').innerHTML = '<b>Deine Aufgabe im Ablauf:</b> Gehe Schritt für Schritt durch und vergleiche mit deinen Überlegungen.';
+  setEditing(false);
+  loadSrc(src, focusStart == null ? null : (s => s.kind === 'call' && s.span && s.span.s === focusStart));
+  renderExList();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================================
+// Gemeinsames für die Übungen
+// ============================================================
+function buildSrc(setupLines, methods, globals) {
+  let s = globals && globals.length ? globals.join('\n') + '\n\n' : '';
+  s += 'void setup() {\n' + setupLines.map(l => '  ' + l).join('\n') + '\n}\n';
+  for (const m of methods) s += '\n' + m + '\n';
+  return s.replace(/\n+$/, '');
+}
+function stripMark(src) {
+  const a = src.indexOf('⟦'); if (a < 0) return { src, mark: null };
+  const s1 = src.slice(0, a) + src.slice(a + 1);
+  const b = s1.indexOf('⟧');
+  return { src: s1.slice(0, b) + s1.slice(b + 1), mark: { s: a, en: b } };
+}
+function parseVal(str) {
+  const s = String(str).trim();
+  if (s === '') return { empty: true };
+  if (/^[+-]?\d+$/.test(s)) return { v: parseInt(s, 10) };
+  if (/^(true|false)$/i.test(s)) return { v: s.toLowerCase() === 'true' };
+  return { bad: true };
+}
+const lineOf = (src, pos) => src.slice(0, pos).split('\n').length;
+
+// Methodenbibliothek für „Aufruf verfolgen“
+const LIB = {
+  verdopple: { sig: 'int verdopple(int zahl)', body: ['  return zahl * 2;'] },
+  verdreifache: { sig: 'int verdreifache(int zahl)', body: ['  int ergebnis = zahl * 3;', '  return ergebnis;'] },
+  summe: { sig: 'int summe(int a, int b)', body: ['  return a + b;'] },
+  differenz: { sig: 'int differenz(int a, int b)', body: ['  return a - b;'] },
+  flaeche: { sig: 'int flaeche(int breite, int hoehe)', body: ['  return breite * hoehe;'] },
+  umfang: { sig: 'int umfang(int breite, int hoehe)', body: ['  return 2 * breite + 2 * hoehe;'] },
+  umfang2: { sig: 'int umfang(int breite, int hoehe)', body: ['  int s = summe(breite, hoehe);', '  return verdopple(s);'], deps: ['summe', 'verdopple'] },
+  farbwechsel: { sig: 'int farbwechsel(int farbe)', body: ['  if (farbe == 0) {', '    return 255;', '  }', '  return 0;'] },
+  maximum: { sig: 'int maximum(int a, int b)', body: ['  if (a > b) {', '    return a;', '  }', '  return b;'] },
+  verschiebe: { sig: 'int verschiebe(int x, int schritt)', body: ['  x = x + schritt;', '  return x;'] },
+  istGross: { sig: 'boolean istGross(int zahl)', body: ['  return zahl > 50;'] },
+  imFenster: { sig: 'boolean imFenster(int x, int breite)', body: ['  return x >= 0 && x < breite;'] },
+  mitte: { sig: 'int mitte(int start, int ende)', body: ['  int summe = start + ende;', '  return summe / 2;'] },
+  summeBis: { sig: 'int summeBis(int n)', body: ['  int s = 0;', '  for (int i = 1; i <= n; i++) {', '    s = s + i;', '  }', '  return s;'] },
+  anzahlQuadrate: { sig: 'int anzahlQuadrate(int breite, int seitenlaenge)', body: ['  int anzahl = 0;', '  int x = 0;', '  while (x + seitenlaenge <= breite) {', '    anzahl++;', '    x = x + seitenlaenge;', '  }', '  return anzahl;'] },
+  begrenze: { sig: 'int begrenze(int wert, int unten, int oben)', body: ['  if (wert < unten) {', '    wert = unten;', '  }', '  if (wert > oben) {', '    wert = oben;', '  }', '  return wert;'] },
+};
+const libSrc = n => LIB[n].sig + ' {\n' + LIB[n].body.join('\n') + '\n}';
+const libRet = n => LIB[n].sig.split(' ')[0];
+function libMethods(names) {
+  const out = [], seen = new Set();
+  const add = n => { if (seen.has(n)) return; seen.add(n); out.push(libSrc(n)); (LIB[n].deps || []).forEach(add); };
+  names.forEach(add);
+  return out;
+}
+
+// ---------- Typ A: Aufruf verfolgen ----------
+function genA(level) {
+  for (let tries = 0; tries < 80; tries++) {
+    const g = [genA0, genA1, genA2][level]();
+    const { src, mark } = stripMark(buildSrc(g.lines, libMethods(g.methods), g.globals));
+    let prog, res;
+    try { prog = parse(src); res = execute(prog, { watch: mark.s }); } catch (e) { console.error(e); continue; }
+    if (res.error) { console.warn('genA', res.error.message, src); continue; }
+    const rec = res.calls.find(c => c.s === mark.s);
+    if (!rec || !rec.done || !res.watch) continue;
+    const vals = [...rec.params.map(p => p.val), rec.ret, ...res.watch.map(v => v.val)];
+    if (vals.some(v => typeof v === 'number' && Math.abs(v) > 9999)) continue;
+    const m = prog.methods[rec.name];
+    return { src, mark, line: lineOf(src, mark.s), sig: sigOf(m), name: rec.name, params: rec.params, ret: rec.ret, after: res.watch, nested: !!g.nested, level };
+  }
+  throw new Error('Keine Aufgabe erzeugt');
+}
+function argsFor(n) {
+  switch (n) {
+    case 'farbwechsel': return [pick([0, 255])];
+    case 'istGross': return [ri(20, 90)];
+    case 'differenz': return [ri(8, 30), ri(1, 12)];
+    case 'imFenster': return [ri(-20, 130), 100];
+    case 'mitte': { const a = ri(1, 20) * 2; return [a, a + 2 * ri(2, 20)]; }
+    default: return LIB[n].sig.split('(')[1].split(',').map(() => ri(2, 12));
+  }
+}
+function genA0() {
+  const n = pick(['verdopple', 'verdreifache', 'summe', 'differenz', 'flaeche', 'umfang', 'istGross', 'farbwechsel', 'maximum']);
+  const rt = libRet(n);
+  const v = rt === 'boolean' ? pick(['gross', 'ergebnis']) : pick(['ergebnis', 'e', 'wert']);
+  const lines = [];
+  if (Math.random() < .4 && rt === 'int') lines.push(`int start = ${ri(1, 9)};`);
+  lines.push(`${rt} ${v} = ⟦${n}(${argsFor(n).join(', ')})⟧;`, `println(${v});`);
+  return { lines, methods: [n] };
+}
+function genA1() {
+  const k = ri(0, 4);
+  if (k === 0) { // vertauschte Namen
+    const n = pick(['differenz', 'verschiebe', 'mitte', 'differenz']);
+    const ps = LIB[n].sig.match(/\(([^)]*)\)/)[1].split(',').map(s => s.trim().split(' ')[1]);
+    const [p1, p2] = ps;
+    const [v1, v2] = argsFor(n);
+    return { lines: [`int ${p2} = ${v1};`, `int ${p1} = ${v2};`, `int e = ⟦${n}(${p2}, ${p1})⟧;`], methods: [n] };
+  }
+  if (k === 1) { // Parameter wird verändert, Rückgabewert geht zuerst verloren
+    const x = ri(2, 9) * 10, s1 = ri(2, 9), s2 = ri(10, 30);
+    const tail = Math.random() < .5 ? [`verschiebe(x, ${s1});`, `int neu = ⟦verschiebe(x, ${s2})⟧;`] : [`int neu = verschiebe(x, ${s1});`, `x = ⟦verschiebe(x, ${s2})⟧;`];
+    return { lines: [`int x = ${x};`, ...tail], methods: ['verschiebe'] };
+  }
+  if (k === 2) { // Ausdrücke als Werte
+    const n = pick(['summe', 'flaeche', 'differenz', 'maximum']);
+    const a = ri(2, 9), b = ri(2, 9);
+    const e1 = pick([`a + ${ri(1, 5)}`, 'a * 2', 'a', `b - 1`]), e2 = pick([`2 * b`, `b + a`, 'b', `a - ${ri(1, 2)}`]);
+    return { lines: [`int a = ${a};`, `int b = ${b};`, `int e = ⟦${n}(${e1}, ${e2})⟧;`], methods: [n] };
+  }
+  if (k === 3) { // Farbwechsel zweimal
+    return { lines: [`int farbe = ${pick([0, 255])};`, 'farbe = farbwechsel(farbe);', 'int neu = ⟦farbwechsel(farbe)⟧;'], methods: ['farbwechsel'] };
+  }
+  const x = pick([ri(-30, -1), ri(0, 99), ri(100, 140)]);
+  return { lines: [`int x = ${x};`, `int breite = ${pick([100, 120])};`, `boolean drin = ⟦imFenster(x, breite)⟧;`], methods: ['imFenster'] };
+}
+function genA2() {
+  const k = ri(0, 5);
+  if (k === 0) { // Aufruf als übergebener Wert
+    const a = ri(2, 9), b = ri(2, 9);
+    const form = pick([`summe(verdopple(b), a)`, `differenz(b, verdopple(a))`, `maximum(verdopple(a), summe(a, b))`]);
+    return { lines: [`int a = ${a};`, `int b = ${b};`, `int e = ⟦${form}⟧;`], methods: ['summe', 'verdopple', 'differenz', 'maximum'].filter(n => form.includes(n + '(')), nested: true };
+  }
+  if (k === 1) { // Methode ruft Methoden auf, vertauschte Namen
+    const h = ri(2, 9), b = ri(2, 9);
+    return { lines: [`int hoehe = ${h};`, `int breite = ${b};`, `int u = ⟦umfang(hoehe + 1, breite)⟧;`], methods: ['umfang2'] };
+  }
+  if (k === 2) { // zwei Aufrufe in einer Zeile, der zweite ist markiert
+    const a = ri(2, 9), b = ri(2, 9);
+    const f = pick(['verdopple', 'verdreifache']);
+    return { lines: [`int a = ${a};`, `int b = ${b};`, `int e = ${f}(a) + ⟦${f}(b - a)⟧;`], methods: [f] };
+  }
+  if (k === 3) { // Schleifen in der Methode
+    if (Math.random() < .5) { const n = ri(3, 6); return { lines: [`int n = ${n};`, `n = n + 1;`, `int s = ⟦summeBis(n - 2)⟧;`], methods: ['summeBis'] }; }
+    const br = ri(9, 20) * 10, se = pick([30, 40, 50]);
+    return { lines: [`int seitenlaenge = ${se};`, `int breite = ${br};`, `int anzahl = ⟦anzahlQuadrate(breite, seitenlaenge)⟧;`], methods: ['anzahlQuadrate'] };
+  }
+  if (k === 4) { // Namen vertauscht und Parameter verändert
+    const x = ri(1, 5) * 10, s = ri(2, 9);
+    return { lines: [`int x = ${x};`, `int schritt = ${s};`, `x = verschiebe(x, schritt);`, `int y = ⟦verschiebe(schritt, x)⟧;`], methods: ['verschiebe'] };
+  }
+  const w = ri(-20, 140);
+  return { lines: [`int wert = ${w};`, `int oben = ${pick([100, 50])};`, `int unten = ${pick([0, 10])};`, `int b = ⟦begrenze(wert, unten, oben)⟧;`], methods: ['begrenze'] };
+}
+function renderA(t, main, side) {
+  main.append(el('p', { class: 'task-text', html: `Verfolge den <b>markierten Aufruf</b> in Zeile ${t.line}. Trage im Aufrufkasten ein, welche Werte die Übergabeparameter bekommen, was zurückgegeben wird und welche Werte die Variablen in <code>setup()</code> danach haben.` }));
+  main.append(codeBox(t.src, { marks: [{ ...t.mark, cls: 'mk-target' }] }));
+  if (t.nested) main.append(el('div', { class: 'note', html: 'Gefragt ist nur der <b>äußere</b>, markierte Aufruf.' }));
+  const inp = (key, w) => el('input', { type: 'text', inputmode: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: '?', 'data-key': key, 'aria-label': w });
+  side.append(el('div', { class: 'panel-h' }, 'Dein Aufrufkasten'));
+  side.append(el('div', { class: 'frame waiting' },
+    el('div', { class: 'fhead' }, el('span', { class: 'fsig', html: hlLines('void setup()')[0] }), el('span', { class: 'fstate' }, 'wartet')),
+    el('div', { class: 'fline' }, `wartet in Zeile ${t.line}: `, el('code', { html: lineWithSubs(t.src, t.line, [], t.mark) }))));
+  side.append(el('div', { class: 'band' }, el('span', { class: 'arrow' }, '↓'), 'Übergabe: Welche Werte bekommen die Parameter?'));
+  side.append(el('div', { class: 'frame active' },
+    el('div', { class: 'fhead' }, el('span', { class: 'fsig', html: hlLines(t.sig)[0] }), el('span', { class: 'fstate' }, 'wird ausgeführt')),
+    el('div', { class: 'vars' }, t.params.map((p, i) => el('div', { class: 'var param' }, el('div', { class: 'nm' }, el('span', { class: 'tag' }, 'Parameter'), `${p.type} ${p.name}`), inp('p' + i, 'Parameter ' + p.name))))));
+  side.append(el('div', { class: 'band' }, el('span', { class: 'arrow' }, '↑'), 'Rückgabewert:', el('span', { class: 'var', style: 'min-width:0' }, inp('ret', 'Rückgabewert'))));
+  side.append(el('div', { class: 'frame' },
+    el('div', { class: 'fhead' }, el('span', { class: 'fsig', html: hlLines('void setup()')[0] }), el('span', { class: 'fstate' }, `nach Zeile ${t.line}`)),
+    el('div', { class: 'vars' }, t.after.map((v, i) => el('div', { class: 'var' }, el('div', { class: 'nm' }, `${v.type} ${v.name}`), inp('a' + i, 'Variable ' + v.name))))));
+}
+function checkA(t) {
+  const ins = [...document.querySelectorAll('#work input[data-key]')];
+  ins.forEach(i => i.classList.remove('bad'));
+  const get = k => parseVal(document.querySelector(`#work input[data-key="${k}"]`).value);
+  const empty = ins.filter(i => parseVal(i.value).empty).length;
+  if (empty) return { st: 'info', msg: `Es ${empty === 1 ? 'ist noch 1 Feld' : `sind noch ${empty} Felder`} leer.` };
+  const bad = ins.filter(i => parseVal(i.value).bad);
+  if (bad.length) { bad.forEach(i => i.classList.add('bad')); return { st: 'info', msg: `„${bad[0].value.trim()}“ ist kein Wert. Trage eine ganze Zahl oder true bzw. false ein.` }; }
+  const okP = t.params.every((p, i) => get('p' + i).v === p.val);
+  if (!okP) return { st: 'err', msg: 'Bei der <b>Übergabe</b> stimmt noch etwas nicht. Der 1. Wert in der Klammer kommt in den 1. Übergabeparameter, der 2. Wert in den 2. und so weiter. Wie die Variablen in setup() heißen, spielt dabei keine Rolle.' + (t.nested ? ' Steht in der Klammer selbst ein Aufruf, wird er zuerst ausgeführt; übergeben wird sein Ergebnis.' : '') };
+  if (get('ret').v !== t.ret) return { st: 'err', msg: 'Die Übergabe stimmt. Beim <b>Rückgabewert</b> stimmt noch etwas nicht: Gehe den Methodenrumpf mit den Werten der Parameter Zeile für Zeile durch, bis ein <code>return</code> erreicht ist.' };
+  if (!t.after.every((v, i) => get('a' + i).v === v.val)) return { st: 'err', msg: 'Übergabe und Rückgabewert stimmen. Bei den Werten in <b>setup() nach der Zeile</b> stimmt noch etwas nicht. Eine Variable in setup() ändert sich nur durch eine Zuweisung mit <code>=</code> in setup(). Was die Methode mit ihren Parametern macht, ändert die Variablen in setup() nicht.' };
+  return { st: 'ok', msg: 'Richtig! Übergabe, Rückgabewert und die Werte danach stimmen.', viz: () => openInViz(t.src, 'Deine Aufgabe', t.mark.s) };
+}
+const TIPS_A = [
+  'Schreibe zuerst auf, welcher Wert in welchen Übergabeparameter kommt: 1. Wert → 1. Parameter, 2. Wert → 2. Parameter. Dann rechnest du den Methodenrumpf mit diesen Werten durch. Was hinter <code>return</code> steht, ist der Rückgabewert. Er ersetzt den Aufruf in setup().',
+  'Die Namen in setup() sind für die Übergabe egal, nur die <b>Reihenfolge</b> zählt. Übergeben werden Kopien: Ändert die Methode ihren Parameter, bleibt die Variable in setup() gleich. Ein Rückgabewert, der nicht mit <code>=</code> gespeichert wird, geht verloren.',
+  'Gehe die Zeilen in setup() der Reihe nach durch und notiere nach jeder Zeile die Werte. Stehen in der Klammer selbst Aufrufe, werden diese zuerst ausgeführt. Ruft die Methode andere Methoden auf, bekommt jede ihren eigenen Kasten. Im Bereich „Ablauf ansehen“ siehst du solche Fälle Schritt für Schritt.',
+];
+
+// ---------- Typ B: Aufrufe prüfen ----------
+const BM = {
+  verdopple: { ret: 'int', p: [['int', 'zahl']] },
+  summe: { ret: 'int', p: [['int', 'a'], ['int', 'b']] },
+  farbwechsel: { ret: 'int', p: [['int', 'farbe']] },
+  istGerade: { ret: 'boolean', p: [['int', 'zahl']] },
+  istGroesser: { ret: 'boolean', p: [['int', 'a'], ['int', 'b']] },
+  zeichneKreis: { ret: 'void', p: [['int', 'x'], ['int', 'y']] },
+  setzeFarbe: { ret: 'void', p: [['boolean', 'hell']] },
+  zeichneQuadrat: { ret: 'void', p: [['int', 'x'], ['int', 'y'], ['int', 'farbe'], ['boolean', 'links']] },
+};
+const BCATS = [
+  { id: 'ok', lbl: 'korrekt', d: 'Anzahl und Typen der Werte passen, und der Rückgabewert wird sinnvoll verwendet (bei void steht der Aufruf allein).' },
+  { id: 'anz', lbl: 'Anzahl der Werte falsch', d: 'Es werden mehr oder weniger Werte übergeben, als die Methode Übergabeparameter hat.' },
+  { id: 'typ', lbl: 'Typ eines Werts falsch', d: 'Ein übergebener Wert hat nicht den Typ des passenden Übergabeparameters, z. B. true für einen int-Parameter.' },
+  { id: 'ret', lbl: 'Rückgabe passt nicht', d: 'Der Aufruf wird wie ein Wert verwendet, obwohl die Methode void ist, oder der Rückgabetyp passt nicht dazu, wie der Wert verwendet wird.' },
+  { id: 'lost', lbl: 'erlaubt, aber Rückgabewert geht verloren', d: 'Das Programm läuft, aber der Rückgabewert wird weder gespeichert noch weiterverwendet.' },
+];
+const bCall = (n, args) => `${n}(${args.join(', ')})`;
+function bArgOk(type, L, depth, ms) {
+  const o = [];
+  if (type === 'int') {
+    o.push(String(ri(1, 60)), pick(['zahl', 'breite']));
+    if (L >= 1) o.push(`zahl + ${ri(1, 9)}`, 'breite * 2');
+    if (L >= 2 && depth === 0) { const im = ms.filter(n => BM[n].ret === 'int'); if (im.length) { const n = pick(im); o.push(bCall(n, BM[n].p.map(q => bArgOk(q[0], L, 1, ms))), bCall(n, BM[n].p.map(q => bArgOk(q[0], L, 1, ms)))); } }
+  } else {
+    o.push(pick(['true', 'false']), 'links');
+    if (L >= 1) o.push(`zahl > ${ri(1, 9)}`);
+    if (L >= 2 && depth === 0) { const bm = ms.filter(n => BM[n].ret === 'boolean'); if (bm.length) { const n = pick(bm); o.push(bCall(n, BM[n].p.map(q => bArgOk(q[0], L, 1, ms)))); } }
+  }
+  return pick(o);
+}
+function bArgBad(type, L, ms) {
+  const o = type === 'int' ? ['links', pick(['true', 'false'])] : [String(ri(1, 60)), 'zahl'];
+  if (L >= 2) {
+    const want = type === 'int' ? 'boolean' : 'int';
+    const c = ms.filter(n => BM[n].ret === want);
+    if (c.length) { const n = pick(c); o.push(bCall(n, BM[n].p.map(q => bArgOk(q[0], L, 1, ms)))); }
+  }
+  return pick(o);
+}
+function bUseOk(ret, call) {
+  if (ret === 'int') return pick([`int e = ${call};`, `zahl = ${call};`, `println(${call});`, `int e = ${call} + 1;`]);
+  if (ret === 'boolean') return pick([`boolean ok = ${call};`, `if (${call}) { zahl = 0; }`, `links = ${call};`]);
+  return `${call};`;
+}
+function bUseBad(ret, call) {
+  if (ret === 'int') return pick([`boolean ok = ${call};`, `if (${call}) { zahl = 0; }`, `links = ${call};`]);
+  if (ret === 'boolean') return pick([`int e = ${call};`, `zahl = ${call};`]);
+  return pick([`int e = ${call};`, `println(${call});`, `zahl = ${call};`]);
+}
+function bLine(cat, L, ms) {
+  let c = ms;
+  if (cat === 'lost') c = ms.filter(n => BM[n].ret !== 'void');
+  if (cat === 'typ') c = ms.filter(n => BM[n].p.length > 0);
+  if (!c.length) return null;
+  const n = pick(c), m = BM[n];
+  const args = m.p.map(q => bArgOk(q[0], L, 0, ms));
+  if (cat === 'anz') { if (args.length > 1 && Math.random() < .5) args.pop(); else if (args.length === 1 && Math.random() < .35) args.pop(); else args.push(bArgOk(m.p[m.p.length - 1][0], L, 1, ms)); }
+  if (cat === 'typ') { const k = ri(0, args.length - 1); args[k] = bArgBad(m.p[k][0], L, ms); }
+  const call = bCall(n, args);
+  return cat === 'ret' ? bUseBad(m.ret, call) : cat === 'lost' ? `${call};` : bUseOk(m.ret, call);
+}
+function genB(level) {
+  let ms;
+  if (level === 0) ms = [pick(['verdopple', 'summe']), 'zeichneKreis'];
+  else if (level === 1) ms = [pick(['verdopple', 'summe', 'farbwechsel']), pick(['istGerade', 'istGroesser']), pick(['zeichneKreis', 'setzeFarbe'])];
+  else ms = shuffle([pick(['verdopple', 'farbwechsel']), 'summe', pick(['istGerade', 'istGroesser']), pick(['zeichneQuadrat', 'setzeFarbe', 'zeichneKreis'])]);
+  const nLines = [4, 5, 6][level];
+  for (let tries = 0; tries < 200; tries++) {
+    const cats = [];
+    for (let i = 0; i < nLines; i++) cats.push(pick(BCATS).id);
+    if (new Set(cats).size < Math.min(3, nLines - 1)) continue;
+    const lines = cats.map(c => bLine(c, level, ms));
+    if (lines.some(l => !l) || new Set(lines).size < lines.length) continue;
+    const vars = [`int zahl = ${ri(2, 30)};`, `int breite = ${ri(20, 90)};`, `boolean links = ${pick(['true', 'false'])};`];
+    const heads = ms.map(n => `${BM[n].ret} ${n}(${BM[n].p.map(q => q.join(' ')).join(', ')}) { … }`);
+    return { ms, vars, heads, lines, cats, sel: lines.map(() => null), level };
+  }
+  throw new Error('Keine Aufgabe B');
+}
+function renderB(t, main) {
+  main.append(el('p', { class: 'task-text', html: 'Diese Methoden gibt es im Programm, und in <code>setup()</code> sind diese Variablen deklariert:' }));
+  main.append(codeBox(t.heads.join('\n') + '\n\n// in setup():\n' + t.vars.join('\n')));
+  main.append(el('p', { class: 'task-text', html: 'Jede der folgenden Zeilen steht <b>für sich allein</b> in setup(), direkt nach den Variablen. Ordne jede Zeile ein.' }));
+  const list = el('div', { class: 'blines' });
+  t.lines.forEach((ln, i) => {
+    const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Einordnung Zeile ' + (i + 1) });
+    BCATS.forEach(c => {
+      const b = el('button', { type: 'button', class: t.sel[i] === c.id ? 'sel' : '', 'aria-pressed': t.sel[i] === c.id ? 'true' : 'false', onclick: () => { t.sel[i] = c.id; [...seg.children].forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); } }, c.lbl);
+      seg.append(b);
+    });
+    list.append(el('div', { class: 'bline' }, el('div', { class: 'bcode' }, el('span', { class: 'bnr' }, (i + 1) + '.'), el('span', { html: hlLines(ln)[0] })), seg));
+  });
+  main.append(list);
+  const dl = el('dl', { class: 'legend' });
+  BCATS.forEach(c => dl.append(el('dt', {}, c.lbl), el('dd', {}, c.d)));
+  main.append(el('details', {}, el('summary', { style: 'cursor:pointer;font-weight:600;margin-top:10px' }, 'Was bedeuten die Kategorien?'), dl));
+}
+function checkB(t) {
+  const open = t.sel.filter(s => !s).length;
+  if (open) return { st: 'info', msg: `Ordne noch ${open === 1 ? '1 Zeile' : open + ' Zeilen'} ein.` };
+  const right = t.sel.filter((s, i) => s === t.cats[i]).length;
+  if (right < t.lines.length) return { st: 'err', msg: `${right} von ${t.lines.length} Zeilen sind richtig eingeordnet. Prüfe bei jeder Zeile nacheinander: Wie viele Werte? Passt jeder Typ zum Parameter an derselben Stelle? Was gibt die Methode zurück, und wird das sinnvoll verwendet?` };
+  return { st: 'ok', msg: 'Richtig! Alle Zeilen sind korrekt eingeordnet.' };
+}
+const TIPS_B = [
+  'Vergleiche jeden Aufruf mit dem Methodenkopf: Zähle die Werte in der Klammer. Schau dann vor den Methodennamen: Bei <code>void</code> gibt es keinen Rückgabewert, der Aufruf muss allein stehen. Bei <code>int</code> oder <code>boolean</code> sollte der Wert gespeichert oder verwendet werden.',
+  'Prüfe jeden übergebenen Wert einzeln: <code>zahl + 3</code> ist ein int, <code>zahl &gt; 3</code> ist ein boolean. In einer Bedingung wie <code>if ( … )</code> muss ein boolean stehen.',
+  'Steht ein Aufruf in der Klammer eines anderen Aufrufs, zählt sein Rückgabetyp als Typ des übergebenen Werts: <code>verdopple(istGerade(zahl))</code> übergibt einen boolean.',
+];
+
+// ---------- Typ C: Methodenkopf ergänzen ----------
+const CT = [
+  { L: 0, name: 'verdopple', ret: 'int', p: [['int', 'zahl']], body: ['  return zahl * 2;'], calls: () => [[ri(3, 40)]] },
+  { L: 0, name: 'quadratFlaeche', ret: 'int', p: [['int', 'seite']], body: ['  int flaeche = seite * seite;', '  return flaeche;'], calls: () => [[ri(2, 12)]] },
+  { L: 0, name: 'farbwechsel', ret: 'int', p: [['int', 'farbe']], body: ['  if (farbe == 0) {', '    return 255;', '  }', '  return 0;'], calls: () => [[pick([0, 255])]] },
+  { L: 0, name: 'istGross', ret: 'boolean', p: [['int', 'zahl']], body: ['  return zahl > 100;'], calls: () => [[ri(20, 200)]] },
+  { L: 0, name: 'gibPunkteAus', ret: 'void', p: [['int', 'punkte']], body: ['  println("Punkte: " + punkte);'], calls: () => [[ri(1, 30)]] },
+  { L: 1, name: 'differenz', ret: 'int', p: [['int', 'gross'], ['int', 'klein']], body: ['  return gross - klein;'], calls: () => [[ri(20, 40), ri(1, 15)]] },
+  { L: 1, name: 'flaeche', ret: 'int', p: [['int', 'breite'], ['int', 'hoehe']], body: ['  return breite * hoehe;'], calls: () => [[ri(2, 12), ri(2, 12)]] },
+  { L: 1, name: 'istGroesser', ret: 'boolean', p: [['int', 'a'], ['int', 'b']], body: ['  return a > b;'], calls: () => [[ri(1, 9), ri(10, 20)]] },
+  { L: 1, name: 'zeichneKreis', ret: 'void', p: [['int', 'x'], ['int', 'y']], body: ['  ellipse(x, y, 20, 20);'], calls: () => [[ri(2, 9) * 10, ri(2, 9) * 10]] },
+  { L: 1, name: 'verschiebe', ret: 'int', p: [['int', 'x'], ['int', 'schritt']], body: ['  x = x + schritt;', '  return x;'], calls: () => [[ri(2, 9) * 10, ri(2, 9)]] },
+  { L: 1, name: 'farbeFuer', ret: 'int', p: [['boolean', 'hell']], body: ['  if (hell) {', '    return 255;', '  }', '  return 0;'], calls: () => [[pick([true, false])]] },
+  { L: 2, name: 'zeichneQuadrat', ret: 'void', p: [['int', 'x'], ['int', 'y'], ['int', 'farbe'], ['boolean', 'links']],
+    body: ['  fill(farbe);', '  rect(x, y, 40, 40);', '  if (links) {', '    ellipse(x + 8, y + 8, 8, 8);', '  } else {', '    ellipse(x + 32, y + 8, 8, 8);', '  }'],
+    calls: () => [[ri(1, 5) * 10, ri(6, 9) * 10, pick([0, 255]), pick([true, false])]] },
+  { L: 2, name: 'begrenze', ret: 'int', p: [['int', 'wert'], ['int', 'unten'], ['int', 'oben']], body: ['  if (wert < unten) {', '    return unten;', '  }', '  if (wert > oben) {', '    return oben;', '  }', '  return wert;'], calls: () => [[ri(120, 200), 0, 100], [ri(20, 80), 10, 90]] },
+  { L: 2, name: 'imFenster', ret: 'boolean', p: [['int', 'x'], ['int', 'y'], ['int', 'breite'], ['int', 'hoehe']], body: ['  return x >= 0 && x < breite && y >= 0 && y < hoehe;'], calls: () => [[ri(450, 590), ri(10, 390), 600, 400], [ri(10, 590), ri(410, 500), 600, 400]] },
+  { L: 2, name: 'skaliere', ret: 'int', p: [['int', 'wert'], ['int', 'prozent']], body: ['  return wert * prozent / 100;'], calls: () => [[ri(2, 9) * 10, pick([50, 150, 200])]] },
+  { L: 2, name: 'zeichneReihe', ret: 'void', p: [['int', 'anzahl'], ['int', 'y'], ['boolean', 'gefuellt']], body: ['  if (!gefuellt) {', '    noFill();', '  }', '  for (int i = 0; i < anzahl; i++) {', '    rect(10 + i * 30, y, 20, 20);', '  }'], calls: () => [[ri(2, 5), ri(2, 6) * 10, pick([true, false])]] },
+];
+function cComment(tp, args, retVal, varName) {
+  if (tp.ret !== 'void') return `// ${varName} ist danach ${fmt(retVal)}`;
+  switch (tp.name) {
+    case 'gibPunkteAus': return `// Konsole: Punkte: ${args[0]}`;
+    case 'zeichneKreis': return `// Kreis um den Punkt (${args[0]}|${args[1]})`;
+    case 'zeichneQuadrat': return `// Quadrat bei (${args[0]}|${args[1]}), Farbe ${args[2]}, Kreis ${args[3] ? 'links' : 'rechts'}`;
+    case 'zeichneReihe': return `// ${args[0]} Quadrate auf der Höhe y = ${args[1]}, ${args[2] ? 'gefüllt' : 'nicht gefüllt'}`;
+  }
+  return '';
+}
+function genC(level) {
+  const tp = pick(CT.filter(c => c.L === level));
+  const calls = tp.calls();
+  const vn = tp.ret === 'boolean' ? ['ok', 'ok2'] : ['e', 'e2'];
+  const ref = `${tp.ret} ${tp.name}(${tp.p.map(q => q.join(' ')).join(', ')})`;
+  const bodySrc = ' {\n' + tp.body.join('\n') + '\n}';
+  const mkSetup = () => calls.map((a, i) => {
+    const call = `${tp.name}(${a.map(fmt).join(', ')})`;
+    return tp.ret === 'void' ? `${call};` : `${tp.ret} ${vn[i]} = ${call};`;
+  });
+  // Referenz ausführen, um die Kommentare zu bestimmen
+  const plain = buildSrc((tp.name.startsWith('zeichne') ? ['size(200, 120);'] : []).concat(mkSetup()), [ref + bodySrc]);
+  const res = execute(parse(plain), {});
+  if (res.error) throw new Error(res.error.message);
+  const lines = (tp.name.startsWith('zeichne') ? ['size(200, 120);'] : []).concat(...mkSetup().map((l, i) => {
+    const v = res.setupVars && res.setupVars.find(x => x.name === vn[i]);
+    return [cComment(tp, calls[i], v && v.val, vn[i]), l];
+  }));
+  const shown = buildSrc(lines, ['▢ ' + tp.name + '(▢)' + bodySrc]);
+  return { tp, lines, bodySrc, shown, ref, refRes: res, retSel: null, params: '', level };
+}
+function renderC(t, main, side) {
+  main.append(el('p', { class: 'task-text', html: `Im Programm fehlt der Methodenkopf von <code>${t.tp.name}</code>. Ergänze den Typ des Rückgabewerts und die Übergabeparameter so, dass das Programm läuft und die Kommentare in <code>setup()</code> stimmen.` }));
+  main.append(codeBox(t.shown));
+  side.append(el('div', { class: 'panel-h' }, 'Methodenkopf'));
+  const form = el('div', { class: 'hdr-form' });
+  const preview = el('div', { class: 'preview' });
+  const upd = () => { preview.innerHTML = hlLines(`${t.retSel || '▢'} ${t.tp.name}(${t.params || '▢'}) {`)[0]; };
+  const seg = el('div', { class: 'seg' });
+  ['void', 'int', 'boolean'].forEach(r => {
+    const b = el('button', { type: 'button', class: t.retSel === r ? 'sel' : '', onclick: () => { t.retSel = r; [...seg.children].forEach(x => x.classList.toggle('sel', x === b)); upd(); } }, r);
+    seg.append(b);
+  });
+  const inp = el('input', { type: 'text', id: 'c-params', autocomplete: 'off', spellcheck: 'false', placeholder: 'z. B. int x, int y', value: t.params });
+  inp.addEventListener('input', () => { t.params = inp.value; upd(); });
+  form.append(el('label', {}, 'Typ des Rückgabewerts:'), seg, el('label', { for: 'c-params' }, 'Übergabeparameter (Typ und Name, durch Komma getrennt):'), inp, el('label', {}, 'So sieht dein Methodenkopf aus:'), preview);
+  upd();
+  side.append(form);
+}
+function checkC(t) {
+  if (!t.retSel) return { st: 'info', msg: 'Wähle zuerst den Typ des Rückgabewerts.' };
+  if (!t.params.trim()) return { st: 'info', msg: 'Trage die Übergabeparameter ein.' };
+  const head = `${t.retSel} ${t.tp.name}(${t.params})`;
+  const src = buildSrc(t.lines, [head + t.bodySrc]);
+  let prog;
+  try { prog = parse(src); } catch (e) {
+    if (e instanceof JErr) return { st: 'info', msg: 'Dein Methodenkopf lässt sich so nicht lesen: ' + esc(e.message) };
+    throw e;
+  }
+  const res = execute(prog, {});
+  if (res.error) return { st: 'err', msg: 'Beim Ausführen gibt es einen Fehler: ' + esc(res.error.message) };
+  const same = JSON.stringify(res.out) === JSON.stringify(t.refRes.out) && JSON.stringify(res.draw) === JSON.stringify(t.refRes.draw) &&
+    JSON.stringify((res.setupVars || []).map(v => v.val)) === JSON.stringify((t.refRes.setupVars || []).map(v => v.val));
+  if (!same) return { st: 'err', msg: 'Das Programm läuft, aber die Ergebnisse passen nicht zu den Kommentaren in setup(). Prüfe die <b>Reihenfolge</b> deiner Übergabeparameter: Der 1. Wert beim Aufruf landet im 1. Parameter.' };
+  return { st: 'ok', msg: `Richtig! <code>${esc(head)}</code> passt.`, viz: () => openInViz(src, 'Deine Aufgabe', null) };
+}
+const TIPS_C = [
+  'Typ des Rückgabewerts: Steht im Rumpf <code>return</code> mit einer Zahl, ist es <code>int</code>; mit einem Vergleich wie <code>zahl &gt; 100</code> ist es <code>boolean</code>; ohne return ist es <code>void</code>. Die Übergabeparameter findest du, indem du nachsiehst, welche Variablen im Rumpf benutzt, aber nicht deklariert werden.',
+  'Jeder Übergabeparameter braucht Typ und Namen, z. B. <code>int breite, int hoehe</code>. Die Namen müssen zu denen im Rumpf passen. Die Reihenfolge ergibt sich aus dem Aufruf in setup() und dem Kommentar dahinter.',
+  'Wird ein Parameter in einer Bedingung wie <code>if (links)</code> allein verwendet, ist er ein <code>boolean</code>. Für die Reihenfolge: Setze die Werte aus dem Aufruf probeweise ein und prüfe, ob der Kommentar stimmt.',
+];
+
+// ---------- Typ D: Methode schreiben ----------
+const DT = [
+  { L: 0, name: 'verdreifache', ret: 'int', p: [['int', 'zahl']], d: 'bekommt eine ganze Zahl übergeben und gibt das Dreifache dieser Zahl zurück.', f: z => z * 3, tests: () => [[ri(2, 20)], [0], [-ri(1, 9)], [ri(21, 99)]] },
+  { L: 0, name: 'summe', ret: 'int', p: [['int', 'a'], ['int', 'b'], ['int', 'c']], d: 'bekommt drei ganze Zahlen übergeben und gibt ihre Summe zurück.', f: (a, b, c) => a + b + c, tests: () => [[ri(1, 9), ri(1, 9), ri(1, 9)], [ri(10, 50), 0, ri(1, 5)], [-ri(1, 9), ri(1, 9), ri(10, 20)]] },
+  { L: 0, name: 'farbwechsel', ret: 'int', p: [['int', 'farbe']], d: 'bekommt die Farbe 0 (schwarz) oder 255 (weiß) übergeben und gibt die jeweils andere Farbe zurück.', f: x => x === 0 ? 255 : 0, tests: () => [[0], [255]] },
+  { L: 0, name: 'istGerade', ret: 'boolean', p: [['int', 'zahl']], d: 'bekommt eine ganze Zahl übergeben und gibt <code>true</code> zurück, wenn sie gerade ist, sonst <code>false</code>. Hinweis: <code>zahl % 2</code> ist der Rest beim Teilen durch 2.', f: z => z % 2 === 0, tests: () => [[ri(1, 20) * 2], [ri(1, 20) * 2 + 1], [0], [ri(30, 60) * 2 + 1]] },
+  { L: 0, name: 'rechteckFlaeche', ret: 'int', p: [['int', 'breite'], ['int', 'hoehe']], d: 'bekommt Breite und Höhe eines Rechtecks übergeben und gibt seinen Flächeninhalt zurück.', f: (b, h) => b * h, tests: () => [[ri(2, 12), ri(2, 12)], [ri(13, 30), ri(2, 9)], [1, ri(5, 40)]] },
+  { L: 1, name: 'maximum', ret: 'int', p: [['int', 'a'], ['int', 'b']], d: 'bekommt zwei ganze Zahlen übergeben und gibt die größere der beiden zurück.', f: (a, b) => Math.max(a, b), tests: () => [[ri(1, 9), ri(10, 20)], [ri(30, 40), ri(1, 29)], [7, 7], [-ri(1, 9), -ri(10, 20)]] },
+  { L: 1, name: 'istZwischen', ret: 'boolean', p: [['int', 'zahl'], ['int', 'unten'], ['int', 'oben']], d: 'bekommt drei ganze Zahlen <code>zahl</code>, <code>unten</code> und <code>oben</code> übergeben (in dieser Reihenfolge) und gibt <code>true</code> zurück, wenn <code>zahl</code> zwischen <code>unten</code> und <code>oben</code> liegt. Die Grenzen zählen dazu.', f: (z, u, o) => z >= u && z <= o, tests: () => { const u = ri(1, 20), o = u + ri(5, 20); return [[u + 2, u, o], [u, u, o], [o, u, o], [u - 1, u, o], [o + 1, u, o]]; } },
+  { L: 1, name: 'betrag', ret: 'int', p: [['int', 'zahl']], d: 'bekommt eine ganze Zahl übergeben und gibt ihren Betrag zurück: Ist die Zahl negativ, wird sie positiv, sonst bleibt sie gleich.', f: z => Math.abs(z), tests: () => [[-ri(1, 30)], [ri(1, 30)], [0]] },
+  { L: 1, name: 'imFenster', ret: 'boolean', p: [['int', 'x'], ['int', 'y']], d: 'bekommt die Koordinaten x und y eines Punkts übergeben. Das Fenster ist 600 Pixel breit und 400 Pixel hoch. Die Methode gibt <code>true</code> zurück, wenn der Punkt im Fenster liegt (0 ≤ x &lt; 600 und 0 ≤ y &lt; 400), sonst <code>false</code>.', f: (x, y) => x >= 0 && x < 600 && y >= 0 && y < 400, tests: () => [[ri(1, 599), ri(1, 399)], [ri(600, 700), ri(1, 399)], [ri(1, 599), ri(400, 500)], [-ri(1, 50), ri(1, 399)], [ri(1, 599), -ri(1, 50)], [0, 0], [600, 10]] },
+  { L: 1, name: 'mitte', ret: 'int', p: [['int', 'start'], ['int', 'ende']], d: 'bekommt zwei ganze Zahlen <code>start</code> und <code>ende</code> übergeben und gibt die Mitte zwischen ihnen zurück, also <code>(start + ende) / 2</code>.', f: (a, b) => Math.trunc((a + b) / 2), tests: () => [[ri(1, 10) * 2, ri(11, 30) * 2], [0, ri(10, 99)], [ri(1, 9), ri(10, 50)]] },
+  { L: 2, name: 'summeBis', ret: 'int', p: [['int', 'n']], d: 'bekommt eine ganze Zahl n übergeben und gibt die Summe 1 + 2 + … + n zurück. Für n kleiner als 1 ist das Ergebnis 0. Nutze eine Schleife.', f: n => n < 1 ? 0 : n * (n + 1) / 2, tests: () => [[ri(3, 9)], [1], [0], [ri(10, 40)]] },
+  { L: 2, name: 'potenz', ret: 'int', p: [['int', 'basis'], ['int', 'exponent']], d: 'bekommt zwei ganze Zahlen <code>basis</code> und <code>exponent</code> (mindestens 0) übergeben und gibt basis<sup>exponent</sup> zurück, z. B. potenz(2, 3) = 2 · 2 · 2 = 8. Nutze eine Schleife.', f: (b, e) => Math.pow(b, e), tests: () => [[ri(2, 5), ri(2, 4)], [ri(2, 9), 0], [ri(2, 9), 1], [10, ri(2, 4)]] },
+  { L: 2, name: 'minimum3', ret: 'int', p: [['int', 'a'], ['int', 'b'], ['int', 'c']], d: 'bekommt drei ganze Zahlen übergeben und gibt die kleinste der drei zurück.', f: (a, b, c) => Math.min(a, b, c), tests: () => { const x = ri(1, 9), y = ri(10, 19), z = ri(20, 29); return [[x, y, z], [y, x, z], [z, y, x], [y, z, y], [5, 5, 5]]; } },
+  { L: 2, name: 'anzahlQuadrate', ret: 'int', p: [['int', 'breite'], ['int', 'seitenlaenge']], d: 'bekommt die Breite einer Reihe und die Seitenlänge eines Quadrats übergeben (beide größer als 0). Sie gibt zurück, wie viele Quadrate vollständig nebeneinander in die Reihe passen.', f: (b, s) => Math.floor(b / s), tests: () => [[ri(10, 30) * 10, pick([30, 40, 50])], [ri(10, 30) * 10 + 5, 25], [20, 30], [60, 20]] },
+  { L: 2, name: 'farbeImSchachbrett', ret: 'int', p: [['int', 'spalte'], ['int', 'reihe']], d: 'bekommt Spalte und Reihe eines Felds auf einem Schachbrett übergeben und gibt dessen Farbe zurück: 0 (schwarz), wenn spalte + reihe gerade ist, sonst 255 (weiß).', f: (i, j) => (i + j) % 2 === 0 ? 0 : 255, tests: () => [[0, 0], [ri(0, 7), ri(0, 7)], [1, 0], [ri(0, 7), ri(0, 7)], [3, 4]] },
+];
+function genD(level) {
+  const tp = pick(DT.filter(d => d.L === level));
+  const head = `${tp.ret} ${tp.name}(${tp.p.map(q => q.join(' ')).join(', ')})`;
+  const ex = tp.tests()[0];
+  const tmpl = level === 0 ? `${head} {\n  \n}` : `// Schreibe hier die Methode ${tp.name}\n`;
+  return { tp, head, ex, code: tmpl, tmpl, level };
+}
+function dExample(t) { return `${t.tp.name}(${t.ex.map(fmt).join(', ')}) liefert ${fmt(t.tp.f(...t.ex))}`; }
+function renderD(t, main) {
+  main.append(el('div', { class: 'desc', html: `Die Methode <code>${t.tp.name}</code> ${t.tp.d}` + (t.level === 0 ? `<div class="ex">Methodenkopf: ${esc(t.head)}</div>` : '') + `<div class="ex">Beispiel: ${esc(dExample(t))}</div>` }));
+  if (t.level > 0) main.append(el('div', { class: 'note', html: 'Den Methodenkopf schreibst du selbst: Typ des Rückgabewerts, Name und Übergabeparameter (in der Reihenfolge aus der Beschreibung).' }));
+  const ta = el('textarea', { class: 'edit-area', id: 'd-code', spellcheck: 'false', 'aria-label': 'Dein Code', style: 'min-height:220px' });
+  ta.value = t.code;
+  ta.addEventListener('input', () => { t.code = ta.value; });
+  ta.addEventListener('keydown', tabKey);
+  main.append(ta);
+  main.append(el('div', { class: 'btns', style: 'margin-top:4px' },
+    el('button', { type: 'button', onclick: () => vizD(t) }, 'Meinen Code Schritt für Schritt ansehen'),
+    el('button', { type: 'button', class: 'danger-subtle', style: 'margin-left:auto', onclick: () => { if (confirm('Deinen Code löschen und die Vorlage wiederherstellen?')) { t.code = t.tmpl; ta.value = t.tmpl; } } }, 'Vorlage wiederherstellen')));
+}
+function vizD(t) {
+  let src = t.code;
+  try {
+    const prog = parse(src);
+    if (!prog.methods.setup) {
+      const call = `${t.tp.name}(${t.ex.map(fmt).join(', ')})`;
+      const m = prog.methods[t.tp.name];
+      const r = m ? m.ret : t.tp.ret;
+      src = (r === 'void' ? `void setup() {\n  ${call};\n}\n\n` : `void setup() {\n  ${r} ergebnis = ${call};\n  println(ergebnis);\n}\n\n`) + src.replace(/^\s+/, '');
+    }
+  } catch (e) { /* Fehler zeigt die Ablaufansicht an */ }
+  openInViz(src, 'Dein Code', null);
+}
+function checkD(t) {
+  const code = t.code;
+  if (!code.trim() || code.trim() === t.tmpl.trim()) return { st: 'info', msg: 'Schreibe zuerst deine Methode.' };
+  let prog;
+  try { prog = parse(code); } catch (e) {
+    if (e instanceof JErr) return { st: 'info', msg: `Dein Code lässt sich nicht lesen (Zeile ${e.line}): ${esc(e.message)}` };
+    throw e;
+  }
+  const m = prog.methods[t.tp.name];
+  if (!m) return { st: 'err', msg: `Es gibt keine Methode mit dem Namen <code>${t.tp.name}</code>. Achte auf die genaue Schreibweise.` };
+  if (m.ret !== t.tp.ret) return { st: 'err', msg: `Die Methode soll ${t.tp.ret === 'void' ? 'nichts' : 'einen Wert vom Typ <code>' + t.tp.ret + '</code>'} zurückgeben. In deinem Methodenkopf steht vor dem Namen aber <code>${m.ret}</code>.` + (m.ret === 'void' ? ' Mit <code>println</code> wird nur angezeigt, nicht zurückgegeben.' : '') };
+  const want = t.tp.p.map(q => q[0]).join(', '), have = m.params.map(q => q.type).join(', ');
+  if (want !== have) return { st: 'err', msg: `Die Übergabeparameter passen nicht: ${t.tp.name} soll ${anz(t.tp.p.length)} vom Typ ${[...new Set(t.tp.p.map(q => q[0]))].join(' bzw. ')} bekommen` + (t.tp.p.length > 1 && new Set(t.tp.p.map(q => q[0])).size > 1 ? ` (in der Reihenfolge ${want})` : '') + '.' };
+  const tests = t.tp.tests();
+  for (const args of tests) {
+    const res = execute(prog, { entry: { name: t.tp.name, args } });
+    const call = `${t.tp.name}(${args.map(fmt).join(', ')})`;
+    if (res.error) return { st: 'err', msg: `Beim Test <code>${esc(call)}</code> gibt es einen Fehler (Zeile ${res.error.line}): ${esc(res.error.message)}` };
+    const exp = t.tp.f(...args);
+    if (res.ret !== exp) return { st: 'err', msg: `Beim Test <code>${esc(call)}</code> gibt deine Methode <b>${esc(fmt(res.ret))}</b> zurück, erwartet wird <b>${esc(fmt(exp))}</b>.` + (/println/.test(code) ? ' Denk dran: <code>println</code> zeigt nur an, zurückgegeben wird mit <code>return</code>.' : '') };
+  }
+  return { st: 'ok', msg: `Richtig! Deine Methode hat alle ${tests.length} Tests bestanden.`, viz: () => vizD(t) };
+}
+const TIPS_D = [
+  'Rechne im Rumpf mit den Übergabeparametern und gib das Ergebnis mit <code>return …;</code> zurück. Du kannst das Ergebnis auch zuerst in einer lokalen Variablen speichern.',
+  'Methodenkopf: <code>Rückgabetyp name(Typ p1, Typ p2)</code>. Bei Fallunterscheidungen hilft <code>if (…) { return …; }</code>. Denk daran, dass jeder mögliche Weg durch die Methode bei einem <code>return</code> ankommen muss.',
+  'Lege vor der Schleife eine Variable für das Ergebnis an (z. B. <code>int s = 0;</code>), verändere sie in der Schleife und gib sie nach der Schleife zurück. Teste deinen Code mit „Schritt für Schritt ansehen“.',
+];
+
+// ============================================================
+// Übungs-Steuerung
+// ============================================================
+const EX = {
+  A: { title: 'Aufruf verfolgen', intro: 'Hier rechnest du einen Methodenaufruf wie auf Papier durch: Was kommt in die Übergabeparameter, was wird zurückgegeben, und was steht danach in den Variablen?', gen: genA, render: renderA, check: checkA, tips: TIPS_A, two: true,
+    lv: ['Feste Zahlen beim Aufruf, eine Methode', 'Variablen mit vertauschten Namen, veränderte Parameter, Rechnungen beim Aufruf', 'Aufrufe in Aufrufen, Methoden rufen Methoden auf, Schleifen'] },
+  B: { title: 'Aufrufe prüfen', intro: 'Passen die Aufrufe zu den Methodenköpfen? Achte auf Anzahl und Typen der Werte und darauf, wie der Rückgabewert verwendet wird.', gen: genB, render: renderB, check: checkB, tips: TIPS_B, two: false,
+    lv: ['Zwei Methoden, einfache Werte', 'Drei Methoden, auch boolean und Rechnungen', 'Vier Methoden, Aufrufe als übergebene Werte'] },
+  C: { title: 'Methodenkopf ergänzen', intro: 'Der Rumpf der Methode und ihre Aufrufe sind gegeben. Du ergänzt den Methodenkopf: Rückgabetyp und Übergabeparameter.', gen: genC, render: renderC, check: checkC, tips: TIPS_C, two: true,
+    lv: ['Ein Übergabeparameter', 'Zwei Übergabeparameter, auch boolean und void', 'Drei oder vier Übergabeparameter mit gemischten Typen'] },
+  D: { title: 'Methode schreiben', intro: 'Schreibe eine Methode mit Rückgabewert. Sie wird mit mehreren Werten getestet. Mit „Schritt für Schritt ansehen“ kannst du deinen eigenen Code im Ablauf verfolgen.', gen: genD, render: renderD, check: checkD, tips: TIPS_D, two: false,
+    lv: ['Der Methodenkopf ist vorgegeben', 'Methodenkopf selbst schreiben, Verzweigungen', 'Schleifen und mehrere Fälle'] },
+};
+
+const LOCK_SECONDS = 10;
+let lockTimer = null;
+function unlockCheck() { clearInterval(lockTimer); const b = $('#check'); b.disabled = false; b.textContent = 'Prüfen'; }
+function lockCheck() {
+  unlockCheck();
+  const b = $('#check'); let left = LOCK_SECONDS;
+  const show = () => { b.textContent = `Prüfen (${left} s)`; };
+  b.disabled = true; show();
+  lockTimer = setInterval(() => { if (--left > 0) show(); else unlockCheck(); }, 1000);
+}
+function fb(kind, html, action) {
+  const f = $('#fb'); f.className = 'fb show ' + kind; f.innerHTML = html;
+  if (action) f.append(el('div', {}, el('button', { type: 'button', onclick: action }, 'Ablauf Schritt für Schritt ansehen')));
+}
+function renderModes() {
+  const nav = $('#modes'); nav.innerHTML = '';
+  MODES.forEach(m => {
+    const s = APP.stats[m.id];
+    nav.append(el('button', { type: 'button', class: APP.mode === m.id ? 'on' : '', onclick: () => setMode(m.id) },
+      el('span', { class: 'nr' }, m.nr), m.name, m.id !== 'viz' && s && s.r ? el('span', { class: 'cnt' }, '✓ ' + s.r) : null));
+  });
+}
+function renderLevels() {
+  const box = $('#levels'); box.innerHTML = '';
+  const ex = EX[APP.mode]; if (!ex) return;
+  ['leicht', 'mittel', 'schwer'].forEach((name, i) => {
+    box.append(el('button', { type: 'button', class: 'ls-card' + (APP.level === i ? ' on' : ''), onclick: () => { APP.level = i; save(); renderLevels(); newTask(); } },
+      APP.level === i ? el('span', { class: 'ls-here' }, 'gewählt') : null,
+      el('span', { class: 'ls-top' }, el('span', { class: 'ls-stars' }, '★'.repeat(i + 1) + '☆'.repeat(2 - i)), el('span', { class: 'ls-title' }, name)),
+      el('span', { class: 'ls-blurb' }, ex.lv[i])));
+  });
+  const s = stat(APP.mode);
+  $('#score').textContent = s.t ? `Beim 1. Versuch richtig: ${s.r} von ${s.t}` : '';
+}
+function setMode(id) {
+  APP.mode = id;
+  const isViz = id === 'viz';
+  $('#viz-sec').hidden = !isViz; $('#ex-sec').hidden = isViz;
+  if (!isViz) { stopPlay(); renderLevels(); newTask(); }
+  renderModes();
+}
+function newTask() {
+  unlockCheck();
+  const ex = EX[APP.mode];
+  APP.task = ex.gen(APP.level); APP.tries = 0; APP.solved = false;
+  $('#m-title').textContent = ex.title;
+  $('#m-intro').textContent = ex.intro;
+  $('#card').classList.remove('solved');
+  $('#fb').className = 'fb';
+  const work = $('#work'); work.innerHTML = ''; work.className = 'work' + (ex.two ? ' two' : '');
+  const main = el('div', { class: 'col' }), side = el('div', { class: 'col' });
+  work.append(main); if (ex.two) work.append(side);
+  ex.render(APP.task, main, side);
+}
+$('#new').addEventListener('click', newTask);
+$('#tip').addEventListener('click', () => { const ex = EX[APP.mode]; fb('info', '<b>Tipp:</b> ' + ex.tips[APP.level]); });
+$('#check').addEventListener('click', () => {
+  const ex = EX[APP.mode];
+  const r = ex.check(APP.task);
+  if (r.st === 'info') { fb('info', r.msg); return; }
+  if (APP.solved) { fb(r.st === 'ok' ? 'ok' : 'err', r.msg, r.viz); return; }
+  APP.tries++;
+  const s = stat(APP.mode);
+  if (APP.tries === 1) { s.t++; if (r.st === 'ok') s.r++; save(); }
+  if (r.st === 'ok') {
+    APP.solved = true;
+    $('#card').classList.add('solved');
+    fb('ok', r.msg + (APP.tries === 1 ? ' (beim 1. Versuch)' : ''), r.viz);
+  } else { fb('err', r.msg); lockCheck(); }
+  renderModes(); renderLevels();
+});
+// Eingabe mit Enter prüfen
+$('#work').addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); if (!$('#check').disabled) $('#check').click(); } });
+
+const themeBtn = $('#btn-theme');
+function applyTheme(th) {
+  if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th);
+  else document.documentElement.removeAttribute('data-theme');
+  const darkNow = th === 'dark' || (!th && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  themeBtn.textContent = darkNow ? '☀ Hell' : '☾ Dunkel';
+}
+let curTheme = '';
+try { curTheme = localStorage.getItem('methodenTrainer.theme') || ''; } catch (e) {}
+applyTheme(curTheme);
+themeBtn.addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+    (!document.documentElement.getAttribute('data-theme') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  curTheme = isDark ? 'light' : 'dark';
+  try { localStorage.setItem('methodenTrainer.theme', curTheme); } catch (e) {}
+  applyTheme(curTheme);
+});
+
+// Für automatisierte Tests (stört Lernende nicht)
+window.__MT__ = { parse, execute, EX, APP, EXAMPLES, genA, genB, genC, genD, checkA, checkB, checkC, checkD, CT, DT, BM, setMode, newTask, loadExample, V };
+
+renderModes();
+loadExample(0);
+</script>
+</body>
+</html>
