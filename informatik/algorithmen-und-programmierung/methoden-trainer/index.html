@@ -190,6 +190,11 @@
   .legend-small .lg-s::before { border-color: var(--ok); background: var(--ok-soft); }
 
   /* Die Idee: Bildergeschichten ohne Code */
+  .idea-line { display: block; padding: .7em; background: var(--accent-soft); border-radius: 8px; overflow-wrap: anywhere; }
+  .idea-line mark { font-weight: bold; border-bottom: 2px solid currentColor; }
+  #idea-prediction fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 8px; margin: .7em 0; }
+  #idea-prediction label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4em; margin: .3em .8em .3em 0; }
+  #idea-prediction input { width: 5em; }
   .idea-wrap { max-width: 900px; margin: 0 auto; }
   .idea-svg { width: 100%; height: auto; display: block; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; }
   .idea-cap { font-size: 16px; line-height: 1.5; background: var(--panel); border-left: 5px solid var(--accent); border-radius: 0 8px 8px 0; padding: 9px 13px; margin: 10px 0; min-height: 58px; box-shadow: 0 1px 0 var(--line); }
@@ -305,17 +310,19 @@
   <section id="idea-sec" hidden>
     <div class="card">
       <h2>Die Idee: Methoden als Maschinen</h2>
-      <p class="intro">Hier geht es noch ganz ohne Code. <b>setup()</b> ist eine Person mit beschrifteten Kästen (ihren Variablen). Eine Methode ist eine <b>Maschine</b>: Oben hat sie Einwürfe für die Übergabeparameter, unten links eine Klappe, aus der der Rückgabewert kommt. Klicke dich mit <b>Weiter ▶</b> (oder der Pfeiltaste →) durch die Geschichten.</p>
+      <p class="intro" id="idea-intro"></p>
       <div class="exlist" id="idea-list"></div>
       <div class="idea-wrap">
         <div id="idea-pic"></div>
         <div class="idea-cap" id="idea-cap"></div>
+        <div id="idea-code"></div>
+        <div id="idea-prediction"></div>
         <div class="ctrl">
           <button id="i-prev" type="button">◀ Zurück</button>
           <button id="i-next" type="button" class="primary">Weiter ▶</button>
           <span class="pos" id="i-pos"></span>
         </div>
-        <div id="idea-code" style="margin-top:10px"></div>
+
       </div>
     </div>
   </section>
@@ -1210,7 +1217,7 @@ int maximum(int x, int y) {
 // Zustand und Speicher
 // ============================================================
 const MODES = [
-  { id: 'idee', nr: '★', name: 'Die Idee (ohne Code)' },
+  { id: 'idee', nr: '★', name: 'Die Idee: vom Bild zum Code' },
   { id: 'viz', nr: '▶', name: 'Ablauf ansehen' },
   { id: 'A', nr: '1', name: 'Aufruf verfolgen' },
   { id: 'B', nr: '2', name: 'Aufrufe prüfen' },
@@ -1364,7 +1371,7 @@ function tabKey(ev) {
   ta.selectionStart = ta.selectionEnd = s + 2;
 }
 document.addEventListener('keydown', ev => {
-  if (/INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) return;
   if (APP.mode === 'idee') { if (ev.key === 'ArrowRight') { ideaStep(1); ev.preventDefault(); } if (ev.key === 'ArrowLeft') { ideaStep(-1); ev.preventDefault(); } return; }
   if (APP.mode !== 'viz') return;
   if (ev.key === 'ArrowRight') { stopPlay(); stepTo(V.i + 1); ev.preventDefault(); }
@@ -1386,33 +1393,53 @@ function openInViz(src, title, focusStart) {
 // Jeder Schritt erbt vom vorigen; fly, hl und code gelten nur für den eigenen Schritt.
 function steps(list) {
   let prev = {};
-  return list.map(o => { const st = { ...prev, fly: [], hl: [], code: null, ...o }; prev = st; return st; });
+  return list.map(o => { const st = { ...prev, fly: [], hl: [], code: null, ask: null, compare: false, ...o }; prev = st; return st; });
 }
 const BASE = { bubble: null, waiting: false, screen: '', working: false, out: null, lost: null, canvas: false, drawn: false };
-const STORIES = [
-  { t: 'Auftrag mit Rückgabe', steps: steps([
+const doubleRun = steps([
     { ...BASE, vars: [['preis', 4], ['ergebnis', '?']], m: { name: 'verdopple', slots: ['zahl'] }, sv: [null],
-      cap: 'Links siehst du <b>setup()</b> mit zwei beschrifteten Kästen: Das sind ihre Variablen. Rechts steht die Methode <b>verdopple</b> als Maschine. Oben hat sie einen Einwurf mit dem Namen <b>zahl</b>: ihren Übergabeparameter.' },
+      cap: 'Im Kasten <b>preis</b> liegt eine 4. Die Maschine soll den Preis verdoppeln. Für die Antwort steht der Kasten <b>ergebnis</b> bereit.' },
     { bubble: 'verdopple, bitte den Wert aus preis!', waiting: true,
       cap: '<b>Aufruf:</b> setup() beauftragt die Maschine verdopple und gibt den Wert aus dem Kasten <b>preis</b> mit. Bis die Maschine fertig ist, <b>wartet</b> setup().' },
     { sv: [4], fly: [{ v: 4, from: 'var:0', to: 'slot:0', cls: 'par', lbl: 'Kopie' }],
-      cap: '<b>Übergabe:</b> In den Einwurf kommt eine <b>Kopie</b> des Werts 4. Der Kasten preis behält seine 4.' },
-    { working: true, screen: 'zahl · 2 = 4 · 2 = 8',
-      cap: 'Die Maschine arbeitet. Sie rechnet nur mit dem, was in ihrem Einwurf liegt. Den Kasten preis von setup() kennt sie gar nicht.' },
+      cap: '<b>Übergabe:</b> In den Einwurf kommt eine <b>Kopie</b> des Werts 4. Der Einwurf heißt <b>zahl</b>. Das ist der Übergabeparameter.' },
+    { working: true, screen: 'zahl · 2', ask: { q: 'Wenn der Auftrag fertig ist, was steht dann in den beiden Kästen?', fields: ['preis', 'ergebnis'] },
+      cap: 'Die Maschine verdoppelt die Zahl in ihrem Einwurf.' },
     { working: false, screen: 'Ergebnis: 8', out: 8, fly: [{ v: 8, from: 'screen', to: 'out', cls: 'ret' }],
       cap: '<b>Rückgabe:</b> Das Ergebnis 8 kommt aus der Klappe. Das ist der <b>Rückgabewert</b>.' },
-    { out: null, sv: [null], screen: '', bubble: null, waiting: false, vars: [['preis', 4], ['ergebnis', 8]], fly: [{ v: 8, from: 'out', to: 'var:1', cls: 'ret' }], hl: ['var:1'],
+    { out: null, sv: [null], screen: '', bubble: null, waiting: false, vars: [['preis', 4], ['ergebnis', 8]], compare: true, fly: [{ v: 8, from: 'out', to: 'var:1', cls: 'ret' }], hl: ['var:1'],
       cap: 'setup() nimmt den Rückgabewert entgegen und legt ihn in den Kasten <b>ergebnis</b>. Die Maschine ist fertig und vergisst alles: Ihr Einwurf ist wieder leer.' },
-    { cap: '<b>So sieht das im Code aus:</b> Der Einwurf ist der Übergabeparameter <code>int zahl</code>, die Klappe ist <code>return</code>. Vor dem Namen der Methode steht, was herauskommt: <code>int</code>.',
-      code: 'void setup() {\n  int preis = 4;\n  int ergebnis = verdopple(preis);\n}\n\nint verdopple(int zahl) {\n  return zahl * 2;\n}' },
-  ]) },
+]);
+const doubleSource = 'void setup() {\n  int preis = 4;\n  int ergebnis = verdopple(preis);\n}\n\nint verdopple(int zahl) {\n  return zahl * 2;\n}';
+const doubleLines = [
+  ['int ergebnis = ', 'verdopple(preis)', ';'],
+  ['int ergebnis = ', 'verdopple(preis)', ';'],
+  ['int ergebnis = verdopple(', 'preis', ');'],
+  ['int ergebnis = ', 'verdopple(preis)', ';'],
+  ['int ergebnis = ', '8', ';'],
+  ['int ', 'ergebnis', ' = 8;'],
+];
+const doubleReplay = doubleRun.map((st, i) => ({
+  ...st, ask: null, compare: false, line: doubleLines[i],
+  cap: [
+    'Derselbe Auftrag noch einmal. Lies die markierte Stelle mit.',
+    'Der Aufruf startet die Maschine. Die Zuweisung wartet auf ihre Antwort.',
+    'Aus preis wird die 4 gelesen. Eine Kopie kommt in zahl an.',
+    'Während die Maschine rechnet, wartet der Aufruf auf seinen Wert.',
+    'Der Rückgabewert 8 ersetzt beim Auswerten den gesamten Aufruf verdopple(preis).',
+    'Die Zuweisung speichert die 8 in ergebnis. In preis steht weiterhin die 4.',
+  ][i],
+}));
+const STORIES = [
+  { t: 'Auftrag mit Rückgabe', steps: [...doubleRun, ...doubleReplay] },
   { t: 'Die Reihenfolge zählt', steps: steps([
     { ...BASE, vars: [['a', 3], ['b', 10], ['d', '?']], m: { name: 'differenz', slots: ['a', 'b'] }, sv: [null, null],
       cap: 'Die Maschine <b>differenz</b> hat zwei Einwürfe: <b>1. a</b> und <b>2. b</b>. Sie rechnet a − b. Zufällig hat setup() auch zwei Kästen, die a und b heißen.' },
     { bubble: 'differenz, bitte mit b und a, in dieser Reihenfolge!', waiting: true,
+      ask: { q: 'Welche Werte liegen gleich in der Maschine?', fields: ['1. Einwurf a', '2. Einwurf b'] },
       cap: 'Der Auftrag nennt <b>zuerst b</b> (Wert 10) und <b>dann a</b> (Wert 3).' },
     { sv: [10, 3], fly: [{ v: 10, from: 'var:1', to: 'slot:0', cls: 'par', lbl: 'Kopie' }, { v: 3, from: 'var:0', to: 'slot:1', cls: 'par', lbl: 'Kopie', delay: .5 }],
-      cap: 'Die Werte kommen <b>der Reihe nach</b> in die Einwürfe: Der 1. Wert (10) landet im 1. Einwurf, der 2. Wert (3) im 2. Einwurf. Dass der 1. Einwurf a heißt, spielt keine Rolle. Es zählt nur die <b>Position</b>, nicht der Name.' },
+      compare: true, cap: 'Die Werte kommen <b>der Reihe nach</b> in die Einwürfe: Der 1. Wert (10) landet im 1. Einwurf, der 2. Wert (3) im 2. Einwurf. Dass der 1. Einwurf a heißt, spielt keine Rolle. Es zählt nur die <b>Position</b>, nicht der Name.' },
     { working: true, screen: 'a − b = 10 − 3 = 7',
       cap: 'In der Maschine ist a jetzt 10 und b ist 3. Sie rechnet 10 − 3.' },
     { working: false, screen: 'Ergebnis: 7', out: 7, fly: [{ v: 7, from: 'screen', to: 'out', cls: 'ret' }],
@@ -1426,13 +1453,14 @@ const STORIES = [
     { ...BASE, vars: [['x', 50]], m: { name: 'verschiebe', slots: ['x'] }, sv: [null],
       cap: 'Die Maschine <b>verschiebe</b> erhöht eine x-Koordinate um 20. Ihr Einwurf heißt <b>x</b>, genau wie der Kasten in setup().' },
     { bubble: 'verschiebe, bitte mit x!', waiting: true, sv: [50], fly: [{ v: 50, from: 'var:0', to: 'slot:0', cls: 'par', lbl: 'Kopie' }],
+      ask: { q: 'Die Maschine erhöht ihre Kopie um 20. Was steht nach diesem Auftrag in x, wenn setup() das Ergebnis nirgends ablegt?', fields: ['x in setup()'] },
       cap: 'setup() ruft verschiebe auf. Eine <b>Kopie</b> der 50 wandert in den Einwurf.' },
     { working: true, screen: 'x = x + 20  →  x = 70', sv: [70], hl: ['slot:0'],
       cap: 'Die Maschine ändert ihren Einwurf x auf 70. Das ist aber nur die <b>Kopie</b>: Der Kasten x in setup() zeigt weiter <b>50</b>.' },
     { working: false, screen: 'Ergebnis: 70', out: 70, fly: [{ v: 70, from: 'screen', to: 'out', cls: 'ret' }],
       cap: 'Der Rückgabewert 70 kommt aus der Klappe.' },
     { out: null, lost: 70, sv: [null], screen: '', bubble: null, waiting: false, fly: [{ v: 70, from: 'out', to: 'floor', cls: 'lost' }],
-      cap: 'Aber setup() hat nicht gesagt, wohin das Ergebnis soll. Der Rückgabewert fällt herunter und <b>geht verloren</b>. Der Kasten x ist immer noch 50!' },
+      compare: true, cap: 'Aber setup() hat nicht gesagt, wohin das Ergebnis soll. Der Rückgabewert fällt herunter und <b>geht verloren</b>. Der Kasten x ist immer noch 50!' },
     { lost: null, bubble: 'verschiebe, bitte mit x, und das Ergebnis wieder in x!', waiting: true, sv: [50], fly: [{ v: 50, from: 'var:0', to: 'slot:0', cls: 'par', lbl: 'Kopie' }],
       cap: 'Zweiter Versuch: Diesmal sagt setup() dazu, dass das Ergebnis zurück in den Kasten x soll.' },
     { working: true, screen: 'x = x + 20  →  x = 70', sv: [70],
@@ -1446,27 +1474,29 @@ const STORIES = [
   ]) },
   { t: 'void: Maschine ohne Klappe', steps: steps([
     { ...BASE, vars: [['posX', 40], ['posY', 20]], m: { name: 'zeichneQuadrat', slots: ['x', 'y'], void: true }, sv: [null, null], canvas: true,
-      cap: '<b>zeichneQuadrat</b> ist eine <b>void</b>-Maschine. Sie erledigt etwas (hier: ein Quadrat zeichnen), gibt aber nichts zurück. Sie hat deshalb <b>keine Klappe</b>.' },
+      cap: 'Die Maschine <b>zeichneQuadrat</b> bekommt zwei Koordinaten. Ihr Zeichenblatt ist noch leer.' },
     { bubble: 'zeichneQuadrat, bitte bei posX und posY!', waiting: true,
       cap: 'setup() ruft zeichneQuadrat auf und gibt die Werte aus posX und posY mit.' },
     { sv: [40, 20], fly: [{ v: 40, from: 'var:0', to: 'slot:0', cls: 'par', lbl: 'Kopie' }, { v: 20, from: 'var:1', to: 'slot:1', cls: 'par', lbl: 'Kopie', delay: .5 }],
+      ask: { q: 'Was bekommt setup() nach dem Zeichnen als Rückgabewert?', fields: ['Rückgabe'], options: ['die Seitenlänge', 'keinen Wert', 'die x-Koordinate'] },
       cap: 'Die Kopien landen der Reihe nach in den Einwürfen x und y.' },
     { working: true, screen: 'Quadrat bei (40|20)', drawn: true, hl: ['canvas'],
       cap: 'Die Maschine zeichnet ein Quadrat auf das Zeichenblatt.' },
     { working: false, screen: '', sv: [null, null], bubble: null, waiting: false,
-      cap: 'Fertig. Es kommt <b>kein Wert</b> zurück, setup() macht einfach weiter. Das Quadrat bleibt auf dem Zeichenblatt.' },
+      compare: true, cap: 'Fertig. Es kommt <b>kein Wert</b> zurück, setup() macht einfach weiter. Das Quadrat bleibt auf dem Zeichenblatt.' },
     { cap: '<b>So sieht das im Code aus.</b> Weil nichts zurückkommt, steht <code>void</code> vor dem Namen, und der Aufruf steht allein in einer Zeile, ohne <code>=</code>.',
       code: 'void setup() {\n  int posX = 40;\n  int posY = 20;\n  zeichneQuadrat(posX, posY);\n}\n\nvoid zeichneQuadrat(int x, int y) {\n  rect(x, y, 30, 30);\n}' },
   ]) },
   { t: 'Anzeigen ist nicht zurückgeben', steps: steps([
     { ...BASE, vars: [['f', '?']], m: { name: 'flaecheAusgeben', slots: ['breite', 'hoehe'], void: true }, sv: [null, null],
-      cap: 'Zwei ähnliche Maschinen: <b>flaecheAusgeben</b> zeigt die Fläche eines Rechtecks nur auf ihrem Bildschirm an (wie <code>println</code>). Gleich kommt <b>flaecheBerechnen</b>, die sie zurückgibt.' },
+      cap: 'Vergleiche zwei Aufträge für dasselbe Rechteck. Beobachte den Bildschirm der Maschine und den Kasten f.' },
     { bubble: 'flaecheAusgeben, bitte mit 3 und 4!', waiting: true, sv: [3, 4], fly: [{ v: 3, from: 'bubble', to: 'slot:0', cls: 'par' }, { v: 4, from: 'bubble', to: 'slot:1', cls: 'par', delay: .4 }],
       cap: 'setup() übergibt die Zahlen 3 und 4 direkt.' },
     { working: true, screen: 'Konsole: 12',
+      ask: { q: 'Auf der Konsole steht 12. Was liegt nach diesem ersten Auftrag im Kasten f?', fields: ['f'], options: ['0', '12', 'noch kein Wert'] },
       cap: 'Die Maschine rechnet 3 · 4 und <b>zeigt</b> 12 auf ihrem Bildschirm an.' },
     { working: false, sv: [null, null], bubble: null, waiting: false,
-      cap: 'Aber aus der Klappe kommt nichts. setup() hat die 12 nur „gesehen“, kann aber nicht damit weiterrechnen. Der Kasten <b>f</b> bleibt leer.' },
+      compare: true, cap: 'Diese Maschine hat keine Rückgabeklappe. setup() hat die 12 nur „gesehen“, kann aber nicht damit weiterrechnen. Der Kasten <b>f</b> bleibt leer.' },
     { m: { name: 'flaecheBerechnen', slots: ['breite', 'hoehe'] }, screen: '', bubble: 'flaecheBerechnen, bitte mit 3 und 4, Ergebnis in f!', waiting: true, sv: [3, 4],
       fly: [{ v: 3, from: 'bubble', to: 'slot:0', cls: 'par' }, { v: 4, from: 'bubble', to: 'slot:1', cls: 'par', delay: .4 }],
       cap: 'Jetzt die Maschine <b>flaecheBerechnen</b>. Sie hat eine Klappe.' },
@@ -1487,7 +1517,7 @@ const LAY = {
   tall: { W: 380, H: 660, setup: { x: 8, y: 8, w: 364, h: 300 }, person: { x: 44, y: 50 }, bubble: { x: 86, y: 18, w: 276, h: 70 },
     dr: { x: 22, y: 140, w: 160, h: 66, gap: 16, cols: 2 }, m: { x: 132, y: 420, w: 236, h: 160 }, out: { x: 64, y: 548 }, floor: { x: 64, y: 628 }, cv: { x: 236, y: 596, w: 132, h: 56 } },
 };
-const ID = { s: 0, i: 0 };
+const ID = { s: 0, i: 0, guesses: [] };
 const slotX = (L, n, i) => L.m.x + (i + 1) * L.m.w / (n + 1);
 function anchor(L, st, a) {
   const [k, n] = a.split(':'); const i = +n;
@@ -1581,26 +1611,61 @@ function ideaSVG(st, wide) {
 }
 function renderIdeaList() {
   const box = $('#idea-list'); box.innerHTML = '';
-  STORIES.forEach((st, i) => box.append(el('button', { type: 'button', class: 'exbtn' + (ID.s === i ? ' on' : ''), onclick: () => { ID.s = i; ID.i = 0; renderIdea(); } }, `${i + 1}. ${st.t}`)));
+  STORIES.forEach((st, i) => box.append(el('button', { type: 'button', class: 'exbtn' + (ID.s === i ? ' on' : ''), onclick: () => {
+    ID.s = i; ID.i = 0; ID.guesses = []; renderIdea();
+  } }, (i ? 'Vertiefung · ' : 'Einstieg · ') + st.t)));
+}
+function renderPrediction(st) {
+  const box = $('#idea-prediction'); box.replaceChildren();
+  if (st.ask) {
+    const { q, fields, options } = st.ask;
+    const group = el('fieldset', {}, el('legend', {}, q));
+    fields.forEach((name, i) => {
+      const input = options ? el('select', {}, el('option', { value: '' }, 'Bitte wählen'), options.map(v => el('option', {}, v)))
+        : el('input', { type: 'number', step: '1', required: true });
+      input.value = ID.guesses[i] || '';
+      input.addEventListener('input', () => { ID.guesses[i] = input.value; $('#idea-note').textContent = ''; });
+      group.append(el('label', {}, name, input));
+    });
+    box.append(group, el('span', { id: 'idea-note', role: 'status' }));
+  } else if (st.compare) {
+    const ask = STORIES[ID.s].steps.find(step => step.ask).ask;
+    box.append(el('p', {}, 'Deine Vorhersage: ' + ask.fields.map((name, i) => name + ' = ' + ID.guesses[i]).join(', ')));
+  }
 }
 function renderIdea() {
   renderIdeaList();
+  $('#idea-intro').textContent = ID.s === 0 ? 'Begleite einen Auftrag an die Maschine verdopple. Was passiert unterwegs mit dem Preis?' : 'Verfolge den Auftrag und halte deine Vermutung fest, bevor du weitergehst.';
   const story = STORIES[ID.s], st = story.steps[ID.i];
   const wide = $('#idea-pic').clientWidth >= 600 || ($('#idea-pic').clientWidth === 0 && window.innerWidth >= 700);
   $('#idea-pic').innerHTML = ideaSVG(st, wide);
   $('#idea-cap').innerHTML = st.cap;
   const code = $('#idea-code'); code.innerHTML = '';
   if (st.code) code.append(codeBox(st.code));
-  $('#i-prev').disabled = ID.s === 0 && ID.i === 0;
+  if (st.line) code.append(el('code', { class: 'idea-line' }, st.line[0], el('mark', {}, st.line[1]), st.line[2]));
+  renderPrediction(st);
+  $('#i-prev').disabled = ID.i === 0;
   const lastStep = ID.i === story.steps.length - 1, lastStory = ID.s === STORIES.length - 1;
   $('#i-next').disabled = lastStep && lastStory;
-  $('#i-next').textContent = lastStep ? (lastStory ? 'Fertig' : 'Nächste Geschichte ▶') : 'Weiter ▶';
+  $('#i-next').textContent = lastStep ? (ID.s === 0 ? 'Im Programm verfolgen ▶' : lastStory ? 'Fertig' : 'Nächste Vertiefung ▶') : st.ask ? 'Vorhersage festhalten ▶' : ID.s === 0 && ID.i === doubleRun.length - 1 ? 'Mit Code wiederholen ▶' : 'Weiter ▶';
   $('#i-pos').textContent = `Bild ${ID.i + 1} von ${story.steps.length}`;
 }
 function ideaStep(d) {
   const story = STORIES[ID.s];
-  if (d > 0) { if (ID.i < story.steps.length - 1) ID.i++; else if (ID.s < STORIES.length - 1) { ID.s++; ID.i = 0; } }
-  else { if (ID.i > 0) ID.i--; else if (ID.s > 0) { ID.s--; ID.i = STORIES[ID.s].steps.length - 1; } }
+  if (d > 0 && story.steps[ID.i].ask) {
+    const missing = [...$('#idea-prediction').querySelectorAll('input,select')].find(input => !input.value || !input.validity.valid);
+    if (missing) {
+      $('#idea-note').textContent = 'Trage zuerst für jedes Feld deine Vermutung ein.';
+      missing.focus(); return;
+    }
+  }
+  if (d > 0 && ID.i === story.steps.length - 1) {
+    if (ID.s === 0) { openInViz(doubleSource, 'Auftrag mit Rückgabe'); return; }
+    if (ID.s === STORIES.length - 1) return;
+    ID.s++; ID.i = 0; ID.guesses = [];
+  } else {
+    ID.i = Math.max(0, ID.i + d);
+  }
   renderIdea();
 }
 $('#i-next').addEventListener('click', () => ideaStep(1));

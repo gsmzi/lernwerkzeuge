@@ -2,11 +2,13 @@
 
 Interaktive Veranschaulichung und Übung zu eigenen Methoden in Processing/Java für IMP, Klasse 9 (Unterrichtseinheit *I02_alg – Algorithmen*). Ziel ist, dass die Lernenden nachvollziehen, was bei einem Methodenaufruf genau passiert.
 
-## Die Idee (ohne Code)
+## Die Idee: vom Bild zum Code
 
-Der Einstieg zeigt in animierten Bildergeschichten, was ein Methodenaufruf bedeutet: `setup()` ist eine Person mit beschrifteten Kästen (Variablen), eine Methode ist eine Maschine mit Einwürfen (Übergabeparameter) und einer Klappe (Rückgabewert). Werte wandern als Kopie-Zettel in die Einwürfe und als Ergebnis-Zettel zurück. Erst am Ende jeder Geschichte steht „So sieht das im Code aus“.
+Die Maschine `verdopple` bekommt eine Kopie des Preises. Vor der Rückgabe tragen die Lernenden ihre Vorhersage für die Kästen `preis` und `ergebnis` ein. Jede vollständige Vermutung führt weiter. Beim Ablegen der Antwort können sie ihre Vorhersage mit den Kästen vergleichen.
 
-Geschichten: Auftrag mit Rückgabe, die Reihenfolge zählt, nur eine Kopie wird geändert (und ein Rückgabewert geht verloren), void als Maschine ohne Klappe, Anzeigen (`println`) ist nicht zurückgeben.
+Danach läuft dieselbe Bilderfolge mit der Zeile `int ergebnis = verdopple(preis);` erneut ab. Die Markierung folgt dem gelesenen Wert, dem Methodenaufruf, seinem Rückgabewert und dem Ziel der Zuweisung. Anschließend lässt sich genau dieses Programm im Interpreter verfolgen.
+
+Vier frei wählbare Vertiefungen haben eigene Vorhersagen zur Reihenfolge der Übergabeparameter, zum Ändern einer Kopie, zur Rückgabe bei `void` und zum Unterschied zwischen Konsolenausgabe und Rückgabe. Die Vorhersagen sind unbewertet.
 
 ## Ablauf ansehen (Visualisierung)
 
