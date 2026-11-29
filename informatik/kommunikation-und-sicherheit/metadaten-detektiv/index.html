@@ -343,7 +343,12 @@ footer{font-size:13px;color:var(--soft);margin-top:24px}
   var qhtml="";
   Q.forEach(function(item,qi){
     qhtml+='<div class="q">'+(qi+1)+'. '+item.q+'</div><div class="opts" data-q="'+qi+'">';
-    item.o.forEach(function(opt,oi){qhtml+='<button data-o="'+oi+'">'+opt+'</button>';});
+    var order=item.o.map(function(_,i){return i;});
+    for(var i=order.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));
+      var previous=order[i]; order[i]=order[j]; order[j]=previous;
+    }
+    order.forEach(function(oi){qhtml+='<button data-o="'+oi+'">'+item.o[oi]+'</button>';});
     qhtml+='</div><div class="fb" id="fb'+qi+'"></div>';
   });
   $("quiz").innerHTML=qhtml;

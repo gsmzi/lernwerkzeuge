@@ -9,3 +9,5 @@ Darstellung negativer ganzer Zahlen im Zweierkomplement.
 - Aufgabenmodus zum Üben
 
 **Einsatz:** [index.html](index.html) im Browser öffnen, keine Installation nötig.
+
+Für die Trefferquote zählt pro Aufgabe der erste Prüfversuch. Weitere Versuche dienen der Korrektur.

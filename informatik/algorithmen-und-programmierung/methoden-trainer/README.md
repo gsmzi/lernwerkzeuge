@@ -34,3 +34,5 @@ Beispiele zu typischen Fehlvorstellungen: Werte werden kopiert, die Reihenfolge 
 - Nach einer falschen Antwort ist „Prüfen“ 10 Sekunden gesperrt. Rückmeldungen nennen nur den ersten falschen Bereich bzw. die Anzahl richtiger Zeilen. Die Ablaufansicht einer Aufgabe ist erst nach dem Lösen verfügbar.
 - Unterstützt wird die im Unterricht verwendete Teilmenge: `int`, `boolean`, `void`, `if`/`else`, `while`, `for`, `return`, `println` sowie `size`, `fill`, `rect`, `ellipse`, `line` u. Ä.
 - Inhaltlich angelehnt an die Unterrichtseinheit *I02_alg – Algorithmen* der ZPG IMP Baden-Württemberg (T. Schaller, M. Eisenmann, CC BY-NC-SA 3.0 DE). Diese Übungsseite steht unter derselben Lizenz.
+
+Bei `summeBis` werden auch negative Eingaben geprüft. Bei `summeBis` und `potenz` muss eine Schleife zum Einsatz kommen.

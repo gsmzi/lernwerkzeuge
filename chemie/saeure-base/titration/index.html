@@ -201,6 +201,14 @@ function checkButton(card, rows, scoreId, extra) {
   card.__rows = rows;
   const fb = feedback();
   const b = el('button', { class: 'primary', type: 'button', onclick: () => {
+    if (Array.from(card.querySelectorAll('input.num')).some(inp => !Number.isFinite(readNum(inp.value))) ||
+        Array.from(card.querySelectorAll('select')).some(sel => !sel.value) ||
+        (card.querySelector('.indlist') && !card.querySelector('.indlist input:checked'))) {
+      card.querySelectorAll('.why').forEach(why => why.classList.add('hidden'));
+      card.querySelectorAll('.right, .wrong').forEach(field => field.classList.remove('right', 'wrong'));
+      fb.set('info', 'Vervollständige alle Angaben und prüfe das Zahlenformat.');
+      return;
+    }
     const { ok, empty } = checkRows(rows);
     const ex = extra ? extra() : { ok: true, empty: false, n: 0, good: 0 };
     if (empty || ex.empty) { fb.set('info', 'Fülle alle Felder aus. Dezimalzahlen mit Komma oder Punkt.'); return; }
@@ -519,6 +527,10 @@ function indicatorQuestion(t, k = 0) {
     const lab = el('label', null, cb, el('span', null, el('b', null, o.I.name), ` ${de(o.I.lo, 1)}–${de(o.I.hi, 1)} `, el('span', { class: 'sw', style: `background:${COL[o.I.a]}` }), '→', el('span', { class: 'sw', style: `background:${COL[o.I.b]}` }), why));
     box.append(lab); items.push({ o, cb, lab, why });
   }
+  const none = el('input', { type: 'checkbox' });
+  box.append(el('label', null, none, 'Keiner dieser Indikatoren ist geeignet.'));
+  none.onchange = () => { if (none.checked) items.forEach(it => { it.cb.checked = false; }); };
+  items.forEach(it => { it.cb.onchange = () => { if (it.cb.checked) none.checked = false; }; });
   const check = () => {
     let good = 0;
     for (const it of items) {

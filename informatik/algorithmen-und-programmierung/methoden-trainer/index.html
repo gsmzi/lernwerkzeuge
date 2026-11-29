@@ -645,7 +645,7 @@ const sigOf = m => `${m.ret} ${m.name}(${m.params.map(q => q.type + ' ' + q.name
 function execute(prog, opt = {}) {
   const src = prog.src, trace = !!opt.trace;
   const st = { frames: [], out: [], draw: [], snaps: [], ops: 0, canvas: null, uid: 0, calls: [], quiet: false };
-  const res = { snaps: st.snaps, out: st.out, draw: st.draw, error: null, calls: st.calls, setupVars: null, watch: null, ret: undefined };
+  const res = { snaps: st.snaps, out: st.out, draw: st.draw, error: null, calls: st.calls, setupVars: null, watch: null, ret: undefined, ranLoop: false };
   const sOf = n => (n.s >= 0 ? src.slice(n.s, n.en) : '');
   const MAXSNAP = 3000, MAXOPS = 400000;
   const fail = (msg, line) => { throw new JErr(msg, line, 'run'); };
@@ -849,6 +849,7 @@ function execute(prog, opt = {}) {
           if (typeof c !== 'boolean') fail('Die Bedingung muss true oder false ergeben.', s.line);
           snap('stmt', s.line, `Die Bedingung <code>${esc(sOf(s.c))}</code>${condVals(s.c, fr)} ist <b>${c}</b> → ` + (c ? 'die Schleife läuft (weiter).' : 'die Schleife ist beendet.'));
           if (!c) return;
+          res.ranLoop = true;
           const r = execStmt(s.body, fr); if (r) return r;
         }
       case 'for': {
@@ -861,6 +862,7 @@ function execute(prog, opt = {}) {
             if (typeof c !== 'boolean') fail('Die Bedingung muss true oder false ergeben.', s.line);
             snap('stmt', s.line, `Die Bedingung <code>${esc(sOf(s.c))}</code>${condVals(s.c, fr)} ist <b>${c}</b> → ` + (c ? 'die Schleife läuft (weiter).' : 'die Schleife ist beendet.'));
             if (!c) return;
+            res.ranLoop = true;
             const r = execStmt(s.body, fr); if (r) return r;
             execStmt(s.upd, fr);
           }
@@ -2080,8 +2082,8 @@ const DT = [
   { L: 1, name: 'betrag', ret: 'int', p: [['int', 'zahl']], d: 'bekommt eine ganze Zahl übergeben und gibt ihren Betrag zurück: Ist die Zahl negativ, wird sie positiv, sonst bleibt sie gleich.', f: z => Math.abs(z), tests: () => [[-ri(1, 30)], [ri(1, 30)], [0]] },
   { L: 1, name: 'imFenster', ret: 'boolean', p: [['int', 'x'], ['int', 'y']], d: 'bekommt die Koordinaten x und y eines Punkts übergeben. Das Fenster ist 600 Pixel breit und 400 Pixel hoch. Die Methode gibt <code>true</code> zurück, wenn der Punkt im Fenster liegt (0 ≤ x &lt; 600 und 0 ≤ y &lt; 400), sonst <code>false</code>.', f: (x, y) => x >= 0 && x < 600 && y >= 0 && y < 400, tests: () => [[ri(1, 599), ri(1, 399)], [ri(600, 700), ri(1, 399)], [ri(1, 599), ri(400, 500)], [-ri(1, 50), ri(1, 399)], [ri(1, 599), -ri(1, 50)], [0, 0], [600, 10]] },
   { L: 1, name: 'mitte', ret: 'int', p: [['int', 'start'], ['int', 'ende']], d: 'bekommt zwei ganze Zahlen <code>start</code> und <code>ende</code> übergeben und gibt die Mitte zwischen ihnen zurück, also <code>(start + ende) / 2</code>.', f: (a, b) => Math.trunc((a + b) / 2), tests: () => [[ri(1, 10) * 2, ri(11, 30) * 2], [0, ri(10, 99)], [ri(1, 9), ri(10, 50)]] },
-  { L: 2, name: 'summeBis', ret: 'int', p: [['int', 'n']], d: 'bekommt eine ganze Zahl n übergeben und gibt die Summe 1 + 2 + … + n zurück. Für n kleiner als 1 ist das Ergebnis 0. Nutze eine Schleife.', f: n => n < 1 ? 0 : n * (n + 1) / 2, tests: () => [[ri(3, 9)], [1], [0], [ri(10, 40)]] },
-  { L: 2, name: 'potenz', ret: 'int', p: [['int', 'basis'], ['int', 'exponent']], d: 'bekommt zwei ganze Zahlen <code>basis</code> und <code>exponent</code> (mindestens 0) übergeben und gibt basis<sup>exponent</sup> zurück, z. B. potenz(2, 3) = 2 · 2 · 2 = 8. Nutze eine Schleife.', f: (b, e) => Math.pow(b, e), tests: () => [[ri(2, 5), ri(2, 4)], [ri(2, 9), 0], [ri(2, 9), 1], [10, ri(2, 4)]] },
+  { L: 2, name: 'summeBis', needsLoop: true, ret: 'int', p: [['int', 'n']], d: 'bekommt eine ganze Zahl n übergeben und gibt die Summe 1 + 2 + … + n zurück. Für n kleiner als 1 ist das Ergebnis 0. Nutze eine Schleife.', f: n => n < 1 ? 0 : n * (n + 1) / 2, tests: () => [[ri(3, 9)], [1], [0], [-ri(2, 10)], [ri(10, 40)]] },
+  { L: 2, name: 'potenz', needsLoop: true, ret: 'int', p: [['int', 'basis'], ['int', 'exponent']], d: 'bekommt zwei ganze Zahlen <code>basis</code> und <code>exponent</code> (mindestens 0) übergeben und gibt basis<sup>exponent</sup> zurück, z. B. potenz(2, 3) = 2 · 2 · 2 = 8. Nutze eine Schleife.', f: (b, e) => Math.pow(b, e), tests: () => [[ri(2, 5), ri(2, 4)], [ri(2, 9), 0], [ri(2, 9), 1], [10, ri(2, 4)]] },
   { L: 2, name: 'minimum3', ret: 'int', p: [['int', 'a'], ['int', 'b'], ['int', 'c']], d: 'bekommt drei ganze Zahlen übergeben und gibt die kleinste der drei zurück.', f: (a, b, c) => Math.min(a, b, c), tests: () => { const x = ri(1, 9), y = ri(10, 19), z = ri(20, 29); return [[x, y, z], [y, x, z], [z, y, x], [y, z, y], [5, 5, 5]]; } },
   { L: 2, name: 'anzahlQuadrate', ret: 'int', p: [['int', 'breite'], ['int', 'seitenlaenge']], d: 'bekommt die Breite einer Reihe und die Seitenlänge eines Quadrats übergeben (beide größer als 0). Sie gibt zurück, wie viele Quadrate vollständig nebeneinander in die Reihe passen.', f: (b, s) => Math.floor(b / s), tests: () => [[ri(10, 30) * 10, pick([30, 40, 50])], [ri(10, 30) * 10 + 5, 25], [20, 30], [60, 20]] },
   { L: 2, name: 'farbeImSchachbrett', ret: 'int', p: [['int', 'spalte'], ['int', 'reihe']], d: 'bekommt Spalte und Reihe eines Felds auf einem Schachbrett übergeben und gibt dessen Farbe zurück: 0 (schwarz), wenn spalte + reihe gerade ist, sonst 255 (weiß).', f: (i, j) => (i + j) % 2 === 0 ? 0 : 255, tests: () => [[0, 0], [ri(0, 7), ri(0, 7)], [1, 0], [ri(0, 7), ri(0, 7)], [3, 4]] },
@@ -2133,13 +2135,16 @@ function checkD(t) {
   const want = t.tp.p.map(q => q[0]).join(', '), have = m.params.map(q => q.type).join(', ');
   if (want !== have) return { st: 'err', msg: `Die Übergabeparameter passen nicht: ${t.tp.name} soll ${anz(t.tp.p.length)} vom Typ ${[...new Set(t.tp.p.map(q => q[0]))].join(' bzw. ')} bekommen` + (t.tp.p.length > 1 && new Set(t.tp.p.map(q => q[0])).size > 1 ? ` (in der Reihenfolge ${want})` : '') + '.' };
   const tests = t.tp.tests();
+  let ranLoop = false;
   for (const args of tests) {
     const res = execute(prog, { entry: { name: t.tp.name, args } });
     const call = `${t.tp.name}(${args.map(fmt).join(', ')})`;
     if (res.error) return { st: 'err', msg: `Beim Test <code>${esc(call)}</code> gibt es einen Fehler (Zeile ${res.error.line}): ${esc(res.error.message)}` };
+    ranLoop ||= res.ranLoop;
     const exp = t.tp.f(...args);
     if (res.ret !== exp) return { st: 'err', msg: `Beim Test <code>${esc(call)}</code> gibt deine Methode <b>${esc(fmt(res.ret))}</b> zurück, erwartet wird <b>${esc(fmt(exp))}</b>.` + (/println/.test(code) ? ' Denk dran: <code>println</code> zeigt nur an, zurückgegeben wird mit <code>return</code>.' : '') };
   }
+  if (t.tp.needsLoop && !ranLoop) return { st: 'err', msg: 'Die Ergebnisse stimmen. Löse die Aufgabe wie gefordert mit einer Schleife.' };
   return { st: 'ok', msg: `Richtig! Deine Methode hat alle ${tests.length} Tests bestanden.`, viz: () => vizD(t) };
 }
 const TIPS_D = [

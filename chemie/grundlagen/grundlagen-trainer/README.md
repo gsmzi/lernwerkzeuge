@@ -16,3 +16,5 @@ Passend zu den Arbeitsblättern „Übersicht über die wichtigsten Ionen“, �
 Der Lernfortschritt wird nur im Browser gespeichert.
 
 **Einsatz:** [index.html](index.html) im Browser öffnen, keine Installation nötig. Zum pH-Wert und zu Titrationen gibt es den [Titrations-Simulator](../../saeure-base/titration/).
+
+Bei mehrteiligen Aufgaben erscheint die Auswertung nach vollständiger Eingabe des aktuellen Aufgabenteils.

@@ -14,3 +14,5 @@ Simulation und Übungsaufgaben zu Säure-Base-Titrationen für das Leistungsfach
 Der Lernfortschritt wird nur im Browser gespeichert.
 
 **Einsatz:** [index.html](index.html) im Browser öffnen, keine Installation nötig.
+
+Die Auswertung beginnt nach vollständiger Eingabe. Bei der Indikatorwahl kannst du ausdrücklich „Keiner dieser Indikatoren ist geeignet“ wählen.

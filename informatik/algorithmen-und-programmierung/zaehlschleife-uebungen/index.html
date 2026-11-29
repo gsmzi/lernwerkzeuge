@@ -132,6 +132,8 @@ void seifenblasen(){
 
 const LOESUNG = `void setup() {
   size(1000, 600);
+  seifenblasen();
+  fill(255);
   zeichneQuadrate();
   zeichneFarbQuadrate();
   zeichneKreise();
@@ -162,9 +164,9 @@ void zeichneKreise() {
 
 void zeichneFarbKreise() {
   noStroke();
-  for (int i=0; i<20; i++) {
-    fill(67+i*16, 138-i*8, 222-i*16);
-    ellipse(350, 200, 210-i*10, 210-i*10);
+  for (int i=0; i<10; i++) {
+    fill(200-i*18, 150-i*14, 100-i*9);
+    ellipse(350, 200, 210-i*20, 210-i*20);
   }
 }
 

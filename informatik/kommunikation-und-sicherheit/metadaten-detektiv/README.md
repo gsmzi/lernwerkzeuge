@@ -17,3 +17,5 @@ Im Ordner [material/](material/) liegt eine Papierfassung mit nummeriertem Proto
 **Einsatz:** [index.html](index.html) im Browser öffnen, keine Installation nötig, etwa 15–20 Minuten. Alle Personen und Daten sind erfunden.
 
 Lizenz: CC BY-SA 4.0 · M. Zimmer
+
+Beim Öffnen werden die Antwortmöglichkeiten jedes Falls neu gemischt.

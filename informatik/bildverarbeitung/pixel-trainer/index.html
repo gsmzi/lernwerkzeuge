@@ -158,7 +158,7 @@ const clamp = v => Math.max(0, Math.min(255, v));
 const GRAU = {
   Durchschnitt: c => (c[0] + c[1] + c[2]) / 3,
   Min: c => Math.min(...c), Max: c => Math.max(...c),
-  Natuerlich: c => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2],
+  Natuerlich: c => (299 * c[0] + 587 * c[1] + 114 * c[2]) / 1000,
 };
 const hex2 = v => v.toString(16).toUpperCase().padStart(2, '0');
 const toHex = c => '#' + c.map(hex2).join('');
@@ -435,8 +435,8 @@ function checkFarbe() {
   }
   const vals = [...Array(t.n)].map((_, i) => $('#f' + i).value);
   if (vals.some(v => v === '')) return fb('bad', 'Bitte alle Werte eingeben.');
-  const tol = t.kind === 'grau' ? 0.51 : t.kind === 'faktor' ? 1 : 0;
-  const ok = vals.every((v, i) => Math.abs(+v - t.ans[i]) <= tol || (t.kind === 'grau' && Math.floor(t.ans[i]) === +v));
+  const tol = t.kind === 'faktor' ? 1 : 0;
+  const ok = vals.every((v, i) => t.kind === 'grau' ? +v === Math.round(t.ans[i]) : Math.abs(+v - t.ans[i]) <= tol);
   if (ok) { count(true); return fb('ok', 'Richtig' + (t.kind === 'grau' && t.ans[0] % 1 ? ` (genau: ${t.ans[0].toFixed(2).replace('.', ',')})` : '') + '!'); }
   count(false);
   const hint = {grau: 'Prüfe, welche Rechnung zu dieser Methode gehört.', invert: 'Beim Invertieren wird jeder Anteil von 255 abgezogen.', faktor: 'Multipliziere jeden Anteil mit seinem Faktor und begrenze auf 255.', hex2rgb: 'Je zwei Hex-Ziffern gehören zu einem Anteil: erste Ziffer · 16 + zweite Ziffer.'}[t.kind];

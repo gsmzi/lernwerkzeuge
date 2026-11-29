@@ -19,3 +19,5 @@ Passend zum Schülerversuch „Bestimmung der Reaktionswärme“ und zu den Arbe
 Der Lernfortschritt wird nur im Browser gespeichert.
 
 **Einsatz:** [index.html](index.html) im Browser öffnen, keine Installation nötig.
+
+Bei Rechenaufgaben werden die Eingaben gemeinsam ausgewertet, sobald alle Zahlen und gegebenenfalls die Reaktionsfaktoren eingetragen sind.

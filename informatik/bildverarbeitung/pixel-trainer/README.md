@@ -22,3 +22,5 @@ Passend zur Unterrichtseinheit *Digitale Bildbearbeitung* in IMP, Klasse 10, und
 Die Seite führt nur die Indexlogik und die Farbrechnungen aus, kein vollständiges Processing. Der Lernfortschritt wird nur im Browser gespeichert.
 
 **Einsatz:** [index.html](index.html) im Browser öffnen, keine Installation nötig.
+
+Bei Grauwertaufgaben zählt der auf ganze Zahlen gerundete Wert.

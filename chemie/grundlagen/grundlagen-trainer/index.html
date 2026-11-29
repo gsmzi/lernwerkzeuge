@@ -202,7 +202,7 @@ function numItem(qa, label, unit, want, alts, expl, tol = {}) {
   qa.append(el('div', { html: label }), el('span', { class: 'unitbox' }, inp, unit ? el('span', { class: 'unit', html: unit }) : null), why);
   const rel = tol.rel != null ? tol.rel : 0.02, abs = tol.abs || 0;
   alts = (alts || []).filter(a => a.why && isFinite(a.v) && !close(a.v, want, rel, abs));
-  return { inp, want, alts, solve: () => { inp.value = String(+want.toPrecision(4)).replace('.', ','); },
+  return { inp, want, alts, ready: () => Number.isFinite(readNum(inp.value)), solve: () => { inp.value = String(+want.toPrecision(4)).replace('.', ','); },
     check() {
       const v = readNum(inp.value);
       if (isNaN(v)) { inp.className = 'num'; why.className = 'why hidden'; return { empty: true }; }
@@ -219,7 +219,7 @@ function selItem(qa, label, options, wantVal, explFn) {
   const s = el('select', { 'aria-label': label.replace(/<[^>]+>/g, '') }, el('option', { value: '' }, 'bitte wählen …'), ...options.map(o => el('option', { value: o.v }, o.t)));
   const why = el('div', { class: 'why hidden' });
   qa.append(el('div', { html: label }), s, why);
-  return { sel: s, want: wantVal, solve: () => { s.value = wantVal; },
+  return { sel: s, want: wantVal, ready: () => !!s.value, solve: () => { s.value = wantVal; },
     check() {
       if (!s.value) { s.className = ''; why.className = 'why hidden'; return { empty: true }; }
       const good = s.value === wantVal;
@@ -230,9 +230,14 @@ function selItem(qa, label, options, wantVal, explFn) {
     } };
 }
 function runCheck(items, fb, card, scoreId, onOk) {
-  let ok = 0, empty = 0;
-  for (const it of items) { const r = it.check(); if (r.empty) empty++; else if (r.ok) ok++; }
-  if (empty) { fb.set('info', 'Fülle alle Felder aus. Dezimalzahlen mit Komma oder Punkt.'); return false; }
+  if (items.some(it => !it.ready())) {
+    const section = card.querySelector('.stage2') || card;
+    section.querySelectorAll('.why').forEach(why => why.classList.add('hidden'));
+    section.querySelectorAll('.right, .wrong').forEach(field => field.classList.remove('right', 'wrong'));
+    fb.set('info', 'Vervollständige alle Angaben und prüfe das Zahlenformat.');
+    return false;
+  }
+  const ok = items.filter(it => it.check().ok).length;
   if (ok === items.length) {
     fb.set('ok', 'Alles richtig!');
     if (scoreId) { card.classList.add('solved'); if (!card.done) { card.done = true; addScore(scoreId); } }
@@ -316,7 +321,7 @@ function formulaItem(qa, c, a) {
   const why = el('div', { class: 'why hidden' });
   qa.append(el('div', { html: label }), inp, why);
   const expl = `Ionen: ${ionTxt(c.f, c.q, '+')} und ${ionTxt(a.f, a.q, '-')}. Ladungsausgleich: ${want.nc} · (+${c.q}) + ${want.na} · (−${a.q}) = 0  →  ${fmtU(want.f)}`;
-  return { inp, want: want.f, solve: () => { inp.value = want.f; },
+  return { inp, want: want.f, ready: () => !!normFormula(inp.value), solve: () => { inp.value = want.f; },
     check() {
       const v = normFormula(inp.value);
       if (!v) { inp.className = 'txt'; why.className = 'why hidden'; return { empty: true }; }
@@ -431,7 +436,7 @@ function amphoItem(box) {
   for (const [f, amp] of sel) { const cb = el('input', { type: 'checkbox', 'aria-label': fmtU(f) }); const lab = el('label', null, cb, el('span', { html: fmt(f) })); wrap.append(lab); list.push({ cb, lab, amp, f }); }
   const why = el('div', { class: 'why hidden' });
   box.append(wrap, why);
-  return { solve: () => list.forEach(x => { x.cb.checked = !!x.amp; }), check() {
+  return { ready: () => list.some(x => x.cb.checked), solve: () => list.forEach(x => { x.cb.checked = !!x.amp; }), check() {
     let ok = true; for (const x of list) { const r = x.cb.checked === !!x.amp; x.lab.className = r ? 'right' : 'wrong'; if (!r) ok = false; }
     why.className = 'why ' + (ok ? 'ok' : 'err');
     why.textContent = 'Ampholyte können ein Proton abgeben UND aufnehmen: ' + list.filter(x => x.amp).map(x => fmtU(x.f)).join(', ') + '. ' + (list.some(x => x.f === 'OH^-') ? 'OH⁻ ist ein Ampholyt (OH⁻ → O²⁻), auch wenn es meist als Base reagiert. ' : '') + 'Ohne abgebbares H (z. B. Cl⁻, SO₄²⁻) keine Säure; H₃O⁺, HCl, H₂SO₄ und H₃PO₄ reagieren in Wasser nur als Säuren.';
@@ -519,7 +524,7 @@ function ozItem(qa, f, e, want) {
   const c = parseFormula(f), ch = f.split('^')[1];
   const rule = Object.keys(c).length > 1 ? 'In Verbindungen ist die Summe der Oxidationszahlen gleich der Ladung; O meist −II, H meist +I.'
     : ch ? 'Bei Atom-Ionen entspricht die Oxidationszahl der Ionenladung.' : 'Elemente haben die Oxidationszahl 0.';
-  return { solve: () => { inp.value = romOz(want); },
+  return { ready: () => Number.isFinite(readOz(inp.value)), solve: () => { inp.value = romOz(want); },
     check() {
       const v = readOz(inp.value);
       if (isNaN(v)) { inp.className = 'num'; why.className = 'why hidden'; return { empty: true }; }
@@ -548,7 +553,7 @@ function modeProtolyse(card) {
     return rx.why;
   });
   card.append(qa1);
-  const stage2 = el('div', { class: 'hidden' });
+  const stage2 = el('div', { class: 'stage2 hidden' });
   const items2 = [];
   const lp = rx.L.map(([k, f], i) => ({ v: String(i), t: fmtU(f) }));
   const rp = rx.R ? rx.R.map(([k, f], i) => ({ v: String(i), t: fmtU(f) })) : [];

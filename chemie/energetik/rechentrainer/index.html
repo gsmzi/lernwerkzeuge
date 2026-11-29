@@ -216,6 +216,12 @@ function checkRows(rows) {
 function checkButton(card, rows, scoreId, extra) {
   const fb = feedback();
   const b = el('button', { class: 'primary', type: 'button', onclick: () => {
+    if (Array.from(card.querySelectorAll('input.num')).some(inp => !Number.isFinite(readNum(inp.value)))) {
+      card.querySelectorAll('.why').forEach(why => why.classList.add('hidden'));
+      card.querySelectorAll('.right, .wrong').forEach(field => field.classList.remove('right', 'wrong'));
+      fb.set('info', 'Vervollständige alle Angaben und prüfe das Zahlenformat.');
+      return;
+    }
     const { ok, empty } = checkRows(rows);
     const ex = extra ? extra() : { ok: true, empty: false };
     if (empty || ex.empty) { fb.set('info', 'Fülle alle Felder aus. Dezimalzahlen mit Komma oder Punkt.'); return; }

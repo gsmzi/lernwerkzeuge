@@ -696,6 +696,7 @@
         guess: [],
         feedback: "",
         hintShown: false,
+        counted: false,
         correct: 0,
         total: 0
       }
@@ -1272,6 +1273,7 @@
       } while (target === 0);
       state.task.targetSigned = target;
       state.task.active = true;
+      state.task.counted = false;
       state.task.guess = Array(state.width).fill(0);
       state.task.feedback = "";
       state.task.hintShown = false;
@@ -1279,12 +1281,14 @@
     });
 
     els.checkTaskBtn.addEventListener("click", () => {
-      state.task.total++;
+      const firstAttempt = !state.task.counted;
+      state.task.counted = true;
+      if (firstAttempt) state.task.total++;
       if (state.task.mode === "toComplement") {
         const expected = toUnsigned(state.task.targetSigned);
         const guessed = state.task.guess.reduce((acc, b, i) => acc | (b << i), 0);
         if (guessed === expected) {
-          state.task.correct++;
+          if (firstAttempt) state.task.correct++;
           state.task.feedback = `Richtig! ${state.task.targetSigned} = ${toBits(expected)} im Zweierkomplement.`;
         } else {
           state.task.feedback = `Noch nicht richtig. Erwartet: ${toBits(expected)}.`;
@@ -1293,7 +1297,7 @@
         // toDecimal – check the number input against target
         const current = toSigned(state.value);
         if (current === state.task.targetSigned) {
-          state.task.correct++;
+          if (firstAttempt) state.task.correct++;
           state.task.feedback = `Richtig! ${toBits(toUnsigned(state.task.targetSigned))} = ${state.task.targetSigned} (signed).`;
         } else {
           state.task.feedback = `Noch nicht richtig. ${toBits(toUnsigned(state.task.targetSigned))} entspricht ${state.task.targetSigned} (signed).`;
