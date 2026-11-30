@@ -6,10 +6,16 @@
 /* basis: ende */
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 var(--sans)}main{max-width:980px;margin:auto;padding:clamp(14px,4vw,48px)}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.04;letter-spacing:-.04em;margin:.2em 0}h2,h3{line-height:1.2}small,figcaption{color:var(--muted)}section{margin:1rem 0;padding:clamp(14px,3vw,26px);background:var(--panel);border:1px solid var(--line);border-radius:1rem}button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.45rem .7rem;max-width:100%}button{cursor:pointer}button:disabled{opacity:.55}.primary{background:var(--accent);color:var(--on-accent)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}label{display:inline-grid;gap:.2rem}input[type=range]{width:100%;accent-color:var(--accent)}figure{margin:0;background:var(--code-bg);border-radius:.6rem;padding:1rem}svg{display:block;width:100%;max-height:270px;color:var(--ink)}.note,output{display:block;background:var(--accent-soft);border-left:4px solid var(--accent);padding:.7rem 1rem;margin:.75rem 0}progress{accent-color:var(--accent);width:100%}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent)}[hidden]{display:none!important}.big{font-size:1.4rem;font-weight:650}
 #product{margin:1rem 0}#product svg{max-height:350px}
+nav{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}nav a{border:1px solid var(--line);border-radius:.5rem;padding:.45rem .7rem;color:var(--ink);text-decoration:none;background:var(--panel)}nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}fieldset{min-width:0;border:1px solid var(--line);border-radius:.6rem}legend{font-weight:600}.refs{margin:.75rem 0}.refs summary{cursor:pointer;color:var(--accent-strong)}.refs figure{min-width:0}.refs svg{height:150px}.refs figcaption{font-weight:600}.refs .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
 </style></head><body><main><small>Leistungsfach Chemie · Kohlenhydrate</small><h1>Vom Zuckerpaar zur Zuckerkette</h1><p>Baue glykosidische Bindungen und vergleiche die Strukturen von Speicher- und Gerüststoffen.</p>
-<section><h2>Zwei Zucker verknüpfen</h2><p>Wähle die beiden Bausteine und die Bindungsstellen. Der erste Baustein reagiert mit seinem anomeren C-Atom. Die dicke Ringkante liegt vorn, die farbige Bindung führt über das gemeinsame O-Atom.</p><div class="grid"><figure><figcaption>Erster Baustein</figcaption><div class="row"><label>Zucker<select id="donor"></select></label><label>Anomer<select id="first"><option>α</option><option>β</option></select></label></div></figure><figure><figcaption>Zweiter Baustein</figcaption><div class="row"><label>Zucker<select id="accept"></select></label><label>Bindung an<select id="site"></select></label><label>Anomer<select id="second"><option>α</option><option>β</option></select></label></div></figure></div><div id="product"></div><output id="result"></output></section>
-<section><h2>Vom Bindungstyp zur Kettenform</h2><label>Polysaccharid<select id="poly"></select></label><figure><div id="polyPic"></div><figcaption id="caption"></figcaption></figure><p id="property"></p></section>
-<section><h2>Strukturaufgabe</h2><p id="question"></p><label>Deine Zuordnung<select id="answer"></select></label><div class="row"><button id="check" class="primary">Prüfen</button><button id="new">Neue Aufgabe</button></div><p id="feedback" aria-live="polite"></p></section></main><script>
+<nav aria-label="Bereiche"><a href="#baukasten">Baukasten</a><a href="#analyse">Struktur entschlüsseln</a><a href="#ketten">Polysaccharide</a><a href="#zuordnung">Zuordnung üben</a></nav>
+<section id="baukasten"><h2>Zwei Zucker verknüpfen</h2><p>Wähle die beiden Bausteine und die Bindungsstellen. Der erste Baustein reagiert mit seinem anomeren C-Atom. Die dicke Ringkante liegt vorn, die farbige Bindung führt über das gemeinsame O-Atom.</p><div class="grid"><figure><figcaption>Erster Baustein</figcaption><div class="row"><label>Zucker<select id="donor"></select></label><label>Anomer<select id="first"><option>α</option><option>β</option></select></label></div></figure><figure><figcaption>Zweiter Baustein</figcaption><div class="row"><label>Zucker<select id="accept"></select></label><label>Bindung an<select id="site"></select></label><label>Anomer<select id="second"><option>α</option><option>β</option></select></label></div></figure></div><div id="product"></div><output id="result"></output></section>
+<section id="analyse" hidden><h2>Struktur entschlüsseln</h2><p>Bestimme beide Zucker und ihre dargestellten Anomere. Verfolge die Sauerstoffbrücke vom linken zum rechten Baustein und gib für jede Seite das verknüpfte C-Atom an.</p>
+<figure><figcaption>Unbekanntes Zuckerpaar · die dicke Ringkante liegt vorn</figcaption><div id="unknown"></div></figure>
+<div id="assign" class="grid"></div><div class="row"><button id="reverseCheck" class="primary">Prüfen</button><button id="reverseNew">Neue Struktur</button></div><p id="reverseFeedback" aria-live="polite"></p>
+<details class="refs" open><summary>Die sechs Einfachzucker vergleichen</summary><p>Alle Vergleichsformeln zeigen D-Zucker in derselben Blickrichtung. Orientiere dich beim gedrehten Ring an der Nummerierung und an der CH₂OH-Gruppe an C5.</p><label>Referenzform<select id="referenceForm"><option>β</option><option>α</option></select></label><div class="grid" id="reference"></div></details></section>
+<section id="ketten" hidden><h2>Vom Bindungstyp zur Kettenform</h2><label>Polysaccharid<select id="poly"></select></label><figure><div id="polyPic"></div><figcaption id="caption"></figcaption></figure><p id="property"></p></section>
+<section id="zuordnung" hidden><h2>Strukturaufgabe</h2><p id="question"></p><label>Deine Zuordnung<select id="answer"></select></label><div class="row"><button id="check" class="primary">Prüfen</button><button id="new">Neue Aufgabe</button></div><p id="feedback" aria-live="polite"></p></section></main><script>
 const $=s=>document.querySelector(s);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const fmt=(x,n=1)=>x.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
@@ -17,20 +23,27 @@ const choices=(items,blank=false)=>(blank?'<option value="">Wählen …</option>
 const draw=(body,label,view='0 0 360 180')=>'<svg role="img" aria-label="'+label+'" viewBox="'+view+'">'+body+'</svg>';
 const line=(x,y,u,v,color='currentColor',w=2,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
 const textAt=(x,y,t,size=14)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="currentColor" font-size="'+size+'">'+t+'</text>';
-let lockTimer,locked=false,solved=false;
-function resetCheck(){clearInterval(lockTimer);locked=false;solved=false;$('#answer').disabled=false;$('#check').disabled=false;$('#check').textContent='Prüfen';$('#feedback').textContent=''}
-function grade(complete,correct,good,hint){
- if(locked||solved)return;
- const b=$('#check'),f=$('#feedback');
- if(!complete){f.textContent='Ergänze zuerst alle Angaben und Beobachtungen.';return}
- f.textContent=correct?good:hint;b.disabled=true;
- if(correct){solved=true;$('#answer').disabled=true;return}
- locked=true;let left=10;b.textContent='Prüfen (10 s)';
- lockTimer=setInterval(()=>{left--;b.textContent=left?'Prüfen ('+left+' s)':'Prüfen';if(!left){clearInterval(lockTimer);locked=false;b.disabled=false}},1000);
+function checker(button,feedback,fields){
+ let timer;
+ function reset(){
+  clearInterval(timer);button.disabled=false;button.textContent='Prüfen';feedback.textContent='';
+  fields.forEach(field=>field.disabled=false);
+ }
+ function grade(complete,correct,good,hint){
+  if(button.disabled)return;
+  if(!complete){feedback.textContent='Ergänze zuerst alle Angaben.';return}
+  feedback.textContent=correct?good:hint;button.disabled=true;
+  if(correct){fields.forEach(field=>field.disabled=true);return}
+  let left=10;button.textContent='Prüfen (10 s)';
+  timer=setInterval(()=>{left--;button.textContent=left?'Prüfen ('+left+' s)':'Prüfen';if(!left){clearInterval(timer);button.disabled=false}},1000);
+ }
+ return {reset,grade};
 }
-
-
-const sugars=['Glucose','Galaktose','Fructose'],polys=['Amylose','Amylopektin','Glykogen','Cellulose'];
+const matching=checker($('#check'),$('#feedback'),[$('#answer')]);
+// OH-Gruppen oberhalb der Ringebene in der Standardansicht, ohne anomeres Zentrum.
+const configurations={Glucose:[3],Galaktose:[3,4],Mannose:[2,3],Gulose:[4],Fructose:[3],Psicose:[]};
+const anomeric=sugar=>['Fructose','Psicose'].includes(sugar)?2:1;
+const sugars=Object.keys(configurations),polys=['Amylose','Amylopektin','Glykogen','Cellulose'];
 $('#donor').innerHTML=$('#accept').innerHTML=choices(sugars);$('#poly').innerHTML=choices(polys);
 function sites(){$('#site').innerHTML=choices([1,2,3,4,6].map(i=>'C'+i));$('#site').value='C4';build()}
 const known={
@@ -38,7 +51,7 @@ const known={
  'Glucose α 1 Glucose α':'Trehalose','Glucose α 2 Fructose β':'Saccharose','Fructose β 1 Glucose α':'Saccharose'};
 // Blick schräg von oben. Drehen um die Hochachse erhält die beiden Ringseiten.
 function haworth(sugar,anomer,site,side,offset,flip,lean){
- const ketose=sugar==='Fructose',first=ketose?2:1,count=ketose?5:6;
+ const ketose=anomeric(sugar)===2,first=ketose?2:1,count=ketose?5:6;
  const anchor=Math.max(first,Math.min(5,site));
  const turn=2*Math.PI/count;
  const yaw=(side===1?0:Math.PI)-(anchor-first)*turn+offset;
@@ -63,7 +76,7 @@ function haworth(sugar,anomer,site,side,offset,flip,lean){
  let link,linkSign;
  for(let c=first;c<=5;c++){
   const p=vertices[c-first];
-  const up=c===first?anomer==='β':c===5||c===3||(c===4&&sugar==='Galaktose');
+  const up=c===first?anomer==='β':c===5||configurations[sugar].includes(c);
   const sign=up?1:-1;
   for(const major of [true,false]){
    const direction=major?sign:-sign;
@@ -78,6 +91,7 @@ function haworth(sugar,anomer,site,side,offset,flip,lean){
  }
  // Beide Bindungen enden am selben Brücken-O. Die Höhe folgt der
  // Konfiguration am direkt gebundenen Ring-C bzw. der exocyclischen Gruppe.
+ if(!link)return {atoms,edges};
  const dx=-side*53-link.x,dy=flip*linkSign*(side===1?32:44)-link.y;
  atoms.forEach(p=>{p.x+=dx;p.y+=dy});
  return {atoms,edges,link};
@@ -108,7 +122,7 @@ function readableRing(sugar,anomer,site,side,flip=1){
  }
  return best;
 }
-function productFormula(a,b,f,g,anA,k,symbol){
+function productFormula(a,b,f,g,anA,k,symbol,quiz=false){
  const left=readableRing(a,f,anA,1);
  let right=readableRing(b,g,k,-1);
  // Eine halbe räumliche Drehung um die Querachse kehrt Tiefe und Höhe
@@ -116,22 +130,26 @@ function productFormula(a,b,f,g,anA,k,symbol){
  if(left.link.y*right.link.y<0)right=readableRing(b,g,k,-1,-1);
  const oxygen={x:0,y:0,label:'O',active:true};
  const atoms=[...left.atoms,...right.atoms,oxygen];
- function stroke([p,q,w],color='currentColor'){
+ const edges=[...left.edges,...right.edges,[left.link,oxygen,3,'var(--accent)'],[right.link,oxygen,3,'var(--accent)']];
+ const label=quiz?'Haworth-Formel des unbekannten Zuckerpaars':f+'-D-'+a+' über C'+anA+'–O–C'+k+' mit '+g+'-D-'+b+' verknüpft, '+symbol;
+ return formula(atoms,edges,label);
+}
+function formula(atoms,edges,label){
+ function stroke([p,q,w,color='currentColor']){
   const dx=q.x-p.x,dy=q.y-p.y;
   const cut=v=>Math.min(dx?halfWidth(v)/Math.abs(dx):Infinity,dy?9/Math.abs(dy):Infinity);
   const t=cut(p),u=cut(q);
   if(t+u>=1)return '';
   return line(p.x+t*dx,p.y+t*dy,q.x-u*dx,q.y-u*dy,color,w);
  }
- let body=[...left.edges,...right.edges].map(e=>stroke(e)).join('');
- for(const p of [left.link,right.link])body+=stroke([p,oxygen,3],'var(--accent)');
+ let body=edges.map(stroke).join('');
  for(const p of atoms)body+='<text x="'+p.x+'" y="'+p.y+'" text-anchor="middle" dominant-baseline="central" fill="'+(p.active?'var(--accent-strong)':'currentColor')+'" font-size="15" font-weight="'+(p.active?700:500)+'">'+p.label+'</text>';
  const x=Math.min(...atoms.map(p=>p.x-halfWidth(p)))-7,y=Math.min(...atoms.map(p=>p.y))-18;
  const w=Math.max(...atoms.map(p=>p.x+halfWidth(p)))+7-x,h=Math.max(...atoms.map(p=>p.y))+18-y;
- return draw(body,f+'-D-'+a+' über C'+anA+'–O–C'+k+' mit '+g+'-D-'+b+' verknüpft, '+symbol,[x,y,w,h].join(' '));
+ return draw(body,label,[x,y,w,h].join(' '));
 }
 function build(){
- const a=$('#donor').value,b=$('#accept').value,f=$('#first').value,g=$('#second').value,k=+$('#site').value.slice(1),anA=a==='Fructose'?2:1,anB=b==='Fructose'?2:1,blocked=k===anB;
+ const a=$('#donor').value,b=$('#accept').value,f=$('#first').value,g=$('#second').value,k=+$('#site').value.slice(1),anA=anomeric(a),anB=anomeric(b),blocked=k===anB;
  const key=[a,f,k,b,...(blocked?[g]:[])].join(' '),name=known[key]||'Zuckerpaar ohne hinterlegten Trivialnamen';
  const symbol=f+'('+anA+(blocked?'↔':'→')+k+')'+(blocked?g:'');
  $('#product').innerHTML=productFormula(a,b,f,g,anA,k,symbol);
@@ -152,7 +170,54 @@ $('#poly').onchange=polymer;polymer();
 const cases=[
  ['Glucose α(1→4) Glucose. Benenne das Disaccharid.','Maltose'],['Welches Disaccharid erhältst du aus Galaktose β(1→4) Glucose?','Lactose'],['Zwei Glucoseeinheiten sind β(1→4) verbunden. Wie heißt das Paar?','Cellobiose'],['Beide anomeren Zentren von Glucose und Fructose sind miteinander verbunden.','Saccharose'],['Zwei α-Glucosereste sind über C1 und C1 verbunden.','Trehalose'],['Welcher pflanzliche Speicherstoff bildet mit Polyiodid einen tiefblauen Komplex?','Amylose'],['Welcher Bestandteil der Stärke trägt α(1→6)-Verzweigungen?','Amylopektin'],['Welcher verzweigte Glucosespeicher kommt in Muskeln vor?','Glykogen'],['Welcher Gerüststoff bildet Fasern aus β(1→4)-verknüpften Glucoseeinheiten?','Cellulose']];
 let current;
-function question(){resetCheck();current=pick(cases.filter(c=>c!==current));$('#question').textContent=current[0];$('#answer').innerHTML=choices(cases.map(c=>c[1]).sort(),true)}
-$('#check').onclick=()=>grade($('#answer').value,$('#answer').value===current[1],'Richtig. '+current[1]+' passt zu diesen Strukturmerkmalen.','Prüfe Bausteine, Bindungsstellen und Funktion.');$('#new').onclick=question;question();
+function question(){matching.reset();current=pick(cases.filter(c=>c!==current));$('#question').textContent=current[0];$('#answer').innerHTML=choices(cases.map(c=>c[1]).sort(),true)}
+$('#check').onclick=()=>matching.grade($('#answer').value,$('#answer').value===current[1],'Richtig. '+current[1]+' passt zu diesen Strukturmerkmalen.','Prüfe Bausteine, Bindungsstellen und Funktion.');$('#new').onclick=question;question();
 
+
+const assignments=['Linker Baustein','Rechter Baustein'];
+const positions=['C1','C2','C3','C4','C5','C6'];
+function field(label,items){
+ return '<label>'+label+'<select>'+choices(items,true)+'</select></label>';
+}
+$('#assign').innerHTML=assignments.map(name=>'<fieldset><legend>'+name+'</legend><div class="row">'+field('Zucker',sugars)+field('Anomer',['α','β'])+field('Bindungsstelle',positions)+'</div></fieldset>').join('');
+const inputs=[...document.querySelectorAll('#assign select')];
+const reverse=checker($('#reverseCheck'),$('#reverseFeedback'),inputs);
+let solution=[];
+function newStructure(){
+ reverse.reset();
+ let next;
+ do{
+  const left=pick(sugars),right=pick(sugars);
+  next=[left,pick(['α','β']),'C'+anomeric(left),right,pick(['α','β']),pick(['C1','C2','C3','C4','C6'])];
+ }while(next.every((v,i)=>v===solution[i]));
+ solution=next;
+ const [left,f,donor,right,g,acceptor]=solution;
+ $('#unknown').innerHTML=productFormula(left,right,f,g,+donor.slice(1),+acceptor.slice(1),'',true);
+ inputs.forEach(input=>input.value='');
+}
+function reference(){
+ const anomer=$('#referenceForm').value;
+ $('#reference').innerHTML=sugars.map(name=>{
+  const ring=haworth(name,anomer,null,1,0,1,0);
+  const title=anomer+'-D-'+name;
+  return '<figure><figcaption>'+title+'</figcaption>'+formula(ring.atoms,ring.edges,title)+'</figure>';
+ }).join('');
+}
+$('#reverseCheck').onclick=()=>{
+ const answer=inputs.map(field=>field.value);
+ reverse.grade(answer.every(Boolean),answer.every((v,i)=>v===solution[i]),
+  'Richtig. '+solution[1]+'-D-'+solution[0]+' ist über '+solution[2]+'–O–'+solution[5]+' mit '+solution[4]+'-D-'+solution[3]+' verknüpft.',
+  'Vergleiche die OH-Stellungen mit den Referenzen. Verfolge dann beide Bindungen des Brücken-O bis zum jeweiligen C-Atom.');
+};
+$('#reverseNew').onclick=newStructure;$('#referenceForm').onchange=reference;reference();newStructure();
+function showArea(){
+ const links=[...document.querySelectorAll('nav a')];
+ const current=links.find(link=>link.hash===location.hash)||links[0];
+ for(const link of links){
+  const active=link===current;
+  $(link.hash).hidden=!active;
+  if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ }
+}
+window.addEventListener('hashchange',showArea);showArea();
 </script></body></html>
