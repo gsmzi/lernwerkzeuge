@@ -6,9 +6,9 @@ Interaktive Veranschaulichung und Übung zu eigenen Methoden in Processing/Java 
 
 1. **Am Bild verstehen.** Die Bildergeschichte zu `verdopple` startet mit einem Beobachtungsauftrag. „Weitere Beispiele“ öffnet die freiwilligen Vertiefungen.
 2. **Im Code verfolgen.** „Im Programm verfolgen“ öffnet denselben Aufruf im Interpreter. Am Ende führt „Jetzt selbst einen Aufruf verfolgen“ zur ersten leichten Aufgabe.
-3. **Selbst ausprobieren.** Nach der richtigen Lösung erscheint „Einstieg geschafft!“. Die Lernenden können einen weiteren Aufruf verfolgen oder mit „Aufrufe prüfen“ beginnen.
+3. **Selbst ausprobieren.** Nach jeder richtigen Lösung führt eine Schaltfläche zum nächsten Aufgabentyp: Aufruf verfolgen → Aufrufe prüfen → Methodenkopf ergänzen → Methode schreiben. Jeder Typ lässt sich auch wiederholen.
 
-Über „Bereich frei wählen“ sind alle sechs Bereiche jederzeit direkt erreichbar. Im freien Üben lässt sich die Schwierigkeit wie gewohnt wählen.
+Die Bereichswahl zeigt den aktuellen Schritt von sechs an. Über „Bereich wechseln“ sind alle sechs Bereiche jederzeit direkt erreichbar. Im freien Üben lässt sich die Schwierigkeit wie gewohnt wählen.
 
 ## Die Idee: vom Bild zum Code
 
@@ -19,6 +19,8 @@ Die Maschine `verdopple` bekommt eine Kopie des Preises. Vor der Rückgabe trage
 Drei Bilder verbinden den Auftrag mit der Codezeile `int ergebnis = verdopple(preis);`. Die Markierung zeigt, wo der Wert gelesen wird, wie der Rückgabewert den Aufruf ersetzt und wo er gespeichert wird. Anschließend lässt sich dasselbe Programm im Interpreter verfolgen.
 
 Vier frei wählbare Vertiefungen haben eigene Vorhersagen zur Reihenfolge der Übergabeparameter, zum Ändern einer Kopie, zur Rückgabe bei `void` und zum Unterschied zwischen Konsolenausgabe und Rückgabe. Beim Vergleich erklärt der Trainer für jedes abweichende Feld kurz, wie der tatsächliche Wert zustande kommt. Die Vorhersagen sind unbewertet.
+
+Auf breiten Bildschirmen stehen Programm oder Auftrag neben der Eingabe. Beim Einordnen der Aufrufe ist jeweils eine Zeile mit ihren Antwortmöglichkeiten sichtbar. Vor dem Prüfen lassen sich alle Einordnungen nochmals durchgehen. Aus dem Ablauf einer Übung führt „Zurück zu meiner Aufgabe“ zur gleichen Aufgabe mit den bisherigen Eingaben.
 
 ## Ablauf ansehen (Visualisierung)
 

@@ -47,7 +47,7 @@
   }
 
   * { box-sizing: border-box; }
-  html, body { margin: 0; overflow-x: hidden; }
+  html, body { margin: 0; overflow-x: clip; }
   body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.48; }
   button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 7px; padding: 6px 13px; }
   button:hover:not(:disabled) { border-color: var(--accent); }
@@ -83,10 +83,8 @@
   .more-stories { margin: 12px 0 0; }
   .free-choice summary, .more-stories summary { cursor: pointer; color: var(--accent-strong); }
   .free-choice .modes { padding: 8px 0; }
-  .path { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; margin: 0 0 12px; padding: 0; }
-  .path li { padding: 3px 8px; color: var(--muted); }
-  .path [aria-current] { border-radius: 5px; color: var(--accent-strong); background: var(--accent-soft); font-weight: 700; }
   .level-strip { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px 13px; margin-bottom: 12px; }
+  #level-detail { display: none; }
   .ls-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
   .score { font-size: 13.5px; color: var(--muted); font-weight: 600; }
   .ls-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -270,6 +268,17 @@
   @keyframes iflash { from { fill: #ffd24c; } }
   @media (prefers-reduced-motion: reduce) { .i-fly, .i-pop, .i-spin, .i-flash { animation: none; } }
 
+  @media (min-width: 820px) {
+    .work.two, .viz { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; }
+    .work > .col:first-child, .viz > .col:first-child { position: sticky; top: 8px; }
+    .work .codebox, #viz-code .codebox { max-height: 54vh; }
+  }
+  #work .col { gap: 5px; }
+  #work .call-question { margin-top: 4px; }
+  #work .task-text { margin: 0 0 4px; }
+  #exercise-actions .btns { margin-top: 8px; }
+  #path-done h3 { margin: 8px 0 0; font-size: 1rem; }
+  .examples summary { cursor: pointer; color: var(--accent-strong); margin-bottom: 6px; }
   /* Aufrufe prüfen */
   .blines { display: flex; flex-direction: column; gap: 9px; }
   .bline { border: 1.5px solid var(--line); border-radius: 9px; padding: 8px 10px; background: var(--panel); min-width: 0; }
@@ -307,7 +316,13 @@
 
   @media (max-width: 720px) {
     .topbar, .modes, main, footer { padding-left: 12px; padding-right: 12px; }
-    .ls-row { grid-template-columns: 1fr; }
+    .ls-row { gap: 5px; }
+    .ls-card { padding: 6px; align-items: center; }
+    .ls-top { flex-direction: column; gap: 0; align-items: center; }
+    .ls-blurb { display: none; }
+    #level-detail { display: block; margin: 6px 0 0; font-size: 13px; }
+    .ls-here { position: static; order: 1; }
+    .level-strip { padding: 8px; }
     details.terms dl, .legend { grid-template-columns: 1fr; gap: 2px; }
     details.terms dd, .legend dd { margin-bottom: 6px; }
     .codebox { font-size: 13px; max-height: 46vh; }
@@ -325,14 +340,9 @@
 
 <main>
   <details class="free-choice">
-    <summary>Bereich frei wählen</summary>
+    <summary><strong id="location"></strong> · Bereich wechseln</summary>
     <nav class="modes" id="modes" aria-label="Bereich"></nav>
   </details>
-  <ol class="path" id="path" aria-label="Dein Lernweg">
-    <li>1 · Am Bild verstehen</li>
-    <li>2 · Im Code verfolgen</li>
-    <li>3 · Selbst ausprobieren</li>
-  </ol>
   <!-- Die Idee (ohne Code) -->
   <section id="idea-sec" hidden>
     <div class="card">
@@ -362,8 +372,8 @@
   <section id="viz-sec">
     <div class="card">
       <h2 tabindex="-1">Ablauf ansehen: Was passiert bei einem Methodenaufruf?</h2>
-      <p class="intro">Wähle ein Beispiel und gehe mit <b>Weiter ▶</b> (oder der Pfeiltaste →) Schritt für Schritt durch das Programm. Rechts siehst du für jede laufende Methode einen eigenen <b>Kasten</b> mit ihren Variablen. Beobachte, wie Werte beim Aufruf als <b>Kopie</b> in die Übergabeparameter wandern und wie der <b>Rückgabewert</b> den Aufruf ersetzt.</p>
-      <div class="exlist" id="exlist"></div>
+      <p class="intro">Gehe mit <b>Weiter ▶</b> oder der Pfeiltaste → durch das Programm. Beobachte die markierte Codezeile und die Werte im Speicher.</p>
+      <details class="examples"><summary>Anderes Programm wählen</summary><div class="exlist" id="exlist"></div></details>
       <div class="focus" id="ex-focus"></div>
       <div class="viz">
         <div class="col">
@@ -391,6 +401,7 @@
             <button id="v-last" type="button" title="Zum Ende">⏭</button>
             <span class="pos" id="v-pos"></span>
           </div>
+          <button id="return-task" type="button" hidden>Zurück zu meiner Aufgabe</button>
           <button id="start-practice" type="button" class="primary" hidden>Jetzt selbst einen Aufruf verfolgen</button>
           <div class="panel-h">Speicher: ein Kasten pro laufender Methode</div>
           <div id="viz-stack" class="stack"></div>
@@ -413,23 +424,30 @@
         <span class="score" id="score"></span>
       </div>
       <div class="ls-row" id="levels"></div>
+      <p id="level-detail"></p>
     </section>
     <section class="card" id="card">
       <h2 id="m-title" tabindex="-1"></h2>
       <p class="intro" id="m-intro"></p>
-      <div class="work" id="work"></div>
-      <div class="btns">
-        <button class="primary" id="check" type="button">Prüfen</button>
-        <button id="tip" type="button">Tipp</button>
-        <button id="new" type="button">Neue Aufgabe</button>
-      </div>
-      <div class="fb" id="fb"></div>
-      <div id="path-done" hidden>
-        <h3 tabindex="-1">Einstieg geschafft!</h3>
-        <p>Du hast bestimmt, welche Werte übergeben werden, was die Methode zurückgibt und welche Werte danach in den Variablen stehen.</p>
-        <div class="btns">
-          <button id="practice-again" type="button">Noch einen Aufruf üben</button>
-          <button id="practice-next" type="button" class="primary">Weiter zu „Aufrufe prüfen“</button>
+      <div class="work two" id="work">
+        <div class="col" id="task-source"></div>
+        <div class="col">
+          <div class="col" id="task-answer"></div>
+          <div id="exercise-actions">
+            <div class="btns">
+              <button class="primary" id="check" type="button">Prüfen</button>
+              <button id="tip" type="button">Tipp</button>
+              <button id="new" type="button">Neue Aufgabe</button>
+            </div>
+            <div class="fb" id="fb" role="status"></div>
+            <div id="path-done" hidden>
+              <h3 tabindex="-1"></h3>
+              <div class="btns">
+                <button id="practice-next" type="button" class="primary"></button>
+                <button id="practice-again" type="button">Diesen Aufgabentyp weiter üben</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1259,12 +1277,12 @@ int maximum(int x, int y) {
 // Zustand und Speicher
 // ============================================================
 const MODES = [
-  { id: 'idee', nr: '★', name: 'Die Idee: vom Bild zum Code' },
-  { id: 'viz', nr: '▶', name: 'Ablauf ansehen' },
-  { id: 'A', nr: '1', name: 'Aufruf verfolgen' },
-  { id: 'B', nr: '2', name: 'Aufrufe prüfen' },
-  { id: 'C', nr: '3', name: 'Methodenkopf ergänzen' },
-  { id: 'D', nr: '4', name: 'Methode schreiben' },
+  { id: 'idee', name: 'Die Idee: vom Bild zum Code' },
+  { id: 'viz', name: 'Ablauf ansehen' },
+  { id: 'A', name: 'Aufruf verfolgen' },
+  { id: 'B', name: 'Aufrufe prüfen' },
+  { id: 'C', name: 'Methodenkopf ergänzen' },
+  { id: 'D', name: 'Methode schreiben' },
 ];
 const KEY = 'methodenTrainer.v1';
 const APP = { stage: 0, mode: 'idee', level: 0, stats: {}, task: null, tries: 0, solved: false };
@@ -1279,7 +1297,7 @@ const V = { ex: 0, src: '', res: null, i: 0, timer: null, editing: false, custom
 
 function renderExList() {
   const box = $('#exlist'); box.innerHTML = '';
-  EXAMPLES.forEach((ex, i) => box.append(el('button', { class: 'exbtn' + (V.custom == null && V.ex === i ? ' on' : ''), type: 'button', onclick: () => { V.custom = null; loadExample(i); } }, `${i + 1}. ${ex.t}`)));
+  EXAMPLES.forEach((ex, i) => box.append(el('button', { class: 'exbtn' + (V.custom == null && V.ex === i ? ' on' : ''), type: 'button', onclick: () => { V.custom = null; loadExample(i); $('.examples').open = false; } }, `${i + 1}. ${ex.t}`)));
   if (V.custom) box.append(el('button', { class: 'exbtn on', type: 'button' }, V.custom.title));
 }
 function loadExample(i) {
@@ -1309,7 +1327,7 @@ function renderViz() {
   const codeHost = $('#viz-code'), msg = $('#viz-msg'), stack = $('#viz-stack'), out = $('#viz-out');
   codeHost.innerHTML = ''; stack.innerHTML = ''; out.innerHTML = '';
   const total = V.res ? V.res.snaps.length : 0;
-  $('#start-practice').hidden = APP.stage !== 2 || !total || V.i !== total - 1;
+  $('#start-practice').hidden = !!V.custom?.returnMode || !total || V.i !== total - 1;
   ['#v-first', '#v-prev'].forEach(s => { $(s).disabled = !total || V.i <= 0; });
   ['#v-next', '#v-last', '#v-play'].forEach(s => { $(s).disabled = !total || V.i >= total - 1; });
   if (V.parseErr) {
@@ -1421,7 +1439,7 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'ArrowLeft') { stopPlay(); stepTo(V.i - 1); ev.preventDefault(); }
 });
 function openInViz(src, title, focusStart, stage = 0) {
-  V.custom = { title, stage };
+  V.custom = { title, stage, returnMode: EX[APP.mode] ? APP.mode : null, returnStage: APP.stage };
   setMode('viz', stage);
   $('#ex-focus').innerHTML = '<b>Deine Aufgabe im Ablauf:</b> Gehe Schritt für Schritt durch und vergleiche mit deinen Überlegungen.';
   if (stage === 2) $('#ex-focus').textContent = 'Gehe mit „Weiter“ durch das Programm. Achte darauf, wann der Wert von preis kopiert wird und wann ergebnis seinen Wert bekommt.';
@@ -1696,8 +1714,8 @@ function renderIdea() {
   renderPrediction(st);
   $('#i-prev').disabled = ID.i === 0;
   const lastStep = ID.i === story.steps.length - 1, lastStory = ID.s === STORIES.length - 1;
-  $('#i-next').disabled = lastStep && lastStory;
-  $('#i-next').textContent = lastStep ? (ID.s === 0 ? 'Im Programm verfolgen ▶' : lastStory ? 'Fertig' : 'Nächste Vertiefung ▶') : st.ask ? 'Vorhersage festhalten ▶' : ID.s === 0 && ID.i === doubleRun.length - 1 ? 'Zur Codezeile ▶' : 'Weiter ▶';
+  $('#i-next').disabled = false;
+  $('#i-next').textContent = lastStep ? (ID.s === 0 ? 'Im Programm verfolgen ▶' : lastStory ? 'Weiter zum Programm ▶' : 'Nächste Vertiefung ▶') : st.ask ? 'Vorhersage festhalten ▶' : ID.s === 0 && ID.i === doubleRun.length - 1 ? 'Zur Codezeile ▶' : 'Weiter ▶';
   $('#i-pos').textContent = `Bild ${ID.i + 1} von ${story.steps.length}`;
 }
 function ideaStep(d) {
@@ -1711,7 +1729,7 @@ function ideaStep(d) {
   }
   if (d > 0 && ID.i === story.steps.length - 1) {
     if (ID.s === 0) { openInViz(doubleSource, 'Auftrag mit Rückgabe', null, 2); return; }
-    if (ID.s === STORIES.length - 1) return;
+    if (ID.s === STORIES.length - 1) { V.custom = null; loadExample(0); setMode('viz'); $('#viz-sec h2').focus(); return; }
     ID.s++; ID.i = 0; ID.guesses = [];
   } else {
     ID.i = Math.max(0, ID.i + d);
@@ -1991,20 +2009,35 @@ function genB(level) {
   }
   throw new Error('Keine Aufgabe B');
 }
-function renderB(t, main) {
+function renderB(t, main, side) {
   main.append(el('p', { class: 'task-text', html: 'Diese Methoden gibt es im Programm, und in <code>setup()</code> sind diese Variablen deklariert:' }));
   main.append(codeBox(t.heads.join('\n') + '\n\n// in setup():\n' + t.vars.join('\n')));
-  main.append(el('p', { class: 'task-text', html: 'Jede der folgenden Zeilen steht <b>für sich allein</b> in setup(), direkt nach den Variablen. Ordne jede Zeile ein.' }));
+  side.append(el('p', { class: 'task-text', html: 'Jede der folgenden Zeilen steht <b>für sich allein</b> in setup(), direkt nach den Variablen. Wähle für jeden Aufruf eine Kategorie. Nach dem letzten Aufruf prüfst du alle Antworten zusammen.' }));
   const list = el('div', { class: 'blines' });
+  const position = el('strong', { 'aria-live': 'polite' });
+  const prev = el('button', { type: 'button', onclick: () => showRow(row - 1) }, '◀ Voriger Aufruf');
+  const next = el('button', { type: 'button', class: 'primary', onclick: () => showRow(row + 1) }, 'Nächster Aufruf ▶');
+  let row = 0;
+  function showRow(index) {
+    row = index;
+    [...list.children].forEach((item, i) => { item.hidden = i !== row; });
+    position.textContent = `Aufruf ${row + 1} von ${t.lines.length}`;
+    prev.disabled = row === 0;
+    next.hidden = row === t.lines.length - 1;
+    next.disabled = !t.sel[row];
+    $('#check').hidden = !next.hidden;
+  }
+  side.append(position);
   t.lines.forEach((ln, i) => {
     const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Einordnung Zeile ' + (i + 1) });
     BCATS.forEach(c => {
-      const b = el('button', { type: 'button', class: t.sel[i] === c.id ? 'sel' : '', 'aria-pressed': t.sel[i] === c.id ? 'true' : 'false', onclick: () => { t.sel[i] = c.id; [...seg.children].forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); } }, c.lbl);
+      const b = el('button', { type: 'button', class: t.sel[i] === c.id ? 'sel' : '', 'aria-pressed': t.sel[i] === c.id ? 'true' : 'false', onclick: () => { t.sel[i] = c.id; next.disabled = false; [...seg.children].forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); } }, c.lbl);
       seg.append(b);
     });
     list.append(el('div', { class: 'bline' }, el('div', { class: 'bcode' }, el('span', { class: 'bnr' }, (i + 1) + '.'), el('span', { html: hlLines(ln)[0] })), seg));
   });
-  main.append(list);
+  side.append(list, el('div', { class: 'ctrl row-nav' }, prev, next));
+  showRow(0);
   const dl = el('dl', { class: 'legend' });
   BCATS.forEach(c => dl.append(el('dt', {}, c.lbl), el('dd', {}, c.d)));
   main.append(el('details', {}, el('summary', { style: 'cursor:pointer;font-weight:600;margin-top:10px' }, 'Was bedeuten die Kategorien?'), dl));
@@ -2141,15 +2174,15 @@ function genD(level) {
   return { tp, head, ex, code: tmpl, tmpl, level };
 }
 function dExample(t) { return `${t.tp.name}(${t.ex.map(fmt).join(', ')}) liefert ${fmt(t.tp.f(...t.ex))}`; }
-function renderD(t, main) {
+function renderD(t, main, side) {
   main.append(el('div', { class: 'desc', html: `Die Methode <code>${t.tp.name}</code> ${t.tp.d}` + (t.level === 0 ? `<div class="ex">Methodenkopf: ${esc(t.head)}</div>` : '') + `<div class="ex">Beispiel: ${esc(dExample(t))}</div>` }));
   if (t.level > 0) main.append(el('div', { class: 'note', html: 'Den Methodenkopf schreibst du selbst: Typ des Rückgabewerts, Name und Übergabeparameter (in der Reihenfolge aus der Beschreibung).' }));
   const ta = el('textarea', { class: 'edit-area', id: 'd-code', spellcheck: 'false', 'aria-label': 'Dein Code', style: 'min-height:220px' });
   ta.value = t.code;
   ta.addEventListener('input', () => { t.code = ta.value; });
   ta.addEventListener('keydown', tabKey);
-  main.append(ta);
-  main.append(el('div', { class: 'btns', style: 'margin-top:4px' },
+  side.append(ta);
+  side.append(el('div', { class: 'btns', style: 'margin-top:4px' },
     el('button', { type: 'button', onclick: () => vizD(t) }, 'Meinen Code Schritt für Schritt ansehen'),
     el('button', { type: 'button', class: 'danger-subtle', style: 'margin-left:auto', onclick: () => { if (confirm('Deinen Code löschen und die Vorlage wiederherstellen?')) { t.code = t.tmpl; ta.value = t.tmpl; } } }, 'Vorlage wiederherstellen')));
 }
@@ -2202,13 +2235,13 @@ const TIPS_D = [
 // Übungs-Steuerung
 // ============================================================
 const EX = {
-  A: { title: 'Aufruf verfolgen', intro: '', gen: genA, render: renderA, check: checkA, tips: TIPS_A, two: true,
+  A: { title: 'Aufruf verfolgen', intro: '', gen: genA, render: renderA, check: checkA, tips: TIPS_A,
     lv: ['Feste Zahlen beim Aufruf, eine Methode', 'Variablen mit vertauschten Namen, veränderte Parameter, Rechnungen beim Aufruf', 'Aufrufe in Aufrufen, Methoden rufen Methoden auf, Schleifen'] },
-  B: { title: 'Aufrufe prüfen', intro: 'Passen die Aufrufe zu den Methodenköpfen? Achte auf Anzahl und Typen der Werte und darauf, wie der Rückgabewert verwendet wird.', gen: genB, render: renderB, check: checkB, tips: TIPS_B, two: false,
+  B: { title: 'Aufrufe prüfen', intro: 'Passen die Aufrufe zu den Methodenköpfen? Achte auf Anzahl und Typen der Werte und darauf, wie der Rückgabewert verwendet wird.', gen: genB, render: renderB, check: checkB, tips: TIPS_B,
     lv: ['Zwei Methoden, einfache Werte', 'Drei Methoden, auch boolean und Rechnungen', 'Vier Methoden, Aufrufe als übergebene Werte'] },
-  C: { title: 'Methodenkopf ergänzen', intro: 'Der Rumpf der Methode und ihre Aufrufe sind gegeben. Du ergänzt den Methodenkopf: Rückgabetyp und Übergabeparameter.', gen: genC, render: renderC, check: checkC, tips: TIPS_C, two: true,
+  C: { title: 'Methodenkopf ergänzen', intro: 'Der Rumpf der Methode und ihre Aufrufe sind gegeben. Du ergänzt den Methodenkopf: Rückgabetyp und Übergabeparameter.', gen: genC, render: renderC, check: checkC, tips: TIPS_C,
     lv: ['Ein Übergabeparameter', 'Zwei Übergabeparameter, auch boolean und void', 'Drei oder vier Übergabeparameter mit gemischten Typen'] },
-  D: { title: 'Methode schreiben', intro: 'Schreibe eine Methode mit Rückgabewert. Sie wird mit mehreren Werten getestet. Mit „Schritt für Schritt ansehen“ kannst du deinen eigenen Code im Ablauf verfolgen.', gen: genD, render: renderD, check: checkD, tips: TIPS_D, two: false,
+  D: { title: 'Methode schreiben', intro: 'Schreibe eine Methode mit Rückgabewert. Sie wird mit mehreren Werten getestet. Mit „Schritt für Schritt ansehen“ kannst du deinen eigenen Code im Ablauf verfolgen.', gen: genD, render: renderD, check: checkD, tips: TIPS_D,
     lv: ['Der Methodenkopf ist vorgegeben', 'Methodenkopf selbst schreiben, Verzweigungen', 'Schleifen und mehrere Fälle'] },
 };
 
@@ -2228,36 +2261,41 @@ function fb(kind, html, action) {
 }
 function renderModes() {
   const nav = $('#modes'); nav.innerHTML = '';
-  MODES.forEach(m => {
+  MODES.forEach((m, index) => {
     const s = APP.stats[m.id];
     nav.append(el('button', { type: 'button', class: APP.mode === m.id ? 'on' : '', onclick: () => {
-      if (m.id === 'viz' && V.custom?.stage === 2) { V.custom = null; loadExample(0); }
+      if (m.id === APP.mode && !(m.id === 'viz' && V.custom)) { $('.free-choice').open = false; return; }
+      if (m.id === V.custom?.returnMode && APP.mode === 'viz') { returnToTask(); return; }
+      if (m.id === 'viz' && V.custom) { V.custom = null; loadExample(0); }
       setMode(m.id);
+      document.querySelector('main section:not([hidden]) h2').focus();
     } },
-      el('span', { class: 'nr' }, m.nr), m.name, EX[m.id] && s && s.r ? el('span', { class: 'cnt' }, '✓ ' + s.r) : null));
+      el('span', { class: 'nr' }, index + 1), m.name, EX[m.id] && s && s.r ? el('span', { class: 'cnt' }, '✓ ' + s.r) : null));
   });
 }
 function renderLevels() {
   const box = $('#levels'); box.innerHTML = '';
   const ex = EX[APP.mode]; if (!ex) return;
   ['leicht', 'mittel', 'schwer'].forEach((name, i) => {
-    box.append(el('button', { type: 'button', class: 'ls-card' + (APP.level === i ? ' on' : ''), onclick: () => { APP.level = i; save(); renderLevels(); newTask(); } },
+    box.append(el('button', { type: 'button', class: 'ls-card' + (APP.level === i ? ' on' : ''), onclick: () => { if (APP.level === i) return; APP.level = i; save(); renderLevels(); newTask(); } },
       APP.level === i ? el('span', { class: 'ls-here' }, 'gewählt') : null,
       el('span', { class: 'ls-top' }, el('span', { class: 'ls-stars' }, '★'.repeat(i + 1) + '☆'.repeat(2 - i)), el('span', { class: 'ls-title' }, name)),
       el('span', { class: 'ls-blurb' }, ex.lv[i])));
   });
+  $('#level-detail').textContent = ex.lv[APP.level];
   const s = stat(APP.mode);
   $('#score').textContent = s.t ? `Beim 1. Versuch richtig: ${s.r} von ${s.t}` : '';
 }
-function setMode(id, stage = 0) {
+function setMode(id, stage = 0, resume = false) {
   APP.stage = id === 'idee' && ID.s === 0 ? 1 : stage;
-  $('#path').hidden = !APP.stage;
-  [...$('#path').children].forEach((item, i) => {
-    if (i + 1 === APP.stage) item.setAttribute('aria-current', 'step');
-    else item.removeAttribute('aria-current');
-  });
+  const index = MODES.findIndex(m => m.id === id);
+  $('#location').textContent = id === 'viz' && V.custom?.returnMode
+    ? EX[V.custom.returnMode].title + ' · Eigener Ablauf'
+    : `Schritt ${index + 1} von ${MODES.length} · ${MODES[index].name}`;
   $('.free-choice').open = false;
-  $('#exlist').hidden = $('#viz-sec .intro').hidden = $('#viz-editbtn').hidden = APP.stage === 2;
+  const taskTrace = id === 'viz' && !!V.custom?.returnMode;
+  $('.examples').hidden = $('#viz-sec .intro').hidden = $('#viz-editbtn').hidden = APP.stage === 2 || taskTrace;
+  $('#return-task').hidden = !taskTrace;
   $('#start-practice').hidden = true;
   $('.level-strip').hidden = APP.stage === 3;
   APP.mode = id;
@@ -2265,12 +2303,13 @@ function setMode(id, stage = 0) {
   $('#viz-sec').hidden = !isViz; $('#idea-sec').hidden = !isIdea; $('#ex-sec').hidden = isViz || isIdea;
   if (!isViz) stopPlay();
   if (isIdea) renderIdea();
-  else if (!isViz) { renderLevels(); newTask(); }
+  else if (isViz) renderViz();
+  else if (!resume) { renderLevels(); newTask(); }
   renderModes();
 }
 function newTask() {
   $('#path-done').hidden = true;
-  $('#card > .btns').hidden = false;
+  $('#exercise-actions > .btns').hidden = false;
   unlockCheck();
   const ex = EX[APP.mode];
   APP.task = ex.gen(APP.level); APP.tries = 0; APP.solved = false;
@@ -2279,20 +2318,31 @@ function newTask() {
   $('#m-intro').hidden = !ex.intro;
   $('#card').classList.remove('solved');
   $('#fb').className = 'fb';
-  const work = $('#work'); work.innerHTML = ''; work.className = 'work' + (ex.two ? ' two' : '');
-  const main = el('div', { class: 'col' }), side = el('div', { class: 'col' });
-  work.append(main); if (ex.two) work.append(side);
+  $('#check').hidden = false;
+  const main = $('#task-source'), side = $('#task-answer');
+  main.replaceChildren(); side.replaceChildren();
   ex.render(APP.task, main, side);
 }
 function openPractice(mode, stage = 0) {
-  APP.level = 0;
+  if (stage === 3) APP.level = 0;
   setMode(mode, stage);
   $('#m-title').focus();
   window.scrollTo(0, 0);
 }
 $('#start-practice').addEventListener('click', () => openPractice('A', 3));
-$('#practice-again').addEventListener('click', () => openPractice('A'));
-$('#practice-next').addEventListener('click', () => openPractice('B'));
+function returnToTask() {
+  const { returnMode, returnStage } = V.custom;
+  V.custom = null;
+  setMode(returnMode, returnStage, true);
+  loadExample(V.ex);
+  ($('#d-code') || $('#m-title')).focus();
+}
+$('#return-task').addEventListener('click', returnToTask);
+$('#practice-again').addEventListener('click', () => openPractice(APP.mode));
+$('#practice-next').addEventListener('click', () => {
+  const next = MODES[MODES.findIndex(m => m.id === APP.mode) + 1];
+  openPractice(next ? next.id : APP.mode);
+});
 $('#new').addEventListener('click', newTask);
 $('#tip').addEventListener('click', () => { const ex = EX[APP.mode]; fb('info', '<b>Tipp:</b> ' + ex.tips[APP.level]); });
 $('#check').addEventListener('click', () => {
@@ -2312,15 +2362,18 @@ $('#check').addEventListener('click', () => {
   if (APP.tries === 1) { s.t++; if (r.st === 'ok') s.r++; save(); }
   if (r.st === 'ok') {
     APP.solved = true;
-    $('#path-done').hidden = APP.stage !== 3;
-    $('#card > .btns').hidden = APP.stage === 3;
+    const next = MODES[MODES.findIndex(m => m.id === APP.mode) + 1];
+    $('#path-done').hidden = false;
+    $('#exercise-actions > .btns').hidden = true;
+    $('#check').disabled = true;
     $('#card').classList.add('solved');
-    fb('ok', r.msg + (APP.tries === 1 ? ' (beim 1. Versuch)' : ''), APP.stage === 3 ? null : r.viz);
-    if (APP.stage === 3) {
-      $('#check').disabled = true;
-      document.querySelectorAll('#work input').forEach(input => { input.readOnly = true; });
-      $('#path-done h3').focus();
-    }
+    fb('ok', r.msg + (APP.tries === 1 ? ' (beim 1. Versuch)' : ''), r.viz);
+    $('#path-done h3').textContent = next ? 'Aufgabe gelöst' : 'Letzten Aufgabentyp geschafft!';
+    $('#practice-again').hidden = !next;
+    $('#practice-next').textContent = next ? 'Weiter zu „' + next.name + '“' : 'Weitere Methode schreiben';
+    document.querySelectorAll('#work input, #work textarea').forEach(input => { input.readOnly = true; });
+    document.querySelectorAll('#work button:not(#exercise-actions button, .row-nav button)').forEach(button => { button.disabled = true; });
+    $('#practice-next').focus();
   } else {
     if (!r.section) fb('err', r.msg);
     lockCheck();
