@@ -34,10 +34,13 @@
   --accent-strong: #2147a8;
   --accent-soft: #e9eefc;
   --on-accent: #ffffff;   /* Schrift auf vollen Farbflächen (Akzent, richtig, falsch) */
+  /* Kopfzeile mit Farbverlauf (weiße Schrift) */
+  --head-bg: #2f5bd0;
+  --head-bg-2: #2147a8;
   /* Rückmeldung: richtig, falsch, Hinweis */
   --ok: #1f7a4d;   --ok-soft: #e4f3ea;   --ok-ink: #10442a;
   --err: #c2352b;  --err-soft: #fbe9e6;  --err-ink: #7a1d16;
-  --warn: #a86a00; --warn-soft: #fdf2d8; --warn-ink: #5e3d00;
+  --warn: #946000; --warn-soft: #fdf2d8; --warn-ink: #5e3d00;
   /* Schriften */
   --sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
@@ -55,6 +58,8 @@
   --accent-strong: #b8c8ff;
   --accent-soft: #232c4a;
   --on-accent: #10141f;
+  --head-bg: #2b3f86;
+  --head-bg-2: #1c2a5c;
   --ok: #6fd39a;   --ok-soft: #17322a;   --ok-ink: #c2f0d5;
   --err: #ff8f84;  --err-soft: #3a1f1d;  --err-ink: #ffd6d1;
   --warn: #f0b946; --warn-soft: #382e18; --warn-ink: #ffe6a8;
@@ -65,11 +70,15 @@
   --accent: #6741d9;
   --accent-strong: #4c2fa8;
   --accent-soft: #efeafc;
+  --head-bg: #6741d9;
+  --head-bg-2: #4c2fa8;
 }
 .fach-mathematik.dunkel {
   --accent: #b4a0ff;
   --accent-strong: #d2c6ff;
   --accent-soft: #2d2550;
+  --head-bg: #44308f;
+  --head-bg-2: #2c1f5e;
 }
 
 /* Chemie: Petrol */
@@ -77,11 +86,15 @@
   --accent: #0f7a6a;
   --accent-strong: #0a5a4e;
   --accent-soft: #e3f2ef;
+  --head-bg: #0c6b5d;
+  --head-bg-2: #0a5a4e;
 }
 .fach-chemie.dunkel {
   --accent: #5cc9b5;
   --accent-strong: #8fe0d0;
   --accent-soft: #1a3430;
+  --head-bg: #155e53;
+  --head-bg-2: #0d3d36;
 }
 
 /* AES: Grün */
@@ -89,9 +102,13 @@
   --accent: #1b7a5a;
   --accent-strong: #125a42;
   --accent-soft: #e3f1ea;
+  --head-bg: #1b7a5a;
+  --head-bg-2: #125a42;
 }
 .fach-aes.dunkel {
   --accent: #62c9a2;
   --accent-strong: #93dcc0;
   --accent-soft: #1c3529;
+  --head-bg: #1c5c45;
+  --head-bg-2: #12392c;
 }

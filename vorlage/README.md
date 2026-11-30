@@ -24,11 +24,11 @@ Mit `node vorlage/abgleich.mjs --pruefen` lässt sich nur prüfen, ob alle Tools
 | `.fach-mathematik`, `.fach-chemie`, `.fach-aes` … | Abweichungen eines Fachs, hell |
 | `.fach-chemie.dunkel` … | Abweichungen eines Fachs im Dunkelmodus |
 
-Die Namen der Variablen sind in allen Tools gleich: `--bg`, `--panel`, `--soft`, `--code-bg`, `--ink`, `--muted`, `--line`, `--accent`, `--accent-strong`, `--accent-soft`, `--on-accent`, `--ok`/`--err`/`--warn` jeweils mit `-soft` und `-ink`, `--sans`, `--mono`. Farben, die nur ein Tool braucht (Syntaxfarben, Leitungsfarben, Diagrammfarben), stehen weiter im Tool selbst.
+Die Namen der Variablen sind in allen Tools gleich: `--bg`, `--panel`, `--soft`, `--code-bg`, `--ink`, `--muted`, `--line`, `--accent`, `--accent-strong`, `--accent-soft`, `--on-accent`, `--head-bg`/`--head-bg-2` (Farbverlauf der Kopfzeile mit weißer Schrift), `--ok`/`--err`/`--warn` jeweils mit `-soft` und `-ink`, `--sans`, `--mono`. Farben, die nur ein Tool braucht (Syntaxfarben, Leitungsfarben, Diagrammfarben), stehen weiter im Tool selbst.
 
 ## Kontrast
 
-Schrift auf vollen Farbflächen (Akzent, `--ok`, `--err`) ist immer `var(--on-accent)`, nie fest `#fff`. Im Dunkelmodus sind die Akzentfarben hell, deshalb ist `--on-accent` dort dunkel. Text und Hintergrund brauchen mindestens ein Kontrastverhältnis von 4,5 : 1. Wer eine Akzentfarbe ändert, prüft das für hell und dunkel, z. B. mit einem Kontrastrechner im Netz.
+Schrift auf vollen Farbflächen (Akzent, `--ok`, `--err`) ist immer `var(--on-accent)`, nie fest `#fff`. Im Dunkelmodus sind die Akzentfarben hell, deshalb ist `--on-accent` dort dunkel. Text und Hintergrund brauchen mindestens ein Kontrastverhältnis von 4,5 : 1, große oder fette Überschriften 3 : 1. Halbtransparente Schrift (`opacity`) senkt den Kontrast, deshalb sparsam einsetzen. Farbige Kopfzeilen nutzen `linear-gradient(180deg, var(--head-bg), var(--head-bg-2))`. Wer eine Akzentfarbe ändert, prüft das für hell und dunkel, z. B. mit einem Kontrastrechner im Netz.
 
 ## Tool anbinden
 

@@ -7,7 +7,7 @@
   <meta name="description" content="Interaktives Lernwerkzeug zum Verständnis verschiedener Flipflop-Arten: RS, Gated RS, D-Latch, JK und T. Mit interaktivem Taktgeber und Quizmodus.">
   <style>
     /* basis: dunkel=nein | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
-    :root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#2f5bd0;--accent-strong:#2147a8;--accent-soft:#e9eefc;--on-accent:#ffffff;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#a86a00;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+    :root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#2f5bd0;--accent-strong:#2147a8;--accent-soft:#e9eefc;--on-accent:#ffffff;--head-bg:#2f5bd0;--head-bg-2:#2147a8;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
     /* basis: ende */
     :root {
       color-scheme: light;
@@ -712,7 +712,7 @@
         <section class="panel section">
           <div class="section-title">
             <h2>Gatter-Schaltung</h2>
-            <span class="hint">Leitungsfarben: <span style="color:#ff0000; font-weight:700;">Rot = 1</span>, <span style="color:#000000; font-weight:700;">Schwarz = 0</span>.</span>
+            <span class="hint">Leitungsfarben: <span style="font-weight:700;"><span style="color:#ff0000;" aria-hidden="true">■</span> Rot = 1</span>, <span style="font-weight:700;"><span style="color:#000000;" aria-hidden="true">■</span> Schwarz = 0</span>.</span>
           </div>
           <div class="circuit-container">
             <svg class="circuit-svg" viewBox="0 0 600 350" xmlns="http://www.w3.org/2000/svg" id="circuitSvg">
