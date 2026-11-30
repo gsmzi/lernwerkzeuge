@@ -1,6 +1,6 @@
 # Gemeinsame Vorlage für Farben und Schriften
 
-Die Farben und Schriften der Lernwerkzeuge stehen zentral in [`basis.css`](basis.css). Ein Skript kopiert sie in jedes angebundene Tool, damit jede `index.html` eigenständig bleibt und weiter per Doppelklick läuft.
+Die Farben und Schriften der Lernwerkzeuge (Farbschema „Papier“) stehen zentral in [`basis.css`](basis.css). Ein Skript kopiert sie in jedes angebundene Tool, damit jede `index.html` eigenständig bleibt und weiter per Doppelklick läuft.
 
 ## Farben ändern
 
@@ -21,10 +21,14 @@ Mit `node vorlage/abgleich.mjs --pruefen` lässt sich nur prüfen, ob alle Tools
 |---|---|
 | `:root` | alle Tools, hell |
 | `.dunkel` | alle Tools im Dunkelmodus |
-| `.fach-chemie`, `.fach-aes` … | Abweichungen eines Fachs, hell |
+| `.fach-mathematik`, `.fach-chemie`, `.fach-aes` … | Abweichungen eines Fachs, hell |
 | `.fach-chemie.dunkel` … | Abweichungen eines Fachs im Dunkelmodus |
 
-Die Namen der Variablen sind in allen Tools gleich: `--bg`, `--panel`, `--soft`, `--code-bg`, `--ink`, `--muted`, `--line`, `--accent`, `--accent-strong`, `--accent-soft`, `--ok`/`--err`/`--warn` jeweils mit `-soft` und `-ink`, `--sans`, `--mono`. Farben, die nur ein Tool braucht (Syntaxfarben, Leitungsfarben, Diagrammfarben), stehen weiter im Tool selbst.
+Die Namen der Variablen sind in allen Tools gleich: `--bg`, `--panel`, `--soft`, `--code-bg`, `--ink`, `--muted`, `--line`, `--accent`, `--accent-strong`, `--accent-soft`, `--on-accent`, `--ok`/`--err`/`--warn` jeweils mit `-soft` und `-ink`, `--sans`, `--mono`. Farben, die nur ein Tool braucht (Syntaxfarben, Leitungsfarben, Diagrammfarben), stehen weiter im Tool selbst.
+
+## Kontrast
+
+Schrift auf vollen Farbflächen (Akzent, `--ok`, `--err`) ist immer `var(--on-accent)`, nie fest `#fff`. Im Dunkelmodus sind die Akzentfarben hell, deshalb ist `--on-accent` dort dunkel. Text und Hintergrund brauchen mindestens ein Kontrastverhältnis von 4,5 : 1. Wer eine Akzentfarbe ändert, prüft das für hell und dunkel, z. B. mit einem Kontrastrechner im Netz.
 
 ## Tool anbinden
 

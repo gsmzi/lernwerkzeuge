@@ -1,5 +1,6 @@
 /* ==========================================================================
    Gemeinsame Vorlage für Farben und Schriften der Lernwerkzeuge
+   Farbschema „Papier“: warmer, ruhiger Hintergrund, weiße Karten, zarte Linien
 
    Hier ändern, dann abgleichen:   node vorlage/abgleich.mjs
    Das Skript schreibt die Werte in jedes angebundene Tool (Block zwischen
@@ -12,81 +13,85 @@
      .fach-xyz.dunkel      Abweichungen für ein Fach im Dunkelmodus
    Ein neues Fach bekommt einfach eigene Regeln mit .fach-<name>.
    Tool-eigene Farben (z. B. Syntaxfarben) bleiben im jeweiligen Tool.
+
+   Kontrast: Text und Schrift auf Farbflächen brauchen mindestens 4,5 : 1.
+   Im Dunkelmodus sind die Akzentfarben hell, daher dort dunkle Schrift
+   (--on-accent). Nach Änderungen an Akzentfarben das Verhältnis prüfen.
    ========================================================================== */
 
 :root {
   /* Flächen */
-  --bg: #eef1f5;          /* Seitenhintergrund */
+  --bg: #f6f5f1;          /* Seitenhintergrund, leicht warm wie Papier */
   --panel: #ffffff;       /* Karten und Kästen */
-  --soft: #f4f6fa;        /* leicht abgesetzte Flächen */
-  --code-bg: #f8fafd;     /* Hintergrund von Code */
+  --soft: #f1efe9;        /* leicht abgesetzte Flächen */
+  --code-bg: #faf9f6;     /* Hintergrund von Code */
   /* Text und Linien */
-  --ink: #1d2330;         /* Text */
-  --muted: #596375;       /* Nebentext */
-  --line: #cbd2de;        /* Rahmen und Trennlinien */
+  --ink: #1c2128;         /* Text */
+  --muted: #5c6370;       /* Nebentext */
+  --line: #e4e1d9;        /* Rahmen und Trennlinien */
   /* Akzent (Knöpfe, Reiter, Links) */
-  --accent: #1964bf;
-  --accent-strong: #0f4c96;
-  --accent-soft: #e6f0fc;
+  --accent: #2f5bd0;
+  --accent-strong: #2147a8;
+  --accent-soft: #e9eefc;
+  --on-accent: #ffffff;   /* Schrift auf vollen Farbflächen (Akzent, richtig, falsch) */
   /* Rückmeldung: richtig, falsch, Hinweis */
-  --ok: #1b823c;   --ok-soft: #e5f5ea;   --ok-ink: #124d25;
-  --err: #c22727;  --err-soft: #fdecea;  --err-ink: #7f1818;
-  --warn: #b87d00; --warn-soft: #fff6dc; --warn-ink: #664900;
+  --ok: #1f7a4d;   --ok-soft: #e4f3ea;   --ok-ink: #10442a;
+  --err: #c2352b;  --err-soft: #fbe9e6;  --err-ink: #7a1d16;
+  --warn: #a86a00; --warn-soft: #fdf2d8; --warn-ink: #5e3d00;
   /* Schriften */
   --sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
 }
 
 .dunkel {
-  --bg: #12161d;
-  --panel: #1b212b;
-  --soft: #232b38;
-  --code-bg: #151a22;
-  --ink: #e6ebf2;
-  --muted: #9aa5b5;
-  --line: #323c4b;
-  --accent: #6bb2f8;
-  --accent-strong: #9bceff;
-  --accent-soft: #1f334d;
-  --ok: #58c97b;   --ok-soft: #1a3324;   --ok-ink: #b9f3ca;
-  --err: #f2827c;  --err-soft: #3b2020;  --err-ink: #ffd2cf;
+  --bg: #15171c;
+  --panel: #1e2128;
+  --soft: #262a32;
+  --code-bg: #1a1d23;
+  --ink: #e8eaee;
+  --muted: #a0a7b4;
+  --line: #30343d;
+  --accent: #8fa8ff;
+  --accent-strong: #b8c8ff;
+  --accent-soft: #232c4a;
+  --on-accent: #10141f;
+  --ok: #6fd39a;   --ok-soft: #17322a;   --ok-ink: #c2f0d5;
+  --err: #ff8f84;  --err-soft: #3a1f1d;  --err-ink: #ffd6d1;
   --warn: #f0b946; --warn-soft: #382e18; --warn-ink: #ffe6a8;
+}
+
+/* Mathematik: Violett */
+.fach-mathematik {
+  --accent: #6741d9;
+  --accent-strong: #4c2fa8;
+  --accent-soft: #efeafc;
+}
+.fach-mathematik.dunkel {
+  --accent: #b4a0ff;
+  --accent-strong: #d2c6ff;
+  --accent-soft: #2d2550;
 }
 
 /* Chemie: Petrol */
 .fach-chemie {
-  --bg: #eef3f2;
-  --line: #c3cfcd;
   --accent: #0f7a6a;
   --accent-strong: #0a5a4e;
-  --accent-soft: #e2f3f0;
+  --accent-soft: #e3f2ef;
 }
 .fach-chemie.dunkel {
-  --bg: #111816;
-  --panel: #1a2321;
-  --line: #33433f;
   --accent: #5cc9b5;
   --accent-strong: #8fe0d0;
-  --accent-soft: #1c3631;
+  --accent-soft: #1a3430;
 }
 
 /* AES: Grün */
 .fach-aes {
-  --bg: #f4f6f3;
-  --ink: #1c2520;
-  --muted: #57635c;
-  --line: #d5dcd6;
   --accent: #1b7a5a;
   --accent-strong: #125a42;
-  --accent-soft: #e2f1ea;
+  --accent-soft: #e3f1ea;
 }
 .fach-aes.dunkel {
-  --bg: #131815;
-  --panel: #1c231f;
-  --ink: #e6ebe7;
-  --muted: #9eaaa2;
-  --line: #343f38;
   --accent: #62c9a2;
   --accent-strong: #93dcc0;
-  --accent-soft: #1f3a2f;
+  --accent-soft: #1c3529;
 }
