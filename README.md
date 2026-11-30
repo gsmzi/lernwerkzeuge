@@ -11,6 +11,7 @@ Die HTML-Tools sind eigenständige Dateien ohne Abhängigkeiten. Man kann sie di
 | Thema | Tool | Stufe | Art | Online |
 |---|---|---|---|---|
 | Daten und Codierung | [Zweierkomplement](informatik/daten-und-codierung/zweierkomplement/) | Sek II | Interaktive Visualisierung | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/daten-und-codierung/zweierkomplement/) |
+| Daten und Codierung | [Morse-Trainer](informatik/daten-und-codierung/morse-trainer/) | Unterstufe | Übungsaufgaben (zufällig erzeugt): Morse-Baum lesen, codieren, decodieren, Signale empfangen | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/daten-und-codierung/morse-trainer/) |
 | Algorithmen und Programmierung | [for-Schleifen-Puzzle](informatik/algorithmen-und-programmierung/for-schleifen-puzzle/) | Kl. 9 (IMP) | Puzzle | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/algorithmen-und-programmierung/for-schleifen-puzzle/) |
 | Algorithmen und Programmierung | [Zählschleifen-Training](informatik/algorithmen-und-programmierung/zaehlschleifen-training/) | Kl. 9 (IMP) | Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/algorithmen-und-programmierung/zaehlschleifen-training/) |
 | Algorithmen und Programmierung | [Algorithmen-Trainer](informatik/algorithmen-und-programmierung/algorithmen-trainer/) | Kl. 9 (IMP) | Klassenarbeitsübung Blatt 1–9 (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/informatik/algorithmen-und-programmierung/algorithmen-trainer/) |

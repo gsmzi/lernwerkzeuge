@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morse-Trainer</title>
+<style>:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--muted:#5d6878;--line:#d6dbe3;--accent:#1f5fa8;--accent-soft:#e6eef8;--ok:#1e7a3c;--ok-soft:#e5f4ea;--bad:#b3261e;--bad-soft:#fbe9e7;--warn:#c98a00;--warn-soft:#fff5e0;--lamp:#ffd23f;--mono:"Consolas","Courier New",monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#14181f;--card:#1d232c;--ink:#e6e9ee;--muted:#9aa4b2;--line:#343c48;--accent:#7fb2ee;--accent-soft:#22324a;--ok:#6fcf8f;--ok-soft:#1d3426;--bad:#f2948c;--bad-soft:#3d2422;--warn:#e0b04a;--warn-soft:#3a3020}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{padding:18px 16px 8px;max-width:1120px;margin:0 auto}
+header h1{margin:0;font-size:1.45rem}
+header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+main{max-width:1120px;margin:0 auto;padding:0 16px 40px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+nav.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:.95rem}
+nav.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.levels button{font:inherit;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:0}
+.levels button b{display:block;font-size:1.05rem}
+.levels button span{display:block;font-size:.85rem;color:var(--muted)}
+.levels button.on{border-color:var(--accent);background:var(--accent-soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
+.card h2{margin:0 0 8px;font-size:1.1rem}
+.task{font-size:1.1rem;margin:0 0 10px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.score{font-size:.92rem;color:var(--muted)}
+.small{font-size:.88rem;color:var(--muted)}
+.btn{font:inherit;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:7px 14px;border-radius:8px;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--accent)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fb{margin-top:12px;padding:10px 12px;border-radius:8px;display:none}
+.fb.ok{display:block;background:var(--ok-soft);border-left:4px solid var(--ok)}
+.fb.bad{display:block;background:var(--bad-soft);border-left:4px solid var(--bad)}
+.fb.tip{display:block;background:var(--warn-soft);border-left:4px solid var(--warn)}
+/* Punkte und Striche */
+.code{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;min-height:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor}
+.dash{display:inline-block;width:28px;height:10px;border-radius:5px;background:currentColor}
+.groups{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 10px}
+.group{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--accent-soft)}
+.wsep{font-size:1.4rem;color:var(--muted);padding:0 4px}
+/* Codieren */
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.slot{border:2px solid var(--line);border-radius:10px;padding:6px 10px;min-width:64px;text-align:center;cursor:pointer;background:var(--card)}
+.slot .l{font-size:1.35rem;font-weight:700;font-family:var(--mono)}
+.slot .code{min-height:18px;justify-content:center;display:flex}
+.slot.on{border-color:var(--accent);background:var(--accent-soft)}
+.pad{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.pad button{font:inherit;border:2px solid var(--accent);background:var(--card);color:var(--accent);border-radius:10px;padding:10px 16px;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px}
+.pad button.big{font-weight:600}
+.pad .sp{flex:1 1 0;min-width:0}
+.pad button.del{border-color:var(--line);color:var(--muted)}
+input[type=text]{font:inherit;font-size:1.2rem;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-family:var(--mono);text-transform:uppercase;width:100%;max-width:420px}
+/* Signal */
+.sig{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:6px 0 12px}
+.lamp{width:56px;height:56px;border-radius:50%;border:3px solid var(--line);background:var(--bg);transition:background .03s}
+.lamp.on{background:var(--lamp);box-shadow:0 0 22px var(--lamp);border-color:var(--lamp)}
+.notes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px;border:1px dashed var(--line);border-radius:8px;padding:6px 10px;margin:6px 0}
+.notes .group{background:transparent;padding:4px 8px}
+/* Baum */
+.work{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px;align-items:start}
+@media (min-width:900px){.work{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.treecard{position:sticky;top:8px}}
+#tree svg{display:block;width:100%;height:auto;max-height:max(420px,calc(100vh - 320px))}
+#tree .edge{stroke:var(--line);stroke-width:2.5}
+#tree .edge.on{stroke:var(--accent);stroke-width:4}
+#tree .sym{fill:var(--muted)}
+#tree .node circle,#tree .node rect{fill:var(--card);stroke:var(--muted);stroke-width:2}
+#tree .node text{fill:var(--ink);font-weight:700;font-family:var(--mono);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#tree .node.on circle,#tree .node.on rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3.5}
+#tree .node.end circle{fill:var(--accent);stroke:var(--accent)}
+#tree .node.end text{fill:#fff}
+#tree .node.mark circle{stroke:var(--warn);stroke-width:4;fill:var(--warn-soft)}
+#tree .node.blank circle{stroke-dasharray:4 3;stroke:var(--accent)}
+#tree .node.placed circle{fill:var(--accent-soft);stroke:var(--accent)}
+#tree.click .node:not(.root){cursor:pointer}
+#tree.click .node:not(.root):hover circle{stroke:var(--accent);stroke-width:3.5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;color:var(--muted);margin-top:6px}
+.hidden-tree{padding:30px 10px;text-align:center;color:var(--muted)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tile{font:inherit;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 10px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.tile b{font-family:var(--mono);font-size:1.2rem}
+.tile.sel{border-color:var(--accent);background:var(--accent-soft)}
+label.chk{display:inline-flex;gap:6px;align-items:center;font-size:.92rem;color:var(--muted);cursor:pointer}
+details{margin:6px 0}
+details summary{cursor:pointer;color:var(--accent)}
+dl{margin:6px 0}dt{font-weight:600}dd{margin:0 0 8px 0;color:var(--muted)}
+@media (max-width:560px){.levels button{padding:6px 8px}.levels button span{display:none}.pad button{padding:8px 12px}.slot{min-width:54px}}
+</style></head>
+<body>
+<header>
+  <h1>Morse-Trainer</h1>
+  <p>Lerne, den Morse-Baum zu lesen: Im Baum geht es bei jedem <b>Punkt</b> <span class="dd">nach links</span> und bei jedem <b>Strich</b> <span class="ds">nach rechts</span>.</p>
+</header>
+<main>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="levels" id="levels"></div>
+  <div class="work">
+  <section class="card">
+    <div class="top"><h2 id="title"></h2><span class="score" id="score"></span></div>
+    <div id="task"></div>
+    <div class="btns">
+      <button class="btn" id="check">Prüfen</button>
+      <button class="btn sec" id="tip">Tipp</button>
+      <button class="btn sec" id="new">Neue Aufgabe</button>
+    </div>
+    <div class="fb" id="fb"></div>
+  </section>
+  <section class="card treecard">
+    <div class="top"><h2>Morse-Baum</h2><label class="chk" id="hidewrap"><input type="checkbox" id="hide"> Baum verdecken (aus dem Kopf)</label></div>
+    <div id="tree"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+  </div>
+  <section class="card">
+    <details><summary>Begriffe und Regeln</summary>
+      <dl>
+        <dt>Morsecode</dt><dd>Jeder Buchstabe wird aus kurzen und langen Signalen zusammengesetzt. Erfunden hat ihn Samuel Morse um 1840 für den Telegrafen. Man kann ihn mit Ton, Licht oder Klopfen senden.</dd>
+        <dt>Punkt und Strich</dt><dd>Ein Punkt ist ein kurzes Signal, ein Strich ist dreimal so lang.</dd>
+        <dt>Pausen</dt><dd>Zwischen den Zeichen eines Buchstabens ist eine kurze Pause, zwischen zwei Buchstaben eine längere und zwischen zwei Wörtern eine noch längere. Aufgeschrieben trennt man Buchstaben durch Abstände und Wörter durch einen Schrägstrich /.</dd>
+        <dt>Morse-Baum</dt><dd>Du startest bei „Start“. Bei jedem Punkt gehst du <span class="dd">nach links</span>, bei jedem Strich <span class="ds">nach rechts</span>. Wo du ankommst, steht der Buchstabe. Häufige Buchstaben wie E und T stehen weit oben und haben kurze Codes.</dd>
+        <dt>SOS</dt><dd>Der bekannte Notruf: drei Punkte, drei Striche, drei Punkte.</dd>
+      </dl>
+      <p class="small">Ä, Ö, Ü und CH stehen in der untersten Ebene des Baums, kommen in den Aufgaben aber nicht vor.</p>
+    </details>
+  </section>
+</main>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null) e.append(c);
+  return e;
+}
+function sv(tag, attrs = {}, ...kids) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === 'text') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null) e.append(c);
+  return e;
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- Daten ---------- */
+const TREE = {'.':'E','-':'T','..':'I','.-':'A','-.':'N','--':'M','...':'S','..-':'U','.-.':'R','.--':'W','-..':'D','-.-':'K','--.':'G','---':'O',
+  '....':'H','...-':'V','..-.':'F','..--':'Ü','.-..':'L','.-.-':'Ä','.--.':'P','.---':'J','-...':'B','-..-':'X','-.-.':'C','-.--':'Y','--..':'Z','--.-':'Q','---.':'Ö','----':'CH'};
+const CODE = {}; for (const [c, l] of Object.entries(TREE)) CODE[l] = c;
+const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const TOP3 = AZ.filter(l => CODE[l].length <= 3);
+const SHORT = ['OMA','OPA','OHR','EIS','TEE','SEE','ROT','AST','HUT','ZOO','UHR','BUS','ZUG','BAD','SOS','HUND','MAUS','BAUM','BALL','MOND','HAUS','AUTO','IGEL','BOOT','NEST','WOLF','ROSE','BROT','SAFT','GRAS','KINO','HOSE','BETT','NASE','TIER','AFFE','ENTE','GANS','EULE','MEER','WIND','LAND','KUH','TOR','BEIN'];
+const LONG = ['KATZE','SONNE','BLUME','PIRAT','TIGER','PFERD','APFEL','BANANE','ROBOTER','INSEL','KAKAO','PAUSE','FERIEN','GARTEN','WINTER','SOMMER','ZEBRA','KAMEL','LAMPE','SIGNAL','MORSEN','RAKETE','PINGUIN','GITARRE','ELEFANT','PIZZA','TOMATE','LEITER','WOLKE','KOFFER','BRIEF','GEHEIM','QUALLE','JAGUAR','PAPAGEI','FUNKER','TELEFON'].filter(w => w.length >= 5);
+const MSG = ['HALLO WELT','KOMM BALD','WIR SIND DA','ALLES GUT','BIS MORGEN','DER HUND BELLT','OPA KOMMT','TREFFEN UM ZEHN','PAUSE IST TOLL','HILFE KOMMT','GEHEIM BLEIBT GEHEIM','PIZZA ZUM ESSEN','DIE KATZE SPIELT','LOS GEHT ES','SOS IM MEER','FUNK IST AUS'];
+
+const MODES = {
+  enc: {tab: 'Codieren', title: 'Buchstaben in Morsecode übersetzen',
+    lv: {leicht: 'Einzelne Buchstaben, obere Ebenen. Dein Weg leuchtet mit.', mittel: 'Alle Buchstaben und kurze Wörter', schwer: 'Längere Wörter'}},
+  dec: {tab: 'Decodieren', title: 'Morsecode lesen',
+    lv: {leicht: 'Einzelne Buchstaben, obere Ebenen', mittel: 'Alle Buchstaben und kurze Wörter', schwer: 'Lange Wörter und Nachrichten'}},
+  sig: {tab: 'Hören & Sehen', title: 'Morsesignale empfangen',
+    lv: {leicht: 'Langsam, einzelne Buchstaben', mittel: 'Mittleres Tempo, Buchstaben und kurze Wörter', schwer: 'Schneller, längere Wörter'}},
+  tree: {tab: 'Baum ergänzen', title: 'Buchstaben in den Baum setzen',
+    lv: {leicht: '4 Lücken in den oberen Ebenen', mittel: '8 Lücken im ganzen Baum', schwer: '14 Lücken im ganzen Baum'}}
+};
+const LEVELS = ['leicht', 'mittel', 'schwer'];
+
+/* ---------- Speicher ---------- */
+let store = {mode: 'enc', level: 'leicht', hide: false, sound: true, score: {}};
+try { Object.assign(store, JSON.parse(localStorage.getItem('morse-trainer') || '{}')); } catch (e) {}
+if (!MODES[store.mode]) store.mode = 'enc';
+if (!LEVELS.includes(store.level)) store.level = 'leicht';
+function save() { try { localStorage.setItem('morse-trainer', JSON.stringify(store)); } catch (e) {} }
+
+/* ---------- Prüfsperre ---------- */
+const LOCK_SECONDS = 10;
+let lockTimer = null;
+function unlockCheck() { clearInterval(lockTimer); const b = $('#check'); b.disabled = false; b.textContent = 'Prüfen'; }
+function lockCheck() {
+  unlockCheck();
+  const b = $('#check'); let left = LOCK_SECONDS;
+  const show = () => { b.textContent = `Prüfen (${left} s)`; };
+  b.disabled = true; show();
+  lockTimer = setInterval(() => { if (--left > 0) show(); else unlockCheck(); }, 1000);
+}
+function count(ok) {
+  if (!task.tried) {
+    const s = store.score[store.mode] || (store.score[store.mode] = {r: 0, n: 0});
+    s.n++; if (ok) s.r++; save(); showScore();
+  }
+  task.tried = true;
+  if (ok) task.solved = true; else lockCheck();
+}
+function showScore() {
+  const s = store.score[store.mode] || {r: 0, n: 0};
+  $('#score').textContent = `Richtig beim ersten Versuch: ${s.r} von ${s.n}`;
+}
+function fb(cls, html) { const f = $('#fb'); f.className = 'fb ' + cls; f.innerHTML = html; }
+function clearFb() { $('#fb').className = 'fb'; $('#fb').innerHTML = ''; }
+
+/* ---------- Darstellung von Codes ---------- */
+function sym(code) { return el('span', {class: 'code', 'aria-label': code.replace(/\./g, 'Punkt ').replace(/-/g, 'Strich ')}, [...code].map(c => el('span', {class: c === '.' ? 'dot' : 'dash'}))); }
+function codeGroups(text) {
+  const box = el('div', {class: 'groups'});
+  text.split(' ').forEach((w, wi) => {
+    if (wi) box.append(el('span', {class: 'wsep', text: '/'}));
+    [...w].forEach(l => box.append(el('span', {class: 'group'}, sym(CODE[l]))));
+  });
+  return box;
+}
+const norm = s => s.toUpperCase().replace(/[^A-ZÄÖÜ]/g, '');
+
+/* ---------- Aufgaben ---------- */
+let task = null, lastText = '';
+function fresh(gen) { let t, i = 0; do { t = gen(); } while (t === lastText && ++i < 20); lastText = t; return t; }
+function newTask() {
+  unlockCheck(); stopSignal(); clearFb();
+  const lv = store.level, m = store.mode;
+  if (m === 'enc') {
+    const text = fresh(() => lv === 'leicht' ? pick(TOP3) : lv === 'mittel' ? (Math.random() < .5 ? pick(AZ) : pick(SHORT)) : pick(LONG));
+    task = {text, slots: [...text].map(() => ''), act: 0};
+  } else if (m === 'dec') {
+    const text = fresh(() => lv === 'leicht' ? pick(TOP3) : lv === 'mittel' ? (Math.random() < .4 ? pick(AZ) : pick(SHORT)) : (Math.random() < .5 ? pick(LONG) : pick(MSG)));
+    task = {text};
+  } else if (m === 'sig') {
+    const text = fresh(() => lv === 'leicht' ? pick(TOP3) : lv === 'mittel' ? (Math.random() < .5 ? pick(AZ) : pick(SHORT.filter(w => w.length === 3))) : pick(SHORT.filter(w => w.length === 4).concat(LONG.filter(w => w.length <= 6))));
+    task = {text, notes: '', unit: {leicht: 240, mittel: 160, schwer: 110}[lv]};
+  } else {
+    const pool = lv === 'leicht' ? TOP3 : AZ, n = {leicht: 4, mittel: 8, schwer: 14}[lv];
+    let blanks; do { blanks = shuffle(pool).slice(0, n).sort(); } while (blanks.join() === lastText); lastText = blanks.join();
+    task = {blanks, placed: {}, sel: null};
+  }
+  task.tried = false; task.solved = false;
+  render();
+}
+
+/* ---------- Aufbau der Seite ---------- */
+function renderTabs() {
+  const nav = $('#tabs'); nav.innerHTML = '';
+  for (const [k, m] of Object.entries(MODES)) nav.append(el('button', {class: k === store.mode ? 'on' : '', text: m.tab, onclick: () => { store.mode = k; save(); renderTabs(); renderLevels(); showScore(); newTask(); }}));
+}
+function renderLevels() {
+  const box = $('#levels'); box.innerHTML = '';
+  for (const l of LEVELS) box.append(el('button', {class: l === store.level ? 'on' : '', onclick: () => { store.level = l; save(); renderLevels(); newTask(); }},
+    el('b', {text: l[0].toUpperCase() + l.slice(1)}), el('span', {text: MODES[store.mode].lv[l]})));
+}
+function render() {
+  $('#title').textContent = MODES[store.mode].title;
+  const box = $('#task'); box.innerHTML = '';
+  ({enc: renderEnc, dec: renderDec, sig: renderSig, tree: renderTreeTask})[store.mode](box);
+  renderTree();
+}
+
+/* Codieren */
+function renderEnc(box) {
+  const t = task, word = t.text.length > 1;
+  box.append(el('p', {class: 'task', html: word ? `Wie wird das Wort <b>${t.text}</b> gemorst? Gib für jeden Buchstaben den Code ein.` : `Wie lautet der Morsecode für <b>${t.text}</b>?`}));
+  const slots = el('div', {class: 'slots', id: 'slots'});
+  box.append(slots, encPad(word), el('p', {class: 'small', text: 'Tastatur: . für Punkt, - für Strich' + (word ? ', Leertaste für den nächsten Buchstaben' : '') + ', Rücktaste zum Löschen.'}));
+  drawSlots();
+}
+function encPad(word) {
+  return el('div', {class: 'pad'},
+    el('button', {class: 'big', onclick: () => encAdd('.')}, el('span', {class: 'dot'}), 'Punkt'),
+    el('button', {class: 'big', onclick: () => encAdd('-')}, el('span', {class: 'dash'}), 'Strich'),
+    word ? el('button', {onclick: () => encNext(1)}, 'nächster Buchstabe →') : null,
+    el('span', {class: 'sp'}),
+    el('button', {class: 'del', onclick: encBack}, '⌫ Löschen'));
+}
+function drawSlots() {
+  const s = $('#slots'); if (!s) return; s.innerHTML = '';
+  [...task.text].forEach((l, i) => s.append(el('div', {class: 'slot' + (i === task.act && task.text.length > 1 ? ' on' : ''), onclick: () => { task.act = i; drawSlots(); renderTree(); }},
+    el('div', {class: 'l', text: l}), el('div', {class: 'code'}, task.slots[i] ? sym(task.slots[i]) : el('span', {class: 'small', text: '…'})))));
+}
+function encAdd(c) {
+  if (task.solved) return;
+  const i = task.act;
+  if (task.slots[i].length >= 4) { fb('tip', 'Im Baum gibt es höchstens vier Ebenen. Kein Buchstabe hat mehr als vier Zeichen.'); return; }
+  task.slots[i] += c; if ($('#fb').classList.contains('tip')) clearFb(); drawSlots(); renderTree();
+}
+function encBack() {
+  if (task.solved) return;
+  const i = task.act;
+  if (!task.slots[i] && i > 0) task.act--; else task.slots[i] = task.slots[i].slice(0, -1);
+  drawSlots(); renderTree();
+}
+function encNext(d) { task.act = Math.max(0, Math.min(task.text.length - 1, task.act + d)); drawSlots(); renderTree(); }
+function landing(code) { return TREE[code] || null; }
+function checkEnc() {
+  const t = task, empty = t.slots.filter(s => !s).length;
+  if (empty) { fb('tip', t.text.length === 1 ? 'Gib zuerst einen Code ein.' : `Bei ${empty === 1 ? 'einem Buchstaben' : empty + ' Buchstaben'} fehlt noch der Code.`); return; }
+  const wrong = [...t.text].findIndex((l, i) => t.slots[i] !== CODE[l]);
+  count(wrong < 0);
+  if (wrong < 0) { fb('ok', t.text.length > 1 ? `Richtig! So wird <b>${t.text}</b> gemorst.` : 'Richtig!'); return; }
+  const to = landing(t.slots[wrong]);
+  const where = `Dein Code führt im Baum zu <b>${to}</b>, nicht zu <b>${t.text[wrong]}</b>.`;
+  fb('bad', (t.text.length > 1 ? `Der Code beim ${wrong + 1}. Buchstaben (${t.text[wrong]}) stimmt noch nicht. ` : 'Noch nicht richtig. ') + where);
+  if (t.text.length > 1) { t.act = wrong; drawSlots(); renderTree(); }
+}
+
+/* Decodieren */
+function answerField(ph) {
+  const inp = el('input', {type: 'text', id: 'ans', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: ph});
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  return inp;
+}
+function renderDec(box) {
+  const t = task, kind = t.text.includes(' ') ? 'Nachricht' : t.text.length > 1 ? 'Wort' : 'Buchstabe';
+  box.append(el('p', {class: 'task', text: kind === 'Buchstabe' ? 'Welcher Buchstabe ist das?' : kind === 'Wort' ? 'Welches Wort ist das?' : 'Welche Nachricht ist das? Der Schrägstrich / trennt die Wörter.'}),
+    codeGroups(t.text), answerField(kind === 'Buchstabe' ? 'Buchstabe' : kind === 'Wort' ? 'Wort' : 'Nachricht'),
+    el('p', {class: 'small', text: 'Du kannst auch auf die Buchstaben im Baum klicken.'}));
+}
+function checkText() {
+  const t = task, want = norm(t.text), got = norm($('#ans').value);
+  if (!got) { fb('tip', 'Gib zuerst deine Lösung ein.'); return; }
+  if (got.length < want.length) { fb('tip', `Es fehlen noch Buchstaben: Gesucht sind ${want.length}, du hast ${got.length} eingegeben.`); return; }
+  if (got.length > want.length) { fb('tip', `Du hast ${got.length} Buchstaben eingegeben, gesucht sind aber nur ${want.length}.`); return; }
+  const i = [...want].findIndex((l, k) => got[k] !== l);
+  count(i < 0);
+  if (i < 0) { fb('ok', `Richtig! Die Lösung heißt <b>${t.text}</b>.`); return; }
+  const g = got[i], hint = CODE[g] ? ` Zu <b>${g}</b> gehört der Code &nbsp;${sym(CODE[g]).outerHTML}.` : '';
+  fb('bad', (want.length > 1 ? `Der ${i + 1}. Buchstabe stimmt noch nicht.` : 'Noch nicht richtig.') + hint);
+}
+
+/* Hören & Sehen */
+let audio = null, sigTimers = [], osc = null;
+function renderSig(box) {
+  const t = task, word = t.text.length > 1;
+  box.append(el('p', {class: 'task', text: word ? 'Welches Wort wird gemorst? Achte auf die längeren Pausen zwischen den Buchstaben.' : 'Welcher Buchstabe wird gemorst?'}),
+    el('div', {class: 'sig'}, el('div', {class: 'lamp', id: 'lamp'}),
+      el('button', {class: 'btn', id: 'play', onclick: playSignal}, '▶ Abspielen'),
+      el('label', {class: 'chk'}, el('input', {type: 'checkbox', id: 'sound', ...(store.sound ? {checked: ''} : {}), onchange: e => { store.sound = e.target.checked; save(); }}), 'Ton')),
+    el('p', {class: 'small', text: 'Notizzettel: Schreib mit, was du siehst oder hörst.'}),
+    el('div', {class: 'notes', id: 'notes'}),
+    el('div', {class: 'pad'},
+      el('button', {onclick: () => noteAdd('.')}, el('span', {class: 'dot'}), 'Punkt'),
+      el('button', {onclick: () => noteAdd('-')}, el('span', {class: 'dash'}), 'Strich'),
+      word ? el('button', {onclick: () => noteAdd(' ')}, 'Lücke') : null,
+      el('span', {class: 'sp'}),
+      el('button', {class: 'del', onclick: () => { task.notes = task.notes.slice(0, -1); drawNotes(); }}, '⌫')),
+    el('p', {class: 'task', style: 'margin-top:12px', text: 'Deine Lösung:'}), answerField(word ? 'Wort' : 'Buchstabe'));
+  drawNotes();
+}
+function noteAdd(c) { if (c === ' ' && (!task.notes || task.notes.endsWith(' '))) return; task.notes += c; drawNotes(); }
+function drawNotes() {
+  const n = $('#notes'); if (!n) return; n.innerHTML = '';
+  const parts = task.notes.split(' ');
+  parts.forEach(p => n.append(el('span', {class: 'group'}, p ? sym(p) : el('span', {class: 'small', text: '…'}))));
+  if (store.level === 'leicht') renderTree();
+}
+function stopSignal() {
+  sigTimers.forEach(clearTimeout); sigTimers = [];
+  if (osc) { try { osc.stop(); } catch (e) {} osc = null; }
+  const l = $('#lamp'); if (l) l.classList.remove('on');
+  const p = $('#play'); if (p) p.disabled = false;
+}
+function playSignal() {
+  stopSignal();
+  const u = task.unit, seq = []; // [an?, Dauer in Einheiten]
+  [...task.text].forEach((l, i) => {
+    if (i) seq.push([false, store.level === 'leicht' ? 5 : 4]);
+    [...CODE[l]].forEach((c, k) => { if (k) seq.push([false, 1]); seq.push([true, c === '.' ? 1 : 3]); });
+  });
+  let gain = null, t0 = 0;
+  if (store.sound) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      osc = audio.createOscillator(); gain = audio.createGain();
+      osc.frequency.value = 650; gain.gain.value = 0; osc.connect(gain).connect(audio.destination);
+      t0 = audio.currentTime + .08; osc.start(t0);
+    } catch (e) { gain = null; }
+  }
+  const lamp = $('#lamp'); $('#play').disabled = true;
+  let at = 80;
+  for (const [on, d] of seq) {
+    const ms = d * u;
+    if (on) {
+      sigTimers.push(setTimeout(() => lamp.classList.add('on'), at), setTimeout(() => lamp.classList.remove('on'), at + ms));
+      if (gain) { const s = t0 + (at - 80) / 1000, e = s + ms / 1000; gain.gain.setValueAtTime(0, s); gain.gain.linearRampToValueAtTime(.25, s + .005); gain.gain.setValueAtTime(.25, e - .005); gain.gain.linearRampToValueAtTime(0, e); }
+    }
+    at += ms;
+  }
+  sigTimers.push(setTimeout(stopSignal, at + 150));
+}
+
+/* Baum ergänzen */
+function renderTreeTask(box) {
+  box.append(el('p', {class: 'task', text: 'Setze die Buchstaben an die richtige Stelle im Baum: Erst einen Buchstaben anklicken, dann den leeren Kreis im Baum.'}));
+  const tiles = el('div', {class: 'tiles', id: 'tiles'});
+  box.append(tiles, el('p', {class: 'small', text: 'Einen falsch gesetzten Buchstaben holst du durch Anklicken im Baum zurück.'}));
+  drawTiles();
+}
+function drawTiles() {
+  const box = $('#tiles'); if (!box) return; box.innerHTML = '';
+  const used = Object.values(task.placed);
+  const rest = task.blanks.filter(l => !used.includes(l));
+  if (!rest.length) box.append(el('span', {class: 'small', text: 'Alle Buchstaben sind gesetzt. Prüfe deine Lösung.'}));
+  rest.forEach(l => box.append(el('button', {class: 'tile' + (task.sel === l ? ' sel' : ''), onclick: () => { task.sel = task.sel === l ? null : l; drawTiles(); }}, el('b', {text: l}), sym(CODE[l]))));
+}
+function treeClick(code) {
+  if (store.mode === 'tree') {
+    if (task.solved || !task.blanks.includes(TREE[code])) return;
+    if (task.placed[code]) { delete task.placed[code]; }
+    else if (task.sel) { task.placed[code] = task.sel; task.sel = null; }
+    else { fb('tip', 'Klicke zuerst unten einen Buchstaben an.'); return; }
+    if ($('#fb').classList.contains('tip')) clearFb();
+    drawTiles(); renderTree();
+  } else if (store.mode === 'dec' || store.mode === 'sig') {
+    const a = $('#ans'); if (!a || task.solved) return;
+    a.value += TREE[code]; a.focus();
+  }
+}
+function checkTree() {
+  const open = task.blanks.length - Object.keys(task.placed).length;
+  if (open) { fb('tip', open === 1 ? 'Es ist noch ein Kreis leer.' : `Es sind noch ${open} Kreise leer.`); return; }
+  const wrong = Object.entries(task.placed).filter(([c, l]) => TREE[c] !== l).length;
+  count(!wrong);
+  if (!wrong) { fb('ok', 'Richtig! Alle Buchstaben stehen an der richtigen Stelle.'); renderTree(); return; }
+  fb('bad', (wrong === 1 ? 'Ein Buchstabe steht' : `${wrong} Buchstaben stehen`) + ' noch an der falschen Stelle. Lies die Codes noch einmal Zeichen für Zeichen vom Start aus.');
+}
+
+/* ---------- Baum zeichnen ---------- */
+let markLetter = null;
+const DIR = () => narrow() ? ['nach oben', 'nach unten'] : ['nach links', 'nach rechts'];
+function narrow() { return $('#tree').clientWidth < 560; }
+function renderTree() {
+  const host = $('#tree'), m = store.mode;
+  const hide = store.hide && m !== 'tree';
+  $('#hidewrap').style.display = m === 'tree' ? 'none' : '';
+  $('#hide').checked = store.hide;
+  host.className = (m === 'tree' || m === 'dec' || m === 'sig') ? 'click' : '';
+  host.innerHTML = '';
+  document.querySelectorAll('.dd').forEach(e => e.textContent = DIR()[0]);
+  document.querySelectorAll('.ds').forEach(e => e.textContent = DIR()[1]);
+  if (hide) { host.append(el('div', {class: 'hidden-tree', text: 'Der Baum ist verdeckt. Jetzt geht es aus dem Kopf!'})); $('#legend').innerHTML = ''; return; }
+  const nar = narrow();
+  const W = nar ? 360 : 700, H = nar ? 500 : 340;
+  const pos = (d, i) => nar ? [34 + d * 78, (i + .5) * H / (1 << d)] : [(i + .5) * W / (1 << d), 30 + d * 74];
+  // Pfad, der hervorgehoben wird
+  let path = null;
+  if (m === 'enc' && store.level === 'leicht' && !task.solved) path = task.slots[task.act];
+  if (m === 'sig' && store.level === 'leicht') { const p = task.notes.split(' '); path = p[p.length - 1]; }
+  if (m === 'enc' && task.solved) path = null;
+  const svg = sv('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Morse-Baum'});
+  const edges = sv('g'), nodes = sv('g');
+  const codes = [''].concat(Object.keys(TREE));
+  for (const c of codes) {
+    const d = c.length, i = parseInt(c.replace(/\./g, '0').replace(/-/g, '1') || '0', 2);
+    const [x, y] = pos(d, i);
+    if (d) {
+      const p = c.slice(0, -1), pi = parseInt(p.replace(/\./g, '0').replace(/-/g, '1') || '0', 2);
+      const [px, py] = pos(d - 1, pi);
+      const on = path != null && path.startsWith(c);
+      edges.append(sv('line', {class: 'edge' + (on ? ' on' : ''), x1: px, y1: py, x2: x, y2: y}));
+      // Zeichen an der Kante
+      const mx = (px + x) / 2, my = (py + y) / 2, dot = c.endsWith('.');
+      const off = nar ? [-12, dot ? -6 : 6] : [dot ? -11 : 11, -6];
+      const sx = mx + off[0], sy = my + off[1];
+      edges.append(dot ? sv('circle', {class: 'sym', cx: sx, cy: sy, r: 4}) : sv('rect', {class: 'sym', x: sx - 8, y: sy - 2.5, width: 16, height: 5, rx: 2.5}));
+    }
+    if (!d) {
+      nodes.append(sv('g', {class: 'node root' + (path != null ? ' on' : '')}, sv('rect', {x: x - 30, y: y - 15, width: 60, height: 30, rx: 10}), sv('text', {x, y, 'font-size': 15, text: 'Start'})));
+      continue;
+    }
+    let label = TREE[c], cls = 'node';
+    if (path != null && path.startsWith(c)) cls += c === path ? ' end' : ' on';
+    if (markLetter && TREE[c] === markLetter) cls += ' mark';
+    if (m === 'tree' && task.blanks.includes(TREE[c])) {
+      if (task.placed[c]) { label = task.placed[c]; cls += ' placed'; } else { label = ''; cls += ' blank'; }
+    }
+    const r = nar ? 13 : 16;
+    nodes.append(sv('g', {class: cls, onclick: () => treeClick(c)}, sv('circle', {cx: x, cy: y, r}), sv('text', {x, y, 'font-size': label.length > 1 ? 12 : 16, text: label})));
+  }
+  svg.append(edges, nodes); host.append(svg);
+  const lg = $('#legend'); lg.innerHTML = '';
+  lg.append(el('span', {}, el('span', {class: 'dot'}), ' Punkt = ' + DIR()[0]),
+    el('span', {}, el('span', {class: 'dash'}), ' Strich = ' + DIR()[1]));
+}
+let wasNarrow = null;
+window.addEventListener('resize', () => { const n = narrow(); if (n !== wasNarrow) { wasNarrow = n; renderTree(); } });
+
+/* ---------- Knöpfe ---------- */
+function check() {
+  if (task.solved) { fb('ok', 'Diese Aufgabe hast du schon gelöst. Weiter mit „Neue Aufgabe“.'); return; }
+  ({enc: checkEnc, dec: checkText, sig: checkText, tree: checkTree})[store.mode]();
+}
+function tip() {
+  const m = store.mode, lv = store.level;
+  markLetter = null;
+  if (m === 'enc') {
+    const l = task.text[task.act];
+    if (lv !== 'schwer') { markLetter = l; setTimeout(() => { markLetter = null; renderTree(); }, 4000); }
+    fb('tip', `Suche <b>${l}</b> im Baum${lv !== 'schwer' ? ' (gelb markiert)' : ''} und lies den Weg vom Start aus ab: Geht es ${DIR()[0]}, schreibst du einen Punkt, geht es ${DIR()[1]}, einen Strich.`);
+  } else if (m === 'dec') {
+    fb('tip', `Starte bei „Start“. Bei jedem Punkt gehst du eine Ebene weiter ${DIR()[0]}, bei jedem Strich ${DIR()[1]}. Wo der Code endet, steht der Buchstabe. Für jede Gruppe beginnst du wieder bei „Start“.`);
+  } else if (m === 'sig') {
+    fb('tip', 'Kurzes Signal = Punkt, langes Signal = Strich. Schreib erst auf dem Notizzettel mit' + (task.text.length > 1 ? ' und drück bei einer längeren Pause auf „Lücke“' : '') + '. Dann suchst du die Buchstaben im Baum. Du kannst so oft abspielen, wie du willst.');
+  } else {
+    fb('tip', `Die Anzahl der Zeichen sagt dir die Ebene: Ein Code mit drei Zeichen gehört in die dritte Reihe nach „Start“. Dann folgst du den Zeichen: Punkt ${DIR()[0]}, Strich ${DIR()[1]}.`);
+  }
+  renderTree();
+}
+$('#check').onclick = check;
+$('#tip').onclick = tip;
+$('#new').onclick = newTask;
+$('#hide').onchange = e => { store.hide = e.target.checked; save(); renderTree(); };
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (store.mode === 'enc') {
+    if (e.key === '.' || e.key === ',') { encAdd('.'); e.preventDefault(); }
+    else if (e.key === '-' || e.key === '_') { encAdd('-'); e.preventDefault(); }
+    else if (e.key === 'Backspace') { encBack(); e.preventDefault(); }
+    else if (e.key === ' ' || e.key === 'ArrowRight') { encNext(1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { encNext(-1); e.preventDefault(); }
+    else if (e.key === 'Enter') { check(); e.preventDefault(); }
+  } else if (store.mode === 'sig') {
+    if (e.key === '.' || e.key === ',') { noteAdd('.'); e.preventDefault(); }
+    else if (e.key === '-' || e.key === '_') { noteAdd('-'); e.preventDefault(); }
+    else if (e.key === ' ' && task.text.length > 1) { noteAdd(' '); e.preventDefault(); }
+    else if (e.key === 'Backspace') { task.notes = task.notes.slice(0, -1); drawNotes(); e.preventDefault(); }
+  }
+});
+
+renderTabs(); renderLevels(); showScore(); newTask(); wasNarrow = narrow();
+</script>
+</body></html>
