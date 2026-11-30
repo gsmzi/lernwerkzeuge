@@ -171,7 +171,7 @@
         <div class="kpis">
           <div class="kpi"><div class="val" id="kpi-total">0</div><div class="lbl" id="kpi-active">davon aktiv: 0</div></div>
           <div class="kpi"><div class="val" id="kpi-solved">0</div><div class="lbl">Aufgaben gelöst</div></div>
-          <div class="kpi" id="kpi-stuck-box"><div class="val" id="kpi-stuck">0</div><div class="lbl">Hänger (≥ 2 Fehler)</div></div>
+          <div class="kpi" id="kpi-stuck-box"><div class="val" id="kpi-stuck">0</div><div class="lbl">Wiederholte Fehlversuche (≥ 2 in Folge)</div></div>
         </div>
         <div class="room-actions">
           <span class="note-inline">Nur im Arbeitsspeicher · wird beim Beenden gelöscht</span>
@@ -195,7 +195,7 @@
     <div class="toolbar">
       <div class="seg" role="group" aria-label="Filter">
         <button id="f-all" type="button" class="on">Alle</button>
-        <button id="f-stuck" type="button">Nur Hänger</button>
+        <button id="f-stuck" type="button">Nur wiederholte Fehlversuche</button>
       </div>
       <span id="mode-filter-note" class="note-inline" hidden></span>
       <button id="clear-mode-filter" type="button" hidden>Bereichsfilter aufheben</button>
@@ -203,7 +203,7 @@
       <label for="sort-by">Sortieren:</label>
       <select id="sort-by">
         <option value="recent">Letzte Aktivität</option>
-        <option value="stuck">Hänger zuerst</option>
+        <option value="stuck">Wiederholte Fehlversuche zuerst</option>
         <option value="progress">Meiste gelöste Aufgaben</option>
         <option value="name">Name (A–Z)</option>
       </select>
