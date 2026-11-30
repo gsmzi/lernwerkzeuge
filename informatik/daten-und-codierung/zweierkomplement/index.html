@@ -6,19 +6,11 @@
   <title>Zweierkomplement – Interaktive Visualisierung</title>
   <meta name="description" content="Interaktives Lernwerkzeug zum Verständnis des Zweierkomplements: Schritt-für-Schritt-Negation, Zahlenkreis, Probe und Übungsaufgaben.">
   <style>
+    /* basis: dunkel=nein | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+    :root{--bg:#eef1f5;--panel:#ffffff;--soft:#f4f6fa;--code-bg:#f8fafd;--ink:#1d2330;--muted:#596375;--line:#cbd2de;--accent:#1964bf;--accent-strong:#0f4c96;--accent-soft:#e6f0fc;--ok:#1b823c;--ok-soft:#e5f5ea;--ok-ink:#124d25;--err:#c22727;--err-soft:#fdecea;--err-ink:#7f1818;--warn:#b87d00;--warn-soft:#fff6dc;--warn-ink:#664900;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+    /* basis: ende */
     :root {
       color-scheme: light;
-      --bg: #f6f7f9;
-      --panel: #ffffff;
-      --ink: #17202a;
-      --muted: #5b6572;
-      --line: #d9dee7;
-      --soft: #eef2f7;
-      --accent: #1267b1;
-      --accent-strong: #084f8f;
-      --good: #1b7f49;
-      --warn: #b54708;
-      --bad: #b42318;
       --bit-0: #ecf0f4;
       --bit-1: #d7edff;
       --pos-light: #e0f0ff;
@@ -387,7 +379,7 @@
       font-size: 0.92rem;
     }
 
-    .proof-result.success { background: #eef8f2; color: var(--good); border: 1px solid #b8dec6; }
+    .proof-result.success { background: #eef8f2; color: var(--ok); border: 1px solid #b8dec6; }
     .proof-result.special { background: #fff8e6; color: var(--warn); border: 1px solid #e8c96a; }
 
     /* --- Number circle --- */
@@ -484,8 +476,8 @@
     .prediction-bits button[data-on="1"] { background: var(--bit-1); border-color: #8fc8f3; color: #053b66; }
 
     .task-feedback { min-height: 24px; font-weight: 750; }
-    .task-feedback.good { color: var(--good); }
-    .task-feedback.bad { color: var(--bad); }
+    .task-feedback.good { color: var(--ok); }
+    .task-feedback.bad { color: var(--err); }
 
     .badge {
       display: inline-flex;
@@ -513,7 +505,7 @@
       margin-top: 8px;
     }
 
-    .score-bar .score-count { color: var(--good); font-weight: 800; }
+    .score-bar .score-count { color: var(--ok); font-weight: 800; }
 
     /* --- Info box --- */
     .info-box {
@@ -1051,7 +1043,7 @@
       const bx = cx + (r + 8) * Math.cos(boundaryAngle);
       const by = cy + (r + 8) * Math.sin(boundaryAngle);
       svg += `<line x1="${cx}" y1="${cy}" x2="${bx.toFixed(2)}" y2="${by.toFixed(2)}"
-                    stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="4,3" opacity="0.6" />`;
+                    stroke="var(--err)" stroke-width="2.5" stroke-dasharray="4,3" opacity="0.6" />`;
 
       // Center text
       const sv = toSigned(state.value);

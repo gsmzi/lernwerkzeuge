@@ -70,3 +70,8 @@ Material, das auf Vorlagen anderer Autorinnen und Autoren beruht, nennt die Quel
 3. Eine kurze `README.md` mit Lernziel und Stufe schreiben.
 4. Eine Zeile in den Katalog oben eintragen.
 5. Eine Karte in die Startseite `index.html` im Hauptordner eintragen.
+6. Farben und Schriften aus der gemeinsamen Vorlage übernehmen: oben im `<style>` die Zeilen `/* basis: dunkel=ja */` und `/* basis: ende */` setzen und `node vorlage/abgleich.mjs` ausführen (siehe [vorlage/README.md](vorlage/README.md)).
+
+## Gemeinsame Farben und Schriften
+
+Farben und Schriften stehen zentral in [`vorlage/basis.css`](vorlage/basis.css). Nach einer Änderung dort überträgt `node vorlage/abgleich.mjs` die Werte in alle angebundenen Tools. Jedes Tool bleibt dabei eine eigenständige Datei. Einzelheiten stehen in [vorlage/README.md](vorlage/README.md).

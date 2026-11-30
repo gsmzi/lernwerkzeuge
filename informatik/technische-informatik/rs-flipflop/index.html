@@ -6,23 +6,14 @@
   <title>Flipflop-Visualisierung – Interaktives Lernportal</title>
   <meta name="description" content="Interaktives Lernwerkzeug zum Verständnis verschiedener Flipflop-Arten: RS, Gated RS, D-Latch, JK und T. Mit interaktivem Taktgeber und Quizmodus.">
   <style>
+    /* basis: dunkel=nein | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+    :root{--bg:#eef1f5;--panel:#ffffff;--soft:#f4f6fa;--code-bg:#f8fafd;--ink:#1d2330;--muted:#596375;--line:#cbd2de;--accent:#1964bf;--accent-strong:#0f4c96;--accent-soft:#e6f0fc;--ok:#1b823c;--ok-soft:#e5f5ea;--ok-ink:#124d25;--err:#c22727;--err-soft:#fdecea;--err-ink:#7f1818;--warn:#b87d00;--warn-soft:#fff6dc;--warn-ink:#664900;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+    /* basis: ende */
     :root {
       color-scheme: light;
-      --bg: #f6f7f9;
-      --panel: #ffffff;
-      --ink: #17202a;
-      --muted: #5b6572;
-      --line: #d9dee7;
-      --soft: #eef2f7;
-      --accent: #1267b1;
-      --accent-strong: #084f8f;
-      --good: #1b7f49;
-      --warn: #b54708;
-      --bad: #b42318;
       --bit-0: #ecf0f4;
       --bit-1: #d7edff;
       --shadow: 0 16px 38px rgba(31, 42, 55, 0.12);
-      
       /* LogicSim colors matching the user screenshot */
       --wire-low: #000000;
       --wire-high: #ff0000;
@@ -367,7 +358,7 @@
     }
 
     .info-box.error h3 {
-      color: var(--bad);
+      color: var(--err);
     }
 
     /* SVG Gate view */
@@ -528,15 +519,15 @@
     }
 
     .input-val-box.correct {
-      border-color: var(--good);
+      border-color: var(--ok);
       background-color: #eef8f2;
-      color: var(--good);
+      color: var(--ok);
     }
 
     .input-val-box.incorrect {
-      border-color: var(--bad);
+      border-color: var(--err);
       background-color: #fff0ef;
-      color: var(--bad);
+      color: var(--err);
     }
 
     .badge {
@@ -549,14 +540,14 @@
       font-weight: 800;
       font-size: 0.8rem;
       background: #eef8f2;
-      color: var(--good);
+      color: var(--ok);
       border: 1px solid #b8dec6;
       white-space: nowrap;
     }
 
     .badge.bad {
       background: #fff0ef;
-      color: var(--bad);
+      color: var(--err);
       border-color: #f4b8b2;
     }
 
@@ -1314,7 +1305,7 @@
               <p class="small" style="margin: 4px 0 0;">Das Flipflop behält den letzten Zustand bei. Es hat zwei stabile Zustände: Q=1 (gesetzt) oder Q=0 (gelöscht).</p>
             </div>
             <div class="switch-card" style="align-items: flex-start; text-align: left; background: #fff;">
-              <span style="color: var(--bad);">⚠️ Verbotener Zustand (R=1, S=1)</span>
+              <span style="color: var(--err);">⚠️ Verbotener Zustand (R=1, S=1)</span>
               <p class="small" style="margin: 4px 0 0;">Zwingt beide Ausgänge auf 0 (NOR) oder 1 (NAND). Dann ist Q̅ nicht mehr die Negation von Q – deshalb ist dieser Zustand „verboten“.</p>
             </div>
           </div>
@@ -1332,7 +1323,7 @@
               <p class="small" style="margin: 4px 0 0;">Die Steuergatter blockieren jegliche Änderung der Eingänge S und R. Das Flipflop verbleibt im Zustand "Speichern".</p>
             </div>
             <div class="switch-card" style="align-items: flex-start; text-align: left; background: #fff;">
-              <span style="color: var(--good);">🔓 Freigegeben (C=1)</span>
+              <span style="color: var(--ok);">🔓 Freigegeben (C=1)</span>
               <p class="small" style="margin: 4px 0 0;">Die Eingänge S und R werden direkt durchgereicht. Das Verhalten entspricht nun dem einfachen RS-Flipflop.</p>
             </div>
           </div>
@@ -1346,7 +1337,7 @@
           <p>Das D-Latch (Data Latch) besitzt nur einen Dateneingang D. Durch einen internen Inverter wird der Reset-Pfad komplementär zum Set-Pfad verdrahtet (S = D, R = D̅).</p>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 8px;">
             <div class="switch-card" style="align-items: flex-start; text-align: left; background: #fff;">
-              <span style="color: var(--good);">🛡️ Kein verbotener Zustand</span>
+              <span style="color: var(--ok);">🛡️ Kein verbotener Zustand</span>
               <p class="small" style="margin: 4px 0 0;">Da die internen Eingänge S und R niemals gleichzeitig 1 sein können, ist ein verbotener Zustand physikalisch ausgeschlossen.</p>
             </div>
             <div class="switch-card" style="align-items: flex-start; text-align: left; background: #fff;">

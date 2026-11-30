@@ -6,13 +6,9 @@
 <meta name="author" content="M. Zimmer">
 <title>Titrations-Simulator</title>
 <style>
-  :root {
-    --bg: #eef3f2; --panel: #ffffff; --ink: #1d2330; --muted: #5b6475; --line: #c3cfcd;
-    --accent: #0f7a6a; --accent-soft: #e2f3f0;
-    --ok: #1e8e44; --ok-soft: #e5f5ea; --err: #c62828; --err-soft: #fdecea; --warn-soft: #fff6dc;
-    --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
-    --sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-  }
+  /* basis: fach=chemie dunkel=nein | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+  :root{--bg:#eef3f2;--panel:#ffffff;--soft:#f4f6fa;--code-bg:#f8fafd;--ink:#1d2330;--muted:#596375;--line:#c3cfcd;--accent:#0f7a6a;--accent-strong:#0a5a4e;--accent-soft:#e2f3f0;--ok:#1b823c;--ok-soft:#e5f5ea;--ok-ink:#124d25;--err:#c22727;--err-soft:#fdecea;--err-ink:#7f1818;--warn:#b87d00;--warn-soft:#fff6dc;--warn-ink:#664900;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+  /* basis: ende */
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45; }

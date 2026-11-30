@@ -9,6 +9,7 @@ Für alle Tools gelten die allgemeinen Prinzipien für Lerntools in [`.claude/sk
 - Ordner `<fach>/<thema>/<tool-name>/`: klein, ohne Umlaute, mit Bindestrichen. Das Tool liegt dort als `index.html`.
 - Veröffentlicht wird über GitHub Pages unter https://gsmzi.github.io/lernwerkzeuge/. Jedes Tool muss dort und per Doppelklick laufen; Ausnahmen (z. B. Internet-Simulator mit Node-Server) stehen im README des Tools.
 - Neues Tool: Schritte unter „Neues Tool hinzufügen“ in der [README.md](README.md) (README im Ordner, Zeile im Katalog, Karte in der Start-`index.html`).
+- Farben und Schriften kommen aus [`vorlage/basis.css`](vorlage/basis.css). In den Tools steht der Block zwischen `/* basis: … */` und `/* basis: ende */`; ihn nie von Hand ändern, sondern `basis.css` bearbeiten und `node vorlage/abgleich.mjs` ausführen. Nur gemeinsame Variablennamen verwenden (`--panel`, `--err` usw., siehe [vorlage/README.md](vorlage/README.md)); Farben, die nur ein Tool braucht, stehen in einer eigenen `:root`-Regel nach dem Block. Neue Tools werden gleich angebunden.
 - Die Trainer sind kompakt geschrieben (meist mit einer Hilfsfunktion `el(…)` zum Erzeugen von Elementen); beim Ändern den Stil der jeweiligen Datei übernehmen.
 
 ## 3. Muster im Repository
