@@ -12,6 +12,8 @@ Interaktive Veranschaulichung und Übung zu eigenen Methoden in Processing/Java 
 
 ## Die Idee: vom Bild zum Code
 
+Auf breiten Bildschirmen stehen Erklärung, Vorhersage und Navigation rechts neben dem Bild. Auf schmalen Bildschirmen folgen sie unter dem Bild. Die Bildhöhe bleibt beim Weiterblättern innerhalb einer Geschichte gleich.
+
 Die Maschine `verdopple` bekommt eine Kopie des Preises. Vor der Rückgabe tragen die Lernenden ihre Vorhersage für die Kästen `preis` und `ergebnis` ein. Jede vollständige Vermutung führt weiter. Beim Ablegen der Antwort können sie ihre Vorhersage mit den Kästen vergleichen.
 
 Drei Bilder verbinden den Auftrag mit der Codezeile `int ergebnis = verdopple(preis);`. Die Markierung zeigt, wo der Wert gelesen wird, wie der Rückgabewert den Aufruf ersetzt und wo er gespeichert wird. Anschließend lässt sich dasselbe Programm im Interpreter verfolgen.

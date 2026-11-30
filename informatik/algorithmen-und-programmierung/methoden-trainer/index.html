@@ -208,7 +208,16 @@
   #idea-prediction input { width: 5em; }
   .idea-wrap { max-width: 900px; margin: 0 auto; }
   .idea-svg { width: 100%; height: auto; display: block; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; }
-  .idea-cap { font-size: 16px; line-height: 1.5; background: var(--panel); border-left: 5px solid var(--accent); border-radius: 0 8px 8px 0; padding: 9px 13px; margin: 10px 0; min-height: 58px; box-shadow: 0 1px 0 var(--line); }
+  .idea-cap { font-size: 16px; line-height: 1.5; background: var(--panel); border-left: 5px solid var(--accent); border-radius: 0 8px 8px 0; padding: 9px 13px; margin: 10px 0; box-shadow: 0 1px 0 var(--line); }
+  .idea-work { min-width: 0; }
+  .idea-work .ctrl { margin-top: 10px; }
+  @media (min-width: 960px) {
+    .idea-wrap { max-width: none; display: grid; grid-template-columns: minmax(600px, 2fr) minmax(0, 1fr); align-items: start; gap: 18px; }
+    .idea-work .idea-cap { margin-top: 0; }
+  }
+  @media (min-width: 640px) and (max-width: 959px) {
+    .idea-wrap { max-width: 720px; }
+  }
   .idea-cap code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: .94em; }
   .i-panel { fill: var(--panel); stroke: var(--accent); stroke-width: 2.5; }
   .i-panel.wait { stroke: var(--warn); stroke-dasharray: 9 6; }
@@ -331,13 +340,15 @@
       <p class="intro" id="idea-intro"></p>
       <div class="idea-wrap">
         <div id="idea-pic"></div>
-        <div class="idea-cap" id="idea-cap"></div>
-        <div id="idea-code"></div>
-        <div id="idea-prediction"></div>
-        <div class="ctrl">
-          <button id="i-prev" type="button">◀ Zurück</button>
-          <button id="i-next" type="button" class="primary">Weiter ▶</button>
-          <span class="pos" id="i-pos"></span>
+        <div class="idea-work">
+          <div class="idea-cap" id="idea-cap"></div>
+          <div id="idea-code"></div>
+          <div id="idea-prediction"></div>
+          <div class="ctrl">
+            <button id="i-prev" type="button">◀ Zurück</button>
+            <button id="i-next" type="button" class="primary">Weiter ▶</button>
+            <span class="pos" id="i-pos"></span>
+          </div>
         </div>
       </div>
       <details class="more-stories">
@@ -1575,10 +1586,13 @@ function gearPath(cx, cy, r, n) {
   }
   return d + 'Z';
 }
-function ideaSVG(st, wide) {
+function ideaSVG(st, wide, story = STORIES[ID.s]) {
   const L = wide ? LAY.wide : LAY.tall;
+  // Die Bildhöhe bleibt über alle Schritte einer Geschichte gleich.
+  const needsFloor = story.steps.some(step => step.canvas || step.lost != null);
+  const height = needsFloor ? L.H : Math.max(L.setup.y + L.setup.h, L.m.y + L.m.h) + 12;
   const covered = new Set(st.fly.map(f => f.to)), hl = new Set(st.hl);
-  let s = `<svg class="idea-svg" viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="Bildergeschichte: setup() und die Methode ${esc(st.m.name)}">`;
+  let s = `<svg class="idea-svg" viewBox="0 0 ${L.W} ${height}" role="img" aria-label="Bildergeschichte: setup() und die Methode ${esc(st.m.name)}">`;
   // setup() als Person mit Kästen
   const S = L.setup, P = L.person;
   s += `<rect class="i-panel${st.waiting ? ' wait' : ''}" x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="16"/>`;
