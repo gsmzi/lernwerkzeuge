@@ -1871,7 +1871,7 @@ function renderA(t, main, side) {
   side.append(el('div', { class: 'frame active' },
     el('div', { class: 'fhead' }, el('span', { class: 'fsig', html: hlLines(t.sig)[0] }), el('span', { class: 'fstate' }, 'wird ausgeführt')),
     el('div', { class: 'vars' }, t.params.map((p, i) => el('div', { class: 'var param' }, el('div', { class: 'nm' }, el('span', { class: 'tag' }, 'Parameter'), `${p.type} ${p.name}`), inp('p' + i, 'Parameter ' + p.name))))));
-  side.append(el('div', { class: 'band' }, el('span', { class: 'arrow' }, '↑'), 'Rückgabewert:', el('span', { class: 'var', style: 'min-width:0' }, inp('ret', 'Rückgabewert'))));
+  side.append(el('div', { class: 'band' }, el('span', { class: 'arrow' }, '↓'), 'Rückgabewert:', el('span', { class: 'var', style: 'min-width:0' }, inp('ret', 'Rückgabewert'))));
   side.append(el('div', { class: 'frame' },
     el('div', { class: 'fhead' }, el('span', { class: 'fsig', html: hlLines('void setup()')[0] }), el('span', { class: 'fstate' }, `nach Zeile ${t.line}`)),
     el('div', { class: 'vars' }, t.after.map((v, i) => el('div', { class: 'var' }, el('div', { class: 'nm' }, `${v.type} ${v.name}`), inp('a' + i, 'Variable ' + v.name))))));
