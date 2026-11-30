@@ -34,6 +34,7 @@ Die HTML-Tools sind eigenständige Dateien ohne Abhängigkeiten. Man kann sie di
 | Grundlagen | [Grundlagen-Trainer](chemie/grundlagen/grundlagen-trainer/) | Kursstufe (LF) | Übungsaufgaben (zufällig erzeugt): Ionen, Säure-Base-Paare, Stöchiometrie | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/chemie/grundlagen/grundlagen-trainer/) |
 | Energetik | [Energetik-Rechentrainer](chemie/energetik/rechentrainer/) | Kursstufe (LF) | Übungsaufgaben (zufällig erzeugt): Kalorimetrie, Satz von Hess | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/chemie/energetik/rechentrainer/) |
 | Energetik | [Gibbs-Helmholtz-Explorer](chemie/energetik/gibbs-helmholtz/) | Kursstufe (LF) | Interaktive Visualisierung + Übungsaufgaben | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/chemie/energetik/gibbs-helmholtz/) |
+| Kohlenhydrate | [Zucker zeichnen und vergleichen](chemie/kohlenhydrate/fischer-haworth-trainer/) | Kursstufe (LF) | Geführter Ringschluss, Haworth-Projektion, Chiralität und Zuckerpaare | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/chemie/kohlenhydrate/fischer-haworth-trainer/) |
 | Säure-Base | [Titrations-Simulator](chemie/saeure-base/titration/) | Kursstufe (LF) | Simulation + Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/chemie/saeure-base/titration/) |
 | Chemieolympiade | [TGA-Lernlabor](chemie/chemieolympiade/tga-lernlabor/) | Chemie-AG (IChO) | Übungsaufgaben aus dem IChO-Auswahlverfahren + Zufallsaufgaben | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/chemie/chemieolympiade/tga-lernlabor/) |
 

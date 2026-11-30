@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zucker zeichnen und vergleichen</title><style>
+/* basis: fach=chemie dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+:root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#0f7a6a;--accent-strong:#0a5a4e;--accent-soft:#e3f2ef;--on-accent:#ffffff;--head-bg:#0c6b5d;--head-bg-2:#0a5a4e;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+:root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
+/* basis: ende */
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 var(--sans)}main{max-width:980px;margin:auto;padding:clamp(14px,4vw,48px)}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.04;letter-spacing:-.045em;margin:.2em 0 .45em}h2,h3,p{margin:0 0 .6em}small,figcaption{color:var(--muted)}nav,.actions,.levels,.choices{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:.55rem;padding:.48rem .8rem;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button[aria-pressed=true],.primary{background:var(--accent);color:var(--on-accent)}button:disabled{opacity:.55;cursor:default}section{padding:clamp(14px,3vw,30px);border:1px solid var(--line);border-radius:1rem;background:var(--panel);margin-top:1rem}figure{padding:.75rem;margin:0;background:var(--code-bg);border-radius:.8rem;text-align:center;min-width:0}figure svg{width:100%;height:230px;color:var(--ink)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:1rem 0}.note{border-left:4px solid var(--accent);padding:.7rem 1rem;background:var(--accent-soft);margin:.75rem 0}.fields{display:flex;gap:.6rem;flex-wrap:wrap}.fields label{display:grid;gap:.15rem}svg text{font:16px var(--sans);font-weight:600;paint-order:stroke;stroke:var(--code-bg);stroke-width:5px;stroke-linejoin:round}#feedback{font-weight:600}button:focus-visible,select:focus-visible{outline:3px solid var(--accent)}@media(max-width:560px){.grid{grid-template-columns:1fr}figure svg{height:185px}nav button{flex:1;padding:.4rem}main{padding:12px}}
+</style></head><body><main><small>Leistungsfach Chemie · Kohlenhydrate</small><h1>Zucker zeichnen und vergleichen</h1><nav aria-label="Lernbereich"></nav><section id="work"></section></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), work=$('#work');
+const sugars=[
+ ['Glucose','RLRR'],['Mannose','LLRR'],['Galaktose','RLLR'],['Ribose','RRR'],['Fructose','LRR',2],['Gulose','RRLR'],['Psicose','RRR',2],['Lyxose','LLR'],['Ribulose','RR',2]
+];
+function molecule(index,mirror=false){
+ const [name,pattern,start=1]=sugars[index];
+ const sides=[...pattern].map(v=>mirror?(v==='R'?'L':'R'):v);
+ return {name,start,sides,end:start+sides.length,series:mirror?'L':'D'};
+}
+const tabs=['Ringschluss','Haworth zeichnen','Chiralität und D/L','Zuckerpaare'];
+let mode=0,level=0,step=0,beta=false,m,answers={},expected={},pair,relation,locked=0,timer,done=false;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const line=(x,y,u,v,w=2,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="currentColor" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+const txt=(x,y,t,color='currentColor')=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="middle" dominant-baseline="central">'+t+'</text>';
+const svg=(body,label)=>'<svg role="img" aria-label="'+label+'" viewBox="0 0 310 235">'+body+'</svg>';
+function fischer(m,highlight=false){
+ let b='',last=m.end+1;
+ for(let c=1;c<=last;c++){
+  const y=20+(c-1)*38, side=m.sides[c-m.start-1];
+  if(c<last)b+=line(150,y,150,y+38);
+  if(side){
+   b+=line(96,y,204,y)+txt(94,y,side==='L'?'HO':'H')+txt(206,y,side==='R'?'OH':'H',highlight&&c===m.end?'var(--accent)':'currentColor');
+  }
+  let atom=side?'C':c===m.start?(c===1?'CHO':'C'):'CH₂OH';
+  b+=txt(150,y,atom,highlight&&c===m.start?'var(--err)':'currentColor')+txt(252,y,'C'+c,'var(--muted)');
+  if(c===2&&m.start===2)b+=line(162,y-3,190,y-3)+line(162,y+3,190,y+3)+txt(202,y,'O');
+ }
+ return svg(b,'Fischer-Projektion, von C1 oben nach unten. '+m.sides.map((s,i)=>'OH an C'+(m.start+1+i)+(s==='R'?' rechts':' links')).join(', '));
+}
+function positions(m,beta){
+ let v={};v[m.start]=(m.series==='D')===beta?'oben':'unten';
+ m.sides.slice(0,-1).forEach((side,i)=>v[m.start+i+1]=side==='R'?'unten':'oben');
+ v[m.end]=m.series==='D'?'oben':'unten';return v;
+}
+const hex=[[261,115],[207,157],[100,157],[45,115],[99,75],[207,75]],pent=[[255,109],[201,158],[100,158],[53,107],[151,68]];
+function ring(m,values,stage=3,bend=1){
+ const shape=m.end-m.start===4?hex:pent;
+ const pts=stage===1?shape.map(([x,y],i)=>{const a=i===5?198:150,b=i===5?185:38+i*37;return [a+(x-a)*bend,b+(y-b)*bend]}):shape;
+ let b='',labels=[];
+ pts.forEach(([x,y],i)=>{
+  let [u,v]=pts[(i+1)%pts.length],oxygen=i===pts.length-1,c=m.start+i;
+  if(!oxygen||stage>=2)b+=line(x,y,u,v,i===1?6:2);
+  if(oxygen&&stage===1&&bend>.9)b+=line(x,y,u,v,2,'4 7');
+  labels.push(txt(x,y,oxygen?(stage===1?'OH':'O'):'C'+c,oxygen?'var(--accent)':'currentColor'));
+  if(!oxygen&&stage>=2){
+   const a=values[c],group=c===m.end?'CH₂OH':'OH';
+   if(a){
+    const dy=a==='oben'?-33:33;
+    b+=line(x,y,x,y+dy);labels.push(txt(x,y+dy,group,c===m.start?'var(--err)':'currentColor'));
+    if(i===0&&m.start===2){b+=line(x,y,x,y-dy);labels.push(txt(x,y-dy,'CH₂OH'))}
+   }else labels.push(txt(x+13,y-17,'?','var(--muted)'));
+  }
+ });
+ if(stage===1){const [cx,cy]=pts[4];b+=line(cx,cy,cx-18,cy+24);labels.push(txt(cx-33,cy+32,'CH₂OH'));const [x,y]=pts[0];b+=line(x+2,y-8,x+13,y-34)+line(x+7,y-6,x+18,y-32);labels.push(txt(x+19,y-40,'O','var(--err)'))}
+ return svg(b+labels.join(''),stage===1?'Gebogene Kette, zwischen OH und C1 ist die Bindung noch offen':'Haworth-Projektion. '+Object.entries(values).filter(([,v])=>v).map(([c,v])=>'C'+c+' '+(Number(c)===m.end?'CH₂OH':'OH')+' '+v).join(', '));
+}
+const fig=(caption,drawing)=>'<figure><figcaption>'+caption+'</figcaption>'+drawing+'</figure>';
+function guided(){
+ const glucose=molecule(0),v=positions(glucose,beta);
+ const names=['Die offene Kette','Die Kette krümmt sich','Ein Halbacetal entsteht','Zwei Anomere vergleichen'];
+ const notes=['Verfolge die Kette vom Aldehyd-C (C1) bis zur OH-Gruppe an C5. Beide Gruppen gehören zum selben Molekül.','Das Gerüst ist hier vereinfacht. Durch Drehungen um Einfachbindungen kommt der Sauerstoff der C5-OH-Gruppe dem Carbonyl-C an C1 nahe. Die gestrichelte Linie zeigt die Annäherung.','Der Sauerstoff an C5 bildet eine Bindung zu C1 und wird zum Ringsauerstoff. Aus dem Carbonyl-O wird nach Protonenübertragung die OH-Gruppe an C1. An C1 ist ein neues Stereozentrum entstanden.','Vergleiche die OH-Gruppe an C1 mit CH₂OH an C5. Bei α liegen sie auf verschiedenen Ringseiten, bei β auf derselben. Die ursprünglichen OH-Gruppen an C2 bis C4 folgen in dieser Ansicht der Regel: rechts → unten, links → oben.'];
+ work.innerHTML='<small>D-Glucose · Schritt '+(step+1)+' von 4</small><h2>'+names[step]+'</h2><div class="grid">'+fig('Fischer · Kettenform',fischer(glucose,true))+(step?fig(step===1?'Annäherung · Gerüstschema':(beta?'β':'α')+'-D-Glucopyranose',ring(glucose,step===1?{}:v,step)):'<div class="note"><strong>Welche Atome treffen sich?</strong><p>Suche C1 und C5 in der Zeichnung. Welcher Sauerstoff könnte Teil des Rings werden?</p></div>')+'</div><p>'+notes[step]+'</p><div class="actions"><button id="back" '+(step===0?'disabled':'')+'>Zurück</button>'+(step===3?'<button id="flip">Zum '+(beta?'α':'β')+'-Anomer</button><button class="primary" id="practice">Selbst zeichnen</button>':'<button class="primary" id="next">Weiter →</button>')+'</div>';
+ $('#back').onclick=()=>{step--;beta=false;guided()};if($('#next'))$('#next').onclick=()=>{step++;guided()};if($('#flip'))$('#flip').onclick=()=>{beta=!beta;guided()};if($('#practice'))$('#practice').onclick=()=>switchMode(1);
+ if(step===1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const scene=work.querySelector('figure:last-of-type'),start=performance.now();
+  function frame(now){
+   if(!scene.isConnected)return;
+   const t=Math.min(1,(now-start)/1100);
+   scene.querySelector('svg').outerHTML=ring(glucose,{},1,t*t*(3-2*t));
+   if(t<1)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+ }
+}
+function options(key,items,label){
+ return '<label>'+label+'<select data-key="'+key+'"><option value="">Wählen …</option>'+items.map(x=>'<option>'+x+'</option>').join('')+'</select></label>';
+}
+function newTask(){
+ clearInterval(timer);locked=0;done=false;answers={};expected={};
+ if(!mode){guided();return}
+ m=molecule(pick(level?(mode===2?[0,1,2,3,4,5,6,7,8]:[0,1,2,3,4,5,6,7]):[0,1,2]),mode===2||level?Math.random()<.5:false);
+ beta=Math.random()<.5;
+ let drawing='',fields='',prompt='';
+ if(mode===1){
+  expected=positions(m,beta);
+  prompt='Zeichne die '+(beta?'β':'α')+'-Form von '+m.series+'-'+m.name+' als '+(m.end-m.start===4?'Pyranose':'Furanose')+'.';
+  drawing=fig('Fischer · Vorgabe',fischer(m))+'<figure><figcaption>Haworth · deine Zeichnung</figcaption><div id="preview">'+ring(m,answers)+'</div></figure>';
+  fields=Object.keys(expected).map(c=>options(c,['oben','unten'],'C'+c+' · '+(+c===m.end?'CH₂OH':'OH'))).join('');
+ }else if(mode===2){
+  prompt='Untersuche die offene Kette. Welche C-Atome sind asymmetrisch und zu welcher Reihe gehört der Zucker?';
+  drawing=fig('Unbekannter Zucker',fischer(m));
+  fields=Array.from({length:m.end+1},(_,i)=>options(i+1,['ja','nein'],'C'+(i+1)+' asymmetrisch?')).join('')+options('reihe',['D','L'],'Reihe');
+  for(let i=1;i<=m.end+1;i++)expected[i]=i>m.start&&i<=m.end?'ja':'nein';expected.reihe=m.series;
+ }else{
+  m=molecule(0,Math.random()<.5);relation=pick(level?['Enantiomere','Epimere','weitere Diastereomere','Anomere']:['Enantiomere','Epimere']);
+  pair=molecule(relation==='Epimere'?pick([1,2]):relation==='weitere Diastereomere'?5:0,relation==='Enantiomere'?m.series==='D':m.series==='L');
+  const cyclic=relation==='Anomere'||(level&&Math.random()<.5);
+  drawing=[m,pair].map((s,i)=>fig('Zucker '+(i?'B':'A'),cyclic?ring(s,positions(s,i&&relation==='Anomere'?!beta:beta)):fischer(s))).join('');
+  prompt='Vergleiche die Konfiguration an jedem Stereozentrum. Welcher Begriff beschreibt das Paar am genauesten?';
+  fields=options('paar',level?['Enantiomere','Epimere','Anomere','weitere Diastereomere']:['Enantiomere','Epimere'],'Beziehung');expected.paar=relation;
+ }
+ work.innerHTML='<h2>'+tabs[mode]+'</h2><div class="levels" aria-label="Schwierigkeit">'+['Grundlagen','Vertiefung'].map((l,i)=>'<button data-level="'+i+'" aria-pressed="'+(level===i)+'">'+l+'</button>').join('')+'</div><p>'+prompt+'</p><div class="grid">'+drawing+'</div><div class="fields">'+fields+'</div><div class="actions"><button class="primary" id="check">Prüfen</button><button id="hint">Tipp</button><button id="fresh">Neue Aufgabe</button></div><p id="feedback" aria-live="polite"></p>';
+ work.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=+b.dataset.level;newTask()});
+ work.querySelectorAll('select').forEach(s=>s.onchange=()=>{answers[s.dataset.key]=s.value;if(mode===1)$('#preview').innerHTML=ring(m,answers);$('#feedback').textContent=''});
+ $('#fresh').onclick=newTask;$('#check').onclick=check;$('#hint').onclick=()=>{$('#feedback').textContent=['','Übertrage die seitlichen OH-Gruppen in dieser Ansicht: rechts → unten. Prüfe dann die Lage der anomeren OH-Gruppe relativ zur endständigen CH₂OH-Gruppe.','Suche vier verschiedene Substituenten. Für D/L zählt das asymmetrische C-Atom mit der höchsten Nummer.','Sind alle Zentren gespiegelt, genau eines oder mehrere? Unterscheiden sich Ringformen nur am ehemaligen Carbonyl-C, sind es Anomere.'][mode]};
+}
+function check(){
+ if(locked||done)return;
+ const keys=Object.keys(expected),f=$('#feedback'),b=$('#check');
+ if(keys.some(k=>!answers[k])){f.textContent='Ergänze zuerst alle Angaben.';return}
+ if(keys.every(k=>answers[k]===expected[k])){
+  done=true;b.disabled=true;work.querySelectorAll('select').forEach(s=>s.disabled=true);
+  f.textContent='Richtig. '+(mode===1?'Ringform und Orientierung stimmen.':mode===2?'Du hast die asymmetrischen C-Atome und die '+m.series+'-Reihe richtig bestimmt.':relation==='Anomere'?'Nur das anomere Zentrum unterscheidet sich.':relation==='Epimere'?'Genau ein Stereozentrum unterscheidet sich.':relation==='Enantiomere'?'Alle Stereozentren sind gespiegelt.':'Mehrere, aber nicht alle Stereozentren unterscheiden sich.');return
+ }
+ f.textContent=['','Prüfe die Seiten der OH-Gruppen und die Lage des endständigen CH₂OH.','Vergleiche die vier Bindungspartner und überprüfe dann das Bezugszentrum für D/L.','Gehe die Zentren in derselben Reihenfolge durch und zähle die Unterschiede.'][mode];
+ locked=10;b.disabled=true;b.textContent='Prüfen (10 s)';timer=setInterval(()=>{locked--;b.textContent=locked?'Prüfen ('+locked+' s)':'Prüfen';if(!locked){clearInterval(timer);b.disabled=false}},1000);
+}
+function switchMode(i){mode=i;level=0;step=0;beta=false;document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));newTask()}
+$('nav').innerHTML=tabs.map(t=>'<button>'+t+'</button>').join('');document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>switchMode(i));switchMode(0);
+</script></body></html>
