@@ -1,0 +1,69 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zuckerlabor: unbekannte Probe</title><style>
+/* basis: fach=chemie dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+:root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#0f7a6a;--accent-strong:#0a5a4e;--accent-soft:#e3f2ef;--on-accent:#ffffff;--head-bg:#0c6b5d;--head-bg-2:#0a5a4e;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+:root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
+/* basis: ende */
+:root{--kupfer-blau:#5295ce;--kupferoxid:#b55730;--silber-loesung:#c8d6db;--silber:#acb4b8;--testfeld-hell:#e1d7ac;--testfeld-gruen:#739756;--seliwanow-hell:#e6cebc;--kirschrot:#a5374e;--iod-braun:#a77234;--iod-blau:#293b85}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 var(--sans)}main{max-width:980px;margin:auto;padding:clamp(14px,4vw,48px)}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.04;letter-spacing:-.04em;margin:.2em 0}h2,h3{line-height:1.2}small,figcaption{color:var(--muted)}section{margin:1rem 0;padding:clamp(14px,3vw,26px);background:var(--panel);border:1px solid var(--line);border-radius:1rem}button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.45rem .7rem;max-width:100%}button{cursor:pointer}button:disabled{opacity:.55}.primary{background:var(--accent);color:var(--on-accent)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}label{display:inline-grid;gap:.2rem;max-width:100%;min-width:0}select{min-width:0}input[type=range]{width:100%;accent-color:var(--accent)}figure{margin:0;background:var(--code-bg);border-radius:.6rem;padding:1rem}svg{display:block;width:100%;max-height:270px;color:var(--ink)}.note,output{display:block;background:var(--accent-soft);border-left:4px solid var(--accent);padding:.7rem 1rem;margin:.75rem 0}progress{accent-color:var(--accent);width:100%}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent)}[hidden]{display:none!important}.big{font-size:1.4rem;font-weight:650}
+</style></head><body><main><small>Leistungsfach Chemie · Kohlenhydrate</small><h1>Zuckerlabor: unbekannte Probe</h1><p>Wähle Nachweise, vergleiche Originalprobe und Hydrolysat und begründe die Identifikation anhand deiner Befunde.</p>
+<section><h2>Welche Probe liegt vor?</h2><p>Die Probe enthält einen Stoff aus der Auswahlliste. Jeder Versuch verwendet eine frische Teilprobe. Sammle Befunde, bis genau ein Kandidat übrig bleibt.</p><div class="row"><label>Teilprobe<select id="prep"><option>Originalprobe</option><option>Nach vollständiger Hydrolyse und Neutralisation</option></select></label><label>Nachweis<select id="test"></select></label><button id="run">Versuch auswerten</button></div><figure><figcaption>Versuchsprotokoll</figcaption><div id="tube"></div><ol id="log"></ol><p id="empty">Noch keine Beobachtung.</p></figure><label>Meine Probe ist …<select id="answer"></select></label><div class="row"><button id="check" class="primary">Prüfen</button><button id="new">Neue Aufgabe</button></div><p id="feedback" aria-live="polite"></p></section>
+<section><h2>Befunde verstehen</h2><details><summary>Was zeigen die Nachweise?</summary><p>Fehling und Tollens zeigen reduzierende Stoffe an. Der GOD-Test reagiert auf freie D-Glucose. Ein rascher kirschroter Seliwanow-Befund spricht für eine Ketohexose oder einen Stoff, der sie in der sauren Probe freisetzt. Iod-Kaliumiodid bildet mit der Amylose der Stärke einen tiefblauen Komplex.</p></details><details><summary>Vertiefung · Warum reagiert Fructose mit Fehling?</summary><p>Im alkalischen Milieu können sich Fructose und Aldosen über ein gemeinsames Endiol ineinander umwandeln. Verfolge die Veränderung an C1 und C2.</p><label>Umlagerung<input id="step" type="range" min="0" max="2" value="0"></label><button id="animate">Abspielen</button><output id="formula"></output><small>R steht für den unveränderten Rest ab C3. Die neu entstehenden Aldosen können das Nachweisreagenz reduzieren.</small></details></section></main><script>
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=(x,n=1)=>x.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
+const choices=(items,blank=false)=>(blank?'<option value="">Wählen …</option>':'')+items.map(x=>'<option>'+x+'</option>').join('');
+const draw=(body,label,view='0 0 360 180')=>'<svg role="img" aria-label="'+label+'" viewBox="'+view+'">'+body+'</svg>';
+const line=(x,y,u,v,color='currentColor',w=2,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+const textAt=(x,y,t,size=14)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="currentColor" font-size="'+size+'">'+t+'</text>';
+let lockTimer,locked=false,solved=false;
+function resetCheck(){clearInterval(lockTimer);locked=false;solved=false;$('#answer').disabled=false;$('#check').disabled=false;$('#check').textContent='Prüfen';$('#feedback').textContent=''}
+function grade(complete,correct,good,hint){
+ if(locked||solved)return;
+ const b=$('#check'),f=$('#feedback');
+ if(!complete){f.textContent='Ergänze zuerst alle Angaben und Beobachtungen.';return}
+ f.textContent=correct?good:hint;b.disabled=true;
+ if(correct){solved=true;$('#answer').disabled=true;return}
+ locked=true;let left=10;b.textContent='Prüfen (10 s)';
+ lockTimer=setInterval(()=>{left--;b.textContent=left?'Prüfen ('+left+' s)':'Prüfen';if(!left){clearInterval(lockTimer);locked=false;b.disabled=false}},1000);
+}
+
+
+const samples=['Glucose','Fructose','Maltose','Saccharose','Stärke'];
+const tests=['Fehling','Tollens','GOD-Test','Seliwanow','Iod-Stärke'];
+const findings=[['Lösung bleibt blau','Ziegelroter Niederschlag'],['Kein Silberspiegel','Silber scheidet sich ab'],['Testfeld unverändert','Testfeld verfärbt sich'],['Keine rasche Rotfärbung','Rasche kirschrote Färbung'],['Gelbbraune Lösung','Tiefblaue Färbung']];
+// Each row gives Fehling, Tollens, GOD, Seliwanow and iodine observations.
+// At the Seliwanow test acidity releases fructose from sucrose.
+const original=['11100','11010','11000','00010','00001'],hydro=['11100','11010','11100','11110','11100'];
+let secret,observations=[];
+$('#test').innerHTML=choices(tests);$('#answer').innerHTML=choices(samples,true);
+function code(sample,prep,t){return Number((prep?hydro:original)[sample][t])}
+function reset(){resetCheck();secret=pick(samples.map((_,i)=>i).filter(i=>i!==secret));observations=[];$('#log').innerHTML='';$('#tube').innerHTML='';$('#answer').disabled=false;$('#empty').hidden=false;$('#answer').value='';$('#prep').selectedIndex=$('#test').selectedIndex=0}
+function tube(t,value){
+ const colors=[['var(--kupfer-blau)','var(--kupferoxid)'],['var(--silber-loesung)','var(--silber)'],['var(--testfeld-hell)','var(--testfeld-gruen)'],['var(--seliwanow-hell)','var(--kirschrot)'],['var(--iod-braun)','var(--iod-blau)']];
+ const liquid=colors[t][value];
+ const scene=t===2?'<rect x="101" y="46" width="158" height="23" rx="4" fill="var(--soft)" stroke="var(--muted)"/><rect x="113" y="48" width="27" height="19" fill="'+liquid+'"/>':'<path d="M155 20 V79 Q155 101 179 101 Q203 101 203 79 V20" fill="none" stroke="var(--muted)" stroke-width="3"/><path d="M158 55 Q179 58 200 55 V79 Q200 98 179 98 Q158 98 158 79Z" fill="'+liquid+'"/>';
+ return draw(scene,findings[t][value],'0 0 360 112');
+}
+$('#run').onclick=()=>{
+ if(solved)return;
+ const prep=$('#prep').selectedIndex,t=$('#test').selectedIndex;
+ if(observations.some(o=>o.prep===prep&&o.t===t)){$('#feedback').textContent='Dieser Befund steht schon im Protokoll.';return}
+ const value=code(secret,prep,t);$('#tube').innerHTML=tube(t,value);observations.push({prep,t,value});const li=document.createElement('li');li.textContent=(prep?'Hydrolysat':'Originalprobe')+' · '+tests[t]+' — '+findings[t][value];$('#log').append(li);$('#empty').hidden=true;$('#feedback').textContent='';
+};
+$('#check').onclick=()=>{
+ if(locked||solved)return;
+ const ans=$('#answer').value;
+ if(!ans||!observations.length){grade(false);return}
+ const possible=samples.filter((s,i)=>observations.every(o=>code(i,o.prep,o.t)===o.value));
+ if(possible.includes(ans)&&possible.length>1){$('#feedback').textContent='Mehrere Kandidaten passen zu diesen Beobachtungen. Wähle einen weiteren Versuch.';return}
+ grade(true,ans===samples[secret],'Richtig. Nur die Probe „'+samples[secret]+'“ passt zu allen protokollierten Befunden.','Mindestens ein Befund passt nicht zur gewählten Probe. Vergleiche die erwarteten Ergebnisse.');
+};
+$('#new').onclick=reset;reset();
+const stages=['Fructose · HOCH₂–C(=O)–R','1,2-Endiol · HO–CH=C(OH)–R','Glucose oder Mannose · O=CH–CH(OH)–R'];
+let movie;
+function formula(){ $('#formula').textContent=stages[+$('#step').value] }
+function stop(){clearInterval(movie);movie=null;$('#animate').textContent='Abspielen'}
+$('#step').oninput=()=>{stop();formula()};$('#animate').onclick=()=>{if(movie){stop();return}$('#step').value=0;formula();$('#animate').textContent='Pause';movie=setInterval(()=>{$('#step').value=+$('#step').value+1;formula();if(+$('#step').value===2)stop()},1000)};formula();
+
+</script></body></html>

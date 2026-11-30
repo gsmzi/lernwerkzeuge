@@ -1,0 +1,67 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vom Zuckerpaar zur Zuckerkette</title><style>
+/* basis: fach=chemie dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+:root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#0f7a6a;--accent-strong:#0a5a4e;--accent-soft:#e3f2ef;--on-accent:#ffffff;--head-bg:#0c6b5d;--head-bg-2:#0a5a4e;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+:root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
+/* basis: ende */
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 var(--sans)}main{max-width:980px;margin:auto;padding:clamp(14px,4vw,48px)}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.04;letter-spacing:-.04em;margin:.2em 0}h2,h3{line-height:1.2}small,figcaption{color:var(--muted)}section{margin:1rem 0;padding:clamp(14px,3vw,26px);background:var(--panel);border:1px solid var(--line);border-radius:1rem}button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.45rem .7rem;max-width:100%}button{cursor:pointer}button:disabled{opacity:.55}.primary{background:var(--accent);color:var(--on-accent)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}label{display:inline-grid;gap:.2rem}input[type=range]{width:100%;accent-color:var(--accent)}figure{margin:0;background:var(--code-bg);border-radius:.6rem;padding:1rem}svg{display:block;width:100%;max-height:270px;color:var(--ink)}.note,output{display:block;background:var(--accent-soft);border-left:4px solid var(--accent);padding:.7rem 1rem;margin:.75rem 0}progress{accent-color:var(--accent);width:100%}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent)}[hidden]{display:none!important}.big{font-size:1.4rem;font-weight:650}
+</style></head><body><main><small>Leistungsfach Chemie · Kohlenhydrate</small><h1>Vom Zuckerpaar zur Zuckerkette</h1><p>Baue glykosidische Bindungen und vergleiche die Strukturen von Speicher- und Gerüststoffen.</p>
+<section><h2>Zwei Zucker verknüpfen</h2><p>Wähle die beiden Bausteine und die Bindungsstellen. Der erste Baustein reagiert mit seinem anomeren C-Atom.</p><div class="grid"><figure><figcaption>Erster Baustein</figcaption><div class="row"><label>Zucker<select id="donor"></select></label><label>Anomer<select id="first"><option>α</option><option>β</option></select></label></div></figure><figure><figcaption>Zweiter Baustein</figcaption><div class="row"><label>Zucker<select id="accept"></select></label><label>Bindung an<select id="site"></select></label><label>Anomer<select id="second"><option>α</option><option>β</option></select></label></div></figure></div><div id="product"></div><output id="result"></output></section>
+<section><h2>Vom Bindungstyp zur Kettenform</h2><label>Polysaccharid<select id="poly"></select></label><figure><div id="polyPic"></div><figcaption id="caption"></figcaption></figure><p id="property"></p></section>
+<section><h2>Strukturaufgabe</h2><p id="question"></p><label>Deine Zuordnung<select id="answer"></select></label><div class="row"><button id="check" class="primary">Prüfen</button><button id="new">Neue Aufgabe</button></div><p id="feedback" aria-live="polite"></p></section></main><script>
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=(x,n=1)=>x.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
+const choices=(items,blank=false)=>(blank?'<option value="">Wählen …</option>':'')+items.map(x=>'<option>'+x+'</option>').join('');
+const draw=(body,label,view='0 0 360 180')=>'<svg role="img" aria-label="'+label+'" viewBox="'+view+'">'+body+'</svg>';
+const line=(x,y,u,v,color='currentColor',w=2,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+const textAt=(x,y,t,size=14)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="currentColor" font-size="'+size+'">'+t+'</text>';
+let lockTimer,locked=false,solved=false;
+function resetCheck(){clearInterval(lockTimer);locked=false;solved=false;$('#answer').disabled=false;$('#check').disabled=false;$('#check').textContent='Prüfen';$('#feedback').textContent=''}
+function grade(complete,correct,good,hint){
+ if(locked||solved)return;
+ const b=$('#check'),f=$('#feedback');
+ if(!complete){f.textContent='Ergänze zuerst alle Angaben und Beobachtungen.';return}
+ f.textContent=correct?good:hint;b.disabled=true;
+ if(correct){solved=true;$('#answer').disabled=true;return}
+ locked=true;let left=10;b.textContent='Prüfen (10 s)';
+ lockTimer=setInterval(()=>{left--;b.textContent=left?'Prüfen ('+left+' s)':'Prüfen';if(!left){clearInterval(lockTimer);locked=false;b.disabled=false}},1000);
+}
+
+
+const sugars=['Glucose','Galaktose','Fructose'],polys=['Amylose','Amylopektin','Glykogen','Cellulose'];
+$('#donor').innerHTML=$('#accept').innerHTML=choices(sugars);$('#poly').innerHTML=choices(polys);
+function sites(){$('#site').innerHTML=choices([1,2,3,4,6].map(i=>'C'+i));$('#site').value='C4';build()}
+const known={
+ 'Glucose α 4 Glucose':'Maltose','Glucose β 4 Glucose':'Cellobiose','Galaktose β 4 Glucose':'Lactose','Glucose α 6 Glucose':'Isomaltose',
+ 'Glucose α 1 Glucose α':'Trehalose','Glucose α 2 Fructose β':'Saccharose','Fructose β 1 Glucose α':'Saccharose'};
+function residue(x,y,sugar){
+ const shape=sugar==='Fructose'?[[35,0],[20,20],[-20,20],[-35,0],[0,-21]]:[[38,0],[23,19],[-21,19],[-38,0],[-21,-19],[21,-19]];
+ return '<polygon points="'+shape.map(([u,v])=>(x+u)+','+(y+v)).join(' ')+'" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>'+textAt(x,y+5,sugar,12)+textAt(x+shape.at(-1)[0],y+shape.at(-1)[1]+2,'O',11);
+}
+function build(){
+ const a=$('#donor').value,b=$('#accept').value,f=$('#first').value,g=$('#second').value,k=+$('#site').value.slice(1),anA=a==='Fructose'?2:1,anB=b==='Fructose'?2:1,blocked=k===anB;
+ const key=[a,f,k,b,...(blocked?[g]:[])].join(' '),name=known[key]||'Zuckerpaar ohne hinterlegten Trivialnamen';
+ const symbol=f+'('+anA+(blocked?'↔':'→')+k+')'+(blocked?g:'');
+ $('#product').innerHTML=draw(residue(63,67,a)+residue(297,67,b)+textAt(297,108,g+'-Form',11)+line(103,67,170,67)+line(190,67,257,67)+textAt(180,72,'O',18)+textAt(129,56,f+' · C'+anA)+textAt(231,56,'C'+k+(blocked?' · '+g:''))+textAt(180,113,symbol,19),'Bindungsschema mit Sauerstoffbrücke','0 0 360 132');
+ $('#result').textContent=name+' · '+symbol+'. '+(blocked?'Beide anomeren Zentren sind gebunden. Die Ringöffnung zur Carbonylform ist blockiert. Der Zucker ist nicht reduzierend.':'Das anomere C'+anB+' am zweiten Baustein bleibt frei. Die Ringform kann sich öffnen. Der Zucker wirkt reduzierend.');
+}
+$('#accept').onchange=sites;['donor','first','second','site'].forEach(id=>$('#'+id).onchange=build);sites();
+function dot(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="6" fill="var(--accent)"/>'}
+function polymer(){
+ const i=$('#poly').selectedIndex;let b='';
+ if(i===0){for(let j=0;j<90;j++){const x=28+3.4*j,y=76+26*Math.sin(j/5);b+=line(x,y,x+3.4,76+26*Math.sin((j+1)/5),'var(--accent)',4)}for(let x=45;x<325;x+=15)b+='<circle cx="'+x+'" cy="76" r="3" fill="var(--warn)"/>'}
+ else if(i===3){for(let j=0;j<10;j++){const x=35+31*j;for(const y of [55,105]){if(j<9)b+=line(x,y,x+31,y);b+=dot(x,y)}b+=line(x,63,x,97,'var(--muted)',1,'3 4')}}
+ else{for(let j=0;j<12;j++){const x=25+j*28;if(j<11)b+=line(x,108,x+28,108);b+=dot(x,108);if(j% (i===1?6:3)===1){b+=line(x,108,x+25,77)+line(x+25,77,x+42,52)+dot(x+25,77)+dot(x+42,52)}}}
+ $('#polyPic').innerHTML=draw(b,polys[i]+' · Strukturschema','0 0 360 145');
+ $('#caption').textContent=['Helix mit eingelagerten Polyiodidteilchen','α(1→4)-Ketten mit einzelnen α(1→6)-Verzweigungen','Häufigere α(1→6)-Verzweigungen','Gestreckte β(1→4)-Ketten mit Wasserstoffbrücken (gestrichelt)'][i];
+ $('#property').textContent=['Amylose ist der weitgehend unverzweigte Anteil der pflanzlichen Stärke. Die Einlagerung von Polyiodid in die Helix führt zur tiefblauen Färbung.','Amylopektin bildet den verzweigten Anteil der Stärke. Die Verzweigungen schaffen zusätzliche Kettenenden.','Glykogen speichert Glucose unter anderem in Leber und Muskeln. Viele Kettenenden ermöglichen einen schnellen enzymatischen Auf- und Abbau.','Benachbarte Ketten bilden stabile Fasern in pflanzlichen Zellwänden. Dem Menschen fehlt eine eigene Cellulase zum Spalten der β(1→4)-Bindungen.'][i];
+}
+$('#poly').onchange=polymer;polymer();
+const cases=[
+ ['Glucose α(1→4) Glucose. Benenne das Disaccharid.','Maltose'],['Welches Disaccharid erhältst du aus Galaktose β(1→4) Glucose?','Lactose'],['Zwei Glucoseeinheiten sind β(1→4) verbunden. Wie heißt das Paar?','Cellobiose'],['Beide anomeren Zentren von Glucose und Fructose sind miteinander verbunden.','Saccharose'],['Zwei α-Glucosereste sind über C1 und C1 verbunden.','Trehalose'],['Welcher pflanzliche Speicherstoff bildet mit Polyiodid einen tiefblauen Komplex?','Amylose'],['Welcher Bestandteil der Stärke trägt α(1→6)-Verzweigungen?','Amylopektin'],['Welcher verzweigte Glucosespeicher kommt in Muskeln vor?','Glykogen'],['Welcher Gerüststoff bildet Fasern aus β(1→4)-verknüpften Glucoseeinheiten?','Cellulose']];
+let current;
+function question(){resetCheck();current=pick(cases.filter(c=>c!==current));$('#question').textContent=current[0];$('#answer').innerHTML=choices(cases.map(c=>c[1]).sort(),true)}
+$('#check').onclick=()=>grade($('#answer').value,$('#answer').value===current[1],'Richtig. '+current[1]+' passt zu diesen Strukturmerkmalen.','Prüfe Bausteine, Bindungsstellen und Funktion.');$('#new').onclick=question;question();
+
+</script></body></html>

@@ -1,0 +1,75 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glucose im Polarimeter</title><style>
+/* basis: fach=chemie dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+:root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#0f7a6a;--accent-strong:#0a5a4e;--accent-soft:#e3f2ef;--on-accent:#ffffff;--head-bg:#0c6b5d;--head-bg-2:#0a5a4e;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+:root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
+/* basis: ende */
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 var(--sans)}main{max-width:980px;margin:auto;padding:clamp(14px,4vw,48px)}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.04;letter-spacing:-.04em;margin:.2em 0}h2,h3{line-height:1.2}small,figcaption{color:var(--muted)}section{margin:1rem 0;padding:clamp(14px,3vw,26px);background:var(--panel);border:1px solid var(--line);border-radius:1rem}button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.45rem .7rem;max-width:100%}button{cursor:pointer}button:disabled{opacity:.55}.primary{background:var(--accent);color:var(--on-accent)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}label{display:inline-grid;gap:.2rem}input[type=range]{width:100%;accent-color:var(--accent)}figure{margin:0;background:var(--code-bg);border-radius:.6rem;padding:1rem}svg{display:block;width:100%;max-height:270px;color:var(--ink)}.note,output{display:block;background:var(--accent-soft);border-left:4px solid var(--accent);padding:.7rem 1rem;margin:.75rem 0}progress{accent-color:var(--accent);width:100%}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent)}[hidden]{display:none!important}.big{font-size:1.4rem;font-weight:650}
+</style></head><body><main><small>Leistungsfach Chemie · Kohlenhydrate</small><h1>Glucose im Polarimeter</h1><p>Verfolge die Mutarotation, berechne Anomerenanteile und untersuche die Sesselkonformation.</p>
+<section><h2>Vom Reinstoff zum Gleichgewicht</h2><div class="row"><label>Startsubstanz<select id="start"><option>α-D-Glucose</option><option>β-D-Glucose</option></select></label><label>Rohrlänge (dm)<select id="length"><option>1</option><option>2</option></select></label><label>Konzentration (g/ml)<select id="conc"><option>0.10</option><option>0.05</option></select></label></div>
+<p>Sage voraus, ob der Messwinkel steigt oder fällt. Bewege dann die Modellzeit.</p><input aria-label="Modellzeit" id="time" type="range" min="0" max="100" value="0"><button id="play">Abspielen</button>
+<div class="grid"><figure><figcaption>Polarimeter · Polarisationsebene vor und nach der Probe</figcaption><div id="dial"></div><strong id="read"></strong></figure><figure><figcaption>Verlauf der spezifischen Drehung [α]ᴅ²⁰</figcaption><div id="curve"></div><p id="specific"></p></figure></div>
+<details id="mix"><summary>Anteile einblenden</summary><div id="bars"></div></details><p>Modell für Wasser bei 20 °C. Die Zeitachse zeigt den relativen Verlauf. Der Austausch erfolgt über die seltene offene Kette.</p></section>
+<section><h2>Anteile aus einer Messung bestimmen</h2><p id="task"></p><label>α-Anteil in %<input type="number" id="answer" min="0" max="100" step="any"></label><div class="row"><button id="check" class="primary">Prüfen</button><button id="new">Neue Aufgabe</button></div><p id="feedback" aria-live="polite"></p></section>
+<section><h2>Warum überwiegt β?</h2><label>Anomer im ⁴C₁-Sessel<select id="anomer"><option>β-D-Glucose</option><option>α-D-Glucose</option></select></label><div id="chair"></div><label style="width:100%">Modell drehen<input id="rotate" type="range" min="0" max="360" value="18"></label><p id="why"></p></section></main><script>
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=(x,n=1)=>x.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
+const choices=(items,blank=false)=>(blank?'<option value="">Wählen …</option>':'')+items.map(x=>'<option>'+x+'</option>').join('');
+const draw=(body,label,view='0 0 360 180')=>'<svg role="img" aria-label="'+label+'" viewBox="'+view+'">'+body+'</svg>';
+const line=(x,y,u,v,color='currentColor',w=2,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+const textAt=(x,y,t,size=14)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="currentColor" font-size="'+size+'">'+t+'</text>';
+let lockTimer,locked=false,solved=false;
+function resetCheck(){clearInterval(lockTimer);locked=false;solved=false;$('#answer').disabled=false;$('#check').disabled=false;$('#check').textContent='Prüfen';$('#feedback').textContent=''}
+function grade(complete,correct,good,hint){
+ if(locked||solved)return;
+ const b=$('#check'),f=$('#feedback');
+ if(!complete){f.textContent='Ergänze zuerst alle Angaben und Beobachtungen.';return}
+ f.textContent=correct?good:hint;b.disabled=true;
+ if(correct){solved=true;$('#answer').disabled=true;return}
+ locked=true;let left=10;b.textContent='Prüfen (10 s)';
+ lockTimer=setInterval(()=>{left--;b.textContent=left?'Prüfen ('+left+' s)':'Prüfen';if(!left){clearInterval(lockTimer);locked=false;b.disabled=false}},1000);
+}
+
+
+const low=18.7,high=112.2,equilibrium=52.7,eq=(equilibrium-low)/(high-low);
+let animation,solution;
+function portion(t){const initial=$('#start').selectedIndex===0?1:0;return eq+(initial-eq)*(t>=100?0:Math.exp(-t/14))}
+function update(){
+ const t=+$('#time').value,a=portion(t),specific=low+(high-low)*a,angle=specific*Number($('#length').value)*Number($('#conc').value);
+ const rad=angle*Math.PI/180;
+ $('#dial').innerHTML=draw('<circle cx="180" cy="90" r="68" fill="none" stroke="var(--line)" stroke-width="3"/>'+line(180,18,180,162,'var(--muted)',2,'4 4')+line(180-65*Math.sin(rad),90+65*Math.cos(rad),180+65*Math.sin(rad),90-65*Math.cos(rad),'var(--accent)',5),'Polarisationsebene um '+fmt(angle)+' Grad gedreht');
+ $('#read').textContent='Messwinkel +'+fmt(angle,2)+'°';
+ const y=s=>150-(s-18)*1.25,points=n=>Array.from({length:n+1},(_,i)=>(35+2.9*i)+','+y(low+(high-low)*portion(i))).join(' ');
+ $('#curve').innerHTML=draw(line(35,12,35,153)+line(35,153,328,153)+line(35,y(equilibrium),325,y(equilibrium),'var(--muted)',1,'4 4')+textAt(17,y(equilibrium)+4,'52,7',11)+'<polyline points="'+points(t)+'" stroke="var(--accent)" stroke-width="4" fill="none"/><circle cx="'+(35+2.9*t)+'" cy="'+y(specific)+'" r="5" fill="var(--accent)"/>'+textAt(180,174,'Modellzeit →'),'Verlauf bis zur gewählten Zeit');
+ $('#specific').textContent='Spezifische Drehung +'+fmt(specific)+'° · Messwinkel = [α] × Rohrlänge × Konzentration';
+ const open=.002*(1-Math.exp(-t)),share=100-open;
+ $('#bars').innerHTML=[['α-Ring',share*a],['β-Ring',share*(1-a)],['Offene Kette (schematisch)',open]].map(([k,v])=>'<label style="display:block">'+k+' · '+fmt(v,k.startsWith('Offene')?3:1)+' %<progress max="100" value="'+v+'"></progress></label>').join('');
+}
+function stop(){clearInterval(animation);animation=null;$('#play').textContent='Abspielen'}
+$('#time').oninput=()=>{stop();update()};$('#start').onchange=()=>{stop();$('#time').value=0;update()};$('#length').onchange=$('#conc').onchange=update;
+$('#play').onclick=()=>{if(animation){stop();return}if(+$('#time').value===100)$('#time').value=0;$('#play').textContent='Pause';animation=setInterval(()=>{$('#time').value=+$('#time').value+1;update();if(+$('#time').value===100)stop()},70)};
+function task(first=false){
+ resetCheck();solution=first?eq*100:pick([16,25,36,45,58,72,84]);$('#answer').value='';
+ const context=first?'Im Gleichgewicht':'Bei einer weiteren Probe';
+ $('#task').textContent=context+' beträgt die spezifische Drehung +'+fmt(low+(high-low)*solution/100)+'°. Reines α liefert +112,2°, reines β +18,7°. Berechne den α-Anteil im Zwei-Anomeren-Modell.';
+}
+$('#new').onclick=()=>task();$('#check').onclick=()=>grade($('#answer').value!=='',Math.abs(Number($('#answer').value)-solution)<=.6,'Richtig. Der β-Anteil ergänzt den α-Anteil auf 100 %.','Setze den Messwert als gewichteten Mittelwert der beiden spezifischen Drehungen an.');
+function chair(){
+ const rot=Number($('#rotate').value)*Math.PI/180,alpha=$('#anomer').selectedIndex===1;
+ const project=([x,y,z])=>[180+70*(x*Math.cos(rot)-y*Math.sin(rot)),110+32*(x*Math.sin(rot)+y*Math.cos(rot))-70*z];
+ const atoms=Array.from({length:6},(_,i)=>{const a=i*Math.PI/3;return [Math.cos(a),Math.sin(a),i%2?.19:-.19]});
+ const segments=[],tags=[];
+ function segment(a,b,color,w){const depth=p=>p[0]*Math.sin(rot)+p[1]*Math.cos(rot);segments.push([(depth(a)+depth(b))/2,line(...project(a),...project(b),color,w)])}
+ atoms.forEach((p,i)=>{segment(p,atoms[(i+1)%6],'var(--ink)',4);const [x,y,z]=p;tags.push(textAt(...project(p),i===5?'O':'C'+(i+1),12));
+ if(i===5)return;
+ const axial=i===0&&alpha,sign=i%2?1:-1;
+ const end=axial?[x,y,z+sign*.82]:[x*1.65,y*1.65,z-sign*.25];
+ segment(p,end,'var(--accent)',3);tags.push(textAt(...project(end),i===4?'CH₂OH':'OH'));
+ });
+ $('#chair').innerHTML=draw(segments.sort((a,b)=>a[0]-b[0]).map(s=>s[1]).join('')+'<g style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">'+tags.join('')+'</g>','Drehbares Sesselmodell','0 0 360 225');
+ $('#why').textContent=alpha?'Bei α steht OH an C1 axial. Es kommt den axialen H-Atomen an C3 und C5 näher.':'Bei β stehen die vier OH-Gruppen und die CH₂OH-Gruppe äquatorial. Diese Anordnung vermeidet die zusätzlichen axialen Wechselwirkungen und ist energetisch günstiger.';
+}
+$('#anomer').onchange=$('#rotate').oninput=chair;chair();update();task(true);
+
+</script></body></html>

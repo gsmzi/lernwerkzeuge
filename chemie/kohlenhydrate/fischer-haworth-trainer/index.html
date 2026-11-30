@@ -64,20 +64,22 @@ function positions(m,beta){
  v[m.end]=m.series==='D'?'oben':'unten';return v;
 }
 const hex=[[261,115],[207,157],[100,157],[45,115],[99,75],[207,75]],pent=[[255,109],[201,158],[100,158],[53,107],[151,68]];
-function ring(m,values,stage=3,bend=1,edit=false){
+function ring(m,values,stage=3,bend=1,edit=false,showMiddle=true){
  const shape=m.end-m.start===4?hex:pent;
- const pts=stage===1?shape.map(([x,y],i)=>{const a=i===5?198:150,b=i===5?185:38+i*37;return [a+(x-a)*bend,b+(y-b)*bend]}):shape;
+ const open=[[266,115],[211,143],[159,110],[106,142],[67,110],[81,65]];
+ const pts=stage===1?shape.map(([x,y],i)=>[open[i][0]+(x-open[i][0])*bend,open[i][1]+(y-open[i][1])*bend]):shape;
  let b='',labels=[];
  pts.forEach(([x,y],i)=>{
   let [u,v]=pts[(i+1)%pts.length],oxygen=i===pts.length-1,c=m.start+i;
   const width=oxygen?(stage===1?16:10):14;
   const nextWidth=i===pts.length-2?(stage===1?16:10):14;
-  if(!oxygen||stage>=2)b+=bond(x,y,u,v,width,nextWidth,i===1?6:2);
+  if(!oxygen||stage>=2)b+=bond(x,y,u,v,width,nextWidth,stage>=2&&i===1?6:2);
   if(oxygen&&stage===1&&bend>.9)b+=bond(x,y,u,v,width,nextWidth,2,'4 7');
   let center=txt(x,y,oxygen?(stage===1?'OH':'O'):'C'+c,oxygen?'var(--accent)':'currentColor');
   if(edit&&!oxygen)center=control(c,x,y,44,center,(c===m.end?'CH₂OH':'OH')+' '+(values[c]||'noch offen')+', Stellung wechseln');
   labels.push(center);
-  if(!oxygen&&stage>=2){
+  const middle=c>m.start&&c<m.end;
+  if(!oxygen&&(stage>=2||middle)&&(!middle||showMiddle)){
    const a=values[c],group=c===m.end?'CH₂OH':'OH';
    if(a){
     const dy=a==='oben'?-28:28;
@@ -86,26 +88,29 @@ function ring(m,values,stage=3,bend=1,edit=false){
    }else labels.push(txt(x+13,y-17,'?','var(--muted)'));
   }
  });
- if(stage===1){const [cx,cy]=pts[4];b+=bond(cx,cy,cx-33,cy+32,14,27);labels.push(txt(cx-33,cy+32,'CH₂OH'));const [x,y]=pts[0];b+=line(x+2,y-12,x+11,y-31)+line(x+7,y-10,x+16,y-29);labels.push(txt(x+19,y-40,'O','var(--err)'))}
+ if(stage===1){const [cx,cy]=pts[4];b+=bond(cx,cy,cx-24,cy-24,14,9);labels.push(txt(cx-24,cy-24,'H'));b+=bond(cx,cy,cx-33,cy+32,14,27);labels.push(txt(cx-33,cy+32,'CH₂OH'));const [x,y]=pts[0];b+=bond(x,y,x+25,y+19,14,9);labels.push(txt(x+25,y+19,'H'));b+=line(x+2,y-12,x+11,y-31)+line(x+7,y-10,x+16,y-29);labels.push(txt(x+19,y-40,'O','var(--err)'))}
  return svg(b+labels.join(''),stage===1?'Gebogene Kette, zwischen OH und C1 ist die Bindung noch offen':'Haworth-Projektion. '+Object.entries(values).filter(([,v])=>v).map(([c,v])=>'C'+c+' '+(Number(c)===m.end?'CH₂OH':'OH')+' '+v).join(', '),edit);
 }
 const fig=(caption,drawing)=>'<figure><figcaption>'+caption+'</figcaption>'+drawing+'</figure>';
+let progress=0,showMiddle=true,playback;
 function guided(){
- const glucose=molecule(0),v=positions(glucose,beta);
- const names=['Die offene Kette','Die Kette krümmt sich','Ein Halbacetal entsteht','Zwei Anomere vergleichen'];
- const notes=['Verfolge die Kette vom Aldehyd-C (C1) bis zur OH-Gruppe an C5. Beide Gruppen gehören zum selben Molekül.','Das Gerüst ist hier vereinfacht. Durch Drehungen um Einfachbindungen kommt der Sauerstoff der C5-OH-Gruppe dem Carbonyl-C an C1 nahe. Die gestrichelte Linie zeigt die Annäherung.','Der Sauerstoff an C5 bildet eine Bindung zu C1 und wird zum Ringsauerstoff. Aus dem Carbonyl-O wird nach Protonenübertragung die OH-Gruppe an C1. An C1 ist ein neues Stereozentrum entstanden.','Vergleiche die OH-Gruppe an C1 mit CH₂OH an C5. Bei α liegen sie auf verschiedenen Ringseiten, bei β auf derselben. Die ursprünglichen OH-Gruppen an C2 bis C4 folgen in dieser Ansicht der Regel: rechts → unten, links → oben.'];
- work.innerHTML='<small>D-Glucose · Schritt '+(step+1)+' von 4</small><h2>'+names[step]+'</h2><div class="grid">'+fig('Fischer · Kettenform',fischer(glucose,true))+(step?fig(step===1?'Annäherung · Gerüstschema':(beta?'β':'α')+'-D-Glucopyranose',ring(glucose,step===1?{}:v,step)):'<div class="note"><strong>Welche Atome treffen sich?</strong><p>Suche C1 und C5 in der Zeichnung. Welcher Sauerstoff könnte Teil des Rings werden?</p></div>')+'</div><p>'+notes[step]+'</p><div class="actions"><button id="back" '+(step===0?'disabled':'')+'>Zurück</button>'+(step===3?'<button id="flip">Zum '+(beta?'α':'β')+'-Anomer</button><button class="primary" id="practice">Selbst zeichnen</button>':'<button class="primary" id="next">Weiter →</button>')+'</div>';
- $('#back').onclick=()=>{step--;beta=false;guided()};if($('#next'))$('#next').onclick=()=>{step++;guided()};if($('#flip'))$('#flip').onclick=()=>{beta=!beta;guided()};if($('#practice'))$('#practice').onclick=()=>switchMode(1);
- if(step===1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const scene=work.querySelector('figure:last-of-type'),start=performance.now();
-  function frame(now){
-   if(!scene.isConnected)return;
-   const t=Math.min(1,(now-start)/1100);
-   scene.querySelector('svg').outerHTML=ring(glucose,{},1,t*t*(3-2*t));
-   if(t<1)requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
+ clearInterval(playback);
+ const glucose=molecule(0);
+ work.innerHTML='<h2>Von der Kette zum Ring</h2><div class="grid">'+fig('Fischer · Konfiguration',fischer(glucose,true))+'<figure><figcaption id="phase"></figcaption><div id="scene"></div></figure></div><label for="path"><strong>Ringschluss verfolgen</strong></label><input id="path" type="range" min="0" max="100" step="1" style="width:100%;accent-color:var(--accent)"><div class="actions"><button id="play">Abspielen</button><label><input id="middle" type="checkbox"> H und OH an C2 bis C4 zeigen</label></div><p id="explain" class="note"></p><div class="actions"><button id="flip"></button><button id="practice">Selbst zeichnen</button></div>';
+ const path=$('#path'),play=$('#play');
+ function draw(){
+  const closed=progress>=80;
+  const phase=progress<15?'Offene Kette':progress<65?'Drehung um Einfachbindungen':closed?'Halbacetal · '+(beta?'β':'α')+'-D-Glucopyranose':'Annäherung von C5-OH und C1';
+  $('#phase').textContent=phase;path.value=progress;path.setAttribute('aria-valuetext',phase+', '+progress+' Prozent');
+  $('#scene').innerHTML=ring(glucose,positions(glucose,beta),closed?3:1,Math.min(1,progress/75),false,showMiddle);
+  $('#explain').textContent=progress<15?'Die Fischer-Projektion hält die Konfiguration fest: Waagerechte Bindungen zeigen nach vorn, senkrechte nach hinten. In Wasser ist nur ein sehr kleiner Teil der Glucose offenkettig. C2 bis C5 sind annähernd tetraedrisch umgeben, das Carbonyl-C an C1 ist trigonal-planar. Die C-Kette kann verschiedene räumliche Anordnungen einnehmen. Rechts siehst du eine mögliche Zickzack-Anordnung als vereinfachtes Schema.':progress<65?'Um C–C-Einfachbindungen können sich Teile der Kette drehen. So ändern sich die Abstände im Raum, während die Konfiguration an C2 bis C5 erhalten bleibt. Der Regler zeigt einen schematischen Weg.':closed?'Das O der C5-OH-Gruppe ist jetzt der Ringsauerstoff. Nach der Protonenübertragung trägt C1 die neue OH-Gruppe aus dem früheren Carbonyl-O. Am neuen Stereozentrum sind zwei Anomere möglich.':'Die OH-Gruppe an C5 nähert sich mit einem freien Elektronenpaar dem planaren Carbonyl-C an C1. Die gestrichelte Strecke zeigt den bevorstehenden Bindungsschluss.';
+  $('#flip').hidden=!closed;$('#flip').textContent='Zum '+(beta?'α':'β')+'-Anomer';
  }
+ function stop(){clearInterval(playback);play.textContent='Abspielen'}
+ path.oninput=()=>{stop();progress=+path.value;draw()};
+ $('#middle').checked=showMiddle;$('#middle').onchange=e=>{showMiddle=e.target.checked;draw()};
+ play.onclick=()=>{if(play.textContent==='Pause'){stop();return}if(progress===100)progress=0;play.textContent='Pause';draw();playback=setInterval(()=>{progress++;draw();if(progress>=100)stop()},65)};
+ $('#flip').onclick=()=>{beta=!beta;draw()};$('#practice').onclick=()=>switchMode(1);draw();
 }
 function options(key,items,label){
  return '<label>'+label+'<select data-key="'+key+'"><option value="">Wählen …</option>'+items.map(x=>'<option>'+x+'</option>').join('')+'</select></label>';
@@ -175,6 +180,6 @@ function check(){
  f.textContent=['','Prüfe die Seiten der OH-Gruppen und die Lage des endständigen CH₂OH.','Vergleiche die vier Bindungspartner und überprüfe dann das Bezugszentrum für D/L.','Gehe die Zentren in derselben Reihenfolge durch und zähle die Unterschiede.'][mode];
  locked=10;b.disabled=true;b.textContent='Prüfen (10 s)';timer=setInterval(()=>{locked--;b.textContent=locked?'Prüfen ('+locked+' s)':'Prüfen';if(!locked){clearInterval(timer);b.disabled=false}},1000);
 }
-function switchMode(i){mode=i;level=0;step=0;beta=false;document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));newTask()}
+function switchMode(i){clearInterval(playback);progress=0;mode=i;level=0;step=0;beta=false;document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));newTask()}
 $('nav').innerHTML=tabs.map(t=>'<button>'+t+'</button>').join('');document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>switchMode(i));switchMode(0);
 </script></body></html>

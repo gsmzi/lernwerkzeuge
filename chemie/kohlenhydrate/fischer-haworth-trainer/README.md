@@ -9,3 +9,5 @@ Im Zeichenmodus wechseln Lernende durch wiederholtes Antippen eines Ring-C die O
 Zwei weitere Übungen behandeln asymmetrische C-Atome und D/L an offenen Ketten sowie die genaueste stereochemische Beziehung zwischen zwei Zuckerstrukturen. Ein Druck auf ein C-Atom der Fischer-Projektion setzt oder entfernt das Sternchen. Beide Zeicheneingaben lassen sich auch mit Tab und Eingabe- oder Leertaste bedienen.
 
 Die Auswahl der Lernziele orientiert sich an der Planarbeit „Ketten- und Ringformel der Glucose“ und den Kursmaterialien zur Haworth-Schreibweise, zum Zeichnen von Monosacchariden und zur Spiegelbildisomerie. Strukturzeichnungen, Aufgaben und Erläuterungen sind für diesen Trainer neu erstellt.
+
+Der Schieberegler erlaubt das Vor- und Zurückfahren zwischen offener Zickzack-Kette und Halbacetal. H und OH an C2 bis C4 können im Bewegungsschema ausgeblendet werden. Die Bewegung illustriert Konformationsänderungen und ist keine berechnete Moleküldynamik.
