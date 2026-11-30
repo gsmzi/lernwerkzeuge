@@ -12,6 +12,17 @@
 | Decodieren | Code vorgegeben, Buchstabe/Wort/Nachricht eintippen oder im Baum anklicken | Einzelne Buchstaben, obere Ebenen | Alle Buchstaben und kurze Wörter | Lange Wörter und Nachrichten (Wörter durch / getrennt) |
 | Hören & Sehen | Signal als Ton und Lichtblitz abspielen, auf einem Notizzettel mitschreiben, Lösung eingeben | Langsam, einzelne Buchstaben (Notizen leuchten im Baum mit) | Mittleres Tempo, Buchstaben und Wörter mit 3 Buchstaben | Schneller, Wörter mit 4–6 Buchstaben |
 | Baum ergänzen | Buchstaben mit ihrem Code in die Lücken des Baums setzen | 4 Lücken, obere Ebenen | 8 Lücken | 14 Lücken |
+| Knobeln | Vier Aufgabenarten zum Weiterdenken, siehe unten | | | |
+
+### Knobeln (Differenzierung für Schnelle)
+
+Im Reiter „Knobeln“ gibt es vier Aufgabenarten, jeweils in drei Stufen:
+
+- **Ohne Pausen:** Eine Zeichenfolge kam ohne Pausen an. Gesucht sind mehrere verschiedene Lesarten (z. B. `·−−·` = P, AN, WE, ETTE …). Auf „schwer“ dürfen die Lesarten höchstens 3 Buchstaben haben. Erkenntnis: Ohne Pausen ist Morsecode mehrdeutig.
+- **Sendezeit:** Zeiteinheiten berechnen (Punkt 1, Strich 3, Pause im Buchstaben 1, zwischen Buchstaben 3, zwischen Wörtern 7), von einzelnen Buchstaben bis zu kurzen Nachrichten. Beispiel: SOS = 27.
+- **Baumgröße:** Plätze pro Ebene und im ganzen Baum, Mindestzahl der Ebenen für eine bestimmte Zeichenzahl; auf „schwer“ für einen Geheimcode mit drei Zeichen (Zweier- und Dreierpotenzen).
+- **Fehler finden:** In einem gemorsten Wort wurde genau ein Zeichen falsch übertragen; das gemeinte Wort ist gesucht. Das verfälschte Wort ist so gewählt, dass es erkennbar kein echtes Wort ist. Ein anderes echtes Wort, das durch einen einzigen Fehler entstanden sein kann, gilt ebenfalls als richtig.
+
 
 Mit „Baum verdecken (aus dem Kopf)“ lassen sich Codieren, Decodieren und Hören & Sehen ohne Baum üben.
 

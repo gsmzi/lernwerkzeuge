@@ -79,6 +79,13 @@ input[type=text]{font:inherit;font-size:1.2rem;padding:7px 10px;border:1px solid
 .tile{font:inherit;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 10px;cursor:pointer;display:flex;align-items:center;gap:10px}
 .tile b{font-family:var(--mono);font-size:1.2rem}
 .tile.sel{border-color:var(--accent);background:var(--accent-soft)}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.kinds button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:4px 10px;border-radius:999px;cursor:pointer}
+.kinds button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.answers{display:grid;gap:8px;max-width:420px}
+.answers label{display:flex;gap:8px;align-items:center}
+.rules{background:var(--accent-soft);border-radius:8px;padding:8px 12px;margin:6px 0 12px;font-size:.95rem}
+.rules ul{margin:4px 0;padding-left:20px}
 label.chk{display:inline-flex;gap:6px;align-items:center;font-size:.92rem;color:var(--muted);cursor:pointer}
 details{margin:6px 0}
 details summary{cursor:pointer;color:var(--accent)}
@@ -162,15 +169,21 @@ const MODES = {
   sig: {tab: 'Hören & Sehen', title: 'Morsesignale empfangen',
     lv: {leicht: 'Langsam, einzelne Buchstaben', mittel: 'Mittleres Tempo, Buchstaben und kurze Wörter', schwer: 'Schneller, längere Wörter'}},
   tree: {tab: 'Baum ergänzen', title: 'Buchstaben in den Baum setzen',
-    lv: {leicht: '4 Lücken in den oberen Ebenen', mittel: '8 Lücken im ganzen Baum', schwer: '14 Lücken im ganzen Baum'}}
+    lv: {leicht: '4 Lücken in den oberen Ebenen', mittel: '8 Lücken im ganzen Baum', schwer: '14 Lücken im ganzen Baum'}},
+  kn: {tab: 'Knobeln', title: 'Knobelaufgaben',
+    lvs: {pause: {leicht: '3 Zeichen, 2 Möglichkeiten finden', mittel: '4 Zeichen, 3 Möglichkeiten finden', schwer: '5–6 Zeichen, 3 Möglichkeiten mit höchstens 3 Buchstaben'},
+      time: {leicht: 'Einzelne Buchstaben, Code wird gezeigt', mittel: 'Kurze Wörter', schwer: 'Nachrichten aus zwei oder drei Wörtern'},
+      size: {leicht: 'Plätze in einer Ebene und im ganzen Baum', mittel: 'Größere Bäume, Ebenen für viele Zeichen', schwer: 'Geheimcode mit drei Zeichen'},
+      err: {leicht: 'Wörter mit 4 Buchstaben, ein Zeichen vertauscht', mittel: 'Längere Wörter', schwer: 'Auch Nachrichten, ein Zeichen kann fehlen oder zu viel sein'}}}
 };
 const LEVELS = ['leicht', 'mittel', 'schwer'];
 
 /* ---------- Speicher ---------- */
-let store = {mode: 'enc', level: 'leicht', hide: false, sound: true, score: {}};
+let store = {mode: 'enc', level: 'leicht', kn: 'pause', hide: false, sound: true, score: {}};
 try { Object.assign(store, JSON.parse(localStorage.getItem('morse-trainer') || '{}')); } catch (e) {}
 if (!MODES[store.mode]) store.mode = 'enc';
 if (!LEVELS.includes(store.level)) store.level = 'leicht';
+if (!['pause', 'time', 'size', 'err'].includes(store.kn)) store.kn = 'pause';
 function save() { try { localStorage.setItem('morse-trainer', JSON.stringify(store)); } catch (e) {} }
 
 /* ---------- Prüfsperre ---------- */
@@ -226,6 +239,8 @@ function newTask() {
   } else if (m === 'sig') {
     const text = fresh(() => lv === 'leicht' ? pick(TOP3) : lv === 'mittel' ? (Math.random() < .5 ? pick(AZ) : pick(SHORT.filter(w => w.length === 3))) : pick(SHORT.filter(w => w.length === 4).concat(LONG.filter(w => w.length <= 6))));
     task = {text, notes: '', unit: {leicht: 240, mittel: 160, schwer: 110}[lv]};
+  } else if (m === 'kn') {
+    task = genKn(lv);
   } else {
     const pool = lv === 'leicht' ? TOP3 : AZ, n = {leicht: 4, mittel: 8, schwer: 14}[lv];
     let blanks; do { blanks = shuffle(pool).slice(0, n).sort(); } while (blanks.join() === lastText); lastText = blanks.join();
@@ -243,12 +258,12 @@ function renderTabs() {
 function renderLevels() {
   const box = $('#levels'); box.innerHTML = '';
   for (const l of LEVELS) box.append(el('button', {class: l === store.level ? 'on' : '', onclick: () => { store.level = l; save(); renderLevels(); newTask(); }},
-    el('b', {text: l[0].toUpperCase() + l.slice(1)}), el('span', {text: MODES[store.mode].lv[l]})));
+    el('b', {text: l[0].toUpperCase() + l.slice(1)}), el('span', {text: (MODES[store.mode].lvs ? MODES[store.mode].lvs[store.kn] : MODES[store.mode].lv)[l]})));
 }
 function render() {
-  $('#title').textContent = MODES[store.mode].title;
+  $('#title').textContent = store.mode === 'kn' ? 'Knobeln: ' + KINDS[store.kn] : MODES[store.mode].title;
   const box = $('#task'); box.innerHTML = '';
-  ({enc: renderEnc, dec: renderDec, sig: renderSig, tree: renderTreeTask})[store.mode](box);
+  ({enc: renderEnc, dec: renderDec, sig: renderSig, tree: renderTreeTask, kn: renderKn})[store.mode](box);
   renderTree();
 }
 
@@ -300,9 +315,10 @@ function checkEnc() {
 }
 
 /* Decodieren */
-function answerField(ph) {
-  const inp = el('input', {type: 'text', id: 'ans', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: ph});
+function answerField(ph, id = 'ans', mode = 'text') {
+  const inp = el('input', {type: 'text', id, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: ph, inputmode: mode});
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  inp.addEventListener('focus', () => { lastInput = inp; });
   return inp;
 }
 function renderDec(box) {
@@ -407,8 +423,8 @@ function treeClick(code) {
     else { fb('tip', 'Klicke zuerst unten einen Buchstaben an.'); return; }
     if ($('#fb').classList.contains('tip')) clearFb();
     drawTiles(); renderTree();
-  } else if (store.mode === 'dec' || store.mode === 'sig') {
-    const a = $('#ans'); if (!a || task.solved) return;
+  } else if (store.mode === 'dec' || store.mode === 'sig' || (store.mode === 'kn' && (task.kind === 'pause' || task.kind === 'err'))) {
+    const a = (store.mode === 'kn' && lastInput) || $('#ans') || $('#ans0'); if (!a || task.solved) return;
     a.value += TREE[code]; a.focus();
   }
 }
@@ -421,6 +437,150 @@ function checkTree() {
   fb('bad', (wrong === 1 ? 'Ein Buchstabe steht' : `${wrong} Buchstaben stehen`) + ' noch an der falschen Stelle. Lies die Codes noch einmal Zeichen für Zeichen vom Start aus.');
 }
 
+/* Knobeln */
+const KINDS = {pause: 'Ohne Pausen', time: 'Sendezeit', size: 'Baumgröße', err: 'Fehler finden'};
+let lastInput = null;
+// alle Lesarten einer Zeichenfolge ohne Pausen (nur A–Z)
+function readings(s, max = Infinity) {
+  const memo = {};
+  const go = i => {
+    if (i === s.length) return [''];
+    if (memo[i]) return memo[i];
+    const out = [];
+    for (let k = 1; k <= 4 && i + k <= s.length; k++) {
+      const l = TREE[s.slice(i, i + k)];
+      if (l && AZ.includes(l)) for (const r of go(i + k)) if (r.length < max) out.push(l + r);
+    }
+    return memo[i] = out;
+  };
+  return go(0).filter(r => r.length <= max);
+}
+const units = text => text.split(' ').reduce((sum, w, wi) => sum + (wi ? 7 : 0) + [...w].reduce((s, l, li) => s + (li ? 3 : 0) + [...CODE[l]].reduce((a, c, ci) => a + (ci ? 1 : 0) + (c === '.' ? 1 : 3), 0), 0), 0);
+const WORDS = new Set(SHORT.concat(LONG));
+// Wortschatz, um verfälschte Wörter zu erkennen, die zufällig echte Wörter sind oder echt aussehen
+const CORPUS = 'ABEND ABER ACHT AFFE ALLE ALLES ALT AMPEL ANGST ARBEIT ARM AST AUCH AUGE AUGEN AUTO BACH BAD BAHN BALD BALL BANANE BANK BAUCH BAUM BEIN BELLT BERG BETT BIENE BILD BIRNE BIS BITTE BLATT BLAU BLEIBT BLUME BOOT BRAUN BRIEF BRILLE BROT BRUDER BUCH BUNT BURG BUS DACH DAME DANKE DARF DAS DECKE DEIN DER DIE DING DORF DOSE DRACHE DREI DU DUNKEL DURST ECKE EI EIMER EINS EIS ELEFANT ELF ENDE ENTE ER ERDE ESEL ESSEN EULE FAHNE FAHRT FALL FARBE FEDER FEE FEIN FELD FELS FENSTER FERIEN FEST FEUER FILM FINGER FISCH FLASCHE FLIEGE FLUSS FRAGE FRAU FREI FREUND FROSCH FUCHS FUNK FUSS GABEL GANS GANZ GARTEN GAST GEHT GEIST GELB GELD GERN GLAS GLEICH GLOCKE GOLD GRAS GROSS GRUEN GURKE GUT HAAR HABEN HAFEN HAND HASE HAUS HEFT HELD HELL HEMD HERZ HEUTE HEXE HILFE HIMMEL HOCH HOF HOSE HUND HUNGER HUT IGEL IM IMMER INSEL IST JA JACKE JAHR JETZT JUNGE KAFFEE KAKAO KALT KAMEL KAMM KANAL KANNE KATZE KERZE KIND KINO KIRCHE KISTE KLEID KLEIN KLUG KNIE KNOPF KOCH KOFFER KOMMT KOPF KORB KRAN KREIS KROKODIL KRONE KUCHEN KUH KURZ LAMM LAMPE LAND LANG LAUT LEBEN LEER LEHRER LEITER LICHT LIEB LIED LINKS LOCH LOS LUFT MAMA MANN MANTEL MARKT MAUER MAUS MEER MEHL MEIN MESSER MILCH MINUTE MITTE MORGEN MOND MOTOR MUND MUSIK MUTTER NACHT NADEL NAME NASE NEBEL NEIN NEST NETZ NEU NICHT NOCH NUDEL NUN NUSS OBEN OBST OFEN OHR OMA ONKEL OPA ORT PAPA PAPIER PARK PAUSE PFERD PILZ PINSEL PIRAT PIZZA PLATZ POST PUPPE QUALLE RAD RAKETE RASEN RAUM REGEN REH REISE RING ROBOTER ROCK ROSE ROT RUHE RUND SACK SAFT SALZ SAND SATZ SCHAF SCHIFF SCHNEE SCHUH SCHULE SEE SEGEL SEHR SEIL SEITE SIEBEN SIND SOFA SOMMER SONNE SPIEL SPIELT STADT STEIN STERN STIFT STRAND STRASSE STUHL STUNDE SUPPE TAG TANTE TASCHE TASSE TEE TELEFON TIER TIGER TISCH TOLL TOMATE TOR TRAUM TREFFEN TUER TURM UHR UM UND UNTEN VATER VIEL VIER VOGEL VOLL WAGEN WALD WAND WARM WASSER WEG WEIT WELT WENIG WIND WINTER WIR WOCHE WOLF WOLKE WORT WURM ZAHL ZAHN ZAUN ZEBRA ZEHN ZEIT ZELT ZIEGE ZIMMER ZOO ZUG ZUM ZWEI ARZT BAUER BLITZ DUFT EKEL EKLE ERNTE FUNKER GEHEIM GITARRE JAGUAR PAPAGEI PINGUIN SIGNAL MORSEN WAND KAMPF KRAFT HERBST FRUEHLING SCHWESTER'.split(' ').concat(SHORT, LONG);
+const BIGRAMS = new Set(); for (const w of CORPUS) for (let i = 0; i < w.length - 1; i++) BIGRAMS.add(w.slice(i, i + 2));
+const looksWrong = w => !CORPUS.includes(w) && [...w].some((_, i) => i < w.length - 1 && !BIGRAMS.has(w.slice(i, i + 2)));
+function genKn(lv) {
+  const k = store.kn;
+  if (k === 'pause') {
+    const len = {leicht: 3, mittel: 4, schwer: pick([5, 6])}[lv], n = {leicht: 2, mittel: 3, schwer: 3}[lv], max = lv === 'schwer' ? 3 : Infinity;
+    let s; do { s = Array.from({length: len}, () => pick('.-')).join(''); } while (s === lastText || readings(s, max).length < n + 1);
+    lastText = s;
+    return {kind: k, s, n, max};
+  }
+  if (k === 'time') {
+    const text = fresh(() => lv === 'leicht' ? pick(AZ) : lv === 'mittel' ? pick(SHORT) : pick(MSG.filter(m => m.length <= 12)));
+    return {kind: k, text, want: units(text)};
+  }
+  if (k === 'size') {
+    const qs = [];
+    const lvl = n => `${n} Ebene${n > 1 ? 'n' : ''}`;
+    const sum = (b, n) => { let s = 0; for (let i = 1; i <= n; i++) s += b ** i; return s; };
+    const need = (b, x) => { let n = 1; while (sum(b, n) < x) n++; return n; };
+    const tri = 'Ein Geheimcode benutzt <b>drei</b> Zeichen: Punkt, Strich und Welle. An jeder Stelle im Baum gibt es also drei Wege. ';
+    if (lv === 'leicht') {
+      for (let n = 1; n <= 5; n++) qs.push([`Wie viele Plätze für Zeichen gibt es in der <b>${n}. Ebene</b> des Morse-Baums?`, 2 ** n]);
+      for (let n = 2; n <= 4; n++) qs.push([`Wie viele Zeichen passen in einen Morse-Baum mit <b>${lvl(n)}</b> zusammen?`, sum(2, n)]);
+    } else if (lv === 'mittel') {
+      for (let n = 5; n <= 7; n++) qs.push([`Wie viele Plätze für Zeichen gibt es in der <b>${n}. Ebene</b> des Morse-Baums?`, 2 ** n]);
+      for (let n = 4; n <= 6; n++) qs.push([`Wie viele Zeichen passen in einen Morse-Baum mit <b>${lvl(n)}</b> zusammen?`, sum(2, n)]);
+      for (const x of [10, 20, 26, 36, 40, 50, 100]) qs.push([`Man möchte <b>${x} Zeichen</b> mit Punkt und Strich codieren. Wie viele Ebenen braucht der Baum mindestens?`, need(2, x)]);
+    } else {
+      for (let n = 2; n <= 4; n++) qs.push([tri + `Wie viele Plätze gibt es in der <b>${n}. Ebene</b>?`, 3 ** n]);
+      for (let n = 2; n <= 4; n++) qs.push([tri + `Wie viele Zeichen passen in einen Baum mit <b>${lvl(n)}</b> zusammen?`, sum(3, n)]);
+      for (const x of [26, 36, 50, 100]) qs.push([tri + `Wie viele Ebenen braucht man mindestens für <b>${x} Zeichen</b>?`, need(3, x)]);
+      for (const x of [36, 64, 100, 200]) qs.push([`Man möchte <b>${x} Zeichen</b> mit Punkt und Strich codieren. Wie viele Ebenen braucht der Baum mindestens?`, need(2, x)]);
+    }
+    const [q, want] = fresh(() => pick(qs).join('|')).split('|');
+    return {kind: k, q, want: +want};
+  }
+  // Fehler finden: genau ein Zeichen falsch übertragen
+  const text = fresh(() => lv === 'leicht' ? pick(SHORT.filter(w => w.length === 4)) : lv === 'mittel' ? pick(LONG) : pick(LONG.concat(MSG.filter(m => m.length <= 14))));
+  const letters = [...text.replace(/ /g, '')];
+  let codes, bad;
+  for (let tries = 0; ; tries++) {
+    if (tries > 300) return genKn(lv);
+    codes = letters.map(l => CODE[l]); const i = Math.floor(Math.random() * codes.length), c = codes[i], p = Math.floor(Math.random() * c.length);
+    const ops = [c.slice(0, p) + (c[p] === '.' ? '-' : '.') + c.slice(p + 1)];
+    if (lv === 'schwer') { ops.push(c.slice(0, p) + c.slice(p + 1), c + pick('.-')); }
+    const nc = pick(ops), nl = TREE[nc];
+    if (!nl || !AZ.includes(nl) || nl === letters[i]) continue;
+    codes[i] = nc; bad = letters.map((l, k) => k === i ? nl : l).join('');
+    // bei Nachrichten nur das betroffene Wort prüfen
+    let start = 0; const words = text.split(' '); let wbad = bad;
+    for (const w of words) { if (i < start + w.length) { wbad = bad.slice(start, start + w.length); break; } start += w.length; }
+    if (looksWrong(wbad)) break;
+  }
+  return {kind: k, text, codes, bad};
+}
+function renderKn(box) {
+  const t = task;
+  box.append(el('div', {class: 'kinds'}, Object.entries(KINDS).map(([k, n]) => el('button', {class: k === store.kn ? 'on' : '', text: n, onclick: () => { store.kn = k; save(); renderLevels(); newTask(); }}))));
+  lastInput = null;
+  if (t.kind === 'pause') {
+    box.append(el('p', {class: 'task', html: `Diese Zeichen kamen <b>ohne Pausen</b> an. Man weiß also nicht, wo ein Buchstabe aufhört. Finde <b>${t.n} verschiedene</b> Möglichkeiten, was gemeint sein könnte.` + (t.max < Infinity ? ` Jede Möglichkeit darf <b>höchstens ${t.max} Buchstaben</b> haben.` : '')}),
+      el('div', {class: 'groups'}, el('span', {class: 'group'}, sym(t.s))));
+    const list = el('div', {class: 'answers'});
+    for (let i = 0; i < t.n; i++) list.append(el('label', {}, `${i + 1}.`, answerField('Buchstaben', 'ans' + i)));
+    box.append(list, el('p', {class: 'small', text: 'Du kannst auch auf die Buchstaben im Baum klicken. Sie landen im zuletzt angeklickten Feld.'}));
+  } else if (t.kind === 'time') {
+    box.append(el('p', {class: 'task', html: t.text.length > 1 ? `Wie viele Zeiteinheiten dauert es, <b>${t.text}</b> zu morsen?` : `Wie viele Zeiteinheiten dauert es, den Buchstaben <b>${t.text}</b> zu morsen?`}),
+      store.level === 'leicht' ? codeGroups(t.text) : '',
+      el('div', {class: 'rules'}, el('b', {text: 'So wird gezählt:'}),
+        el('ul', {}, el('li', {}, el('span', {class: 'dot'}), ' Punkt = 1 Einheit, ', el('span', {class: 'dash'}), ' Strich = 3 Einheiten'),
+          el('li', {text: 'Pause zwischen den Zeichen eines Buchstabens = 1'}), el('li', {text: 'Pause zwischen zwei Buchstaben = 3'}), el('li', {text: 'Pause zwischen zwei Wörtern = 7'})),
+        el('span', {class: 'small', text: 'Vor dem ersten und nach dem letzten Zeichen wird nichts gezählt.'})),
+      el('label', {}, 'Einheiten: ', answerField('Zahl', 'ans', 'numeric')));
+  } else if (t.kind === 'size') {
+    box.append(el('p', {class: 'task', html: t.q}), el('p', {class: 'small', text: 'Die erste Ebene ist die Reihe direkt nach „Start“ (E und T).'}), el('label', {}, 'Antwort: ', answerField('Zahl', 'ans', 'numeric')));
+  } else {
+    box.append(el('p', {class: 'task', text: 'Bei dieser Nachricht wurde genau ein Zeichen falsch übertragen. Lies sie, finde den Fehler und schreib auf, was eigentlich gemeint war.'}),
+      codeGroupsOf(t.text, t.codes), answerField('richtiges Wort'),
+      el('p', {class: 'small', text: 'Du kannst auch auf die Buchstaben im Baum klicken.'}));
+  }
+}
+function codeGroupsOf(text, codes) {
+  const box = el('div', {class: 'groups'}); let k = 0;
+  text.split(' ').forEach((w, wi) => { if (wi) box.append(el('span', {class: 'wsep', text: '/'})); for (const _ of w) box.append(el('span', {class: 'group'}, sym(codes[k++]))); });
+  return box;
+}
+function checkKn() {
+  const t = task;
+  if (t.kind === 'pause') {
+    const vals = Array.from({length: t.n}, (_, i) => norm($('#ans' + i).value));
+    const empty = vals.filter(v => !v).length;
+    if (empty) { fb('tip', empty === 1 ? 'Ein Feld ist noch leer.' : `${empty} Felder sind noch leer.`); return; }
+    const i = vals.findIndex(v => [...v].some(l => !CODE[l]) || [...v].map(l => CODE[l]).join('') !== t.s);
+    const dup = vals.findIndex((v, k) => vals.indexOf(v) !== k);
+    const long = vals.findIndex(v => v.length > t.max);
+    if (i < 0 && dup < 0 && long < 0) { count(true); fb('ok', 'Richtig! Alle deine Möglichkeiten ergeben ohne Pausen genau diese Zeichen. Deshalb braucht man beim Morsen die Pausen zwischen den Buchstaben.'); return; }
+    count(false);
+    if (i >= 0) fb('bad', `Deine ${i + 1}. Möglichkeit passt noch nicht: <b>${vals[i]}</b> ergibt ohne Pausen ${[...vals[i]].every(l => CODE[l]) ? '&nbsp;' + sym([...vals[i]].map(l => CODE[l]).join('')).outerHTML : 'keine gültigen Zeichen'}.`);
+    else if (dup >= 0) fb('bad', `Die ${dup + 1}. Möglichkeit hast du schon einmal. Gesucht sind verschiedene Möglichkeiten.`);
+    else fb('bad', `Deine ${long + 1}. Möglichkeit hat mehr als ${t.max} Buchstaben. Nimm Buchstaben mit längeren Codes.`);
+    return;
+  }
+  if (t.kind === 'time' || t.kind === 'size') {
+    const raw = $('#ans').value.trim();
+    if (!raw) { fb('tip', 'Gib zuerst eine Zahl ein.'); return; }
+    if (!/^\d+$/.test(raw)) { fb('tip', 'Gib nur eine ganze Zahl ein.'); return; }
+    const ok = +raw === t.want; count(ok);
+    if (ok) fb('ok', t.kind === 'time' ? `Richtig! <b>${t.text}</b> dauert ${t.want} Zeiteinheiten.` : 'Richtig!');
+    else fb('bad', t.kind === 'time' ? 'Noch nicht richtig. Hast du alle Pausen mitgezählt, auch die zwischen den Buchstaben?' : 'Noch nicht richtig. Zeichne dir die ersten Ebenen auf und zähle nach.');
+    return;
+  }
+  const want = norm(t.text), got = norm($('#ans').value);
+  if (!got) { fb('tip', 'Gib zuerst deine Lösung ein.'); return; }
+  // Gleichwertig: ein anderes echtes Wort, das durch genau einen Übertragungsfehler entstanden sein kann
+  const oneEdit = (a, b) => { if (a === b) return false; if (a.length === b.length) return [...a].filter((c, i) => c !== b[i]).length === 1; const [s, l] = a.length < b.length ? [a, b] : [b, a]; if (l.length - s.length !== 1) return false; for (let i = 0; i < l.length; i++) if (l.slice(0, i) + l.slice(i + 1) === s) return true; return false; };
+  const alt = got !== want && got.length === t.bad.length && CORPUS.includes(got) && (() => { const d = [...got].map((l, i) => l !== t.bad[i] ? i : -1).filter(i => i >= 0); return d.length === 1 && CODE[got[d[0]]] && oneEdit(CODE[got[d[0]]], t.codes[d[0]]) && (store.level === 'schwer' || CODE[got[d[0]]].length === t.codes[d[0]].length); })();
+  const ok = got === want || alt; count(ok);
+  if (ok) { fb('ok', alt ? `Auch das passt: <b>${got}</b> kann durch einen einzigen falschen Punkt oder Strich zu dieser Nachricht werden. Gemeint war eigentlich <b>${t.text}</b>.` : `Richtig! Gemeint war <b>${t.text}</b>. Angekommen ist <b>${t.bad}</b>.`); return; }
+  if (got === t.bad) fb('bad', 'So steht es zwar da, aber das ergibt keinen Sinn. Ein Zeichen wurde falsch übertragen. Welcher Buchstabe passt nicht?');
+  else fb('bad', 'Noch nicht richtig. Lies die Nachricht Buchstabe für Buchstabe und überlege, welcher Buchstabe nicht passt.');
+}
+
 /* ---------- Baum zeichnen ---------- */
 let markLetter = null;
 const DIR = () => narrow() ? ['nach oben', 'nach unten'] : ['nach links', 'nach rechts'];
@@ -430,7 +590,7 @@ function renderTree() {
   const hide = store.hide && m !== 'tree';
   $('#hidewrap').style.display = m === 'tree' ? 'none' : '';
   $('#hide').checked = store.hide;
-  host.className = (m === 'tree' || m === 'dec' || m === 'sig') ? 'click' : '';
+  host.className = (m === 'tree' || m === 'dec' || m === 'sig' || (m === 'kn' && (task.kind === 'pause' || task.kind === 'err'))) ? 'click' : '';
   host.innerHTML = '';
   document.querySelectorAll('.dd').forEach(e => e.textContent = DIR()[0]);
   document.querySelectorAll('.ds').forEach(e => e.textContent = DIR()[1]);
@@ -484,7 +644,7 @@ window.addEventListener('resize', () => { const n = narrow(); if (n !== wasNarro
 /* ---------- Knöpfe ---------- */
 function check() {
   if (task.solved) { fb('ok', 'Diese Aufgabe hast du schon gelöst. Weiter mit „Neue Aufgabe“.'); return; }
-  ({enc: checkEnc, dec: checkText, sig: checkText, tree: checkTree})[store.mode]();
+  ({enc: checkEnc, dec: checkText, sig: checkText, tree: checkTree, kn: checkKn})[store.mode]();
 }
 function tip() {
   const m = store.mode, lv = store.level;
@@ -497,6 +657,13 @@ function tip() {
     fb('tip', `Starte bei „Start“. Bei jedem Punkt gehst du eine Ebene weiter ${DIR()[0]}, bei jedem Strich ${DIR()[1]}. Wo der Code endet, steht der Buchstabe. Für jede Gruppe beginnst du wieder bei „Start“.`);
   } else if (m === 'sig') {
     fb('tip', 'Kurzes Signal = Punkt, langes Signal = Strich. Schreib erst auf dem Notizzettel mit' + (task.text.length > 1 ? ' und drück bei einer längeren Pause auf „Lücke“' : '') + '. Dann suchst du die Buchstaben im Baum. Du kannst so oft abspielen, wie du willst.');
+  } else if (m === 'kn') {
+    fb('tip', {
+      pause: 'Probiere, wo ein Buchstabe enden könnte: Schon das erste Zeichen allein ist ein Buchstabe (E oder T), die ersten zwei Zeichen zusammen auch, und so weiter. Für den Rest fängst du wieder bei „Start“ an.' + (task.max < Infinity ? ' Für wenige Buchstaben brauchst du Buchstaben aus den unteren Ebenen.' : ''),
+      time: 'Rechne erst jeden Buchstaben einzeln aus, z. B. A = Punkt + Pause + Strich = 1 + 1 + 3 = 5. Dann kommen die Pausen dazwischen: 3 zwischen Buchstaben, 7 zwischen Wörtern.',
+      size: (task.q || '').includes('drei') ? 'Jeder Platz verzweigt sich in drei neue Plätze. Ebene 1 hat 3 Plätze, Ebene 2 hat 3 · 3 = 9, …' : 'Jeder Platz verzweigt sich in zwei neue Plätze. Ebene 1 hat 2 Plätze (E und T), Ebene 2 hat 2 · 2 = 4, … Zähle im Baum nach.',
+      err: 'Lies erst alle Buchstaben. Ein Buchstabe passt nicht ins Wort. Welcher Buchstabe hat einen ähnlichen Code, der nur in einem Zeichen anders ist?' + (store.level === 'schwer' ? ' Auf „schwer“ kann auch ein Zeichen fehlen oder eines zu viel sein.' : '')
+    }[task.kind]);
   } else {
     fb('tip', `Die Anzahl der Zeichen sagt dir die Ebene: Ein Code mit drei Zeichen gehört in die dritte Reihe nach „Start“. Dann folgst du den Zeichen: Punkt ${DIR()[0]}, Strich ${DIR()[1]}.`);
   }
