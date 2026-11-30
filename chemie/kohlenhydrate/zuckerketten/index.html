@@ -5,8 +5,9 @@
 :root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
 /* basis: ende */
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 var(--sans)}main{max-width:980px;margin:auto;padding:clamp(14px,4vw,48px)}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.04;letter-spacing:-.04em;margin:.2em 0}h2,h3{line-height:1.2}small,figcaption{color:var(--muted)}section{margin:1rem 0;padding:clamp(14px,3vw,26px);background:var(--panel);border:1px solid var(--line);border-radius:1rem}button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.45rem .7rem;max-width:100%}button{cursor:pointer}button:disabled{opacity:.55}.primary{background:var(--accent);color:var(--on-accent)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}label{display:inline-grid;gap:.2rem}input[type=range]{width:100%;accent-color:var(--accent)}figure{margin:0;background:var(--code-bg);border-radius:.6rem;padding:1rem}svg{display:block;width:100%;max-height:270px;color:var(--ink)}.note,output{display:block;background:var(--accent-soft);border-left:4px solid var(--accent);padding:.7rem 1rem;margin:.75rem 0}progress{accent-color:var(--accent);width:100%}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent)}[hidden]{display:none!important}.big{font-size:1.4rem;font-weight:650}
+#product{margin:1rem 0}#product svg{max-height:350px}
 </style></head><body><main><small>Leistungsfach Chemie · Kohlenhydrate</small><h1>Vom Zuckerpaar zur Zuckerkette</h1><p>Baue glykosidische Bindungen und vergleiche die Strukturen von Speicher- und Gerüststoffen.</p>
-<section><h2>Zwei Zucker verknüpfen</h2><p>Wähle die beiden Bausteine und die Bindungsstellen. Der erste Baustein reagiert mit seinem anomeren C-Atom.</p><div class="grid"><figure><figcaption>Erster Baustein</figcaption><div class="row"><label>Zucker<select id="donor"></select></label><label>Anomer<select id="first"><option>α</option><option>β</option></select></label></div></figure><figure><figcaption>Zweiter Baustein</figcaption><div class="row"><label>Zucker<select id="accept"></select></label><label>Bindung an<select id="site"></select></label><label>Anomer<select id="second"><option>α</option><option>β</option></select></label></div></figure></div><div id="product"></div><output id="result"></output></section>
+<section><h2>Zwei Zucker verknüpfen</h2><p>Wähle die beiden Bausteine und die Bindungsstellen. Der erste Baustein reagiert mit seinem anomeren C-Atom. Die dicke Ringkante liegt vorn, die farbige Bindung führt über das gemeinsame O-Atom.</p><div class="grid"><figure><figcaption>Erster Baustein</figcaption><div class="row"><label>Zucker<select id="donor"></select></label><label>Anomer<select id="first"><option>α</option><option>β</option></select></label></div></figure><figure><figcaption>Zweiter Baustein</figcaption><div class="row"><label>Zucker<select id="accept"></select></label><label>Bindung an<select id="site"></select></label><label>Anomer<select id="second"><option>α</option><option>β</option></select></label></div></figure></div><div id="product"></div><output id="result"></output></section>
 <section><h2>Vom Bindungstyp zur Kettenform</h2><label>Polysaccharid<select id="poly"></select></label><figure><div id="polyPic"></div><figcaption id="caption"></figcaption></figure><p id="property"></p></section>
 <section><h2>Strukturaufgabe</h2><p id="question"></p><label>Deine Zuordnung<select id="answer"></select></label><div class="row"><button id="check" class="primary">Prüfen</button><button id="new">Neue Aufgabe</button></div><p id="feedback" aria-live="polite"></p></section></main><script>
 const $=s=>document.querySelector(s);
@@ -35,15 +36,105 @@ function sites(){$('#site').innerHTML=choices([1,2,3,4,6].map(i=>'C'+i));$('#sit
 const known={
  'Glucose α 4 Glucose':'Maltose','Glucose β 4 Glucose':'Cellobiose','Galaktose β 4 Glucose':'Lactose','Glucose α 6 Glucose':'Isomaltose',
  'Glucose α 1 Glucose α':'Trehalose','Glucose α 2 Fructose β':'Saccharose','Fructose β 1 Glucose α':'Saccharose'};
-function residue(x,y,sugar){
- const shape=sugar==='Fructose'?[[35,0],[20,20],[-20,20],[-35,0],[0,-21]]:[[38,0],[23,19],[-21,19],[-38,0],[-21,-19],[21,-19]];
- return '<polygon points="'+shape.map(([u,v])=>(x+u)+','+(y+v)).join(' ')+'" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>'+textAt(x,y+5,sugar,12)+textAt(x+shape.at(-1)[0],y+shape.at(-1)[1]+2,'O',11);
+// Blick schräg von oben. Drehen um die Hochachse erhält die beiden Ringseiten.
+function haworth(sugar,anomer,site,side,offset,flip,lean){
+ const ketose=sugar==='Fructose',first=ketose?2:1,count=ketose?5:6;
+ const anchor=Math.max(first,Math.min(5,site));
+ const turn=2*Math.PI/count;
+ const yaw=(side===1?0:Math.PI)-(anchor-first)*turn+offset;
+ const ring=Array.from({length:count},(_,i)=>{
+  const angle=yaw+i*turn;
+  return {x:88*Math.cos(angle),y:flip*57*Math.sin(angle),depth:flip*Math.sin(angle)};
+ });
+ const atoms=[],edges=[];
+ function atom(p,label,active=false){
+  const node={...p,label,active};
+  atoms.push(node);return node;
+ }
+ function arm(p,sign,length){
+  return {x:p.x+p.x*.09+lean*sign*length,y:p.y-flip*sign*length};
+ }
+ const vertices=ring.map((p,i)=>atom(p,i===count-1?'O':'C'+(first+i),i===site-first&&site<=5));
+ const front=Math.max(...ring.map((p,i)=>p.depth+ring[(i+1)%count].depth));
+ vertices.forEach((v,i)=>{
+  const j=(i+1)%count;
+  edges.push([v,vertices[j],Math.abs(ring[i].depth+ring[j].depth-front)<.001?5:2]);
+ });
+ let link,linkSign;
+ for(let c=first;c<=5;c++){
+  const p=vertices[c-first];
+  const up=c===first?anomer==='β':c===5||c===3||(c===4&&sugar==='Galaktose');
+  const sign=up?1:-1;
+  for(const major of [true,false]){
+   const direction=major?sign:-sign;
+   const sideCarbon=major&&c===5?6:!major&&ketose&&c===2?1:0;
+   if(major&&site===c){link=p;linkSign=direction;continue}
+   const linkingSideChain=sideCarbon!==0&&site===sideCarbon;
+   const label=sideCarbon?(linkingSideChain?'CH₂':'CH₂OH'):(major?'OH':'H');
+   const end=atom(arm(p,direction,sideCarbon?38:29),label,linkingSideChain);
+   edges.push([p,end,2]);
+   if(linkingSideChain){link=end;linkSign=direction}
+  }
+ }
+ // Beide Bindungen enden am selben Brücken-O. Die Höhe folgt der
+ // Konfiguration am direkt gebundenen Ring-C bzw. der exocyclischen Gruppe.
+ const dx=-side*53-link.x,dy=flip*linkSign*(side===1?32:44)-link.y;
+ atoms.forEach(p=>{p.x+=dx;p.y+=dy});
+ return {atoms,edges,link};
+}
+function halfWidth(p){return {O:8,H:8,OH:13,'CH₂':17,'CH₂OH':25}[p.label]||12}
+// Wähle eine Blickrichtung mit freien Beschriftungen und sichtbaren Bindungen.
+function readableRing(sugar,anomer,site,side,flip=1){
+ let best,lowest=Infinity;
+ for(const angle of [0,.12,-.12,.24,-.24,.36,-.36,.48,-.48,.6,-.6])for(const lean of [0,.28,-.28]){
+  const model=haworth(sugar,anomer,site,side,angle,flip,lean);
+  const edges=[...model.edges,[model.link,{x:0,y:0}]];
+  let cost=Math.abs(angle)+Math.abs(lean);
+  model.atoms.forEach((p,i)=>{
+   for(const q of model.atoms.slice(i+1)){
+    const overlapX=halfWidth(p)+halfWidth(q)-Math.abs(p.x-q.x);
+    const overlapY=20-Math.abs(p.y-q.y);
+    if(overlapX>0&&overlapY>0)cost+=overlapX*overlapY;
+   }
+   for(const [a,b] of edges){
+    if(a===p||b===p)continue;
+    for(let n=1;n<20;n++){
+     const x=a.x+(b.x-a.x)*n/20,y=a.y+(b.y-a.y)*n/20;
+     if(Math.abs(x-p.x)<halfWidth(p)&&Math.abs(y-p.y)<10)cost+=8;
+    }
+   }
+  });
+  if(cost<lowest){lowest=cost;best=model}
+ }
+ return best;
+}
+function productFormula(a,b,f,g,anA,k,symbol){
+ const left=readableRing(a,f,anA,1);
+ let right=readableRing(b,g,k,-1);
+ // Eine halbe räumliche Drehung um die Querachse kehrt Tiefe und Höhe
+ // gemeinsam um. Damit bleibt die C–O–C-Brücke auch bei Saccharose gewinkelt.
+ if(left.link.y*right.link.y<0)right=readableRing(b,g,k,-1,-1);
+ const oxygen={x:0,y:0,label:'O',active:true};
+ const atoms=[...left.atoms,...right.atoms,oxygen];
+ function stroke([p,q,w],color='currentColor'){
+  const dx=q.x-p.x,dy=q.y-p.y;
+  const cut=v=>Math.min(dx?halfWidth(v)/Math.abs(dx):Infinity,dy?9/Math.abs(dy):Infinity);
+  const t=cut(p),u=cut(q);
+  if(t+u>=1)return '';
+  return line(p.x+t*dx,p.y+t*dy,q.x-u*dx,q.y-u*dy,color,w);
+ }
+ let body=[...left.edges,...right.edges].map(e=>stroke(e)).join('');
+ for(const p of [left.link,right.link])body+=stroke([p,oxygen,3],'var(--accent)');
+ for(const p of atoms)body+='<text x="'+p.x+'" y="'+p.y+'" text-anchor="middle" dominant-baseline="central" fill="'+(p.active?'var(--accent-strong)':'currentColor')+'" font-size="15" font-weight="'+(p.active?700:500)+'">'+p.label+'</text>';
+ const x=Math.min(...atoms.map(p=>p.x-halfWidth(p)))-7,y=Math.min(...atoms.map(p=>p.y))-18;
+ const w=Math.max(...atoms.map(p=>p.x+halfWidth(p)))+7-x,h=Math.max(...atoms.map(p=>p.y))+18-y;
+ return draw(body,f+'-D-'+a+' über C'+anA+'–O–C'+k+' mit '+g+'-D-'+b+' verknüpft, '+symbol,[x,y,w,h].join(' '));
 }
 function build(){
  const a=$('#donor').value,b=$('#accept').value,f=$('#first').value,g=$('#second').value,k=+$('#site').value.slice(1),anA=a==='Fructose'?2:1,anB=b==='Fructose'?2:1,blocked=k===anB;
  const key=[a,f,k,b,...(blocked?[g]:[])].join(' '),name=known[key]||'Zuckerpaar ohne hinterlegten Trivialnamen';
  const symbol=f+'('+anA+(blocked?'↔':'→')+k+')'+(blocked?g:'');
- $('#product').innerHTML=draw(residue(63,67,a)+residue(297,67,b)+textAt(297,108,g+'-Form',11)+line(103,67,170,67)+line(190,67,257,67)+textAt(180,72,'O',18)+textAt(129,56,f+' · C'+anA)+textAt(231,56,'C'+k+(blocked?' · '+g:''))+textAt(180,113,symbol,19),'Bindungsschema mit Sauerstoffbrücke','0 0 360 132');
+ $('#product').innerHTML=productFormula(a,b,f,g,anA,k,symbol);
  $('#result').textContent=name+' · '+symbol+'. '+(blocked?'Beide anomeren Zentren sind gebunden. Die Ringöffnung zur Carbonylform ist blockiert. Der Zucker ist nicht reduzierend.':'Das anomere C'+anB+' am zweiten Baustein bleibt frei. Die Ringform kann sich öffnen. Der Zucker wirkt reduzierend.');
 }
 $('#accept').onchange=sites;['donor','first','second','site'].forEach(id=>$('#'+id).onchange=build);sites();
