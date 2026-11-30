@@ -14,7 +14,7 @@ Interaktive Veranschaulichung und Übung zu eigenen Methoden in Processing/Java 
 
 Die Maschine `verdopple` bekommt eine Kopie des Preises. Vor der Rückgabe tragen die Lernenden ihre Vorhersage für die Kästen `preis` und `ergebnis` ein. Jede vollständige Vermutung führt weiter. Beim Ablegen der Antwort können sie ihre Vorhersage mit den Kästen vergleichen.
 
-Danach läuft dieselbe Bilderfolge mit der Zeile `int ergebnis = verdopple(preis);` erneut ab. Die Markierung folgt dem gelesenen Wert, dem Methodenaufruf, seinem Rückgabewert und dem Ziel der Zuweisung. Anschließend lässt sich genau dieses Programm im Interpreter verfolgen.
+Drei Bilder verbinden den Auftrag mit der Codezeile `int ergebnis = verdopple(preis);`. Die Markierung zeigt, wo der Wert gelesen wird, wie der Rückgabewert den Aufruf ersetzt und wo er gespeichert wird. Anschließend lässt sich dasselbe Programm im Interpreter verfolgen.
 
 Vier frei wählbare Vertiefungen haben eigene Vorhersagen zur Reihenfolge der Übergabeparameter, zum Ändern einer Kopie, zur Rückgabe bei `void` und zum Unterschied zwischen Konsolenausgabe und Rückgabe. Beim Vergleich erklärt der Trainer für jedes abweichende Feld kurz, wie der tatsächliche Wert zustande kommt. Die Vorhersagen sind unbewertet.
 
@@ -31,7 +31,7 @@ Beispiele zu typischen Fehlvorstellungen: Werte werden kopiert, die Reihenfolge 
 
 ## Übungen (je Stufe leicht / mittel / schwer, zufällig erzeugt)
 
-1. **Aufruf verfolgen**: Für einen markierten Aufruf die Werte der Übergabeparameter, den Rückgabewert und die Variablen in `setup()` danach eintragen. Fallen: vertauschte Variablennamen, veränderte Parameter, verlorene Rückgabewerte, Aufrufe in Aufrufen.
+1. **Aufruf verfolgen**: Drei nummerierte Fragen im Aufrufkasten führen durch die Übergabe, die Rückgabe und die Werte in `setup()` nach der markierten Zeile. Sie nennen die Parameter, die Methode und die Variablen aus der jeweiligen Aufgabe. Bei einer vollständigen falschen Antwort erscheint ein Denkhinweis direkt am ersten Abschnitt mit einem Fehler. Fallen: vertauschte Variablennamen, veränderte Parameter, verlorene Rückgabewerte, Aufrufe in Aufrufen.
 2. **Aufrufe prüfen**: Aufrufe einordnen (korrekt, Anzahl falsch, Typ falsch, Rückgabe passt nicht, Rückgabewert geht verloren).
 3. **Methodenkopf ergänzen**: Rückgabetyp und Übergabeparameter zu gegebenem Rumpf und Aufrufen ergänzen. Geprüft wird durch Ausführen, gleichwertige Lösungen gelten.
 4. **Methode schreiben**: Methode mit Rückgabewert programmieren, wird mit zufälligen Testwerten geprüft. Der eigene Code lässt sich im Ablauf ansehen.

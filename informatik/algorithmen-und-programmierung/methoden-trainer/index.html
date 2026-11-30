@@ -177,6 +177,10 @@
   .waitcall { border-bottom: 2px dashed var(--warn); }
   .band { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; padding: 7px 4px; font-size: 13.5px; color: var(--muted); text-align: center; }
   .band .arrow { font-size: 18px; line-height: 1; }
+  .call-question { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 9px; margin: 10px 0 4px; }
+  .call-question strong { color: var(--accent-strong); }
+  .col > .var { width: fit-content; }
+  #call-hint { margin: 4px 0; }
   .chip { font-family: var(--mono); font-size: 13.5px; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); border: 1.5px solid var(--accent); white-space: nowrap; }
   .chip.up { background: var(--ok-soft); border-color: var(--ok); }
   .chip.none { background: var(--soft); border-color: var(--line); color: var(--muted); }
@@ -1444,25 +1448,14 @@ const doubleRun = steps([
       cap: 'setup() nimmt den Rückgabewert entgegen und legt ihn in den Kasten <b>ergebnis</b>. Die Maschine ist fertig und vergisst alles: Ihr Einwurf ist wieder leer.' },
 ]);
 const doubleSource = 'void setup() {\n  int preis = 4;\n  int ergebnis = verdopple(preis);\n}\n\nint verdopple(int zahl) {\n  return zahl * 2;\n}';
-const doubleLines = [
-  ['int ergebnis = ', 'verdopple(preis)', ';'],
-  ['int ergebnis = ', 'verdopple(preis)', ';'],
-  ['int ergebnis = verdopple(', 'preis', ');'],
-  ['int ergebnis = ', 'verdopple(preis)', ';'],
-  ['int ergebnis = ', '8', ';'],
-  ['int ', 'ergebnis', ' = 8;'],
+const doubleReplay = [
+  { ...doubleRun[2], line: ['int ergebnis = verdopple(', 'preis', ');'],
+    cap: 'Woher kommt der Wert? Der Aufruf liest die 4 aus <b>preis</b>. Eine Kopie gelangt in den Parameter <b>zahl</b>.' },
+  { ...doubleRun[4], line: ['int ergebnis = ', '8', ';'],
+    cap: 'Was liefert der Aufruf? Der Rückgabewert <b>8</b> ersetzt <code>verdopple(preis)</code> in der wartenden Zeile.' },
+  { ...doubleRun[5], compare: false, line: ['int ', 'ergebnis', ' = 8;'],
+    cap: 'Wo landet der Wert? Die Zuweisung speichert die 8 in <b>ergebnis</b>. In <b>preis</b> bleibt die 4.' },
 ];
-const doubleReplay = doubleRun.map((st, i) => ({
-  ...st, ask: null, compare: false, line: doubleLines[i],
-  cap: [
-    'Derselbe Auftrag noch einmal. Lies die markierte Stelle mit.',
-    'Der Aufruf startet die Maschine. Die Zuweisung wartet auf ihre Antwort.',
-    'Aus preis wird die 4 gelesen. Eine Kopie kommt in zahl an.',
-    'Während die Maschine rechnet, wartet der Aufruf auf seinen Wert.',
-    'Der Rückgabewert 8 ersetzt beim Auswerten den gesamten Aufruf verdopple(preis).',
-    'Die Zuweisung speichert die 8 in ergebnis. In preis steht weiterhin die 4.',
-  ][i],
-}));
 const STORIES = [
   { t: 'Auftrag mit Rückgabe', steps: [...doubleRun, ...doubleReplay] },
   { t: 'Die Reihenfolge zählt', steps: steps([
@@ -1690,7 +1683,7 @@ function renderIdea() {
   $('#i-prev').disabled = ID.i === 0;
   const lastStep = ID.i === story.steps.length - 1, lastStory = ID.s === STORIES.length - 1;
   $('#i-next').disabled = lastStep && lastStory;
-  $('#i-next').textContent = lastStep ? (ID.s === 0 ? 'Im Programm verfolgen ▶' : lastStory ? 'Fertig' : 'Nächste Vertiefung ▶') : st.ask ? 'Vorhersage festhalten ▶' : ID.s === 0 && ID.i === doubleRun.length - 1 ? 'Mit Code wiederholen ▶' : 'Weiter ▶';
+  $('#i-next').textContent = lastStep ? (ID.s === 0 ? 'Im Programm verfolgen ▶' : lastStory ? 'Fertig' : 'Nächste Vertiefung ▶') : st.ask ? 'Vorhersage festhalten ▶' : ID.s === 0 && ID.i === doubleRun.length - 1 ? 'Zur Codezeile ▶' : 'Weiter ▶';
   $('#i-pos').textContent = `Bild ${ID.i + 1} von ${story.steps.length}`;
 }
 function ideaStep(d) {
@@ -1859,22 +1852,29 @@ function genA2() {
   return { lines: [`int wert = ${w};`, `int oben = ${pick([100, 50])};`, `int unten = ${pick([0, 10])};`, `int b = ⟦begrenze(wert, unten, oben)⟧;`], methods: ['begrenze'] };
 }
 function renderA(t, main, side) {
-  main.append(el('p', { class: 'task-text', html: `Verfolge den <b>markierten Aufruf</b> in Zeile ${t.line}. Trage im Aufrufkasten ein, welche Werte die Übergabeparameter bekommen, was zurückgegeben wird und welche Werte die Variablen in <code>setup()</code> danach haben.` }));
+  main.append(el('p', { class: 'task-text', html: `Verfolge den <b>markierten Aufruf</b> in Zeile ${t.line}.` }));
   main.append(codeBox(t.src, { marks: [{ ...t.mark, cls: 'mk-target' }] }));
   if (t.nested) main.append(el('div', { class: 'note', html: 'Gefragt ist nur der <b>äußere</b>, markierte Aufruf.' }));
-  const inp = (key, w) => el('input', { type: 'text', inputmode: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: '?', 'data-key': key, 'aria-label': w });
+  const inp = (key, w, section) => el('input', { type: 'text', inputmode: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: '?', 'data-key': key, 'aria-label': w, 'aria-describedby': section });
   side.append(el('div', { class: 'panel-h' }, 'Dein Aufrufkasten'));
   side.append(el('div', { class: 'frame waiting' },
     el('div', { class: 'fhead' }, el('span', { class: 'fsig', html: hlLines('void setup()')[0] }), el('span', { class: 'fstate' }, 'wartet')),
     el('div', { class: 'fline' }, `wartet in Zeile ${t.line}: `, el('code', { html: lineWithSubs(t.src, t.line, [], t.mark) }))));
-  side.append(el('div', { class: 'band' }, el('span', { class: 'arrow' }, '↓'), 'Übergabe: Welche Werte bekommen die Parameter?'));
+  const names = items => new Intl.ListFormat('de').format(items.map(item => item.name));
+  const question = (id, title, text) => el('div', { class: 'call-question', id },
+    el('strong', {}, title), el('span', {}, text));
+  side.append(question('call-params', '↓ ① Übergabe', t.params.length === 1
+    ? `Welchen Wert bekommt ${names(t.params)} beim Aufruf?` : `Welche Werte bekommen ${names(t.params)} beim Aufruf?`));
   side.append(el('div', { class: 'frame active' },
     el('div', { class: 'fhead' }, el('span', { class: 'fsig', html: hlLines(t.sig)[0] }), el('span', { class: 'fstate' }, 'wird ausgeführt')),
-    el('div', { class: 'vars' }, t.params.map((p, i) => el('div', { class: 'var param' }, el('div', { class: 'nm' }, el('span', { class: 'tag' }, 'Parameter'), `${p.type} ${p.name}`), inp('p' + i, 'Parameter ' + p.name))))));
-  side.append(el('div', { class: 'band' }, el('span', { class: 'arrow' }, '↓'), 'Rückgabewert:', el('span', { class: 'var', style: 'min-width:0' }, inp('ret', 'Rückgabewert'))));
+    el('div', { class: 'vars' }, t.params.map((p, i) => el('div', { class: 'var param' }, el('div', { class: 'nm' }, el('span', { class: 'tag' }, 'Parameter'), `${p.type} ${p.name}`), inp('p' + i, 'Parameter ' + p.name, 'call-params'))))));
+  side.append(question('call-return', '↓ ② Rückgabe', `Welchen Wert gibt ${t.name} zurück?`));
+  side.append(el('div', { class: 'var' }, inp('ret', 'Rückgabewert von ' + t.name, 'call-return')));
+  side.append(question('call-after', '③ Danach', t.after.length === 1
+    ? `Welchen Wert hat ${names(t.after)} nach Zeile ${t.line}?` : `Welche Werte haben ${names(t.after)} nach Zeile ${t.line}?`));
   side.append(el('div', { class: 'frame' },
     el('div', { class: 'fhead' }, el('span', { class: 'fsig', html: hlLines('void setup()')[0] }), el('span', { class: 'fstate' }, `nach Zeile ${t.line}`)),
-    el('div', { class: 'vars' }, t.after.map((v, i) => el('div', { class: 'var' }, el('div', { class: 'nm' }, `${v.type} ${v.name}`), inp('a' + i, 'Variable ' + v.name))))));
+    el('div', { class: 'vars' }, t.after.map((v, i) => el('div', { class: 'var' }, el('div', { class: 'nm' }, `${v.type} ${v.name}`), inp('a' + i, 'Variable ' + v.name, 'call-after'))))));
 }
 function checkA(t) {
   const ins = [...document.querySelectorAll('#work input[data-key]')];
@@ -1883,11 +1883,11 @@ function checkA(t) {
   const empty = ins.filter(i => parseVal(i.value).empty).length;
   if (empty) return { st: 'info', msg: `Es ${empty === 1 ? 'ist noch 1 Feld' : `sind noch ${empty} Felder`} leer.` };
   const bad = ins.filter(i => parseVal(i.value).bad);
-  if (bad.length) { bad.forEach(i => i.classList.add('bad')); return { st: 'info', msg: `„${bad[0].value.trim()}“ ist kein Wert. Trage eine ganze Zahl oder true bzw. false ein.` }; }
+  if (bad.length) { bad.forEach(i => i.classList.add('bad')); return { st: 'info', msg: `„${esc(bad[0].value.trim())}“ ist kein Wert. Trage eine ganze Zahl oder true bzw. false ein.` }; }
   const okP = t.params.every((p, i) => get('p' + i).v === p.val);
-  if (!okP) return { st: 'err', msg: 'Bei der <b>Übergabe</b> stimmt noch etwas nicht. Der 1. Wert in der Klammer kommt in den 1. Übergabeparameter, der 2. Wert in den 2. und so weiter. Wie die Variablen in setup() heißen, spielt dabei keine Rolle.' + (t.nested ? ' Steht in der Klammer selbst ein Aufruf, wird er zuerst ausgeführt; übergeben wird sein Ergebnis.' : '') };
-  if (get('ret').v !== t.ret) return { st: 'err', msg: 'Die Übergabe stimmt. Beim <b>Rückgabewert</b> stimmt noch etwas nicht: Gehe den Methodenrumpf mit den Werten der Parameter Zeile für Zeile durch, bis ein <code>return</code> erreicht ist.' };
-  if (!t.after.every((v, i) => get('a' + i).v === v.val)) return { st: 'err', msg: 'Übergabe und Rückgabewert stimmen. Bei den Werten in <b>setup() nach der Zeile</b> stimmt noch etwas nicht. Eine Variable in setup() ändert sich nur durch eine Zuweisung mit <code>=</code> in setup(). Was die Methode mit ihren Parametern macht, ändert die Variablen in setup() nicht.' };
+  if (!okP) return { st: 'err', section: 'call-params', msg: 'Lies die Werte in der Klammer von links nach rechts. Welcher Wert gehört an welche Stelle im Methodenkopf?' + (t.nested ? ' Werte innere Aufrufe zuerst aus.' : '') };
+  if (get('ret').v !== t.ret) return { st: 'err', section: 'call-return', msg: `Gehe <code>${esc(t.name)}</code> mit deinen Parameterwerten durch. Welchen Wert hat der Ausdruck hinter dem <code>return</code>, das ausgeführt wird?` };
+  if (!t.after.every((v, i) => get('a' + i).v === v.val)) return { st: 'err', section: 'call-after', msg: `Setze den Rückgabewert für den markierten Aufruf in Zeile ${t.line} ein. Welche Zuweisungen führt <code>setup()</code> in dieser Zeile aus? Welche Werte bleiben erhalten?` };
   return { st: 'ok', msg: 'Richtig! Übergabe, Rückgabewert und die Werte danach stimmen.', viz: () => openInViz(t.src, 'Deine Aufgabe', t.mark.s) };
 }
 const TIPS_A = [
@@ -2188,7 +2188,7 @@ const TIPS_D = [
 // Übungs-Steuerung
 // ============================================================
 const EX = {
-  A: { title: 'Aufruf verfolgen', intro: 'Hier rechnest du einen Methodenaufruf wie auf Papier durch: Was kommt in die Übergabeparameter, was wird zurückgegeben, und was steht danach in den Variablen?', gen: genA, render: renderA, check: checkA, tips: TIPS_A, two: true,
+  A: { title: 'Aufruf verfolgen', intro: '', gen: genA, render: renderA, check: checkA, tips: TIPS_A, two: true,
     lv: ['Feste Zahlen beim Aufruf, eine Methode', 'Variablen mit vertauschten Namen, veränderte Parameter, Rechnungen beim Aufruf', 'Aufrufe in Aufrufen, Methoden rufen Methoden auf, Schleifen'] },
   B: { title: 'Aufrufe prüfen', intro: 'Passen die Aufrufe zu den Methodenköpfen? Achte auf Anzahl und Typen der Werte und darauf, wie der Rückgabewert verwendet wird.', gen: genB, render: renderB, check: checkB, tips: TIPS_B, two: false,
     lv: ['Zwei Methoden, einfache Werte', 'Drei Methoden, auch boolean und Rechnungen', 'Vier Methoden, Aufrufe als übergebene Werte'] },
@@ -2262,6 +2262,7 @@ function newTask() {
   APP.task = ex.gen(APP.level); APP.tries = 0; APP.solved = false;
   $('#m-title').textContent = ex.title;
   $('#m-intro').textContent = ex.intro;
+  $('#m-intro').hidden = !ex.intro;
   $('#card').classList.remove('solved');
   $('#fb').className = 'fb';
   const work = $('#work'); work.innerHTML = ''; work.className = 'work' + (ex.two ? ' two' : '');
@@ -2282,9 +2283,16 @@ $('#new').addEventListener('click', newTask);
 $('#tip').addEventListener('click', () => { const ex = EX[APP.mode]; fb('info', '<b>Tipp:</b> ' + ex.tips[APP.level]); });
 $('#check').addEventListener('click', () => {
   const ex = EX[APP.mode];
+  $('#call-hint')?.remove();
   const r = ex.check(APP.task);
+  if (r.section) {
+    $('#fb').className = 'fb';
+    const hint = el('div', { id: 'call-hint', class: 'fb show err', tabindex: '-1', html: r.msg });
+    $('#' + r.section).after(hint);
+    hint.focus();
+  }
   if (r.st === 'info') { fb('info', r.msg); return; }
-  if (APP.solved) { fb(r.st === 'ok' ? 'ok' : 'err', r.msg, r.viz); return; }
+  if (APP.solved) { if (!r.section) fb(r.st, r.msg, r.viz); return; }
   APP.tries++;
   const s = stat(APP.mode);
   if (APP.tries === 1) { s.t++; if (r.st === 'ok') s.r++; save(); }
@@ -2299,7 +2307,10 @@ $('#check').addEventListener('click', () => {
       document.querySelectorAll('#work input').forEach(input => { input.readOnly = true; });
       $('#path-done h3').focus();
     }
-  } else { fb('err', r.msg); lockCheck(); }
+  } else {
+    if (!r.section) fb('err', r.msg);
+    lockCheck();
+  }
   renderModes(); renderLevels();
 });
 // Eingabe mit Enter prüfen
