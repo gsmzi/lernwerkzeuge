@@ -2,6 +2,14 @@
 
 Interaktive Veranschaulichung und Übung zu eigenen Methoden in Processing/Java für IMP, Klasse 9 (Unterrichtseinheit *I02_alg – Algorithmen*). Ziel ist, dass die Lernenden nachvollziehen, was bei einem Methodenaufruf genau passiert.
 
+## Der Lernweg beim ersten Besuch
+
+1. **Am Bild verstehen.** Die Bildergeschichte zu `verdopple` startet mit einem Beobachtungsauftrag. „Weitere Beispiele“ öffnet die freiwilligen Vertiefungen.
+2. **Im Code verfolgen.** „Im Programm verfolgen“ öffnet denselben Aufruf im Interpreter. Am Ende führt „Jetzt selbst einen Aufruf verfolgen“ zur ersten leichten Aufgabe.
+3. **Selbst ausprobieren.** Nach der richtigen Lösung erscheint „Einstieg geschafft!“. Die Lernenden können einen weiteren Aufruf verfolgen oder mit „Aufrufe prüfen“ beginnen.
+
+Über „Bereich frei wählen“ sind alle sechs Bereiche jederzeit direkt erreichbar. Im freien Üben lässt sich die Schwierigkeit wie gewohnt wählen.
+
 ## Die Idee: vom Bild zum Code
 
 Die Maschine `verdopple` bekommt eine Kopie des Preises. Vor der Rückgabe tragen die Lernenden ihre Vorhersage für die Kästen `preis` und `ergebnis` ein. Jede vollständige Vermutung führt weiter. Beim Ablegen der Antwort können sie ihre Vorhersage mit den Kästen vergleichen.
