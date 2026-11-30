@@ -2,7 +2,7 @@
 
 Übungen zum Lesen des Morse-Baums: Im Baum geht es bei jedem Punkt in die eine und bei jedem Strich in die andere Richtung, bis man beim Buchstaben ankommt.
 
-**Stufe:** Unterstufe (Klasse 5/6), Thema Daten und Codierung
+**Stufe:** Kl. 6 (IuM), Thema Daten und Codierung
 
 ## Übungen
 
