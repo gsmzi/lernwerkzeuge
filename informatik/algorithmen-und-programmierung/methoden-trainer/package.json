@@ -1,0 +1,10 @@
+{
+  "name": "methoden-trainer-klassenraum",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optionaler lokaler Klassenraum-Server (Beobachten) für den Methoden-Trainer",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/server.js"
+  }
+}

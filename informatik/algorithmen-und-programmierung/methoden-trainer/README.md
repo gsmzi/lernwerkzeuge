@@ -48,3 +48,25 @@ Beispiele zu typischen Fehlvorstellungen: Werte werden kopiert, die Reihenfolge 
 - Inhaltlich angelehnt an die Unterrichtseinheit *I02_alg – Algorithmen* der ZPG IMP Baden-Württemberg (T. Schaller, M. Eisenmann, CC BY-NC-SA 3.0 DE). Diese Übungsseite steht unter derselben Lizenz.
 
 Bei `summeBis` werden auch negative Eingaben geprüft. Bei `summeBis` und `potenz` muss eine Schleife zum Einsatz kommen.
+
+## Klassenraum-Modus (optional, Beobachten)
+
+Für den Einsatz im Klassenraum liegt im selben Ordner ein kleiner Node.js-Server ([server.js](server.js)) ohne externe Pakete. Er dient **nur zum Beobachten** des Lernfortschritts und übernimmt keine Fernsteuerung der Schülergeräte. Die eigenständige Nutzung per Doppelklick oder über GitHub Pages bleibt unverändert erhalten; der Klassenraum-Modus aktiviert sich nur, wenn die Seite über diesen Server geladen wird.
+
+### Start am Lehrerrechner
+
+Voraussetzung ist Node.js 18 oder neuer. Im Ordner `methoden-trainer`:
+
+```text
+npm start
+```
+
+- **Lehreransicht:** Im Browser `http://localhost` öffnen (bzw. `http://localhost:8080`, falls Port 80 belegt ist; ein eigener Port lässt sich über `PORT=8080 npm start` festlegen).
+- **Auf dem Tablet mitführen:** In der Lehreransicht oben **„Tablet-QR“** anklicken und den QR-Code mit dem Tablet im selben WLAN scannen. Der Zugang nutzt einen zufälligen Sitzungs-Schlüssel (nur bis zum Neustart gültig) – diesen QR-Code nicht an die Wand projizieren.
+- **Tafelbild / Beamer-Anleitung:** Über „Tafelbild / Anleitung“ (`/anleitung`) lässt sich von der Lehreransicht aus eine saubere Startseite ohne Schülerdaten öffnen, am Beamer einfrieren (Freeze) und danach über „Zurück zur Lehreransicht“ wieder verlassen.
+- **Schüler-Link:** Den in der Lehreransicht angezeigten LAN-Link (z. B. `http://192.168.178.25`) weitergeben. Falls der Rechner mehrere Netzwerkadapter besitzt, lässt sich die passende Adresse direkt oben auswählen oder eintragen.
+- **Eigene Vorschau:** Über `http://localhost/schueler` lässt sich die Schüleransicht auch am Lehrerrechner testen.
+- **Windows-Firewall:** Beim ersten Start den Netzwerkzugriff für **private Netzwerke** zulassen (nicht für öffentliche Netzwerke).
+- **Datenschutz:** Die Schülergeräte fragen einmalig nach einem Vornamen oder Kürzel. Alle Stände, Fehlversuche und Fehlerkategorien liegen ausschließlich im Arbeitsspeicher des Lehrerrechners und gehen beim Beenden oder Zurücksetzen verloren.
+- **Namen korrigieren:** In der Lehreransicht lässt sich jede Zeile aufklappen und ein Fantasiename dort direkt ändern. Der geänderte Name wird fixiert und erscheint automatisch auch auf dem Schülergerät.
+

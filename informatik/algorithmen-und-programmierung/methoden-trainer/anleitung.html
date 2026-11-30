@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methoden-Trainer · Anleitung für die Klasse</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #eef1f5; --panel: #ffffff; --soft: #f4f6fa;
+    --ink: #1d2330; --muted: #596375; --line: #cbd2de;
+    --accent: #1964bf; --accent-strong: #0f4c96; --accent-soft: #e6f0fc;
+    --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #12161d; --panel: #1b212b; --soft: #232b38;
+      --ink: #e6ebf2; --muted: #9aa5b5; --line: #323c4b;
+      --accent: #6bb2f8; --accent-strong: #9bceff; --accent-soft: #1f334d;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #12161d; --panel: #1b212b; --soft: #232b38;
+    --ink: #e6ebf2; --muted: #9aa5b5; --line: #323c4b;
+    --accent: #6bb2f8; --accent-strong: #9bceff; --accent-soft: #1f334d;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: clip; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); min-height: 100vh; display: flex; flex-direction: column; }
+  a, button { font: inherit; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .topbar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 11px 24px; background: linear-gradient(180deg, #3b82d6, #13539c); color: #fff; }
+  .topbar h1 { margin: 0; font-size: 20px; letter-spacing: .03em; font-weight: 700; }
+  .topbar h1 small { font-weight: 400; opacity: .92; letter-spacing: 0; margin-left: 8px; font-size: 15px; }
+  .topbar .spacer { flex: 1; }
+  .topbar button, .topbar a.nav-btn { background: rgba(255,255,255,.94); color: #162235; border: 1px solid transparent; border-radius: 7px; padding: 6px 13px; font-size: 14.5px; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .topbar button:hover, .topbar a.nav-btn:hover { background: #fff; }
+
+  main { flex: 1; width: 100%; max-width: 1160px; margin: 0 auto; padding: 28px 24px 32px; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+
+  .url-card { background: var(--panel); border: 2px solid var(--accent); border-radius: 16px; padding: 26px 28px; text-align: center; box-shadow: 0 8px 28px rgba(15, 76, 150, .08); }
+  .url-label { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
+  .url-value { font-family: var(--mono); font-size: clamp(26px, 4.6vw, 54px); font-weight: 800; color: var(--accent-strong); word-break: break-all; line-height: 1.15; }
+  .url-hint { margin: 12px 0 0; font-size: 16px; color: var(--muted); }
+
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .step-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .step-tag { font-size: 13px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--accent-strong); }
+  .step-card h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+  .step-card p { margin: 0; font-size: 17px; line-height: 1.5; color: var(--muted); }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 860px) {
+    .steps { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .topbar, main { padding-left: 14px; padding-right: 14px; }
+    .url-card { padding: 18px 16px; }
+    .step-card { padding: 16px; }
+    .step-card h2 { font-size: 19px; }
+    .step-card p { font-size: 15.5px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <h1>METHODEN-TRAINER <small>IMP 9 · Übergabeparameter &amp; Rückgabewerte</small></h1>
+  <span class="spacer"></span>
+  <a id="back-teacher" class="nav-btn" href="/lehrer" hidden>← Zurück zur Lehreransicht</a>
+  <a id="to-student" class="nav-btn" href="/schueler" hidden>Zur Schülerseite</a>
+  <button id="btn-theme" type="button">Ansicht</button>
+</header>
+
+<main>
+  <section class="url-card" aria-label="Adresse für die Klasse">
+    <div class="url-label">Öffne diese Adresse im Browser</div>
+    <div class="url-value" id="student-url">wird geladen …</div>
+    <p class="url-hint">Im Schulnetz aufrufen und eigenen Vornamen oder ein Kürzel eintragen.</p>
+  </section>
+
+  <section class="steps" aria-label="Arbeitsauftrag">
+    <article class="step-card">
+      <div class="step-tag">1 · Anmelden</div>
+      <h2>Namen eintragen</h2>
+      <p>Öffne die Adresse oben und gib deinen Vornamen oder dein Kürzel ein.</p>
+    </article>
+
+    <article class="step-card">
+      <div class="step-tag">2 · Verstehen</div>
+      <h2>Vom Bild zum Code</h2>
+      <p>Starte mit der Bildergeschichte, trage deine Vermutung ein und verfolge den Ablauf danach Schritt für Schritt im Code.</p>
+    </article>
+
+    <article class="step-card">
+      <div class="step-tag">3 · Üben</div>
+      <h2>Aufgaben bearbeiten</h2>
+      <p>Löse die vier Übungstypen der Reihe nach. Bei einer falschen Antwort helfen dir Denkpause und Tipps weiter.</p>
+    </article>
+  </section>
+</main>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+
+const themeBtn = $('#btn-theme');
+function applyTheme(th) {
+  if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th);
+  else document.documentElement.removeAttribute('data-theme');
+  const darkNow = th === 'dark' || (!th && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  themeBtn.textContent = darkNow ? '☀ Hell' : '☾ Dunkel';
+}
+let curTheme = '';
+try { curTheme = localStorage.getItem('methodenTrainer.theme') || ''; } catch {}
+applyTheme(curTheme);
+themeBtn.addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+    (!document.documentElement.getAttribute('data-theme') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  curTheme = isDark ? 'light' : 'dark';
+  try { localStorage.setItem('methodenTrainer.theme', curTheme); } catch {}
+  applyTheme(curTheme);
+});
+
+fetch('/api/info', { cache: 'no-store' })
+  .then(res => {
+    if (!res.ok) throw new Error('Server nicht erreichbar');
+    return res.json();
+  })
+  .then(info => {
+    $('#student-url').textContent = info.studentUrl;
+    if (info.isTeacher) $('#back-teacher').hidden = false;
+    else $('#to-student').hidden = false;
+  })
+  .catch(() => {
+    $('#student-url').textContent = 'Server nicht erreichbar';
+  });
+</script>
+</body>
+</html>

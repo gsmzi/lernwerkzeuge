@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methoden-Trainer · Lehreransicht (Beobachten)</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #eef1f5; --panel: #ffffff; --soft: #f4f6fa;
+    --ink: #1d2330; --muted: #596375; --line: #cbd2de;
+    --accent: #1964bf; --accent-strong: #0f4c96; --accent-soft: #e6f0fc;
+    --ok: #1b823c; --ok-soft: #e5f5ea; --ok-ink: #124d25;
+    --err: #c22727; --err-soft: #fdecea; --err-ink: #7f1818;
+    --warn: #b87d00; --warn-soft: #fff6dc; --warn-ink: #664900;
+    --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #12161d; --panel: #1b212b; --soft: #232b38;
+      --ink: #e6ebf2; --muted: #9aa5b5; --line: #323c4b;
+      --accent: #6bb2f8; --accent-strong: #9bceff; --accent-soft: #1f334d;
+      --ok: #58c97b; --ok-soft: #1a3324; --ok-ink: #b9f3ca;
+      --err: #f2827c; --err-soft: #3b2020; --err-ink: #ffd2cf;
+      --warn: #f0b946; --warn-soft: #382e18; --warn-ink: #ffe6a8;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #12161d; --panel: #1b212b; --soft: #232b38;
+    --ink: #e6ebf2; --muted: #9aa5b5; --line: #323c4b;
+    --accent: #6bb2f8; --accent-strong: #9bceff; --accent-soft: #1f334d;
+    --ok: #58c97b; --ok-soft: #1a3324; --ok-ink: #b9f3ca;
+    --err: #f2827c; --err-soft: #3b2020; --err-ink: #ffd2cf;
+    --warn: #f0b946; --warn-soft: #382e18; --warn-ink: #ffe6a8;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: clip; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.48; }
+  button, select, input { font: inherit; color: var(--ink); }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 7px; padding: 6px 12px; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  :root[data-theme="dark"] button.primary { color: #0b1320; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.primary { color: #0b1320; } }
+  button.danger-subtle { color: var(--muted); background: transparent; font-size: 13.5px; }
+  button.danger-subtle:hover:not(:disabled) { color: var(--err); border-color: var(--err); }
+  code, .mono { font-family: var(--mono); }
+
+  .topbar { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 10px 20px; background: linear-gradient(180deg, #3b82d6, #13539c); color: #fff; }
+  .topbar h1 { margin: 0; font-size: 19px; letter-spacing: .03em; font-weight: 700; }
+  .topbar h1 small { font-weight: 400; opacity: .9; letter-spacing: 0; margin-left: 6px; font-size: 14px; }
+  .topbar .spacer { flex: 1; }
+  .topbar button, .topbar a.btn-link { background: rgba(255,255,255,.94); color: #162235; border: 1px solid transparent; border-radius: 7px; padding: 5px 11px; font-size: 14px; text-decoration: none; font-weight: 500; }
+  .live-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,.22); padding: 3px 10px; border-radius: 999px; font-size: 13px; }
+  .live-dot { width: 9px; height: 9px; border-radius: 50%; background: #58c97b; }
+  .live-pill.off .live-dot { background: #f2827c; }
+
+  main { padding: 14px 20px 32px; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 14px 16px; min-width: 0; }
+  .card h2 { margin: 0 0 10px; font-size: 16.5px; }
+
+  .room-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .link-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 9px; padding: 10px 12px; }
+  .link-url { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--accent-strong); word-break: break-all; }
+  .host-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 9px; font-size: 13.5px; color: var(--muted); }
+  .host-row select, .host-row input { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 13.5px; min-width: 0; }
+  .host-row input { font-family: var(--mono); width: 170px; max-width: 100%; }
+
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .kpi { background: var(--soft); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; min-width: 0; }
+  .kpi .val { font-size: 22px; font-weight: 700; line-height: 1.15; }
+  .kpi .lbl { font-size: 12.5px; color: var(--muted); }
+  .kpi.warn .val { color: var(--err); }
+  .room-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .note-inline { font-size: 13px; color: var(--muted); }
+
+  .mode-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .mode-tile { text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--soft); min-width: 0; }
+  .mode-tile:hover { border-color: var(--accent); background: var(--panel); }
+  .mode-tile.on { border-color: var(--accent); background: var(--accent-soft); }
+  .mode-tile .m-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .mode-tile .m-nr { font-size: 12px; font-weight: 700; color: var(--accent-strong); }
+  .mode-tile .m-cnt { font-size: 19px; font-weight: 700; }
+  .mode-tile .m-name { font-size: 13px; font-weight: 600; line-height: 1.25; }
+
+  .err-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .err-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--err-soft); color: var(--err-ink); border: 1px solid var(--err); border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 600; }
+  .err-chip span { background: var(--panel); color: var(--ink); border-radius: 999px; padding: 0 6px; font-size: 12px; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 5px; }
+  .seg button { font-size: 13.5px; padding: 5px 10px; }
+  .seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  :root[data-theme="dark"] .seg button.on { color: #0b1320; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button.on { color: #0b1320; } }
+  .toolbar .spacer { flex: 1; }
+  .toolbar select { background: var(--soft); border: 1px solid var(--line); border-radius: 7px; padding: 5px 9px; font-size: 13.5px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 680px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  tbody tr.student-row { cursor: pointer; }
+  tbody tr.student-row:hover { background: var(--soft); }
+  tbody tr.student-row.stuck { background: var(--err-soft); }
+  tbody tr.detail-row td { background: var(--soft); padding: 10px 14px; }
+
+  .name-cell { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--muted); }
+  .dot.now { background: var(--ok); }
+  .dot.warm { background: var(--warn); }
+
+  .lvl-badge { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); margin-left: 6px; color: var(--muted); }
+  .subline { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  .stat-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+  .sb { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius: 5px; background: var(--soft); border: 1px solid var(--line); color: var(--muted); }
+  .sb.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok-ink); font-weight: 600; }
+
+  .stuck-badge { display: inline-block; background: var(--err); color: #fff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .ok-muted { color: var(--muted); font-size: 13px; }
+
+  .detail-box { display: flex; flex-direction: column; gap: 10px; }
+  .detail-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .rename-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .rename-form label { font-size: 13.5px; font-weight: 600; }
+  .rename-input { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; font-size: 14px; width: 210px; max-width: 100%; }
+  .events { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ev { font-size: 12.5px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); }
+  .ev.ok { border-color: var(--ok); color: var(--ok-ink); background: var(--ok-soft); }
+  .ev.err { border-color: var(--err); color: var(--err-ink); background: var(--err-soft); }
+
+  .empty-state { text-align: center; padding: 28px 14px; color: var(--muted); }
+  [hidden] { display: none !important; }
+
+  .qr-modal { position: fixed; inset: 0; z-index: 100; background: rgba(16, 22, 34, .6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .qr-card { width: 100%; max-width: 420px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; box-shadow: 0 12px 32px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 10px; }
+  .qr-card h2 { margin: 0; font-size: 18px; }
+  .qr-warn { font-size: 13.5px; color: var(--warn-ink); background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 7px 10px; border-radius: 0 6px 6px 0; }
+  .qr-box { display: flex; justify-content: center; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 9px; }
+  .qr-link { font-family: var(--mono); font-size: 12.5px; background: var(--soft); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; word-break: break-all; }
+  .qr-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+
+  @media (max-width: 960px) {
+    .room-grid { grid-template-columns: minmax(0, 1fr); }
+    .mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .topbar, main { padding-left: 12px; padding-right: 12px; }
+    .mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpis { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <h1>METHODEN-TRAINER <small>Lehreransicht (Beobachten)</small></h1>
+  <span class="live-pill" id="live-pill"><span class="live-dot"></span><span id="live-text">Verbinde …</span></span>
+  <span class="spacer"></span>
+  <a class="btn-link" href="/anleitung">Tafelbild / Anleitung</a>
+  <button id="btn-tablet-qr" type="button">Tablet-QR</button>
+  <a class="btn-link" href="/schueler" target="_blank" rel="noopener">Schüleransicht öffnen</a>
+  <button id="btn-theme" type="button">Ansicht</button>
+</header>
+
+<main>
+  <section class="card">
+    <div class="room-grid">
+      <div>
+        <h2>Schüler-Link im Klassenraum</h2>
+        <div class="link-box">
+          <span class="link-url" id="student-url">…</span>
+          <button id="copy-url" type="button" class="primary">Link kopieren</button>
+          <a href="/anleitung" style="font-size:13.5px;font-weight:600;color:var(--accent-strong);text-decoration:none;padding:4px 8px;border:1px solid var(--accent);border-radius:7px;background:var(--panel);">Für Beamer zeigen</a>
+          <span class="note-inline" id="copy-note" role="status"></span>
+        </div>
+        <div class="host-row">
+          <label for="ip-select">Netzwerkadresse:</label>
+          <select id="ip-select"></select>
+          <input id="ip-input" type="text" placeholder="IP oder Rechnername" aria-label="LAN-IP oder Rechnername">
+          <button id="ip-save" type="button">Übernehmen</button>
+        </div>
+      </div>
+      <div>
+        <div class="kpis">
+          <div class="kpi"><div class="val" id="kpi-total">0</div><div class="lbl" id="kpi-active">davon aktiv: 0</div></div>
+          <div class="kpi"><div class="val" id="kpi-solved">0</div><div class="lbl">Aufgaben gelöst</div></div>
+          <div class="kpi" id="kpi-stuck-box"><div class="val" id="kpi-stuck">0</div><div class="lbl">Hänger (≥ 2 Fehler)</div></div>
+        </div>
+        <div class="room-actions">
+          <span class="note-inline">Nur im Arbeitsspeicher · wird beim Beenden gelöscht</span>
+          <button id="btn-reset" type="button" class="danger-subtle">Runde zurücksetzen</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Bereiche in der Klasse</h2>
+    <div class="mode-grid" id="mode-grid"></div>
+  </section>
+
+  <section class="card" id="err-card" hidden>
+    <h2>Häufige Stolpersteine in dieser Runde</h2>
+    <div class="err-chips" id="err-chips"></div>
+  </section>
+
+  <section class="card">
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Filter">
+        <button id="f-all" type="button" class="on">Alle</button>
+        <button id="f-stuck" type="button">Nur Hänger</button>
+      </div>
+      <span id="mode-filter-note" class="note-inline" hidden></span>
+      <button id="clear-mode-filter" type="button" hidden>Bereichsfilter aufheben</button>
+      <span class="spacer"></span>
+      <label for="sort-by">Sortieren:</label>
+      <select id="sort-by">
+        <option value="recent">Letzte Aktivität</option>
+        <option value="stuck">Hänger zuerst</option>
+        <option value="progress">Meiste gelöste Aufgaben</option>
+        <option value="name">Name (A–Z)</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Aktueller Bereich</th>
+            <th>Übungsstand (1. Versuch)</th>
+            <th>Hinweis / Letzter Fehler</th>
+            <th>Zuletzt aktiv</th>
+          </tr>
+        </thead>
+        <tbody id="student-rows"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="empty-state">Noch keine Schülerinnen und Schüler angemeldet. Gib den Schüler-Link oben weiter.</div>
+  </section>
+</main>
+
+<div id="qr-modal" class="qr-modal" hidden role="dialog" aria-modal="true" aria-labelledby="qr-title">
+  <div class="qr-card">
+    <h2 id="qr-title">Lehreransicht auf Tablet öffnen</h2>
+    <div class="qr-warn">Mit dem Tablet im selben WLAN scannen. <strong>Nicht über den Beamer zeigen</strong> – der Link enthält den geheimen Sitzungs-Schlüssel dieser Stunde.</div>
+    <div class="qr-box" id="qr-svg"></div>
+    <div class="qr-link" id="tablet-url">…</div>
+    <div class="qr-actions">
+      <span class="note-inline" id="tablet-copy-note" role="status"></span>
+      <button id="copy-tablet-url" type="button">Link kopieren</button>
+      <button id="close-qr" type="button" class="primary">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const MODE_LIST = [
+  { id: 'idee', nr: '1', name: 'Die Idee' },
+  { id: 'viz', nr: '2', name: 'Ablauf ansehen' },
+  { id: 'A', nr: '3', name: 'Aufruf verfolgen' },
+  { id: 'B', nr: '4', name: 'Aufrufe prüfen' },
+  { id: 'C', nr: '5', name: 'Methodenkopf' },
+  { id: 'D', nr: '6', name: 'Methode schreiben' }
+];
+const MODE_MAP = Object.fromEntries(MODE_LIST.map(m => [m.id, m]));
+const EX_MODES = ['A', 'B', 'C', 'D'];
+const LEVELS = ['leicht', 'mittel', 'schwer'];
+const STORY_NAMES = [
+  'Auftrag mit Rückgabe',
+  'Die Reihenfolge zählt',
+  'Nur eine Kopie wird geändert',
+  'void: Maschine ohne Klappe',
+  'Anzeigen ist nicht zurückgeben'
+];
+
+const UI = {
+  state: null,
+  filterStuck: false,
+  filterMode: null,
+  sortBy: 'recent',
+  expandedId: null
+};
+
+function agoText(iso) {
+  const sec = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 1000));
+  if (sec < 10) return 'gerade eben';
+  if (sec < 60) return `vor ${sec} s`;
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `vor ${min} min`;
+  return `vor ${Math.floor(min / 60)} h`;
+}
+
+function activityClass(iso) {
+  const sec = (Date.now() - Date.parse(iso)) / 1000;
+  if (sec < 90) return 'now';
+  if (sec < 300) return 'warm';
+  return '';
+}
+
+function formatClock(iso) {
+  try {
+    return new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  } catch {
+    return '';
+  }
+}
+
+function renderHostControls(info) {
+  $('#student-url').textContent = info.studentUrl;
+  if (info.tabletUrl) {
+    $('#tablet-url').textContent = info.tabletUrl;
+    if (!$('#qr-modal').hidden) renderTabletQr(info.tabletUrl);
+  }
+  const sel = $('#ip-select');
+  const current = info.serverIp || '';
+  const options = info.serverIps || [];
+  sel.innerHTML = '';
+  if (!options.length) {
+    const opt = document.createElement('option');
+    opt.value = current;
+    opt.textContent = current || '127.0.0.1';
+    sel.append(opt);
+  } else {
+    for (const item of options) {
+      const opt = document.createElement('option');
+      opt.value = item.address;
+      opt.textContent = `${item.address} (${item.name})`;
+      sel.append(opt);
+    }
+    if (current && !options.some(o => o.address === current)) {
+      const opt = document.createElement('option');
+      opt.value = current;
+      opt.textContent = `${current} (benutzerdefiniert)`;
+      sel.append(opt);
+    }
+  }
+  sel.value = current;
+  if (document.activeElement !== $('#ip-input')) $('#ip-input').value = current;
+}
+
+function renderSummary(state) {
+  const s = state.summary;
+  $('#kpi-total').textContent = s.totalStudents;
+  $('#kpi-active').textContent = `davon aktiv (< 90 s): ${s.activeStudents}`;
+  $('#kpi-solved').textContent = s.solvedTotal;
+  $('#kpi-stuck').textContent = s.stuckCount;
+  $('#kpi-stuck-box').classList.toggle('warn', s.stuckCount > 0);
+
+  const grid = $('#mode-grid');
+  grid.innerHTML = '';
+  for (const m of MODE_LIST) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mode-tile' + (UI.filterMode === m.id ? ' on' : '');
+    btn.innerHTML = `<div class="m-top"><span class="m-nr">Schritt ${m.nr}</span><span class="m-cnt">${s.byMode[m.id] || 0}</span></div><div class="m-name">${esc(m.name)}</div>`;
+    btn.addEventListener('click', () => {
+      UI.filterMode = UI.filterMode === m.id ? null : m.id;
+      renderAll();
+    });
+    grid.append(btn);
+  }
+
+  const errCard = $('#err-card');
+  const errChips = $('#err-chips');
+  errChips.innerHTML = '';
+  if (s.errorCategories.length) {
+    errCard.hidden = false;
+    for (const item of s.errorCategories.slice(0, 8)) {
+      const chip = document.createElement('span');
+      chip.className = 'err-chip';
+      chip.innerHTML = `${esc(item.category)} <span>${item.count}×</span>`;
+      errChips.append(chip);
+    }
+  } else {
+    errCard.hidden = true;
+  }
+}
+
+function renderStudents(state) {
+  if (document.activeElement && document.activeElement.classList.contains('rename-input')) return;
+  let list = [...state.students];
+  if (UI.filterStuck) list = list.filter(s => s.streakWrong >= 2);
+  if (UI.filterMode) list = list.filter(s => s.mode === UI.filterMode);
+
+  const modeNote = $('#mode-filter-note');
+  const clearBtn = $('#clear-mode-filter');
+  if (UI.filterMode) {
+    modeNote.hidden = false;
+    clearBtn.hidden = false;
+    modeNote.textContent = `Filter: ${MODE_MAP[UI.filterMode].name}`;
+  } else {
+    modeNote.hidden = true;
+    clearBtn.hidden = true;
+  }
+
+  list.sort((a, b) => {
+    if (UI.sortBy === 'name') return a.name.localeCompare(b.name, 'de');
+    if (UI.sortBy === 'stuck') return (b.streakWrong - a.streakWrong) || (b.wrongTotal - a.wrongTotal) || (Date.parse(b.lastSeen) - Date.parse(a.lastSeen));
+    if (UI.sortBy === 'progress') return (b.solvedTotal - a.solvedTotal) || (Date.parse(b.lastSeen) - Date.parse(a.lastSeen));
+    return Date.parse(b.lastSeen) - Date.parse(a.lastSeen);
+  });
+
+  const tbody = $('#student-rows');
+  tbody.innerHTML = '';
+  $('#empty-state').hidden = list.length > 0;
+  if (!state.students.length) {
+    $('#empty-state').textContent = 'Noch keine Schülerinnen und Schüler angemeldet. Gib den Schüler-Link oben weiter.';
+  } else if (!list.length) {
+    $('#empty-state').textContent = 'Keine Lernenden passen zum gewählten Filter.';
+  }
+
+  for (const st of list) {
+    const tr = document.createElement('tr');
+    tr.className = 'student-row' + (st.streakWrong >= 2 ? ' stuck' : '');
+    const modeInfo = MODE_MAP[st.mode] || { nr: '?', name: st.mode };
+
+    let detailLine = '';
+    if (st.mode === 'idee') {
+      const sName = STORY_NAMES[st.storyIndex] || `Geschichte ${(st.storyIndex || 0) + 1}`;
+      detailLine = st.storyTotal ? `${sName} · Bild ${(st.storyStep || 0) + 1}/${st.storyTotal}` : sName;
+    } else if (EX_MODES.includes(st.mode)) {
+      detailLine = `Gelöst: ${st.solvedTotal} · Fehlversuche: ${st.wrongTotal}`;
+    }
+
+    const levelBadge = EX_MODES.includes(st.mode) ? `<span class="lvl-badge">${LEVELS[st.level] || 'leicht'}</span>` : '';
+
+    const badges = EX_MODES.map(k => {
+      const e = st.stats?.[k] || { r: 0, t: 0 };
+      return `<span class="sb${e.r > 0 ? ' ok' : ''}" title="${esc(MODE_MAP[k].name)}: ${e.r} von ${e.t} beim 1. Versuch">${k}: ${e.r}/${e.t}</span>`;
+    }).join('');
+
+    let errHtml = '<span class="ok-muted">unauffällig</span>';
+    if (st.streakWrong >= 2) {
+      const cat = st.lastError?.category ? ` · ${esc(st.lastError.category)}` : '';
+      errHtml = `<span class="stuck-badge">${st.streakWrong}× falsch in Folge</span><div class="subline">${esc(MODE_MAP[st.lastError?.mode]?.name || '')}${cat}</div>`;
+    } else if (st.lastError) {
+      errHtml = `<span class="ok-muted">Zuletzt: ${esc(st.lastError.category)} (${agoText(st.lastError.at)})</span>`;
+    }
+
+    tr.innerHTML = `
+      <td><div class="name-cell"><span class="dot ${activityClass(st.lastSeen)}"></span><span>${esc(st.name)}</span>${st.nameLocked ? '<span class="lvl-badge" title="Name durch Lehrkraft geändert">umbenannt</span>' : ''}</div></td>
+      <td><strong>${modeInfo.nr}. ${esc(modeInfo.name)}</strong>${levelBadge}${detailLine ? `<div class="subline">${esc(detailLine)}</div>` : ''}</td>
+      <td><div class="stat-badges">${badges}</div></td>
+      <td>${errHtml}</td>
+      <td><span data-ago="${esc(st.lastSeen)}">${agoText(st.lastSeen)}</span></td>
+    `;
+    tr.addEventListener('click', () => {
+      UI.expandedId = UI.expandedId === st.id ? null : st.id;
+      renderStudents(UI.state);
+    });
+    tbody.append(tr);
+
+    if (UI.expandedId === st.id) {
+      const dtr = document.createElement('tr');
+      dtr.className = 'detail-row';
+      const td = document.createElement('td');
+      td.colSpan = 5;
+
+      const box = document.createElement('div');
+      box.className = 'detail-box';
+      const head = document.createElement('div');
+      head.className = 'detail-head';
+      head.innerHTML = `<strong>Verlauf von ${esc(st.name)}</strong><span class="note-inline">Angemeldet seit ${formatClock(st.joinedAt)}</span>`;
+
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'danger-subtle';
+      rmBtn.textContent = 'Eintrag entfernen';
+      rmBtn.addEventListener('click', async ev => {
+        ev.stopPropagation();
+        if (!confirm(`Eintrag von „${st.name}“ aus der Übersicht entfernen?`)) return;
+        await fetch('/api/remove', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: st.id })
+        });
+      });
+      head.append(rmBtn);
+
+      const renameForm = document.createElement('form');
+      renameForm.className = 'rename-form';
+      renameForm.addEventListener('click', ev => ev.stopPropagation());
+      const rLabel = document.createElement('label');
+      const rInputId = `rename-${st.id}`;
+      rLabel.setAttribute('for', rInputId);
+      rLabel.textContent = 'Name ändern:';
+      const rInput = document.createElement('input');
+      rInput.id = rInputId;
+      rInput.type = 'text';
+      rInput.className = 'rename-input';
+      rInput.maxLength = 40;
+      rInput.value = st.name;
+      rInput.placeholder = 'Richtiger Name oder Kürzel';
+      const rBtn = document.createElement('button');
+      rBtn.type = 'submit';
+      rBtn.textContent = 'Übernehmen';
+      const rNote = document.createElement('span');
+      rNote.className = 'note-inline';
+      rNote.textContent = st.nameLocked ? 'Von Lehrkraft festgelegt (erscheint beim Schüler)' : 'Wird auch auf dem Schülergerät übernommen';
+      renameForm.addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const nextName = rInput.value.trim().replace(/[<>]/g, '').slice(0, 40);
+        if (!nextName) { rInput.focus(); return; }
+        rBtn.disabled = true;
+        try {
+          const res = await fetch('/api/rename', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: st.id, name: nextName })
+          });
+          if (res.ok) {
+            rInput.blur();
+            if (UI.state) renderStudents(UI.state);
+          }
+        } finally {
+          rBtn.disabled = false;
+        }
+      });
+      renameForm.append(rLabel, rInput, rBtn, rNote);
+
+      const evWrap = document.createElement('div');
+      evWrap.className = 'events';
+      const evs = [...(st.recentEvents || [])].reverse().slice(0, 10);
+      if (!evs.length) {
+        evWrap.innerHTML = '<span class="note-inline">Noch keine Aktivitäten protokolliert.</span>';
+      } else {
+        for (const e of evs) {
+          const span = document.createElement('span');
+          const mName = MODE_MAP[e.mode]?.name || e.mode;
+          let label = `${formatClock(e.at)} · ${mName}`;
+          if (e.kind === 'ok') label += ` · gelöst (${e.tries}. Versuch)`;
+          else if (e.kind === 'err') label += ` · falsch: ${e.category}`;
+          else if (e.kind === 'new-task') label += ' · neue Aufgabe';
+          else if (e.kind === 'mode') label += ' · Bereich gewählt';
+          else if (e.kind === 'join') label += ' · beigetreten';
+          else if (e.kind === 'rename') label += ' · umbenannt';
+          span.className = 'ev' + (e.kind === 'ok' ? ' ok' : e.kind === 'err' ? ' err' : '');
+          span.textContent = label;
+          evWrap.append(span);
+        }
+      }
+
+      box.append(head, renameForm, evWrap);
+      td.append(box);
+      dtr.append(td);
+      tbody.append(dtr);
+    }
+  }
+}
+
+function renderAll() {
+  if (!UI.state) return;
+  renderHostControls(UI.state.info);
+  renderSummary(UI.state);
+  renderStudents(UI.state);
+}
+
+async function saveHost(host) {
+  await fetch('/api/settings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ studentHost: host })
+  });
+}
+
+$('#ip-select').addEventListener('change', ev => {
+  $('#ip-input').value = ev.target.value;
+  saveHost(ev.target.value);
+});
+$('#ip-save').addEventListener('click', () => saveHost($('#ip-input').value));
+$('#ip-input').addEventListener('keydown', ev => { if (ev.key === 'Enter') saveHost($('#ip-input').value); });
+
+$('#copy-url').addEventListener('click', async () => {
+  const url = $('#student-url').textContent;
+  try {
+    await navigator.clipboard.writeText(url);
+    $('#copy-note').textContent = 'Kopiert!';
+  } catch {
+    $('#copy-note').textContent = 'Bitte manuell markieren.';
+  }
+  setTimeout(() => { $('#copy-note').textContent = ''; }, 2500);
+});
+
+$('#btn-reset').addEventListener('click', async () => {
+  if (!confirm('Alle angemeldeten Lernenden und Zähler dieser Runde zurücksetzen?')) return;
+  await fetch('/api/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+});
+
+$('#f-all').addEventListener('click', () => {
+  UI.filterStuck = false;
+  $('#f-all').classList.add('on');
+  $('#f-stuck').classList.remove('on');
+  renderStudents(UI.state);
+});
+$('#f-stuck').addEventListener('click', () => {
+  UI.filterStuck = true;
+  $('#f-stuck').classList.add('on');
+  $('#f-all').classList.remove('on');
+  renderStudents(UI.state);
+});
+$('#clear-mode-filter').addEventListener('click', () => {
+  UI.filterMode = null;
+  renderAll();
+});
+$('#sort-by').addEventListener('change', ev => {
+  UI.sortBy = ev.target.value;
+  if (UI.state) renderStudents(UI.state);
+});
+
+// Hell/Dunkel-Modus passend zu index.html
+const themeBtn = $('#btn-theme');
+function applyTheme(th) {
+  if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th);
+  else document.documentElement.removeAttribute('data-theme');
+  const darkNow = th === 'dark' || (!th && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  themeBtn.textContent = darkNow ? '☀ Hell' : '☾ Dunkel';
+}
+let curTheme = '';
+try { curTheme = localStorage.getItem('methodenTrainer.theme') || ''; } catch {}
+applyTheme(curTheme);
+themeBtn.addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+    (!document.documentElement.getAttribute('data-theme') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  curTheme = isDark ? 'light' : 'dark';
+  try { localStorage.setItem('methodenTrainer.theme', curTheme); } catch {}
+  applyTheme(curTheme);
+});
+
+function connectStream() {
+  const pill = $('#live-pill');
+  const text = $('#live-text');
+  const es = new EventSource('/api/stream');
+  es.addEventListener('open', () => {
+    pill.classList.remove('off');
+    text.textContent = 'Live';
+  });
+  es.addEventListener('state', ev => {
+    UI.state = JSON.parse(ev.data);
+    pill.classList.remove('off');
+    text.textContent = 'Live';
+    renderAll();
+  });
+  es.addEventListener('error', () => {
+    pill.classList.add('off');
+    text.textContent = 'Verbindung unterbrochen …';
+  });
+}
+
+setInterval(() => {
+  if (!UI.state) return;
+  document.querySelectorAll('[data-ago]').forEach(el => {
+    el.textContent = agoText(el.getAttribute('data-ago'));
+  });
+}, 10000);
+
+// Kompakter QR-Code-Encoder (Byte-Modus, ECC Level L, Versionen 1-5) ohne externe Pakete
+const QR = (() => {
+  const CAPS = [[1, 19, 7], [2, 34, 10], [3, 55, 15], [4, 80, 20], [5, 108, 26]];
+  const EXP = new Uint8Array(256);
+  const LOG = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++) {
+    EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d;
+  }
+  const gfMul = (a, b) => (a && b ? EXP[(LOG[a] + LOG[b]) % 255] : 0);
+  function rsEcc(data, eccLen) {
+    let gen = [1];
+    for (let i = 0; i < eccLen; i++) {
+      const next = new Array(gen.length + 1).fill(0);
+      for (let j = 0; j < gen.length; j++) { next[j] ^= gen[j]; next[j + 1] ^= gfMul(gen[j], EXP[i]); }
+      gen = next;
+    }
+    const rem = new Uint8Array(eccLen);
+    for (const d of data) {
+      const factor = d ^ rem[0];
+      rem.set(rem.subarray(1), 0);
+      rem[eccLen - 1] = 0;
+      if (factor) for (let j = 0; j < eccLen; j++) rem[j] ^= gfMul(gen[j + 1], factor);
+    }
+    return rem;
+  }
+  const MASKS = [
+    (r, c) => (r + c) % 2 === 0,
+    (r) => r % 2 === 0,
+    (r, c) => c % 3 === 0,
+    (r, c) => (r + c) % 3 === 0,
+    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+    (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+    (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+    (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+  ];
+  function formatBits(mask) {
+    const data = (1 << 3) | mask;
+    let rem = data;
+    for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    return ((data << 10) | rem) ^ 0x5412;
+  }
+  function penalty(m, n) {
+    let score = 0;
+    for (let r = 0; r < n; r++) {
+      let runC = 1, runR = 1;
+      for (let i = 1; i < n; i++) {
+        if (m[r][i] === m[r][i - 1]) runR++; else { if (runR >= 5) score += 3 + (runR - 5); runR = 1; }
+        if (m[i][r] === m[i - 1][r]) runC++; else { if (runC >= 5) score += 3 + (runC - 5); runC = 1; }
+      }
+      if (runR >= 5) score += 3 + (runR - 5);
+      if (runC >= 5) score += 3 + (runC - 5);
+    }
+    for (let r = 0; r < n - 1; r++) for (let c = 0; c < n - 1; c++) {
+      const s = m[r][c] + m[r][c + 1] + m[r + 1][c] + m[r + 1][c + 1];
+      if (s === 0 || s === 4) score += 3;
+    }
+    const pat1 = '10111010000', pat2 = '00001011101';
+    for (let i = 0; i < n; i++) {
+      let rowStr = '', colStr = '';
+      for (let j = 0; j < n; j++) { rowStr += m[i][j]; colStr += m[j][i]; }
+      for (let k = 0; k <= n - 11; k++) {
+        if (rowStr.slice(k, k + 11) === pat1 || rowStr.slice(k, k + 11) === pat2) score += 40;
+        if (colStr.slice(k, k + 11) === pat1 || colStr.slice(k, k + 11) === pat2) score += 40;
+      }
+    }
+    let dark = 0;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) dark += m[r][c];
+    return score + Math.floor(Math.abs((dark * 100) / (n * n) - 50) / 5) * 10;
+  }
+  function encodeSvg(text) {
+    const bytes = new TextEncoder().encode(text);
+    const spec = CAPS.find(([, dataCap]) => bytes.length + 2 <= dataCap);
+    if (!spec) return '';
+    const [ver, dataCap, eccLen] = spec;
+    const n = 17 + 4 * ver;
+    const bits = [];
+    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    pushBits(0b0100, 4);
+    pushBits(bytes.length, 8);
+    for (const b of bytes) pushBits(b, 8);
+    pushBits(0, Math.min(4, dataCap * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    const data = new Uint8Array(dataCap);
+    for (let i = 0; i < bits.length / 8; i++) {
+      let byte = 0;
+      for (let b = 0; b < 8; b++) byte = (byte << 1) | bits[i * 8 + b];
+      data[i] = byte;
+    }
+    for (let i = bits.length / 8, pad = 0; i < dataCap; i++, pad++) data[i] = pad % 2 === 0 ? 0xec : 0x11;
+    const ecc = rsEcc(data, eccLen);
+    const all = new Uint8Array(dataCap + eccLen);
+    all.set(data, 0); all.set(ecc, dataCap);
+
+    const mod = Array.from({ length: n }, () => new Uint8Array(n));
+    const isFn = Array.from({ length: n }, () => new Uint8Array(n));
+    const setFn = (r, c, v) => { if (r >= 0 && r < n && c >= 0 && c < n) { mod[r][c] = v ? 1 : 0; isFn[r][c] = 1; } };
+    for (const [r0, c0] of [[0, 0], [0, n - 7], [n - 7, 0]]) {
+      for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+        const dark = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+        setFn(r0 + dr, c0 + dc, dark);
+      }
+    }
+    for (let i = 8; i < n - 8; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+    if (ver >= 2) {
+      const ac = n - 7;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) setFn(ac + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+    }
+    setFn(4 * ver + 9, 8, 1);
+    for (let i = 0; i <= 8; i++) { setFn(8, i, mod[8][i]); setFn(i, 8, mod[i][8]); }
+    for (let i = 0; i < 8; i++) setFn(8, n - 1 - i, 0);
+    for (let i = 0; i < 7; i++) setFn(n - 1 - i, 8, 0);
+
+    let bitIdx = 0;
+    const totalBits = all.length * 8;
+    let up = true;
+    for (let right = n - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let step = 0; step < n; step++) {
+        const r = up ? n - 1 - step : step;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = right - dx;
+          if (!isFn[r][c]) {
+            mod[r][c] = bitIdx < totalBits ? (all[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1 : 0;
+            bitIdx++;
+          }
+        }
+      }
+      up = !up;
+    }
+
+    let best = null, bestScore = Infinity;
+    for (let mask = 0; mask < 8; mask++) {
+      const m = mod.map((row, r) => row.map((v, c) => (isFn[r][c] ? v : v ^ (MASKS[mask](r, c) ? 1 : 0))));
+      const fb = formatBits(mask);
+      for (let i = 0; i <= 5; i++) m[i][8] = (fb >> i) & 1;
+      m[7][8] = (fb >> 6) & 1;
+      m[8][8] = (fb >> 7) & 1;
+      m[8][7] = (fb >> 8) & 1;
+      for (let i = 9; i < 15; i++) m[8][14 - i] = (fb >> i) & 1;
+      for (let i = 0; i < 8; i++) m[8][n - 1 - i] = (fb >> i) & 1;
+      for (let i = 8; i < 15; i++) m[n - 15 + i][8] = (fb >> i) & 1;
+      const sc = penalty(m, n);
+      if (sc < bestScore) { bestScore = sc; best = m; }
+    }
+    const q = 4;
+    let path = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (best[r][c]) path += `M${c + q},${r + q}h1v1h-1z`;
+    const vb = n + 2 * q;
+    return `<svg viewBox="0 0 ${vb} ${vb}" width="240" height="240" role="img" aria-label="QR-Code für die Lehreransicht auf dem Tablet"><rect width="${vb}" height="${vb}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`;
+  }
+  return { encodeSvg };
+})();
+
+function renderTabletQr(url) {
+  const svg = url ? QR.encodeSvg(url) : '';
+  $('#qr-svg').innerHTML = svg || '<span class="note-inline">URL zu lang für den kompakten QR-Code – bitte den Link unten kopieren.</span>';
+}
+
+$('#btn-tablet-qr').addEventListener('click', () => {
+  const url = UI.state?.info?.tabletUrl || '';
+  $('#tablet-url').textContent = url || 'Wird geladen …';
+  renderTabletQr(url);
+  $('#qr-modal').hidden = false;
+  $('#close-qr').focus();
+});
+$('#close-qr').addEventListener('click', () => { $('#qr-modal').hidden = true; });
+$('#qr-modal').addEventListener('click', ev => { if (ev.target === $('#qr-modal')) $('#qr-modal').hidden = true; });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#qr-modal').hidden) $('#qr-modal').hidden = true; });
+$('#copy-tablet-url').addEventListener('click', async () => {
+  const url = $('#tablet-url').textContent;
+  try {
+    await navigator.clipboard.writeText(url);
+    $('#tablet-copy-note').textContent = 'Kopiert!';
+  } catch {
+    $('#tablet-copy-note').textContent = 'Bitte manuell markieren.';
+  }
+  setTimeout(() => { $('#tablet-copy-note').textContent = ''; }, 2500);
+});
+
+connectStream();
+</script>
+</body>
+</html>

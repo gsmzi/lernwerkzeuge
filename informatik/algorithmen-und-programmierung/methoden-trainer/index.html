@@ -328,6 +328,16 @@
     .codebox { font-size: 13px; max-height: 46vh; }
     .ctrl .pos { margin-left: 0; width: 100%; }
   }
+
+  /* Optionaler Klassenraum-Modus (nur aktiv bei Auslieferung über Klassenraum-Server) */
+  #cr-badge { font-weight: 600; }
+  .cr-modal { position: fixed; inset: 0; z-index: 100; background: rgba(16, 22, 34, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .cr-card { width: 100%; max-width: 400px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; box-shadow: 0 12px 32px rgba(0,0,0,.22); }
+  .cr-card h2 { margin: 0 0 6px; font-size: 18px; }
+  .cr-card p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .cr-card input { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--soft); color: var(--ink); margin-bottom: 8px; }
+  .cr-err { min-height: 1.2em; color: var(--err); font-size: 13.5px; margin-bottom: 8px; }
+  .cr-card .btns { justify-content: flex-end; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -335,6 +345,7 @@
 <header class="topbar">
   <h1>METHODEN-TRAINER <small>IMP 9 · Übergabeparameter &amp; Rückgabewerte</small></h1>
   <span class="spacer"></span>
+  <button id="cr-badge" type="button" hidden title="Namen für die Lehreransicht ändern"></button>
   <button id="btn-theme" type="button" title="Zwischen heller und dunkler Ansicht wechseln">Ansicht</button>
 </header>
 
@@ -483,6 +494,19 @@
 <footer>
   Inhaltlich angelehnt an die Unterrichtseinheit <i>I02_alg – Algorithmen</i> der ZPG IMP Baden-Württemberg (Blätter „Infos zu Methoden in Java“ und „Weitere optische Täuschungen“). Läuft offline, Fortschritt wird nur in diesem Browser gespeichert.
 </footer>
+
+<div id="cr-modal" class="cr-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cr-title">
+  <form class="cr-card" id="cr-form">
+    <h2 id="cr-title">Klassenraum-Modus</h2>
+    <p>Trage deinen Vornamen oder dein Kürzel ein, damit deine Lehrkraft deinen Übungsstand sehen kann. Wird nur für diese Stunde im Arbeitsspeicher angezeigt.</p>
+    <input id="cr-name" type="text" maxlength="40" autocomplete="off" placeholder="Vorname oder Kürzel">
+    <div id="cr-err" class="cr-err" role="status"></div>
+    <div class="btns">
+      <button id="cr-cancel" type="button" hidden>Abbrechen</button>
+      <button type="submit" class="primary">Beitreten</button>
+    </div>
+  </form>
+</div>
 
 <script>
 'use strict';
@@ -1717,6 +1741,7 @@ function renderIdea() {
   $('#i-next').disabled = false;
   $('#i-next').textContent = lastStep ? (ID.s === 0 ? 'Im Programm verfolgen ▶' : lastStory ? 'Weiter zum Programm ▶' : 'Nächste Vertiefung ▶') : st.ask ? 'Vorhersage festhalten ▶' : ID.s === 0 && ID.i === doubleRun.length - 1 ? 'Zur Codezeile ▶' : 'Weiter ▶';
   $('#i-pos').textContent = `Bild ${ID.i + 1} von ${story.steps.length}`;
+  CR.reportIdea();
 }
 function ideaStep(d) {
   const story = STORIES[ID.s];
@@ -2302,6 +2327,7 @@ function setMode(id, stage = 0, resume = false) {
   const isViz = id === 'viz', isIdea = id === 'idee';
   $('#viz-sec').hidden = !isViz; $('#idea-sec').hidden = !isIdea; $('#ex-sec').hidden = isViz || isIdea;
   if (!isViz) stopPlay();
+  CR.report({ kind: 'mode' });
   if (isIdea) renderIdea();
   else if (isViz) renderViz();
   else if (!resume) { renderLevels(); newTask(); }
@@ -2322,6 +2348,7 @@ function newTask() {
   const main = $('#task-source'), side = $('#task-answer');
   main.replaceChildren(); side.replaceChildren();
   ex.render(APP.task, main, side);
+  CR.report({ kind: 'new-task' });
 }
 function openPractice(mode, stage = 0) {
   if (stage === 3) APP.level = 0;
@@ -2378,6 +2405,7 @@ $('#check').addEventListener('click', () => {
     if (!r.section) fb('err', r.msg);
     lockCheck();
   }
+  CR.report({ kind: 'check', ok: r.st === 'ok', tries: APP.tries, category: r.st === 'err' ? classifyError(APP.mode, r) : '' });
   renderModes(); renderLevels();
 });
 // Eingabe mit Enter prüfen
@@ -2401,11 +2429,148 @@ themeBtn.addEventListener('click', () => {
   applyTheme(curTheme);
 });
 
+// ============================================================
+// Optionaler Klassenraum-Modus (nur über Klassenraum-Server aktiv)
+// ============================================================
+function classifyError(mode, r) {
+  if (mode === 'A') {
+    if (r.section === 'call-params') return 'Übergabe';
+    if (r.section === 'call-return') return 'Rückgabe';
+    if (r.section === 'call-after') return 'Danach / Zuweisung';
+    return 'Aufruf verfolgen';
+  }
+  if (mode === 'B') return 'Aufrufe einordnen';
+  if (mode === 'C') return /Reihenfolge/.test(r.msg) ? 'Parameter-Reihenfolge' : 'Methodenkopf / Ausführung';
+  if (mode === 'D') {
+    if (/keine Methode/.test(r.msg)) return 'Methodenname';
+    if (/zurückgeben/.test(r.msg)) return 'Rückgabetyp';
+    if (/Übergabeparameter/.test(r.msg)) return 'Parameter';
+    if (/Schleife/.test(r.msg)) return 'Schleife fehlt';
+    return 'Test fehlgeschlagen';
+  }
+  return 'Fehler';
+}
+
+const CR = {
+  active: false,
+  id: '',
+  name: '',
+  nameLocked: false,
+  lastStory: -1,
+  lastStep: -1,
+  init() {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    fetch('/api/info', { cache: 'no-store' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(info => {
+        if (!info || info.classroom !== true) return;
+        this.active = true;
+        try {
+          this.id = sessionStorage.getItem('mt.cr.id') || '';
+          if (!this.id) {
+            this.id = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+              ? crypto.randomUUID()
+              : Math.random().toString(36).slice(2) + Date.now().toString(36));
+            sessionStorage.setItem('mt.cr.id', this.id);
+          }
+          this.name = sessionStorage.getItem('mt.cr.name') || '';
+        } catch (e) {
+          this.id = this.id || Math.random().toString(36).slice(2) + Date.now().toString(36);
+        }
+        this.bindModal();
+        if (this.name) {
+          this.updateBadge();
+          this.report({ kind: 'join' });
+        } else {
+          this.openModal(false);
+        }
+        setInterval(() => {
+          if (this.active && this.name && document.visibilityState === 'visible') this.report({ kind: 'heartbeat' });
+        }, 10000);
+      })
+      .catch(() => {});
+  },
+  bindModal() {
+    $('#cr-badge').addEventListener('click', () => { if (!this.nameLocked) this.openModal(true); });
+    $('#cr-cancel').addEventListener('click', () => { $('#cr-modal').hidden = true; });
+    $('#cr-form').addEventListener('submit', ev => {
+      ev.preventDefault();
+      if (this.nameLocked) { $('#cr-modal').hidden = true; return; }
+      const val = $('#cr-name').value.trim().replace(/[<>]/g, '').slice(0, 40);
+      if (!val) { $('#cr-err').textContent = 'Bitte trage einen Vornamen oder ein Kürzel ein.'; $('#cr-name').focus(); return; }
+      const firstJoin = !this.name;
+      this.name = val;
+      try { sessionStorage.setItem('mt.cr.name', val); } catch (e) {}
+      $('#cr-modal').hidden = true;
+      this.updateBadge();
+      this.report({ kind: firstJoin ? 'join' : 'rename' });
+    });
+  },
+  openModal(allowCancel) {
+    $('#cr-err').textContent = '';
+    $('#cr-name').value = this.name;
+    $('#cr-cancel').hidden = !allowCancel;
+    $('#cr-modal').hidden = false;
+    $('#cr-name').focus();
+  },
+  updateBadge() {
+    const b = $('#cr-badge');
+    b.textContent = this.name;
+    b.hidden = !this.name;
+    b.title = this.nameLocked ? 'Name von der Lehrkraft festgelegt' : 'Namen für die Lehreransicht ändern';
+    b.style.cursor = this.nameLocked ? 'default' : 'pointer';
+  },
+  syncFromServer(student) {
+    if (!student || !student.name) return;
+    this.nameLocked = student.nameLocked === true;
+    if (student.name !== this.name) {
+      this.name = student.name;
+      try { sessionStorage.setItem('mt.cr.name', student.name); } catch (e) {}
+    }
+    if (this.nameLocked) $('#cr-modal').hidden = true;
+    this.updateBadge();
+  },
+  reportIdea() {
+    if (!this.active || !this.name || APP.mode !== 'idee') return;
+    if (this.lastStory === ID.s && this.lastStep === ID.i) return;
+    this.lastStory = ID.s;
+    this.lastStep = ID.i;
+    this.report({ kind: 'idea' });
+  },
+  report(event) {
+    if (!this.active || !this.name) return;
+    if (event && event.kind === 'mode' && APP.mode === 'idee') {
+      this.lastStory = ID.s;
+      this.lastStep = ID.i;
+    }
+    const payload = {
+      clientId: this.id,
+      name: this.name,
+      mode: APP.mode,
+      level: APP.level,
+      storyIndex: ID.s,
+      storyStep: ID.i,
+      storyTotal: STORIES[ID.s] ? STORIES[ID.s].steps.length : 0,
+      stats: APP.stats,
+      event
+    };
+    fetch('/api/report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => { if (data && data.student) this.syncFromServer(data.student); })
+      .catch(() => {});
+  }
+};
+
 // Für automatisierte Tests (stört Lernende nicht)
-window.__MT__ = { STORIES, ID, renderIdea, ideaSVG, parse, execute, EX, APP, EXAMPLES, genA, genB, genC, genD, checkA, checkB, checkC, checkD, CT, DT, BM, setMode, newTask, loadExample, V };
+window.__MT__ = { STORIES, ID, renderIdea, ideaSVG, parse, execute, EX, APP, EXAMPLES, genA, genB, genC, genD, checkA, checkB, checkC, checkD, CT, DT, BM, setMode, newTask, loadExample, V, CR, classifyError };
 
 loadExample(0);
 setMode('idee');
+CR.init();
 </script>
 </body>
 </html>
