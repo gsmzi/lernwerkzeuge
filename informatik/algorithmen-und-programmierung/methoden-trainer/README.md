@@ -4,11 +4,11 @@ Interaktive Veranschaulichung und Übung zu eigenen Methoden in Processing/Java 
 
 ## Der Lernweg beim ersten Besuch
 
-1. **Am Bild verstehen.** Die Bildergeschichte zu `verdopple` startet mit einem Beobachtungsauftrag. „Weitere Beispiele“ öffnet die freiwilligen Vertiefungen.
+1. **Am Bild verstehen.** Die Bildergeschichte zu `verdopple` startet mit einem Beobachtungsauftrag. Danach folgt „Die Maschine lesen“ mit den vier Fragen aus dem Unterricht: Wie viele Trichter? Was darf in jeden Trichter? Gibt es eine Klappe? Was kommt aus der Klappe heraus? Daran werden die Fachbegriffe Übergabeparameter, Typ, Wert, Rückgabe und Rückgabewert eingeführt; zum Schluss beantworten die Lernenden die Fragen selbst für `boolean istGroesser(int a, int b)`. „Weitere Beispiele“ öffnet die freiwilligen Vertiefungen.
 2. **Im Code verfolgen.** „Im Programm verfolgen“ öffnet denselben Aufruf im Interpreter. Am Ende führt „Jetzt selbst einen Aufruf verfolgen“ zur ersten leichten Aufgabe.
 3. **Selbst ausprobieren.** Nach jeder richtigen Lösung führt eine Schaltfläche zum nächsten Aufgabentyp: Aufruf verfolgen → Aufrufe prüfen → Methodenkopf ergänzen → Methode schreiben. Jeder Typ lässt sich auch wiederholen.
 
-Die Bereichswahl zeigt den aktuellen Schritt von sechs an. Über „Bereich wechseln“ sind alle sechs Bereiche jederzeit direkt erreichbar. Im freien Üben lässt sich die Schwierigkeit wie gewohnt wählen.
+Die Bereichswahl zeigt den aktuellen Schritt von sechs an. **Freischaltung:** Jeder Aufgabentyp muss einmal auf *leicht* gelöst werden. Erst dann sind dort *mittel* und *schwer* wählbar und der nächste Aufgabentyp wird frei (Aufruf verfolgen → Aufrufe prüfen → Methodenkopf ergänzen → Methode schreiben). Gesperrte Bereiche sind mit 🔒 markiert. Die Freischaltung wird im Browser gespeichert. Zum Vorführen ist mit `?frei` am Ende der Adresse alles offen (z. B. `index.html?frei`).
 
 ## Die Idee: vom Bild zum Code
 
@@ -35,8 +35,8 @@ Beispiele zu typischen Fehlvorstellungen: Werte werden kopiert, die Reihenfolge 
 
 ## Übungen (je Stufe leicht / mittel / schwer, zufällig erzeugt)
 
-1. **Aufruf verfolgen**: Drei nummerierte Fragen im Aufrufkasten führen durch die Übergabe, die Rückgabe und die Werte in `setup()` nach der markierten Zeile. Sie nennen die Parameter, die Methode und die Variablen aus der jeweiligen Aufgabe. Bei einer vollständigen falschen Antwort erscheint ein Denkhinweis direkt am ersten Abschnitt mit einem Fehler. Fallen: vertauschte Variablennamen, veränderte Parameter, verlorene Rückgabewerte, Aufrufe in Aufrufen.
-2. **Aufrufe prüfen**: Aufrufe einordnen (korrekt, Anzahl falsch, Typ falsch, Rückgabe passt nicht, Rückgabewert geht verloren).
+1. **Aufruf verfolgen**: Drei nummerierte Fragen (Übergabe in die Trichter, Rückgabe aus der Klappe, Werte danach) im Aufrufkasten führen durch die Übergabe, die Rückgabe und die Werte in `setup()` nach der markierten Zeile. Sie nennen die Parameter, die Methode und die Variablen aus der jeweiligen Aufgabe. Bei einer vollständigen falschen Antwort erscheint ein Denkhinweis direkt am ersten Abschnitt mit einem Fehler. Fallen: vertauschte Variablennamen, veränderte Parameter, verlorene Rückgabewerte, Aufrufe in Aufrufen.
+2. **Aufrufe prüfen**: Für jeden Aufruf werden die Fragen an die Maschine der Reihe nach beantwortet: ① Passt die Anzahl der Werte zur Anzahl der Trichter? ② Passt jeder Wert in seinen Trichter? ③ Gibt es eine Klappe, was kommt heraus? ④ Was passiert mit dem, was aus der Klappe kommt? Daraus ergibt sich die Einordnung (korrekt, Anzahl falsch, Typ falsch, Rückgabe passt nicht, Rückgabewert geht verloren). Auf *leicht* stehen die Methoden zusätzlich als kleine Maschinen daneben. Die Rückmeldung nennt die Anzahl richtiger Aufrufe und die Fragen, an denen es hakt, aber nicht die Zeilen; die Lehreransicht zählt Fehler nach diesen Fragen.
 3. **Methodenkopf ergänzen**: Rückgabetyp und Übergabeparameter zu gegebenem Rumpf und Aufrufen ergänzen. Geprüft wird durch Ausführen, gleichwertige Lösungen gelten.
 4. **Methode schreiben**: Methode mit Rückgabewert programmieren, wird mit zufälligen Testwerten geprüft. Der eigene Code lässt sich im Ablauf ansehen.
 

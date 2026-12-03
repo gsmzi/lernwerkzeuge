@@ -55,6 +55,7 @@
   .modes button .nr { font-weight: 700; color: var(--accent); }
   .modes button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
   .modes button.on .nr { color: inherit; }
+  .modes button.locked { opacity: .6; }
   .modes .cnt { font-size: 12px; color: var(--ok); font-weight: 600; }
   .modes button.on .cnt { color: inherit; opacity: .9; }
 
@@ -71,6 +72,8 @@
   .ls-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .ls-card { position: relative; text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border: 2px solid var(--line); border-radius: 9px; background: var(--soft); }
   .ls-card:hover { border-color: var(--accent); background: var(--panel); }
+  .ls-card:disabled:hover { border-color: var(--line); background: var(--soft); }
+  .ls-lock { font-size: 12.5px; color: var(--muted); }
   .ls-card.on { border-color: var(--accent); background: var(--accent-soft); }
   .ls-top { display: flex; align-items: baseline; gap: 7px; }
   .ls-stars { color: var(--warn); font-size: 15px; letter-spacing: 1px; }
@@ -220,6 +223,30 @@
   .i-mname { font: 700 17px var(--mono); fill: var(--accent-strong); }
   .i-funnel { fill: var(--par-soft); stroke: var(--par); stroke-width: 2.5; }
   .i-par { font: 700 15px var(--mono); fill: var(--par); }
+  .i-ptype { font: 700 13.5px var(--sans); fill: var(--par); }
+  .i-unknown { font: 700 22px var(--sans); fill: var(--muted); }
+  /* Maschinenmodell: vier Fragen, Fachbegriffe, kleine Maschinen */
+  .mq { margin: 6px 0 0; padding-left: 1.4em; }
+  .mq li { margin: 2px 0; }
+  .mq-a { color: var(--accent-strong); font-weight: 600; }
+  .idea-line.mh { font-size: 16px; margin-bottom: 8px; }
+  .mh-ret { color: var(--ok-ink); background: var(--ok-soft); border-bottom: 2px solid var(--ok); padding: 0 3px; border-radius: 3px; }
+  .mh-par { color: var(--par); background: var(--par-soft); border-bottom: 2px solid var(--par); padding: 0 3px; border-radius: 3px; }
+  .mt-table { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; overflow-wrap: break-word; hyphens: auto; }
+  .mt-table th:nth-child(3), .mt-table td:nth-child(3) { width: 30%; }
+  .mt-table th, .mt-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .mt-table th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .mt-table code, .mt-foot code { background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+  .mt-foot { font-size: 13.5px; color: var(--muted); margin: 6px 0 0; }
+  .mms { display: flex; flex-wrap: wrap; gap: 10px; }
+  .mm { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .mm-funnels { display: flex; gap: 4px; min-height: 26px; align-items: flex-end; }
+  .mm-f { width: 56px; text-align: center; font: 600 12px var(--mono); color: var(--par); background: var(--par-soft); border-top: 2px solid var(--par); clip-path: polygon(0 0, 100% 0, 70% 100%, 30% 100%); padding: 2px 0 9px; }
+  .mm-none { font-size: 11.5px; color: var(--muted); }
+  .mm-body { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 2px solid var(--accent); background: var(--accent-soft); border-radius: 9px; padding: 4px 10px; }
+  .mm-body code { font-weight: 700; color: var(--accent-strong); }
+  .mm-out { font-size: 12px; font-weight: 600; color: var(--ok-ink); background: var(--ok-soft); border: 1.5px solid var(--ok); border-radius: 5px; padding: 0 6px; white-space: nowrap; }
+  .mm-out.none { color: var(--muted); background: transparent; border: 1.5px dashed var(--line); }
   .i-screen { fill: #181c24; stroke: #2b3240; stroke-width: 2; }
   .i-stxt { font-family: var(--mono); fill: #8ce99a; }
   .i-gear { fill: var(--muted); }
@@ -268,6 +295,11 @@
   .seg { display: flex; flex-wrap: wrap; gap: 5px; }
   .seg button { font-size: 13px; padding: 4px 9px; border-radius: 6px; }
   .seg button.sel { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent); }
+  .bq { margin-top: 7px; }
+  .bq-q { font-size: 13.8px; font-weight: 600; margin-bottom: 3px; }
+  .bq-q .bq-k { color: var(--accent-strong); }
+  .bres { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
+  .bres b { color: var(--ink); }
   .legend { font-size: 13.5px; margin: 0; display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 4px 12px; }
   .legend dt { font-weight: 600; }
   .legend dd { margin: 0; color: var(--muted); }
@@ -416,6 +448,7 @@
         <span class="score" id="score"></span>
       </div>
       <div class="ls-row" id="levels"></div>
+      <p class="note" id="level-lock" hidden>Löse zuerst eine Aufgabe auf <b>leicht</b>. Wenn du sie geschafft hast, kannst du mittel und schwer wählen, und der nächste Aufgabentyp wird frei.</p>
       <p id="level-detail"></p>
     </section>
     <section class="card" id="card">
@@ -448,6 +481,8 @@
   <details class="terms">
     <summary>Nachschlagen: Wichtige Begriffe zu Methoden</summary>
     <dl>
+      <dt>Maschinenmodell</dt>
+      <dd>Eine Methode ist eine Maschine. Vier Fragen: Wie viele <b>Trichter</b>? Was darf in jeden Trichter? Gibt es eine <b>Klappe</b>? Was kommt aus der Klappe heraus? Trichter = Übergabeparameter, was hinein darf = sein <b>Typ</b>, was man beim Aufruf hineinwirft = <b>Wert</b>. Klappe = Rückgabe, ihr Typ steht vor dem Namen; <code>void</code> = keine Klappe.</dd>
       <dt>Methode</dt>
       <dd>Ein Programmteil mit Namen, der erst ausgeführt wird, wenn er <b>aufgerufen</b> wird. Fertige Methoden kennst du schon: <code>rect(…)</code>, <code>fill(…)</code>. Mit <code>setup()</code> startet jedes Programm.</dd>
       <dt>Methodenkopf</dt>
@@ -1290,9 +1325,15 @@ const MODES = [
   { id: 'D', name: 'Methode schreiben' },
 ];
 const KEY = 'methodenTrainer.v1';
-const APP = { stage: 0, mode: 'idee', level: 0, stats: {}, task: null, tries: 0, solved: false };
-try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s.stats) APP.stats = s.stats; if (s.level >= 0 && s.level <= 2) APP.level = s.level; } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ stats: APP.stats, level: APP.level })); } catch (e) {} };
+const APP = { stage: 0, mode: 'idee', level: 0, stats: {}, passed: {}, task: null, tries: 0, solved: false };
+try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s.stats) APP.stats = s.stats; if (s.passed) APP.passed = s.passed; if (s.level >= 0 && s.level <= 2) APP.level = s.level; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ stats: APP.stats, passed: APP.passed, level: APP.level })); } catch (e) {} };
+// Jeder Aufgabentyp muss einmal auf „leicht“ gelöst sein, bevor mittel/schwer und der nächste Typ frei sind.
+// Mit ?frei in der Adresse ist alles offen (zum Vorführen).
+const FREE = /[?&]frei\b/.test(location.search);
+const EX_ORDER = ['A', 'B', 'C', 'D'];
+const passed = m => FREE || !!APP.passed[m];
+const lockedBy = m => { const i = EX_ORDER.indexOf(m); return i > 0 && !passed(EX_ORDER[i - 1]) ? EX_ORDER[i - 1] : null; };
 const stat = m => APP.stats[m] || (APP.stats[m] = { r: 0, t: 0 });
 
 // ============================================================
@@ -1461,25 +1502,37 @@ function openInViz(src, title, focusStart, stage = 0) {
 // Jeder Schritt erbt vom vorigen; fly, hl und code gelten nur für den eigenen Schritt.
 function steps(list) {
   let prev = {};
-  return list.map(o => { const st = { ...prev, fly: [], hl: [], code: null, ask: null, compare: false, ...o }; prev = st; return st; });
+  return list.map(o => { const st = { ...prev, fly: [], hl: [], code: null, html: null, ask: null, compare: false, ...o }; prev = st; return st; });
 }
 const BASE = { bubble: null, waiting: false, screen: '', working: false, out: null, lost: null, canvas: false, drawn: false };
+// Die vier Fragen an eine Maschine (Methode), wie im Unterricht
+const MQ = ['Wie viele <b>Trichter</b> hat sie?', 'Was darf ich in jeden Trichter werfen?', 'Gibt es eine <b>Klappe</b>?', 'Was kommt aus der Klappe heraus?'];
+const MQ_LIST = answers => '<ol class="mq">' + MQ.map((q, i) => `<li>${q}${answers ? ` <span class="mq-a">→ ${answers[i]}</span>` : ''}</li>`).join('') + '</ol>';
+const MACHINE_TERMS = '<code class="idea-line mh"><span class="mh-ret">int</span> verdopple(<span class="mh-par">int zahl</span>)</code>' +
+  '<table class="mt-table"><thead><tr><th>Maschine</th><th>Fachbegriff</th><th>bei verdopple</th></tr></thead><tbody>' +
+  '<tr><td>Trichter</td><td><b>Übergabe&shy;parameter</b></td><td><code>zahl</code> (1 Trichter)</td></tr>' +
+  '<tr><td>Was in einen Trichter darf</td><td><b>Typ</b> des Parameters</td><td><code>int</code> vor <code>zahl</code></td></tr>' +
+  '<tr><td>Was ich beim Aufruf hineinwerfe</td><td><b>Wert</b></td><td><code>4</code> bei <code>verdopple(4)</code></td></tr>' +
+  '<tr><td>Klappe</td><td><b>Rückgabe</b>, ohne Klappe: <code>void</code></td><td>vorhanden</td></tr>' +
+  '<tr><td>Was aus der Klappe kommen kann</td><td><b>Typ</b> des Rückgabe&shy;werts, steht vor dem Namen</td><td><code>int</code></td></tr>' +
+  '<tr><td>Was dann wirklich herauskommt</td><td><b>Rückgabe&shy;wert</b></td><td><code>8</code></td></tr>' +
+  '</tbody></table><p class="mt-foot">Typen: <code>int</code> = ganze Zahl, <code>boolean</code> = <code>true</code> oder <code>false</code>.</p>';
 const doubleRun = steps([
-    { ...BASE, vars: [['preis', 4], ['ergebnis', '?']], m: { name: 'verdopple', slots: ['zahl'] }, sv: [null],
+    { ...BASE, vars: [['preis', 4], ['ergebnis', '?']], m: { name: 'verdopple', slots: ['zahl'], types: ['int'], ret: 'int' }, sv: [null],
       cap: 'Im Kasten <b>preis</b> liegt eine 4. Die Maschine soll den Preis verdoppeln. Für die Antwort steht der Kasten <b>ergebnis</b> bereit.' },
     { bubble: 'verdopple, bitte den Wert aus preis!', waiting: true,
       cap: '<b>Aufruf:</b> setup() beauftragt die Maschine verdopple und gibt den Wert aus dem Kasten <b>preis</b> mit. Bis die Maschine fertig ist, <b>wartet</b> setup().' },
     { sv: [4], fly: [{ v: 4, from: 'var:0', to: 'slot:0', cls: 'par', lbl: 'Kopie' }],
-      cap: '<b>Übergabe:</b> In den Einwurf kommt eine <b>Kopie</b> des Werts 4. Der Einwurf heißt <b>zahl</b>. Das ist der Übergabeparameter.' },
+      cap: '<b>Übergabe:</b> In den Trichter kommt eine <b>Kopie</b> des Werts 4. Der Trichter heißt <b>zahl</b>. Das ist der Übergabeparameter.' },
     { working: true, screen: 'zahl · 2', ask: { q: 'Wenn der Auftrag fertig ist, was steht dann in den beiden Kästen?', fields: ['preis', 'ergebnis'] },
-      cap: 'Die Maschine verdoppelt die Zahl in ihrem Einwurf.' },
+      cap: 'Die Maschine verdoppelt die Zahl in ihrem Trichter.' },
     { working: false, screen: 'Ergebnis: 8', out: 8, fly: [{ v: 8, from: 'screen', to: 'out', cls: 'ret' }],
       cap: '<b>Rückgabe:</b> Das Ergebnis 8 kommt aus der Klappe. Das ist der <b>Rückgabewert</b>.' },
     { out: null, sv: [null], screen: '', bubble: null, waiting: false, vars: [['preis', 4], ['ergebnis', 8]], compare: [
         [4, 'In preis bleibt die 4. Die Maschine verdoppelt eine Kopie aus diesem Kasten.'],
         [8, 'In ergebnis landet die 8. Die Maschine rechnet 4 · 2 und setup() legt die zurückgegebene Zahl in diesen Kasten.'],
       ], fly: [{ v: 8, from: 'out', to: 'var:1', cls: 'ret' }], hl: ['var:1'],
-      cap: 'setup() nimmt den Rückgabewert entgegen und legt ihn in den Kasten <b>ergebnis</b>. Die Maschine ist fertig und vergisst alles: Ihr Einwurf ist wieder leer.' },
+      cap: 'setup() nimmt den Rückgabewert entgegen und legt ihn in den Kasten <b>ergebnis</b>. Die Maschine ist fertig und vergisst alles: Ihr Trichter ist wieder leer.' },
 ]);
 const doubleSource = 'void setup() {\n  int preis = 4;\n  int ergebnis = verdopple(preis);\n}\n\nint verdopple(int zahl) {\n  return zahl * 2;\n}';
 const doubleReplay = [
@@ -1492,17 +1545,36 @@ const doubleReplay = [
 ];
 const STORIES = [
   { t: 'Auftrag mit Rückgabe', steps: [...doubleRun, ...doubleReplay] },
+  { t: 'Die Maschine lesen: Trichter und Klappe', steps: steps([
+    { ...BASE, vars: [['preis', 4], ['ergebnis', 8]], m: { name: 'verdopple', slots: ['zahl'], types: ['int'], ret: 'int' }, sv: [null],
+      cap: 'Bevor du eine Maschine benutzt, stellst du ihr <b>vier Fragen</b>:' + MQ_LIST(['1', 'nur ganze Zahlen (int)', 'ja', 'eine ganze Zahl (int)']) },
+    { html: MACHINE_TERMS,
+      cap: 'Im Code beantwortet der <b>Methodenkopf</b> alle vier Fragen. Dafür gibt es Fachbegriffe:' },
+    { vars: [], m: { name: 'istGroesser', slots: [], unknown: true }, html: '<code class="idea-line">boolean istGroesser(int a, int b) { … }</code>',
+      ask: { q: 'Lies den Methodenkopf von istGroesser und beantworte die Fragen an die Maschine.',
+        fields: ['Wie viele Trichter?', 'Was darf in den 1. Trichter?', 'Was kommt aus der Klappe?'],
+        options: [['0', '1', '2', '3'], ['int', 'boolean'], ['keine Klappe (void)', 'int', 'boolean']] },
+      cap: 'Jetzt du: Die Maschine <b>istGroesser</b> ist noch abgedeckt. Du siehst nur ihren Methodenkopf.' },
+    { m: { name: 'istGroesser', slots: ['a', 'b'], types: ['int', 'int'], ret: 'boolean' }, sv: [null, null],
+      compare: [
+        [2, 'istGroesser hat 2 Trichter, denn in der Klammer stehen zwei Übergabeparameter: int a und int b.'],
+        ['int', 'In den 1. Trichter dürfen nur ganze Zahlen: Vor a steht der Typ int.'],
+        ['boolean', 'Aus der Klappe kommt true oder false: Vor dem Namen istGroesser steht der Typ boolean.'],
+      ], cap: 'Aufgedeckt: <b>2 Trichter</b>, in beide dürfen nur ganze Zahlen (<b>int</b>). Aus der <b>Klappe</b> kommt <b>true</b> oder <b>false</b> (<b>boolean</b>). Die Typen in den Trichtern und der Typ aus der Klappe können verschieden sein.' },
+    { code: 'boolean ok = istGroesser(5, 3);    // passt\nboolean ok = istGroesser(5);       // 1 Wert, aber 2 Trichter\nboolean ok = istGroesser(5, true); // true passt nicht in einen int-Trichter\nint e = istGroesser(5, 3);         // aus der Klappe kommt boolean, kein int\nistGroesser(5, 3);                 // was aus der Klappe kommt, fällt herunter',
+      cap: 'Mit denselben Fragen <b>prüfst du Aufrufe</b>: Passt die Anzahl der Werte zur Anzahl der Trichter? Passt jeder Wert in seinen Trichter? Gibt es eine Klappe, und wird das, was herauskommt, passend verwendet?' },
+  ]) },
   { t: 'Die Reihenfolge zählt', steps: steps([
-    { ...BASE, vars: [['a', 3], ['b', 10], ['d', '?']], m: { name: 'differenz', slots: ['a', 'b'] }, sv: [null, null],
-      cap: 'Die Maschine <b>differenz</b> hat zwei Einwürfe: <b>1. a</b> und <b>2. b</b>. Sie rechnet a − b. Zufällig hat setup() auch zwei Kästen, die a und b heißen.' },
+    { ...BASE, vars: [['a', 3], ['b', 10], ['d', '?']], m: { name: 'differenz', slots: ['a', 'b'], types: ['int', 'int'], ret: 'int' }, sv: [null, null],
+      cap: 'Die Maschine <b>differenz</b> hat zwei Trichter: <b>1. a</b> und <b>2. b</b>. Sie rechnet a − b. Zufällig hat setup() auch zwei Kästen, die a und b heißen.' },
     { bubble: 'differenz, bitte mit b und a, in dieser Reihenfolge!', waiting: true,
-      ask: { q: 'Welche Werte liegen gleich in der Maschine?', fields: ['1. Einwurf a', '2. Einwurf b'] },
+      ask: { q: 'Welche Werte liegen gleich in der Maschine?', fields: ['1. Trichter a', '2. Trichter b'] },
       cap: 'Der Auftrag nennt <b>zuerst b</b> (Wert 10) und <b>dann a</b> (Wert 3).' },
     { sv: [10, 3], fly: [{ v: 10, from: 'var:1', to: 'slot:0', cls: 'par', lbl: 'Kopie' }, { v: 3, from: 'var:0', to: 'slot:1', cls: 'par', lbl: 'Kopie', delay: .5 }],
       compare: [
-        [10, 'Im ersten Einwurf a liegt die 10 aus b, weil der Auftrag b zuerst nennt.'],
-        [3, 'Im zweiten Einwurf b liegt die 3 aus a, weil der Auftrag a an zweiter Stelle nennt.'],
-      ], cap: 'Die Werte kommen <b>der Reihe nach</b> in die Einwürfe: Der 1. Wert (10) landet im 1. Einwurf, der 2. Wert (3) im 2. Einwurf. Dass der 1. Einwurf a heißt, spielt keine Rolle. Es zählt nur die <b>Position</b>, nicht der Name.' },
+        [10, 'Im ersten Trichter a liegt die 10 aus b, weil der Auftrag b zuerst nennt.'],
+        [3, 'Im zweiten Trichter b liegt die 3 aus a, weil der Auftrag a an zweiter Stelle nennt.'],
+      ], cap: 'Die Werte kommen <b>der Reihe nach</b> in die Trichter: Der 1. Wert (10) landet im 1. Trichter, der 2. Wert (3) im 2. Trichter. Dass der 1. Trichter a heißt, spielt keine Rolle. Es zählt nur die <b>Position</b>, nicht der Name.' },
     { working: true, screen: 'a − b = 10 − 3 = 7',
       cap: 'In der Maschine ist a jetzt 10 und b ist 3. Sie rechnet 10 − 3.' },
     { working: false, screen: 'Ergebnis: 7', out: 7, fly: [{ v: 7, from: 'screen', to: 'out', cls: 'ret' }],
@@ -1513,13 +1585,13 @@ const STORIES = [
       code: 'void setup() {\n  int a = 3;\n  int b = 10;\n  int d = differenz(b, a);\n}\n\nint differenz(int a, int b) {\n  return a - b;\n}' },
   ]) },
   { t: 'Nur eine Kopie wird geändert', steps: steps([
-    { ...BASE, vars: [['x', 50]], m: { name: 'verschiebe', slots: ['x'] }, sv: [null],
-      cap: 'Die Maschine <b>verschiebe</b> erhöht eine x-Koordinate um 20. Ihr Einwurf heißt <b>x</b>, genau wie der Kasten in setup().' },
+    { ...BASE, vars: [['x', 50]], m: { name: 'verschiebe', slots: ['x'], types: ['int'], ret: 'int' }, sv: [null],
+      cap: 'Die Maschine <b>verschiebe</b> erhöht eine x-Koordinate um 20. Ihr Trichter heißt <b>x</b>, genau wie der Kasten in setup().' },
     { bubble: 'verschiebe, bitte mit x!', waiting: true, sv: [50], fly: [{ v: 50, from: 'var:0', to: 'slot:0', cls: 'par', lbl: 'Kopie' }],
       ask: { q: 'Die Maschine erhöht ihre Kopie um 20. Was steht nach diesem Auftrag in x, wenn setup() das Ergebnis nirgends ablegt?', fields: ['x in setup()'] },
-      cap: 'setup() ruft verschiebe auf. Eine <b>Kopie</b> der 50 wandert in den Einwurf.' },
+      cap: 'setup() ruft verschiebe auf. Eine <b>Kopie</b> der 50 wandert in den Trichter.' },
     { working: true, screen: 'x = x + 20  →  x = 70', sv: [70], hl: ['slot:0'],
-      cap: 'Die Maschine ändert ihren Einwurf x auf 70. Das ist aber nur die <b>Kopie</b>: Der Kasten x in setup() zeigt weiter <b>50</b>.' },
+      cap: 'Die Maschine ändert den Wert in ihrem Trichter x auf 70. Das ist aber nur die <b>Kopie</b>: Der Kasten x in setup() zeigt weiter <b>50</b>.' },
     { working: false, screen: 'Ergebnis: 70', out: 70, fly: [{ v: 70, from: 'screen', to: 'out', cls: 'ret' }],
       cap: 'Der Rückgabewert 70 kommt aus der Klappe.' },
     { out: null, lost: 70, sv: [null], screen: '', bubble: null, waiting: false, fly: [{ v: 70, from: 'out', to: 'floor', cls: 'lost' }],
@@ -1531,18 +1603,18 @@ const STORIES = [
     { working: false, screen: 'Ergebnis: 70', out: 70, fly: [{ v: 70, from: 'screen', to: 'out', cls: 'ret' }],
       cap: 'Der Rückgabewert 70 kommt aus der Klappe.' },
     { out: null, sv: [null], screen: '', bubble: null, waiting: false, vars: [['x', 70]], fly: [{ v: 70, from: 'out', to: 'var:0', cls: 'ret' }], hl: ['var:0'],
-      cap: 'Jetzt ändert sich x in setup(): weil setup() den <b>Rückgabewert</b> in x legt, nicht weil die Maschine ihren Einwurf geändert hat.' },
+      cap: 'Jetzt ändert sich x in setup(): weil setup() den <b>Rückgabewert</b> in x legt, nicht weil die Maschine den Wert in ihrem Trichter geändert hat.' },
     { cap: '<b>So sieht das im Code aus.</b> Erst <code>x = verschiebe(x);</code> mit Gleichheitszeichen ändert x in setup().',
       code: 'void setup() {\n  int x = 50;\n  verschiebe(x);       // Ergebnis geht verloren, x bleibt 50\n  x = verschiebe(x);   // x wird 70\n}\n\nint verschiebe(int x) {\n  x = x + 20;\n  return x;\n}' },
   ]) },
   { t: 'void: Maschine ohne Klappe', steps: steps([
-    { ...BASE, vars: [['posX', 40], ['posY', 20]], m: { name: 'zeichneQuadrat', slots: ['x', 'y'], void: true }, sv: [null, null], canvas: true,
+    { ...BASE, vars: [['posX', 40], ['posY', 20]], m: { name: 'zeichneQuadrat', slots: ['x', 'y'], types: ['int', 'int'], void: true }, sv: [null, null], canvas: true,
       cap: 'Die Maschine <b>zeichneQuadrat</b> bekommt zwei Koordinaten. Ihr Zeichenblatt ist noch leer.' },
     { bubble: 'zeichneQuadrat, bitte bei posX und posY!', waiting: true,
       cap: 'setup() ruft zeichneQuadrat auf und gibt die Werte aus posX und posY mit.' },
     { sv: [40, 20], fly: [{ v: 40, from: 'var:0', to: 'slot:0', cls: 'par', lbl: 'Kopie' }, { v: 20, from: 'var:1', to: 'slot:1', cls: 'par', lbl: 'Kopie', delay: .5 }],
       ask: { q: 'Was bekommt setup() nach dem Zeichnen als Rückgabewert?', fields: ['Rückgabe'], options: ['die Seitenlänge', 'keinen Wert', 'die x-Koordinate'] },
-      cap: 'Die Kopien landen der Reihe nach in den Einwürfen x und y.' },
+      cap: 'Die Kopien landen der Reihe nach in den Trichtern x und y.' },
     { working: true, screen: 'Quadrat bei (40|20)', drawn: true, hl: ['canvas'],
       cap: 'Die Maschine zeichnet ein Quadrat auf das Zeichenblatt.' },
     { working: false, screen: '', sv: [null, null], bubble: null, waiting: false,
@@ -1551,7 +1623,7 @@ const STORIES = [
       code: 'void setup() {\n  int posX = 40;\n  int posY = 20;\n  zeichneQuadrat(posX, posY);\n}\n\nvoid zeichneQuadrat(int x, int y) {\n  rect(x, y, 30, 30);\n}' },
   ]) },
   { t: 'Anzeigen ist nicht zurückgeben', steps: steps([
-    { ...BASE, vars: [['f', '?']], m: { name: 'flaecheAusgeben', slots: ['breite', 'hoehe'], void: true }, sv: [null, null],
+    { ...BASE, vars: [['f', '?']], m: { name: 'flaecheAusgeben', slots: ['breite', 'hoehe'], types: ['int', 'int'], void: true }, sv: [null, null],
       cap: 'Vergleiche zwei Aufträge für dasselbe Rechteck. Beobachte den Bildschirm der Maschine und den Kasten f.' },
     { bubble: 'flaecheAusgeben, bitte mit 3 und 4!', waiting: true, sv: [3, 4], fly: [{ v: 3, from: 'bubble', to: 'slot:0', cls: 'par' }, { v: 4, from: 'bubble', to: 'slot:1', cls: 'par', delay: .4 }],
       cap: 'setup() übergibt die Zahlen 3 und 4 direkt.' },
@@ -1560,7 +1632,7 @@ const STORIES = [
       cap: 'Die Maschine rechnet 3 · 4 und <b>zeigt</b> 12 auf ihrem Bildschirm an.' },
     { working: false, sv: [null, null], bubble: null, waiting: false,
       compare: [['noch kein Wert', 'Der Kasten f bleibt leer. println schreibt die 12 auf die Konsole. Dieser Aufruf legt nichts in f ab.']], cap: 'Diese Maschine hat keine Rückgabeklappe. setup() hat die 12 nur „gesehen“, kann aber nicht damit weiterrechnen. Der Kasten <b>f</b> bleibt leer.' },
-    { m: { name: 'flaecheBerechnen', slots: ['breite', 'hoehe'] }, screen: '', bubble: 'flaecheBerechnen, bitte mit 3 und 4, Ergebnis in f!', waiting: true, sv: [3, 4],
+    { m: { name: 'flaecheBerechnen', slots: ['breite', 'hoehe'], types: ['int', 'int'], ret: 'int' }, screen: '', bubble: 'flaecheBerechnen, bitte mit 3 und 4, Ergebnis in f!', waiting: true, sv: [3, 4],
       fly: [{ v: 3, from: 'bubble', to: 'slot:0', cls: 'par' }, { v: 4, from: 'bubble', to: 'slot:1', cls: 'par', delay: .4 }],
       cap: 'Jetzt die Maschine <b>flaecheBerechnen</b>. Sie hat eine Klappe.' },
     { working: true, screen: 'breite · hoehe = 12',
@@ -1637,11 +1709,14 @@ function ideaSVG(st, wide, story = STORIES[ID.s]) {
     if (!covered.has('var:' + i)) s += `<text class="i-val" x="${x + d.w / 2}" y="${y + 55}" text-anchor="middle">${esc(v)}</text>`;
   });
   // Maschine
-  const M = L.m, n = st.m.slots.length;
+  // Trichter = Übergabeparameter (darüber: was hinein darf), Klappe = Rückgabe
+  const M = L.m, n = st.m.slots.length, tps = st.m.types;
+  if (st.m.unknown) s += `<text class="i-unknown" x="${M.x + M.w / 2}" y="${M.y - 22}" text-anchor="middle">? Trichter ?</text>`;
   st.m.slots.forEach((nm, i) => {
     const cx = slotX(L, n, i), hw = Math.min(42, M.w / (n + 1) / 2 - 4);
     s += `<path class="i-funnel" d="M${cx - hw} ${M.y - 50} H${cx + hw} L${cx + 15} ${M.y} H${cx - 15} Z"/>`;
-    s += `<text class="i-par" x="${cx}" y="${M.y - 72}" text-anchor="middle">${n > 1 ? (i + 1) + '. ' : ''}${esc(nm)}</text>`;
+    s += `<text class="i-par" x="${cx}" y="${M.y - (tps ? 76 : 72)}" text-anchor="middle">${n > 1 ? (i + 1) + '. ' : ''}${esc(nm)}</text>`;
+    if (tps) s += `<text class="i-ptype" x="${cx}" y="${M.y - 57}" text-anchor="middle">nur ${esc(tps[i])}</text>`;
     if (st.sv[i] != null && !covered.has('slot:' + i)) s += `<g class="${hl.has('slot:' + i) ? 'i-pop' : ''}">${svgCard(cx, M.y - 24, st.sv[i], 'par')}</g>`;
   });
   s += `<rect class="i-mach${st.working ? ' on' : ''}" x="${M.x}" y="${M.y}" width="${M.w}" height="${M.h}" rx="16"/>`;
@@ -1655,10 +1730,12 @@ function ideaSVG(st, wide, story = STORIES[ID.s]) {
   const gy = M.y + M.h - 32;
   s += `<g class="${st.working ? 'i-spin' : ''}"><path class="i-gear" d="${gearPath(M.x + M.w - 78, gy, 20, 9)}"/><circle class="i-hole" cx="${M.x + M.w - 78}" cy="${gy}" r="6"/></g>`;
   s += `<g class="${st.working ? 'i-spin rev' : ''}"><path class="i-gear" d="${gearPath(M.x + M.w - 42, gy + 6, 14, 7)}"/><circle class="i-hole" cx="${M.x + M.w - 42}" cy="${gy + 6}" r="4"/></g>`;
-  if (st.m.void) {
+  if (st.m.unknown) {
+    s += `<text class="i-small" x="${M.x + 16}" y="${M.y + M.h - 14}">Klappe? Was kommt heraus?</text>`;
+  } else if (st.m.void) {
     s += `<rect class="i-novoid" x="${M.x - 14}" y="${M.y + M.h - 64}" width="14" height="44"/><text class="i-small" x="${M.x + 16}" y="${M.y + M.h - 14}">void: keine Klappe</text>`;
   } else {
-    s += `<rect class="i-chute" x="${M.x - 16}" y="${M.y + M.h - 66}" width="16" height="46" rx="3"/><text class="i-small" x="${M.x + 16}" y="${M.y + M.h - 14}">Klappe: Rückgabe</text>`;
+    s += `<rect class="i-chute" x="${M.x - 16}" y="${M.y + M.h - 66}" width="16" height="46" rx="3"/><text class="i-small" x="${M.x + 16}" y="${M.y + M.h - 14}">${st.m.ret ? 'Klappe: ' + esc(st.m.ret) : 'Klappe: Rückgabe'}</text>`;
   }
   if (st.canvas) {
     const C = L.cv;
@@ -1680,7 +1757,7 @@ function renderIdeaList() {
   STORIES.forEach((st, i) => box.append(el('button', { type: 'button', class: 'exbtn' + (ID.s === i ? ' on' : ''), onclick: () => {
     ID.s = i; ID.i = 0; ID.guesses = []; $('.more-stories').open = false;
     setMode('idee'); $('#idea-sec h2').focus();
-  } }, (i ? 'Vertiefung · ' : 'Einstieg · ') + st.t)));
+  } }, (i > 1 ? 'Vertiefung · ' : 'Einstieg · ') + st.t)));
 }
 function renderPrediction(st) {
   const box = $('#idea-prediction'); box.replaceChildren();
@@ -1688,7 +1765,7 @@ function renderPrediction(st) {
     const { q, fields, options } = st.ask;
     const group = el('fieldset', {}, el('legend', {}, q));
     fields.forEach((name, i) => {
-      const input = options ? el('select', {}, el('option', { value: '' }, 'Bitte wählen'), options.map(v => el('option', {}, v)))
+      const input = options ? el('select', {}, el('option', { value: '' }, 'Bitte wählen'), (Array.isArray(options[0]) ? options[i] : options).map(v => el('option', {}, v)))
         : el('input', { type: 'number', step: '1', required: true });
       input.value = ID.guesses[i] || '';
       input.addEventListener('input', () => { ID.guesses[i] = input.value; $('#idea-note').textContent = ''; });
@@ -1708,7 +1785,7 @@ function renderIdea() {
   renderIdeaList();
   $('#idea-intro').textContent = ID.s === 0 && ID.i === 0
     ? 'Beobachte, was mit dem Preis passiert, wenn verdopple aufgerufen wird. Drücke auf „Weiter“. Gleich trägst du deine Vermutung ein.'
-    : 'Verfolge den Auftrag und beobachte, was mit den Werten passiert.';
+    : ID.s === 1 ? 'Lerne, eine Maschine zu lesen: Trichter, Typen und Klappe.' : 'Verfolge den Auftrag und beobachte, was mit den Werten passiert.';
   const story = STORIES[ID.s], st = story.steps[ID.i];
   const wide = $('#idea-pic').clientWidth >= 600 || ($('#idea-pic').clientWidth === 0 && window.innerWidth >= 700);
   $('#idea-pic').innerHTML = ideaSVG(st, wide);
@@ -1716,11 +1793,12 @@ function renderIdea() {
   const code = $('#idea-code'); code.innerHTML = '';
   if (st.code) code.append(codeBox(st.code));
   if (st.line) code.append(el('code', { class: 'idea-line' }, st.line[0], el('mark', {}, st.line[1]), st.line[2]));
+  if (st.html) code.append(el('div', { html: st.html }));
   renderPrediction(st);
   $('#i-prev').disabled = ID.i === 0;
   const lastStep = ID.i === story.steps.length - 1, lastStory = ID.s === STORIES.length - 1;
   $('#i-next').disabled = false;
-  $('#i-next').textContent = lastStep ? (ID.s === 0 ? 'Im Programm verfolgen ▶' : lastStory ? 'Weiter zum Programm ▶' : 'Nächste Vertiefung ▶') : st.ask ? 'Vorhersage festhalten ▶' : ID.s === 0 && ID.i === doubleRun.length - 1 ? 'Zur Codezeile ▶' : 'Weiter ▶';
+  $('#i-next').textContent = lastStep ? (ID.s === 0 ? 'Weiter: Die Maschine lesen ▶' : ID.s === 1 ? 'Im Programm verfolgen ▶' : lastStory ? 'Weiter zum Programm ▶' : 'Nächste Vertiefung ▶') : st.ask ? 'Vorhersage festhalten ▶' : ID.s === 0 && ID.i === doubleRun.length - 1 ? 'Zur Codezeile ▶' : 'Weiter ▶';
   $('#i-pos').textContent = `Bild ${ID.i + 1} von ${story.steps.length}`;
   CR.reportIdea();
 }
@@ -1734,7 +1812,7 @@ function ideaStep(d) {
     }
   }
   if (d > 0 && ID.i === story.steps.length - 1) {
-    if (ID.s === 0) { openInViz(doubleSource, 'Auftrag mit Rückgabe', null, 2); return; }
+    if (ID.s === 1) { openInViz(doubleSource, 'Auftrag mit Rückgabe', null, 2); return; }
     if (ID.s === STORIES.length - 1) { V.custom = null; loadExample(0); setMode('viz'); $('#viz-sec h2').focus(); return; }
     ID.s++; ID.i = 0; ID.guesses = [];
   } else {
@@ -1902,11 +1980,11 @@ function renderA(t, main, side) {
   const question = (id, title, text) => el('div', { class: 'call-question', id },
     el('strong', {}, title), el('span', {}, text));
   side.append(question('call-params', '↓ ① Übergabe', t.params.length === 1
-    ? `Welchen Wert bekommt ${names(t.params)} beim Aufruf?` : `Welche Werte bekommen ${names(t.params)} beim Aufruf?`));
+    ? `Welcher Wert landet im Trichter ${names(t.params)}?` : `Welche Werte landen in den Trichtern ${names(t.params)}?`));
   side.append(el('div', { class: 'frame active' },
     el('div', { class: 'fhead' }, el('span', { class: 'fsig', html: hlLines(t.sig)[0] }), el('span', { class: 'fstate' }, 'wird ausgeführt')),
     el('div', { class: 'vars' }, t.params.map((p, i) => el('div', { class: 'var param' }, el('div', { class: 'nm' }, el('span', { class: 'tag' }, 'Parameter'), `${p.type} ${p.name}`), inp('p' + i, 'Parameter ' + p.name, 'call-params'))))));
-  side.append(question('call-return', '↓ ② Rückgabe', `Welchen Wert gibt ${t.name} zurück?`));
+  side.append(question('call-return', '↓ ② Rückgabe', `Welcher Wert kommt aus der Klappe von ${t.name}?`));
   side.append(el('div', { class: 'var' }, inp('ret', 'Rückgabewert von ' + t.name, 'call-return')));
   side.append(question('call-after', '③ Danach', t.after.length === 1
     ? `Welchen Wert hat ${names(t.after)} nach Zeile ${t.line}?` : `Welche Werte haben ${names(t.after)} nach Zeile ${t.line}?`));
@@ -1946,12 +2024,38 @@ const BM = {
   zeichneQuadrat: { ret: 'void', p: [['int', 'x'], ['int', 'y'], ['int', 'farbe'], ['boolean', 'links']] },
 };
 const BCATS = [
-  { id: 'ok', lbl: 'korrekt', d: 'Anzahl und Typen der Werte passen, und der Rückgabewert wird sinnvoll verwendet (bei void steht der Aufruf allein).' },
-  { id: 'anz', lbl: 'Anzahl der Werte falsch', d: 'Es werden mehr oder weniger Werte übergeben, als die Methode Übergabeparameter hat.' },
-  { id: 'typ', lbl: 'Typ eines Werts falsch', d: 'Ein übergebener Wert hat nicht den Typ des passenden Übergabeparameters, z. B. true für einen int-Parameter.' },
-  { id: 'ret', lbl: 'Rückgabe passt nicht', d: 'Der Aufruf wird wie ein Wert verwendet, obwohl die Methode void ist, oder der Rückgabetyp passt nicht dazu, wie der Wert verwendet wird.' },
-  { id: 'lost', lbl: 'erlaubt, aber Rückgabewert geht verloren', d: 'Das Programm läuft, aber der Rückgabewert wird weder gespeichert noch weiterverwendet.' },
+  { id: 'ok', lbl: 'korrekt', d: 'Die Werte passen in die Trichter, und was aus der Klappe kommt, wird passend verwendet. Bei void (keine Klappe) steht der Aufruf allein.' },
+  { id: 'anz', lbl: 'Anzahl der Werte falsch', d: 'Die Anzahl der Werte passt nicht zur Anzahl der Trichter (Übergabeparameter).' },
+  { id: 'typ', lbl: 'Typ eines Werts falsch', d: 'Ein Wert passt nicht in seinen Trichter, z. B. true in einen int-Trichter.' },
+  { id: 'ret', lbl: 'Rückgabe passt nicht', d: 'Es wird etwas aus der Klappe verwendet, obwohl es keine Klappe gibt (void), oder es kommt ein anderer Typ heraus, als dort gebraucht wird.' },
+  { id: 'lost', lbl: 'erlaubt, aber Rückgabewert geht verloren', d: 'Das Programm läuft, aber was aus der Klappe kommt, fällt herunter: Es wird weder gespeichert noch weiterverwendet.' },
 ];
+// Fragen an die Maschine, der Reihe nach. Antwortpfad je Zeile, z. B. ['ja', 'ja', 'int', 'ok']
+const BQ = [
+  { k: '① Trichter', q: 'Passt die Anzahl der Werte zur Anzahl der Trichter?', o: [['ja', 'ja'], ['nein', 'nein']], err: 'Anzahl der Trichter' },
+  { k: '② Trichter', q: 'Passt jeder Wert in seinen Trichter (richtiger Typ)?', o: [['ja', 'ja'], ['nein', 'nein']], err: 'Typ der Werte für die Trichter' },
+  { k: '③ Klappe', q: 'Gibt es eine Klappe? Was kommt heraus?', o: [['void', 'keine Klappe (void)'], ['int', 'ja, ein int'], ['boolean', 'ja, ein boolean']], err: 'Gibt es eine Klappe?' },
+  { k: '④ Klappe', q: p => p[2] === 'void' ? 'Wird beim Aufruf trotzdem etwas aus der Klappe verwendet?' : 'Was passiert mit dem, was aus der Klappe kommt?',
+    o: p => p[2] === 'void' ? [['ok', 'nein, der Aufruf steht allein'], ['bad', 'ja, es wird ein Wert verwendet']]
+      : [['ok', 'wird passend verwendet'], ['bad', 'wird verwendet, aber dort wird ein anderer Typ gebraucht'], ['lost', 'wird nicht verwendet, fällt herunter']], err: 'Was passiert mit dem Wert aus der Klappe?' },
+];
+const bDone = p => p[0] === 'nein' || p[1] === 'nein' || p.length === 4;
+function bCatOf(p) {
+  if (p[0] === 'nein') return 'anz';
+  if (p[1] === 'nein') return 'typ';
+  return p[3] === 'lost' ? 'lost' : p[3] === 'bad' ? 'ret' : 'ok';
+}
+function bPath(cat, ret) {
+  if (cat === 'anz') return ['nein'];
+  if (cat === 'typ') return ['ja', 'nein'];
+  return ['ja', 'ja', ret, cat === 'ok' ? 'ok' : cat === 'lost' ? 'lost' : 'bad'];
+}
+function miniMachine(n) {
+  const m = BM[n];
+  return el('div', { class: 'mm', 'aria-label': `Maschine ${n}: ${m.p.length} Trichter, ${m.ret === 'void' ? 'keine Klappe' : 'Klappe ' + m.ret}` },
+    el('div', { class: 'mm-funnels' }, m.p.length ? m.p.map(q => el('span', { class: 'mm-f' }, q[0])) : el('span', { class: 'mm-none' }, 'kein Trichter')),
+    el('div', { class: 'mm-body' }, el('code', {}, n), m.ret === 'void' ? el('span', { class: 'mm-out none' }, 'keine Klappe') : el('span', { class: 'mm-out' }, 'Klappe: ' + m.ret)));
+}
 const bCall = (n, args) => `${n}(${args.join(', ')})`;
 function bArgOk(type, L, depth, ms) {
   const o = [];
@@ -1995,7 +2099,7 @@ function bLine(cat, L, ms) {
   if (cat === 'anz') { if (args.length > 1 && Math.random() < .5) args.pop(); else if (args.length === 1 && Math.random() < .35) args.pop(); else args.push(bArgOk(m.p[m.p.length - 1][0], L, 1, ms)); }
   if (cat === 'typ') { const k = ri(0, args.length - 1); args[k] = bArgBad(m.p[k][0], L, ms); }
   const call = bCall(n, args);
-  return cat === 'ret' ? bUseBad(m.ret, call) : cat === 'lost' ? `${call};` : bUseOk(m.ret, call);
+  return { n, code: cat === 'ret' ? bUseBad(m.ret, call) : cat === 'lost' ? `${call};` : bUseOk(m.ret, call) };
 }
 function genB(level) {
   let ms;
@@ -2007,18 +2111,21 @@ function genB(level) {
     const cats = [];
     for (let i = 0; i < nLines; i++) cats.push(pick(BCATS).id);
     if (new Set(cats).size < Math.min(3, nLines - 1)) continue;
-    const lines = cats.map(c => bLine(c, level, ms));
-    if (lines.some(l => !l) || new Set(lines).size < lines.length) continue;
+    const made = cats.map(c => bLine(c, level, ms));
+    if (made.some(l => !l)) continue;
+    const lines = made.map(l => l.code);
+    if (new Set(lines).size < lines.length) continue;
     const vars = [`int zahl = ${ri(2, 30)};`, `int breite = ${ri(20, 90)};`, `boolean links = ${pick(['true', 'false'])};`];
     const heads = ms.map(n => `${BM[n].ret} ${n}(${BM[n].p.map(q => q.join(' ')).join(', ')}) { … }`);
-    return { ms, vars, heads, lines, cats, sel: lines.map(() => null), level };
+    return { ms, vars, heads, lines, cats, want: cats.map((c, i) => bPath(c, BM[made[i].n].ret)), sel: lines.map(() => []), level };
   }
   throw new Error('Keine Aufgabe B');
 }
 function renderB(t, main, side) {
   main.append(el('p', { class: 'task-text', html: 'Diese Methoden gibt es im Programm, und in <code>setup()</code> sind diese Variablen deklariert:' }));
   main.append(codeBox(t.heads.join('\n') + '\n\n// in setup():\n' + t.vars.join('\n')));
-  side.append(el('p', { class: 'task-text', html: 'Jede der folgenden Zeilen steht <b>für sich allein</b> in setup(), direkt nach den Variablen. Wähle für jeden Aufruf eine Kategorie. Nach dem letzten Aufruf prüfst du alle Antworten zusammen.' }));
+  if (t.level === 0) main.append(el('div', { class: 'panel-h' }, 'Die Methoden als Maschinen'), el('div', { class: 'mms' }, t.ms.map(miniMachine)));
+  side.append(el('p', { class: 'task-text', html: 'Jede Zeile steht <b>für sich allein</b> in setup(), direkt nach den Variablen. Stelle der Maschine für jeden Aufruf die Fragen der Reihe nach. Nach dem letzten Aufruf prüfst du alle Antworten zusammen.' }));
   const list = el('div', { class: 'blines' });
   const position = el('strong', { 'aria-live': 'polite' });
   const prev = el('button', { type: 'button', onclick: () => showRow(row - 1) }, '◀ Voriger Aufruf');
@@ -2030,35 +2137,51 @@ function renderB(t, main, side) {
     position.textContent = `Aufruf ${row + 1} von ${t.lines.length}`;
     prev.disabled = row === 0;
     next.hidden = row === t.lines.length - 1;
-    next.disabled = !t.sel[row];
+    next.disabled = !bDone(t.sel[row]);
     $('#check').hidden = !next.hidden;
   }
   side.append(position);
   t.lines.forEach((ln, i) => {
-    const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Einordnung Zeile ' + (i + 1) });
-    BCATS.forEach(c => {
-      const b = el('button', { type: 'button', class: t.sel[i] === c.id ? 'sel' : '', 'aria-pressed': t.sel[i] === c.id ? 'true' : 'false', onclick: () => { t.sel[i] = c.id; next.disabled = false; [...seg.children].forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); } }, c.lbl);
-      seg.append(b);
-    });
-    list.append(el('div', { class: 'bline' }, el('div', { class: 'bcode' }, el('span', { class: 'bnr' }, (i + 1) + '.'), el('span', { html: hlLines(ln)[0] })), seg));
+    const qs = el('div');
+    const drawQs = () => {
+      const p = t.sel[i]; qs.replaceChildren();
+      for (let k = 0; k < BQ.length && k <= p.length; k++) {
+        if (k > 0 && bDone(p.slice(0, k))) break;
+        const Q = BQ[k], opts = typeof Q.o === 'function' ? Q.o(p) : Q.o;
+        const seg = el('div', { class: 'seg', role: 'group', 'aria-label': `Aufruf ${i + 1}, ${Q.k}` }, opts.map(([v, lbl]) =>
+          el('button', { type: 'button', class: p[k] === v ? 'sel' : '', 'aria-pressed': p[k] === v ? 'true' : 'false', onclick: () => {
+            if (APP.solved) return;
+            t.sel[i] = [...p.slice(0, k), v]; drawQs(); next.disabled = !bDone(t.sel[i]);
+          } }, lbl)));
+        qs.append(el('div', { class: 'bq' }, el('div', { class: 'bq-q' }, el('span', { class: 'bq-k' }, Q.k + ': '), typeof Q.q === 'function' ? Q.q(p) : Q.q), seg));
+      }
+      if (bDone(p)) qs.append(el('div', { class: 'bres' }, 'Deine Einordnung: ', el('b', {}, BCATS.find(c => c.id === bCatOf(p)).lbl)));
+    };
+    drawQs();
+    list.append(el('div', { class: 'bline' }, el('div', { class: 'bcode' }, el('span', { class: 'bnr' }, (i + 1) + '.'), el('span', { html: hlLines(ln)[0] })), qs));
   });
   side.append(list, el('div', { class: 'ctrl row-nav' }, prev, next));
   showRow(0);
   const dl = el('dl', { class: 'legend' });
   BCATS.forEach(c => dl.append(el('dt', {}, c.lbl), el('dd', {}, c.d)));
-  main.append(el('details', {}, el('summary', { style: 'cursor:pointer;font-weight:600;margin-top:10px' }, 'Was bedeuten die Kategorien?'), dl));
+  main.append(el('details', {}, el('summary', { style: 'cursor:pointer;font-weight:600;margin-top:10px' }, 'Was bedeuten die Einordnungen?'), dl));
 }
 function checkB(t) {
-  const open = t.sel.filter(s => !s).length;
-  if (open) return { st: 'info', msg: `Ordne noch ${open === 1 ? '1 Zeile' : open + ' Zeilen'} ein.` };
-  const right = t.sel.filter((s, i) => s === t.cats[i]).length;
-  if (right < t.lines.length) return { st: 'err', msg: `${right} von ${t.lines.length} Zeilen sind richtig eingeordnet. Prüfe bei jeder Zeile nacheinander: Wie viele Werte? Passt jeder Typ zum Parameter an derselben Stelle? Was gibt die Methode zurück, und wird das sinnvoll verwendet?` };
-  return { st: 'ok', msg: 'Richtig! Alle Zeilen sind korrekt eingeordnet.' };
+  const open = t.sel.filter(p => !bDone(p)).length;
+  if (open) return { st: 'info', msg: `Beantworte die Fragen noch bei ${open === 1 ? '1 Aufruf' : open + ' Aufrufen'}.` };
+  const wrong = t.sel.map((p, i) => i).filter(i => t.sel[i].join() !== t.want[i].join());
+  if (wrong.length) {
+    // nur die Fragen nennen, an denen es hakt, nicht die Zeilen
+    const at = [...new Set(wrong.map(i => { const k = t.want[i].findIndex((v, n) => t.sel[i][n] !== v); return k < 0 ? t.want[i].length : k; }))].map(k => Math.min(k, 3)).sort();
+    const ks = [...new Set(at)];
+    return { st: 'err', errCat: 'Aufrufe: ' + BQ[ks[0]].err, msg: `${t.lines.length - wrong.length} von ${t.lines.length} Aufrufen sind richtig eingeordnet. Schau noch einmal genau hin bei der Frage ${ks.map(k => '„' + BQ[k].k + '“').join(' und ')}. Vergleiche dafür jeden Aufruf mit dem Methodenkopf.` };
+  }
+  return { st: 'ok', msg: 'Richtig! Alle Aufrufe sind korrekt eingeordnet.' };
 }
 const TIPS_B = [
-  'Vergleiche jeden Aufruf mit dem Methodenkopf: Zähle die Werte in der Klammer. Schau dann vor den Methodennamen: Bei <code>void</code> gibt es keinen Rückgabewert, der Aufruf muss allein stehen. Bei <code>int</code> oder <code>boolean</code> sollte der Wert gespeichert oder verwendet werden.',
-  'Prüfe jeden übergebenen Wert einzeln: <code>zahl + 3</code> ist ein int, <code>zahl &gt; 3</code> ist ein boolean. In einer Bedingung wie <code>if ( … )</code> muss ein boolean stehen.',
-  'Steht ein Aufruf in der Klammer eines anderen Aufrufs, zählt sein Rückgabetyp als Typ des übergebenen Werts: <code>verdopple(istGerade(zahl))</code> übergibt einen boolean.',
+  'Lies zuerst den Methodenkopf als Maschine: Jeder Übergabeparameter ist ein Trichter, sein Typ sagt, was hinein darf. Der Typ vor dem Namen sagt, was aus der Klappe kommt; bei <code>void</code> gibt es keine Klappe. Zähle dann die Werte im Aufruf und vergleiche.',
+  'Prüfe jeden Wert einzeln für seinen Trichter: <code>zahl + 3</code> ist ein int, <code>zahl &gt; 3</code> ist ein boolean. In einer Bedingung wie <code>if ( … )</code> muss aus der Klappe ein boolean kommen.',
+  'Steht ein Aufruf in der Klammer eines anderen Aufrufs, wird das, was aus seiner Klappe kommt, in den Trichter geworfen: <code>verdopple(istGerade(zahl))</code> wirft einen boolean in einen int-Trichter.',
 ];
 
 // ---------- Typ C: Methodenkopf ergänzen ----------
@@ -2121,13 +2244,13 @@ function renderC(t, main, side) {
   const preview = el('div', { class: 'preview' });
   const upd = () => { preview.innerHTML = hlLines(`${t.retSel || '▢'} ${t.tp.name}(${t.params || '▢'}) {`)[0]; };
   const seg = el('div', { class: 'seg' });
-  ['void', 'int', 'boolean'].forEach(r => {
-    const b = el('button', { type: 'button', class: t.retSel === r ? 'sel' : '', onclick: () => { t.retSel = r; [...seg.children].forEach(x => x.classList.toggle('sel', x === b)); upd(); } }, r);
+  [['void', 'void (keine Klappe)'], ['int', 'int'], ['boolean', 'boolean']].forEach(([r, lbl]) => {
+    const b = el('button', { type: 'button', class: t.retSel === r ? 'sel' : '', onclick: () => { t.retSel = r; [...seg.children].forEach(x => x.classList.toggle('sel', x === b)); upd(); } }, lbl);
     seg.append(b);
   });
   const inp = el('input', { type: 'text', id: 'c-params', autocomplete: 'off', spellcheck: 'false', placeholder: 'z. B. int x, int y', value: t.params });
   inp.addEventListener('input', () => { t.params = inp.value; upd(); });
-  form.append(el('label', {}, 'Typ des Rückgabewerts:'), seg, el('label', { for: 'c-params' }, 'Übergabeparameter (Typ und Name, durch Komma getrennt):'), inp, el('label', {}, 'So sieht dein Methodenkopf aus:'), preview);
+  form.append(el('label', {}, 'Klappe: Was kommt heraus? (Typ des Rückgabewerts)'), seg, el('label', { for: 'c-params' }, 'Trichter: Übergabeparameter, je Trichter Typ und Name, durch Komma getrennt:'), inp, el('label', {}, 'So sieht dein Methodenkopf aus:'), preview);
   upd();
   side.append(form);
 }
@@ -2149,7 +2272,7 @@ function checkC(t) {
   return { st: 'ok', msg: `Richtig! <code>${esc(head)}</code> passt.`, viz: () => openInViz(src, 'Deine Aufgabe', null) };
 }
 const TIPS_C = [
-  'Typ des Rückgabewerts: Steht im Rumpf <code>return</code> mit einer Zahl, ist es <code>int</code>; mit einem Vergleich wie <code>zahl &gt; 100</code> ist es <code>boolean</code>; ohne return ist es <code>void</code>. Die Übergabeparameter findest du, indem du nachsiehst, welche Variablen im Rumpf benutzt, aber nicht deklariert werden.',
+  'Klappe: Steht im Rumpf <code>return</code> mit einer Zahl, ist es <code>int</code>; mit einem Vergleich wie <code>zahl &gt; 100</code> ist es <code>boolean</code>; ohne return gibt es keine Klappe (<code>void</code>). Die Trichter (Übergabeparameter) findest du, indem du nachsiehst, welche Variablen im Rumpf benutzt, aber nicht deklariert werden.',
   'Jeder Übergabeparameter braucht Typ und Namen, z. B. <code>int breite, int hoehe</code>. Die Namen müssen zu denen im Rumpf passen. Die Reihenfolge ergibt sich aus dem Aufruf in setup() und dem Kommentar dahinter.',
   'Wird ein Parameter in einer Bedingung wie <code>if (links)</code> allein verwendet, ist er ein <code>boolean</code>. Für die Reihenfolge: Setze die Werte aus dem Aufruf probeweise ein und prüfe, ob der Kommentar stimmt.',
 ];
@@ -2243,9 +2366,9 @@ const TIPS_D = [
 const EX = {
   A: { title: 'Aufruf verfolgen', intro: '', gen: genA, render: renderA, check: checkA, tips: TIPS_A,
     lv: ['Feste Zahlen beim Aufruf, eine Methode', 'Variablen mit vertauschten Namen, veränderte Parameter, Rechnungen beim Aufruf', 'Aufrufe in Aufrufen, Methoden rufen Methoden auf, Schleifen'] },
-  B: { title: 'Aufrufe prüfen', intro: 'Passen die Aufrufe zu den Methodenköpfen? Achte auf Anzahl und Typen der Werte und darauf, wie der Rückgabewert verwendet wird.', gen: genB, render: renderB, check: checkB, tips: TIPS_B,
+  B: { title: 'Aufrufe prüfen', intro: 'Passen die Aufrufe zu den Methoden? Stell dir jede Methode als Maschine vor: Passen die Werte in die Trichter? Gibt es eine Klappe, und wird das, was herauskommt, passend verwendet?', gen: genB, render: renderB, check: checkB, tips: TIPS_B,
     lv: ['Zwei Methoden, einfache Werte', 'Drei Methoden, auch boolean und Rechnungen', 'Vier Methoden, Aufrufe als übergebene Werte'] },
-  C: { title: 'Methodenkopf ergänzen', intro: 'Der Rumpf der Methode und ihre Aufrufe sind gegeben. Du ergänzt den Methodenkopf: Rückgabetyp und Übergabeparameter.', gen: genC, render: renderC, check: checkC, tips: TIPS_C,
+  C: { title: 'Methodenkopf ergänzen', intro: 'Der Rumpf der Methode und ihre Aufrufe sind gegeben. Du baust die Maschine fertig: Was kommt aus der Klappe (Rückgabetyp)? Wie viele Trichter gibt es, und was darf in jeden hinein (Übergabeparameter)?', gen: genC, render: renderC, check: checkC, tips: TIPS_C,
     lv: ['Ein Übergabeparameter', 'Zwei Übergabeparameter, auch boolean und void', 'Drei oder vier Übergabeparameter mit gemischten Typen'] },
   D: { title: 'Methode schreiben', intro: 'Schreibe eine Methode mit Rückgabewert. Sie wird mit mehreren Werten getestet. Mit „Schritt für Schritt ansehen“ kannst du deinen eigenen Code im Ablauf verfolgen.', gen: genD, render: renderD, check: checkD, tips: TIPS_D,
     lv: ['Der Methodenkopf ist vorgegeben', 'Methodenkopf selbst schreiben, Verzweigungen', 'Schleifen und mehrere Fälle'] },
@@ -2268,7 +2391,12 @@ function fb(kind, html, action) {
 function renderModes() {
   const nav = $('#modes'); nav.innerHTML = '';
   MODES.forEach((m, index) => {
-    const s = APP.stats[m.id];
+    const lock = lockedBy(m.id);
+    if (lock) {
+      nav.append(el('button', { type: 'button', class: 'locked', disabled: true, 'aria-label': m.name + ' (gesperrt)', title: `Löse zuerst eine leichte Aufgabe bei „${EX[lock].title}“.` },
+        el('span', { class: 'nr' }, index + 1), m.name, el('span', { 'aria-label': 'gesperrt' }, '🔒')));
+      return;
+    }
     nav.append(el('button', { type: 'button', class: APP.mode === m.id ? 'on' : '', onclick: () => {
       if (m.id === APP.mode && !(m.id === 'viz' && V.custom)) { $('.free-choice').open = false; return; }
       if (m.id === V.custom?.returnMode && APP.mode === 'viz') { returnToTask(); return; }
@@ -2276,24 +2404,29 @@ function renderModes() {
       setMode(m.id);
       document.querySelector('main section:not([hidden]) h2').focus();
     } },
-      el('span', { class: 'nr' }, index + 1), m.name, EX[m.id] && s && s.r ? el('span', { class: 'cnt' }, '✓ ' + s.r) : null));
+      el('span', { class: 'nr' }, index + 1), m.name, EX[m.id] && passed(m.id) && !FREE ? el('span', { class: 'cnt' }, '✓') : null));
   });
 }
 function renderLevels() {
   const box = $('#levels'); box.innerHTML = '';
   const ex = EX[APP.mode]; if (!ex) return;
+  const open = passed(APP.mode);
   ['leicht', 'mittel', 'schwer'].forEach((name, i) => {
-    box.append(el('button', { type: 'button', class: 'ls-card' + (APP.level === i ? ' on' : ''), onclick: () => { if (APP.level === i) return; APP.level = i; save(); renderLevels(); newTask(); } },
+    const locked = i > 0 && !open;
+    box.append(el('button', { type: 'button', class: 'ls-card' + (APP.level === i ? ' on' : ''), disabled: locked, title: locked ? 'Erst nach einer gelösten leichten Aufgabe' : null, onclick: () => { if (APP.level === i) return; APP.level = i; save(); renderLevels(); newTask(); } },
       APP.level === i ? el('span', { class: 'ls-here' }, 'gewählt') : null,
-      el('span', { class: 'ls-top' }, el('span', { class: 'ls-stars' }, '★'.repeat(i + 1) + '☆'.repeat(2 - i)), el('span', { class: 'ls-title' }, name)),
-      el('span', { class: 'ls-blurb' }, ex.lv[i])));
+      el('span', { class: 'ls-top' }, el('span', { class: 'ls-stars' }, '★'.repeat(i + 1) + '☆'.repeat(2 - i)), el('span', { class: 'ls-title' }, name), locked ? el('span', { class: 'ls-lock', 'aria-label': 'gesperrt' }, '🔒') : null),
+      el('span', { class: 'ls-blurb' }, locked ? 'Frei, sobald du eine leichte Aufgabe gelöst hast.' : ex.lv[i])));
   });
   $('#level-detail').textContent = ex.lv[APP.level];
+  $('#level-lock').hidden = open;
   const s = stat(APP.mode);
   $('#score').textContent = s.t ? `Beim 1. Versuch richtig: ${s.r} von ${s.t}` : '';
 }
 function setMode(id, stage = 0, resume = false) {
-  APP.stage = id === 'idee' && ID.s === 0 ? 1 : stage;
+  while (lockedBy(id)) id = lockedBy(id);
+  if (EX[id] && !passed(id) && !resume) APP.level = 0;
+  APP.stage = id === 'idee' && ID.s <= 1 ? 1 : stage;
   const index = MODES.findIndex(m => m.id === id);
   $('#location').textContent = id === 'viz' && V.custom?.returnMode
     ? EX[V.custom.returnMode].title + ' · Eigener Ablauf'
@@ -2370,13 +2503,15 @@ $('#check').addEventListener('click', () => {
   if (APP.tries === 1) { s.t++; if (r.st === 'ok') s.r++; save(); }
   if (r.st === 'ok') {
     APP.solved = true;
+    const firstPass = APP.level === 0 && !APP.passed[APP.mode];
+    if (APP.level === 0) { APP.passed[APP.mode] = true; save(); }
     const next = MODES[MODES.findIndex(m => m.id === APP.mode) + 1];
     $('#path-done').hidden = false;
     $('#exercise-actions > .btns').hidden = true;
     $('#check').disabled = true;
     $('#card').classList.add('solved');
     fb('ok', r.msg + (APP.tries === 1 ? ' (beim 1. Versuch)' : ''), r.viz);
-    $('#path-done h3').textContent = next ? 'Aufgabe gelöst' : 'Letzten Aufgabentyp geschafft!';
+    $('#path-done h3').textContent = !next ? 'Letzten Aufgabentyp geschafft!' : firstPass && !FREE ? `Leicht geschafft! „${next.name}“ und die Stufen mittel und schwer sind jetzt frei.` : 'Aufgabe gelöst';
     $('#practice-again').hidden = !next;
     $('#practice-next').textContent = next ? 'Weiter zu „' + next.name + '“' : 'Weitere Methode schreiben';
     document.querySelectorAll('#work input, #work textarea').forEach(input => { input.readOnly = true; });
@@ -2420,7 +2555,7 @@ function classifyError(mode, r) {
     if (r.section === 'call-after') return 'Danach / Zuweisung';
     return 'Aufruf verfolgen';
   }
-  if (mode === 'B') return 'Aufrufe einordnen';
+  if (mode === 'B') return r.errCat || 'Aufrufe einordnen';
   if (mode === 'C') return /Reihenfolge/.test(r.msg) ? 'Parameter-Reihenfolge' : 'Methodenkopf / Ausführung';
   if (mode === 'D') {
     if (/keine Methode/.test(r.msg)) return 'Methodenname';
