@@ -60,6 +60,7 @@ Dazu `if (!ok) lockCheck();` beim Werten, `unlockCheck();` beim Erzeugen einer n
 Das Tool richtet sich nach dem Unterricht und der Klassenarbeit, nicht nach der üblichsten Schreibweise. Bei Abweichungen nachfragen.
 
 - Nummerierungen, Namen und Symbole wie in den Unterlagen der Klasse.
+- **Bilder aus dem Unterricht übernehmen und in Prüffragen übersetzen.** Gibt es im Unterricht ein anschauliches Modell (z. B. Methode als Maschine mit Trichtern und Klappe), führt das Tool die Fachbegriffe daran ein. Die Aufgaben fragen dann in der Sprache dieses Bildes, Schritt für Schritt („Passt die Anzahl der Werte zur Anzahl der Trichter?“), statt nur abstrakte Kategorien zur Auswahl zu stellen. Mit Kategorien allein haben Lernende geraten; erst übersetzt in die Fragen zum Bild haben sie die Aufgabe verstanden.
 - Keine zwei Vorzeichen oder Negationen ohne Klammer hintereinander: `¬(¬a)` statt `¬¬a`, wie in Mathe bei zwei Minuszeichen.
 - Im gezeigten Code steht `i=i+2` und `i=i-2`, nicht `i+=2` und `i-=2`; diese Kurzform ist im Unterricht nicht erwünscht. `i++` bleibt erlaubt.
 - Eingaben von Lernenden dürfen großzügiger sein als die Ausgabe des Tools.
