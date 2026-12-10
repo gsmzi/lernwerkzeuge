@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kongruenz modulo m</title>
+<style>
+/* basis: fach=mathematik dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+:root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#6741d9;--accent-strong:#4c2fa8;--accent-soft:#efeafc;--on-accent:#ffffff;--head-bg:#6741d9;--head-bg-2:#4c2fa8;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#b4a0ff;--accent-strong:#d2c6ff;--accent-soft:#2d2550;--on-accent:#10141f;--head-bg:#44308f;--head-bg-2:#2c1f5e;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+:root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#b4a0ff;--accent-strong:#d2c6ff;--accent-soft:#2d2550;--on-accent:#10141f;--head-bg:#44308f;--head-bg-2:#2c1f5e;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
+/* basis: ende */
+:root{--b2:#b45f06;--b2-soft:#fdf0e1}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--b2:#f0a35a;--b2-soft:#3a2a18}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+header{padding:18px 16px 8px;max-width:980px;margin:0 auto}
+header h1{margin:0;font-size:1.45rem}
+header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+main{max-width:980px;margin:0 auto;padding:0 16px 40px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
+nav.tabs .grp{font-size:.85rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin:0 2px 0 4px}
+nav.tabs .grp:not(:first-child){margin-left:14px}
+nav.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:.95rem}
+nav.tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
+.card h2{margin:0 0 8px;font-size:1.1rem}
+.lvlhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:8px}
+.lvlhead h2{margin:0}
+.score{margin-left:auto;font-size:.92rem;color:var(--muted)}
+.lvlcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lvlcards button{font:inherit;text-align:left;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:0}
+.lvlcards button b{display:block;font-size:1.02rem}
+.lvlcards button span{font-size:.86rem;color:var(--muted)}
+.lvlcards button.on{border-color:var(--accent);background:var(--accent-soft)}
+.task{font-size:1.05rem}
+.task p{margin:0 0 10px}
+.btn{font:inherit;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);padding:7px 14px;border-radius:8px;cursor:pointer}
+.btn.sec{background:var(--panel);color:var(--accent)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fb{margin-top:12px;padding:10px 12px;border-radius:8px;display:none}
+.fb.ok{display:block;background:var(--ok-soft);border-left:4px solid var(--ok)}
+.fb.bad{display:block;background:var(--err-soft);border-left:4px solid var(--err)}
+.fb.tip{display:block;background:var(--warn-soft);border-left:4px solid var(--warn)}
+input[type=text],select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+input.num{width:4.6em;text-align:center;font-family:var(--mono);font-size:1.05rem}
+input[type=range]{width:min(320px,100%);accent-color:var(--accent)}
+.math{font-family:"Cambria Math","Times New Roman",serif;font-size:1.15em;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+.row label{display:flex;gap:6px;align-items:center}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:8px 0}
+.days button,.chips button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 4px;cursor:pointer;min-width:0}
+.days button.sel,.chips button.sel{border-color:var(--accent);background:var(--accent-soft);outline:1px solid var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button{font-family:var(--mono);font-size:1.05rem;min-width:3.4em;padding:7px 10px}
+.seq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:1.1rem;margin:10px 0}
+.seq .known{display:inline-block;min-width:3.2em;text-align:center;padding:5px 6px;background:var(--soft);border-radius:6px}
+.small{font-size:.9rem;color:var(--muted)}
+.def{border:2px solid var(--ink);border-radius:6px;padding:10px 14px;margin:8px 0}
+details{margin:6px 0}
+details summary{cursor:pointer;color:var(--accent)}
+footer{max-width:980px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.85rem}
+/* Ring und Wochentag-Rad */
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+svg.ring{width:100%;max-width:600px;height:auto;display:block;margin:0 auto}
+svg.ring.small{max-width:380px}
+svg .rl{fill:none;stroke:var(--muted);stroke-width:2}
+svg .nd{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+svg .nd.hit{fill:var(--accent-soft);stroke:var(--accent);stroke-width:4}
+svg .nd.hit2{fill:var(--b2-soft);stroke:var(--b2);stroke-width:4}
+svg .nd.hit.hit2{fill:var(--accent-soft);stroke:var(--b2)}
+svg text{fill:var(--ink);font-family:var(--sans)}
+svg .lbl{font-size:21px;font-weight:700}
+svg .sub{font-size:14px;fill:var(--muted)}
+svg .inn{font-size:17px;font-weight:700}
+svg .ctr{font-size:40px;font-weight:700;fill:var(--accent)}
+svg .ctr2{font-size:15px;fill:var(--muted)}
+svg .ptr{fill:none;stroke:var(--accent);stroke-width:5;transition:transform .16s ease}
+svg .ptr.b{stroke:var(--b2)}
+svg .arr{fill:none;stroke:var(--muted);stroke-width:1.5}
+@media (prefers-reduced-motion:reduce){svg .ptr{transition:none}}
+.out{background:var(--soft);border-radius:8px;padding:10px 12px;min-height:3em}
+.out p{margin:0 0 6px}
+.out p:last-child{margin:0}
+.numline{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 0}
+.numline button{font:inherit;font-family:var(--mono);font-size:.9rem;min-width:2.9em;padding:3px 4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+.numline button.a{background:var(--accent-soft);border-color:var(--accent)}
+.numline button.b{background:var(--b2-soft);border-color:var(--b2)}
+.numline button.a.b{background:linear-gradient(90deg,var(--accent-soft) 50%,var(--b2-soft) 50%)}
+/* Kommode */
+.kommode{border:3px solid var(--ink);border-radius:6px;padding:6px;background:var(--soft);display:grid;gap:6px}
+.drawer{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:8px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:5px;padding:6px 8px;min-height:2.6em;transition:background .2s}
+.drawer.hit{border-color:var(--accent);background:var(--accent-soft)}
+.drawer .dl{font-weight:700;white-space:nowrap}
+.drawer .dl::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink);margin-right:6px;vertical-align:middle}
+.drawer .dc{display:flex;flex-wrap:wrap;gap:4px;font-family:var(--mono);min-width:0}
+.drawer .dc span{padding:0 5px;border-radius:4px;background:var(--soft)}
+.drawer .dc span.new{background:var(--accent);color:var(--on-accent)}
+.right{margin-left:auto}
+@media (max-width:600px){svg .lbl{font-size:28px}svg .sub{display:none}svg .inn{font-size:21px}
+.lvlcards{grid-template-columns:minmax(0,1fr)}.days{grid-template-columns:repeat(4,minmax(0,1fr))}.row.math,.seq{gap:5px}input.num{width:3.8em}}
+</style></head>
+<body>
+<header><h1>Kongruenz modulo m</h1><p>Mathematische Grundlagen der Kryptologie · Wochentage, Kommode mit Schubladen, Ring der ganzen Zahlen</p></header>
+<main>
+<nav class="tabs" aria-label="Bereich"></nav>
+<section class="card" id="lvlbox">
+  <div class="lvlhead"><h2>Stufe wählen</h2><span class="score" id="score"></span></div>
+  <div class="lvlcards" id="lvlcards"></div>
+</section>
+<section class="card" id="practice">
+  <div class="task" id="task"></div>
+  <div class="btns"><button class="btn" id="check">Prüfen</button><button class="btn sec" id="tip">Tipp</button><button class="btn sec" id="new">Neue Aufgabe</button></div>
+  <div class="fb" id="fb"></div>
+</section>
+<section class="card" id="explore"></section>
+<section class="card"><details><summary>Begriffe und Schreibweise</summary>
+<div class="def">Zwei Zahlen a und b nennt man <b>kongruent modulo m</b>, wenn die Rechnungen a : m und b : m den gleichen Rest ergeben.<br>
+Man schreibt <span class="math"><i>a</i> ≡ <i>b</i> mod <i>m</i></span> und spricht „a ist kongruent zu b modulo m“.</div>
+<p><b>Beispiel:</b> 39 : 6 = 6 Rest 3 und 75 : 6 = 12 Rest 3, also <span class="math">75 ≡ 39 mod 6</span>. Beide sind auch kongruent zu 3, denn 3 : 6 = 0 Rest 3.</p>
+<p><b>Division mit Rest:</b> 150 : 7 = 21 Rest 3 bedeutet 150 = 21 · 7 + 3. Der Rest ist immer kleiner als der Teiler.</p>
+<p><b>Schublade (Restklasse):</b> Bei „modulo m“ gibt es die Reste 0, 1, …, m − 1, also m Schubladen. In der Schublade „1 mod 6“ liegen 1, 7, 13, … und auch −5, −11, …</p>
+<p><b>Ring:</b> Ordnet man die Schubladen im Kreis an, geht man für +1 einen Schritt im Uhrzeigersinn, für −1 einen Schritt gegen den Uhrzeigersinn. So bekommt jede ganze Zahl ihre Schublade.</p>
+<p><b>Nicht kongruent:</b> <span class="math">7 ≢ 9 mod 6</span>, denn die Reste 1 und 3 sind verschieden.</p>
+<p><b>Merkhilfe:</b> a ≡ b mod m genau dann, wenn a − b durch m teilbar ist.</p>
+</details></section>
+</main>
+<footer>Nach dem Arbeitsblatt „Die Kongruenzrelation ‚Modulo m‘“ (Math. Grundlagen der Kryptologie) von Dr. Höfer, ZPG IMP, Januar 2019, lizenziert unter CC BY-NC-SA. Diese interaktive Fassung steht unter derselben Lizenz. Der Lernfortschritt wird nur in diesem Browser gespeichert.</footer>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) e[k] = v; else if (k === 'html') e.innerHTML = v; else e.setAttribute(k, v); }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+};
+const SVGNS = 'http://www.w3.org/2000/svg';
+const S = (tag, attrs = {}, ...kids) => {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+};
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+const mod = (a, m) => ((a % m) + m) % m;
+const fmt = n => n < 0 ? '−' + (-n) : String(n);
+const fmtP = n => n < 0 ? '(−' + (-n) + ')' : String(n);           // Faktor in Klammern, wenn negativ
+const readInt = s => { s = String(s).trim().replace(/[−–]/g, '-').replace(/\s/g, ''); return /^[-+]?\d+$/.test(s) ? parseInt(s, 10) : null; };
+const DAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const WEEK = [1, 2, 3, 4, 5, 6, 0];                                    // Reihenfolge der Knöpfe: Mo … So
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, REDUCED ? 0 : ms));
+// Division mit Rest als Text: 150 = 21 · 7 + 3
+const divText = (z, m) => { const q = Math.floor(z / m), r = mod(z, m); return z >= 0 ? `${fmt(z)} : ${m} = ${q} Rest ${r}` : `${fmt(z)} = ${fmtP(q)} · ${m} + ${r}`; };
+
+const APP = {mode: 'ex-tag', level: 'leicht', task: null, score: {}};
+const MODES = [
+  ['Erkunden'], ['ex-tag', 'Wochentage'], ['ex-kommode', 'Kommode'], ['ex-ring', 'Ring'],
+  ['Üben'], ['tag', 'Wochentag'], ['rest', 'Schublade finden'], ['gleich', 'Gleiche Schublade'], ['luecke', 'Lücken im Ring']
+];
+const LEVEL_TEXT = {
+  tag:    ['Heute ist Sonntag. Division mit Rest hinschreiben.', 'Beliebiger Starttag, größere Zahlen.', 'Auch rückwärts: „vor n Tagen“.'],
+  rest:   ['Kleine Zahlen, m bis 7.', 'Große Zahlen, m bis 12.', 'Negative Zahlen: auf dem Ring zurück.'],
+  gleich: ['Positive Zahlen, m bis 7.', 'Größere Zahlen, m bis 12.', 'Auch negative Zahlen.'],
+  luecke: ['Schublade ist angegeben.', 'Schublade selbst bestimmen, auch negative Zahlen.', 'Auch m selbst herausfinden.']
+};
+function loadScore() { try { APP.score = JSON.parse(localStorage.getItem('mod-score') || '{}'); } catch (e) { APP.score = {}; } }
+function saveScore() { try { localStorage.setItem('mod-score', JSON.stringify(APP.score)); } catch (e) {} }
+// Nach einer falschen Antwort ist „Prüfen“ kurz gesperrt, damit man nicht alle Lösungen durchklicken kann
+const LOCK_SECONDS = 10;
+let lockTimer = null;
+function unlockCheck() { clearInterval(lockTimer); const b = $('#check'); b.disabled = false; b.textContent = 'Prüfen'; }
+function lockCheck() {
+  unlockCheck();
+  const b = $('#check'); let left = LOCK_SECONDS;
+  const show = () => { b.textContent = `Prüfen (${left} s)`; };
+  b.disabled = true; show();
+  lockTimer = setInterval(() => { if (--left > 0) show(); else unlockCheck(); }, 1000);
+}
+function count(ok) {
+  if (!ok) lockCheck();
+  const s = APP.score[APP.mode] || (APP.score[APP.mode] = {r: 0, n: 0});
+  if (!APP.task.counted) { s.n++; if (ok) s.r++; APP.task.counted = true; saveScore(); }
+  if (ok) APP.task.solved = true;
+  showScore();
+}
+function showScore() { const s = APP.score[APP.mode] || {r: 0, n: 0}; $('#score').textContent = `Richtig beim ersten Versuch: ${s.r} von ${s.n}`; }
+function fb(kind, html) { const f = $('#fb'); f.className = 'fb ' + kind; f.innerHTML = html; }
+function M(s) { return `<span class="math">${s}</span>`; }
+function numInput(cls = '') { return el('input', {type: 'text', class: 'num ' + cls, inputmode: 'numeric', autocomplete: 'off', 'aria-label': 'Zahl'}); }
+
+// ---------------- Ring als SVG ----------------
+// Schublade r liegt wie auf dem Arbeitsblatt: 0 unten rechts, dann im Uhrzeigersinn 1, 2, …
+function ring(m, o = {}) {
+  const W = 640, H = 450, cx = W / 2, cy = H / 2, R = o.R || 132;
+  const ang = o.ang || (r => Math.PI - Math.PI / m + r * 2 * Math.PI / m);
+  const pos = (r, rad) => [cx + rad * Math.sin(ang(r)), cy - rad * Math.cos(ang(r))];
+  const svg = S('svg', {viewBox: `0 0 ${W} ${H}`, class: 'ring' + (o.small ? ' small' : ''), role: 'img', 'aria-label': o.aria || `Ring mit ${m} Schubladen`});
+  svg.append(S('circle', {cx, cy, r: R, class: 'rl'}));
+  // Pfeil für den Uhrzeigersinn
+  const a0 = -0.35, a1 = 0.35, ri = R - 42;
+  svg.append(S('path', {class: 'arr', d: `M ${cx + ri * Math.sin(a0)} ${cy - ri * Math.cos(a0)} A ${ri} ${ri} 0 0 1 ${cx + ri * Math.sin(a1)} ${cy - ri * Math.cos(a1)} l -9 -2 m 9 2 l -1 -9`}));
+  const nodes = [];
+  for (let r = 0; r < m; r++) {
+    const [x, y] = pos(r, R), nr = o.nodeR || (m > 9 ? 17 : 21);
+    const c = S('circle', {cx: x, cy: y, r: nr, class: 'nd'});
+    svg.append(c); nodes.push(c);
+    if (o.inner) svg.append(S('text', {x, y: y + 6, 'text-anchor': 'middle', class: 'inn'}, o.inner(r)));
+    if (o.label) {
+      // seitliche Beschriftungen bündig nach außen, damit sie den Knoten nicht überdecken
+      const sn = Math.sin(ang(r)), side = sn > .8 ? 'start' : sn < -.8 ? 'end' : 'middle';
+      const [lx, ly] = pos(r, R + (o.lr || 50) - (side === 'middle' ? 0 : 22));
+      const sub = o.sub ? o.sub(r) : null;
+      svg.append(S('text', {x: lx, y: ly + (sub ? -2 : 7), 'text-anchor': side, class: 'lbl'}, o.label(r)));
+      if (sub) svg.append(S('text', {x: lx, y: ly + 18, 'text-anchor': side, class: 'sub'}, sub));
+    }
+  }
+  const mkPtr = cls => { const p = S('circle', {cx: 0, cy: 0, r: (o.nodeR || (m > 9 ? 17 : 21)) + (cls ? 13 : 7), class: 'ptr ' + cls, style: 'display:none'}); svg.append(p); return p; };
+  const ptrA = mkPtr(''), ptrB = mkPtr('b');
+  const ctr = S('text', {x: cx, y: cy + 8, 'text-anchor': 'middle', class: 'ctr'}, ''), ctr2 = S('text', {x: cx, y: cy + 34, 'text-anchor': 'middle', class: 'ctr2'}, '');
+  svg.append(ctr, ctr2);
+  return {
+    svg, nodes,
+    move(r, which = 'a') { const p = which === 'a' ? ptrA : ptrB; const [x, y] = pos(r, R); p.style.display = ''; p.style.transform = `translate(${x}px,${y}px)`; },
+    hidePtr() { ptrA.style.display = 'none'; ptrB.style.display = 'none'; },
+    hit(r, cls = 'hit') { nodes.forEach((n, i) => n.classList.toggle(cls, i === r)); },
+    clear() { nodes.forEach(n => n.classList.remove('hit', 'hit2')); },
+    center(t, t2 = '') { ctr.textContent = t; ctr2.textContent = t2; }
+  };
+}
+// fortlaufende Liste wie auf dem Blatt: … −9; −3; 3; 9; …
+function classList(r, m, n = 4) { const out = []; for (let k = -Math.floor(n / 2); out.length < n; k++) out.push(fmt(r + k * m)); return '… ' + out.join('; ') + '; …'; }
+
+let animId = 0;  // jede neue Animation beendet die vorige
+
+// ---------------- Erkunden: Wochentage ----------------
+function exTag() {
+  const box = $('#explore'); box.innerHTML = '';
+  const rg = ring(7, {ang: r => r * 2 * Math.PI / 7, inner: r => SHORT[r], label: r => DAYS[r], lr: 58, R: 140, aria: 'Wochentage im Kreis'});
+  const start = el('select', {'aria-label': 'Heute ist'}, DAYS.map((d, i) => el('option', {value: i}, d)));
+  const n = el('input', {type: 'text', class: 'num', value: '150', inputmode: 'numeric', 'aria-label': 'Anzahl Tage'});
+  const sl = el('input', {type: 'range', min: 0, max: 400, value: 150, 'aria-label': 'Anzahl Tage'});
+  const back = el('input', {type: 'checkbox'});
+  const out = el('div', {class: 'out', 'aria-live': 'polite'});
+  const go = el('button', {class: 'btn', type: 'button'}, 'Losgehen');
+  sl.oninput = () => { n.value = sl.value; };
+  n.oninput = () => { const v = readInt(n.value); if (v != null && v >= 0 && v <= 400) sl.value = v; };
+  const reset = () => { animId++; const s = +start.value; rg.clear(); rg.hit(s); rg.move(s); rg.center('0', 'Tage'); out.innerHTML = `<p>Heute ist <b>${DAYS[s]}</b>. Wähle eine Anzahl von Tagen und geh los.</p>`; };
+  start.onchange = reset;
+  go.onclick = async () => {
+    const N = readInt(n.value); if (N == null || N < 0 || N > 10000) { out.innerHTML = '<p>Bitte eine ganze Zahl von 0 bis 10000 eingeben.</p>'; return; }
+    const id = ++animId, s = +start.value, dir = back.checked ? -1 : 1, q = Math.floor(N / 7), r = N % 7;
+    rg.clear(); rg.hit(s); rg.move(s);
+    const wort = dir > 0 ? `in ${N} Tagen` : `vor ${N} Tagen`;
+    out.innerHTML = `<p>${N} : 7 = <b>${q} Rest ${r}</b></p>`;
+    const lapMs = Math.min(260, 4000 / Math.max(q, 1));
+    for (let k = 1; k <= q; k++) {
+      if (id !== animId) return;
+      rg.center(String(k * 7), `${k} ${k === 1 ? 'Woche' : 'Wochen'}`); rg.hit(s);
+      await sleep(lapMs);
+    }
+    if (q) out.append(el('p', {}, `${q} volle ${q === 1 ? 'Woche' : 'Wochen'} (${q * 7} Tage): wieder ${DAYS[s]}.`));
+    const seen = [];
+    for (let k = 1; k <= r; k++) {
+      await sleep(480); if (id !== animId) return;
+      const d = mod(s + dir * k, 7); seen.push(DAYS[d]); rg.move(d); rg.center(String(q * 7 + k), 'Tage');
+    }
+    await sleep(200); if (id !== animId) return;
+    const end = mod(s + dir * N, 7); rg.hit(end);
+    if (r) out.append(el('p', {}, `Dann noch ${r} ${r === 1 ? 'Tag' : 'Tage'} ${dir > 0 ? 'weiter' : 'zurück'}: ${seen.join(', ')}.`));
+    out.append(el('p', {html: `${wort[0].toUpperCase() + wort.slice(1)} ist <b>${DAYS[end]}</b>, wenn heute ${DAYS[s]} ist. Das gilt für jede Anzahl von Tagen mit dem Rest ${r} bei „durch 7“.`}));
+  };
+  box.append(el('h2', {}, 'Wann ist wieder Sonntag?'),
+    el('p', {class: 'small'}, 'Die Wochentage wiederholen sich alle 7 Tage. Volle Wochen führen immer zum selben Wochentag zurück; nur der Rest zählt.'),
+    el('div', {class: 'stage'}, rg.svg, el('div', {},
+      el('div', {class: 'row'}, el('label', {}, 'Heute ist', start)),
+      el('div', {class: 'row'}, el('label', {}, 'Anzahl Tage', n), sl),
+      el('div', {class: 'row'}, el('label', {}, back, 'rückwärts (vor n Tagen)')),
+      el('div', {class: 'row'}, go), out)));
+  reset();
+}
+
+// ---------------- Erkunden: Kommode ----------------
+function exKommode() {
+  const box = $('#explore'); box.innerHTML = '';
+  const msel = el('select', {'aria-label': 'Modul m'}, [2, 3, 4, 5, 6, 7, 8, 9, 10, 12].map(v => el('option', {value: v}, v)));
+  msel.value = 6;
+  const chest = el('div', {class: 'kommode', 'aria-label': 'Kommode'});
+  const out = el('div', {class: 'out', 'aria-live': 'polite'});
+  const zin = numInput();
+  let m = 6, content = [], next = 0, auto = null;
+  const draw = (newZ = null) => {
+    chest.innerHTML = '';
+    for (let r = 0; r < m; r++) {
+      const items = content.filter(z => mod(z, m) === r).sort((a, b) => a - b);
+      chest.append(el('div', {class: 'drawer' + (newZ != null && mod(newZ, m) === r ? ' hit' : '')},
+        el('span', {class: 'dl'}, `${r} mod ${m}`),
+        el('span', {class: 'dc'}, items.map(z => el('span', {class: z === newZ ? 'new' : ''}, fmt(z))))));
+    }
+  };
+  const put = z => {
+    if (!content.includes(z)) content.push(z);
+    const r = mod(z, m);
+    out.innerHTML = `<p>${divText(z, m)}</p><p>→ ${fmt(z)} kommt in die Schublade <b>${r} mod ${m}</b>, also ${M(`${fmt(z)} ≡ ${r} mod ${m}`)}.</p>`;
+    draw(z);
+  };
+  const stop = () => { clearInterval(auto); auto = null; autoBtn.textContent = 'Automatisch einlagern'; };
+  const empty = () => { stop(); content = []; next = 0; out.innerHTML = '<p>Die Kommode ist leer. Lagere die Zahlen 0, 1, 2, … der Reihe nach ein und beobachte, welche Zahlen zusammen in einer Schublade landen.</p>'; draw(); };
+  msel.onchange = () => { m = +msel.value; empty(); };
+  const nextBtn = el('button', {class: 'btn', type: 'button', onclick: () => put(next++)}, 'Nächste Zahl einlagern');
+  const autoBtn = el('button', {class: 'btn sec', type: 'button', onclick: () => {
+    if (auto) return stop();
+    autoBtn.textContent = 'Anhalten';
+    auto = setInterval(() => { if (next > 60 || APP.mode !== 'ex-kommode') return stop(); put(next++); }, REDUCED ? 60 : 550);
+  }}, 'Automatisch einlagern');
+  const own = () => { const z = readInt(zin.value); if (z == null || Math.abs(z) > 99999) { out.innerHTML = '<p>Bitte eine ganze Zahl eingeben (höchstens fünfstellig).</p>'; return; } put(z); };
+  zin.onkeydown = e => { if (e.key === 'Enter') own(); };
+  box.append(el('h2', {}, 'Die Kommode mit m Schubladen'),
+    el('p', {class: 'small'}, 'Bei der Division durch m gibt es die Reste 0, 1, …, m − 1. Für jeden Rest gibt es eine Schublade. Zahlen mit gleichem Rest landen in derselben Schublade: Sie sind kongruent modulo m.'),
+    el('div', {class: 'stage'}, chest, el('div', {},
+      el('div', {class: 'row'}, el('label', {}, 'm =', msel)),
+      el('div', {class: 'row'}, nextBtn, autoBtn),
+      el('div', {class: 'row'}, el('label', {}, 'Eigene Zahl', zin), el('button', {class: 'btn sec', type: 'button', onclick: own}, 'Einlagern')),
+      out,
+      el('div', {class: 'row'}, el('button', {class: 'btn sec right', type: 'button', onclick: empty}, 'Kommode leeren')))));
+  empty();
+}
+
+// ---------------- Erkunden: Ring ----------------
+function exRing() {
+  const box = $('#explore'); box.innerHTML = '';
+  const msel = el('select', {'aria-label': 'Modul m'}, [2, 3, 4, 5, 6, 7, 8, 9, 10, 12].map(v => el('option', {value: v}, v)));
+  msel.value = 6;
+  const ain = numInput(), bin = numInput();
+  ain.value = '13'; bin.value = '−5';
+  const out = el('div', {class: 'out', 'aria-live': 'polite'});
+  const holder = el('div'), line = el('div', {class: 'numline', 'aria-label': 'Zahlengerade'});
+  let m = 6, rg = null;
+  const build = () => {
+    m = +msel.value; animId++;
+    rg = ring(m, {label: r => `${r} mod ${m}`, sub: m <= 8 ? r => classList(r, m) : null, inner: r => String(r), lr: m <= 8 ? 60 : 52});
+    holder.innerHTML = ''; holder.append(rg.svg);
+    rg.move(0); rg.center('0');
+    line.innerHTML = '';
+    const lo = m <= 8 ? -2 * m : -m, hi = m <= 8 ? 3 * m - 1 : 2 * m - 1;
+    for (let z = lo; z <= hi; z++) line.append(el('button', {type: 'button', 'data-z': z, title: `${fmt(z)} anklicken`, onclick: () => { ain.value = fmt(z); bin.value = ''; walk(); }}, fmt(z)));
+    out.innerHTML = '<p>Gib eine Zahl a ein (und wenn du willst eine zweite Zahl b) und lass den Zeiger laufen. Positive Zahlen: im Uhrzeigersinn, negative Zahlen: gegen den Uhrzeigersinn. Du kannst auch eine Zahl unten anklicken.</p>';
+  };
+  const mark = (a, b) => line.querySelectorAll('button').forEach(btn => { const z = +btn.dataset.z; btn.classList.toggle('a', a != null && mod(z, m) === mod(a, m)); btn.classList.toggle('b', b != null && mod(z, m) === mod(b, m)); });
+  const walkOne = async (z, which, id) => {
+    const steps = Math.abs(z), dir = Math.sign(z), ms = Math.max(35, Math.min(380, 3200 / Math.max(steps, 1)));
+    rg.move(0, which);
+    for (let k = 1; k <= steps; k++) {
+      await sleep(ms); if (id !== animId) return false;
+      rg.move(mod(dir * k, m), which); rg.center(fmt(dir * k), Math.floor(k / m) ? `${Math.floor(k / m)} volle ${Math.floor(k / m) === 1 ? 'Runde' : 'Runden'}` : '');
+    }
+    await sleep(150); return id === animId;
+  };
+  const say = z => { const r = mod(z, m), q = Math.floor(z / m);
+    const weg = z === 0 ? 'Der Zeiger bleibt bei 0.' : `${Math.abs(z)} ${Math.abs(z) === 1 ? 'Schritt' : 'Schritte'} ${z > 0 ? 'im' : 'gegen den'} Uhrzeigersinn`;
+    const rund = z > 0 && q ? ` = ${q} volle ${q === 1 ? 'Runde' : 'Runden'} und ${r} ${r === 1 ? 'Schritt' : 'Schritte'}` : '';
+    return `<p>${fmt(z)}: ${weg}${rund}. ${divText(z, m)}.<br>→ Schublade <b>${r} mod ${m}</b>, also ${M(`${fmt(z)} ≡ ${r} mod ${m}`)}.</p>`; };
+  const walk = async () => {
+    const a = readInt(ain.value), bt = bin.value.trim(), b = bt ? readInt(bt) : null;
+    if (a == null || (bt && b == null) || Math.abs(a) > 999 || (b != null && Math.abs(b) > 999)) { out.innerHTML = '<p>Bitte ganze Zahlen von −999 bis 999 eingeben.</p>'; return; }
+    const id = ++animId; rg.clear(); rg.hidePtr(); mark(null, null); out.innerHTML = '';
+    if (!await walkOne(a, 'a', id)) return;
+    rg.hit(mod(a, m)); mark(a, null); out.innerHTML = say(a);
+    if (b == null) return;
+    await sleep(500); if (id !== animId) return;
+    rg.center('0');
+    if (!await walkOne(b, 'b', id)) return;
+    rg.hit(mod(b, m), 'hit2'); mark(a, b); out.innerHTML += say(b);
+    const same = mod(a, m) === mod(b, m);
+    out.append(el('p', {html: same ? `Beide landen in derselben Schublade: <b>${M(`${fmt(a)} ≡ ${fmt(b)} mod ${m}`)}</b>. Der Abstand ${fmt(a)} − ${fmtP(b)} = ${fmt(a - b)} ist durch ${m} teilbar.`
+      : `Verschiedene Schubladen: <b>${M(`${fmt(a)} ≢ ${fmt(b)} mod ${m}`)}</b>. Der Abstand ${fmt(a)} − ${fmtP(b)} = ${fmt(a - b)} ist nicht durch ${m} teilbar.`}));
+  };
+  msel.onchange = build;
+  [ain, bin].forEach(i => i.onkeydown = e => { if (e.key === 'Enter') walk(); });
+  box.append(el('h2', {}, 'Der Ring der ganzen Zahlen'),
+    el('p', {class: 'small'}, 'Startet man bei 0 und geht für jede Zahl einen Schritt im Uhrzeigersinn weiter, bekommt jede natürliche Zahl ihre Schublade. Für −1, −2, … geht man gegen den Uhrzeigersinn. So teilt „modulo m“ alle ganzen Zahlen auf einen Ring mit m Knoten auf.'),
+    el('div', {class: 'stage'}, holder, el('div', {},
+      el('div', {class: 'row'}, el('label', {}, 'm =', msel)),
+      el('div', {class: 'row'}, el('label', {}, 'a =', ain), el('label', {}, 'b =', bin), el('span', {class: 'small'}, '(b darf leer bleiben)')),
+      el('div', {class: 'row'}, el('button', {class: 'btn', type: 'button', onclick: walk}, 'Zeiger laufen lassen')),
+      out)),
+    el('p', {class: 'small', style: 'margin:12px 0 0'}, 'Zahlengerade: Zahlen in derselben Schublade wie a bzw. b werden markiert. Sie haben immer den Abstand m.'), line);
+  build();
+}
+
+// ---------------- Üben: Wochentag ----------------
+function genTag() {
+  const L = APP.level;
+  if (L === 'leicht') { const n = rnd(8, 99); return {start: 0, n, dir: 1, ans: mod(n, 7)}; }
+  if (L === 'mittel') { const s = rnd(0, 6), n = rnd(30, 400); return {start: s, n, dir: 1, ans: mod(s + n, 7)}; }
+  const s = rnd(0, 6), n = rnd(20, 500), dir = pick([1, -1]); return {start: s, n, dir, ans: mod(s + dir * n, 7)};
+}
+function renderTag() {
+  const t = APP.task, box = $('#task'); box.innerHTML = '';
+  box.append(el('p', {html: `Heute ist <b>${DAYS[t.start]}</b>. Welcher Wochentag ist <b>${t.dir > 0 ? 'in' : 'vor'} ${t.n} Tagen</b>?`}));
+  t.q = numInput(); t.r = numInput(); t.day = null;
+  if (APP.level === 'leicht') box.append(el('div', {class: 'row'}, `${t.n} : 7 =`, t.q, 'Rest', t.r));
+  else if (APP.level === 'mittel') box.append(el('div', {class: 'row'}, `Rest bei ${t.n} : 7 =`, t.r));
+  const days = el('div', {class: 'days', role: 'radiogroup', 'aria-label': 'Wochentag'});
+  WEEK.forEach(d => days.append(el('button', {type: 'button', 'data-d': d, onclick: e => { t.day = d; days.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b === e.currentTarget)); }}, DAYS[d])));
+  box.append(el('p', {class: 'small', style: 'margin:10px 0 0'}, 'Wochentag:'), days);
+}
+function checkTag() {
+  const t = APP.task, L = APP.level;
+  const need = (L === 'leicht' ? [t.q, t.r] : L === 'mittel' ? [t.r] : []).filter(i => !i.value.trim()).length + (t.day == null ? 1 : 0);
+  if (need) return fb('tip', need === 1 ? 'Es fehlt noch eine Angabe.' : `Es fehlen noch ${need} Angaben.`);
+  const q = L === 'leicht' ? readInt(t.q.value) : 0, r = L === 'schwer' ? 0 : readInt(t.r.value);
+  if ((L === 'leicht' && q == null) || (L !== 'schwer' && r == null)) return fb('tip', 'Bitte nur ganze Zahlen eintragen.');
+  const R = t.n % 7, Q = Math.floor(t.n / 7);
+  if (L === 'leicht' && (q !== Q || r !== R)) { count(false); return fb('bad', `Die Division mit Rest stimmt noch nicht. Prüfe: Ergebnis · 7 + Rest muss ${t.n} ergeben, und der Rest muss kleiner als 7 sein.`); }
+  if (L === 'mittel' && r !== R) { count(false); return fb('bad', `Der Rest stimmt noch nicht. Wie viele volle Wochen passen in ${t.n} Tage, und wie viele Tage bleiben übrig?`); }
+  if (t.day !== t.ans) { count(false); return fb('bad', L === 'schwer' ? `Der Wochentag stimmt noch nicht. Bestimme zuerst den Rest von ${t.n} : 7. Volle Wochen ändern den Wochentag nicht.` : `Der Rest stimmt, der Wochentag noch nicht. Zähle vom ${DAYS[t.start]} aus so viele Tage weiter, wie der Rest angibt.`); }
+  count(true);
+  const steps = []; for (let k = 1; k <= R; k++) steps.push(DAYS[mod(t.start + t.dir * k, 7)]);
+  fb('ok', `Richtig! ${t.n} : 7 = ${Q} Rest ${R}. Nach ${Q} ${Q === 1 ? 'vollen Woche' : 'vollen Wochen'} ist wieder ${DAYS[t.start]}` + (R ? `, dann noch ${R} ${R === 1 ? 'Tag' : 'Tage'} ${t.dir > 0 ? 'weiter' : 'zurück'}: ${steps.join(', ')}.` : '. Es bleibt kein Rest.'));
+}
+function tipTag() {
+  const t = APP.task;
+  fb('tip', `Teile ${t.n} durch 7. Das Ergebnis sagt, wie viele volle Wochen vergehen; danach ist wieder ${DAYS[t.start]}. Nur der Rest zählt: So viele Tage gehst du noch ${t.dir > 0 ? 'vorwärts' : 'zurück'}. Im Bereich „Erkunden: Wochentage“ kannst du ein Beispiel mit anderen Zahlen ansehen.`);
+}
+
+// ---------------- Üben: Schublade finden ----------------
+function genRest() {
+  const L = APP.level; let m, z;
+  if (L === 'leicht') { m = rnd(2, 7); z = rnd(m + 1, 60); }
+  else if (L === 'mittel') { m = rnd(3, 12); z = rnd(61, 999); }
+  else { m = rnd(3, 12); z = Math.random() < .8 ? -rnd(1, 99) : rnd(20, 300); }
+  return {m, z, ans: mod(z, m)};
+}
+function renderRest() {
+  const t = APP.task, box = $('#task'); box.innerHTML = '';
+  box.append(el('p', {html: `In welche Schublade kommt die Zahl <b>${fmt(t.z)}</b> bei der Kongruenz modulo <b>${t.m}</b>?`}));
+  t.inp = numInput(); t.inp.onkeydown = e => { if (e.key === 'Enter') checkRest(); };
+  box.append(el('div', {class: 'row math'}, `${fmt(t.z)} ≡`, t.inp, `mod ${t.m}`));
+  box.append(el('p', {class: 'small'}, `Gesucht ist die Nummer der Schublade, also eine Zahl von 0 bis ${t.m - 1}.`));
+}
+function checkRest() {
+  const t = APP.task, v = t.inp.value.trim();
+  if (!v) return fb('tip', 'Trage zuerst die Nummer der Schublade ein.');
+  const r = readInt(v); if (r == null) return fb('tip', 'Bitte eine ganze Zahl eintragen.');
+  if ((r < 0 || r >= t.m) && mod(r, t.m) === t.ans) return fb('tip', `Das stimmt zwar (${M(`${fmt(t.z)} ≡ ${fmt(r)} mod ${t.m}`)}), gesucht ist aber die Schublade, also eine Zahl von 0 bis ${t.m - 1}.`);
+  if (r < 0 || r >= t.m) { count(false); return fb('bad', `Bei „modulo ${t.m}“ gibt es nur die Schubladen 0 bis ${t.m - 1}.`); }
+  if (r !== t.ans) { count(false); return fb('bad', t.z < 0 ? 'Noch nicht. Denk an den Ring: Von 0 aus geht es für negative Zahlen gegen den Uhrzeigersinn.' : `Noch nicht. Rechne ${t.z} : ${t.m} mit Rest.`); }
+  count(true);
+  fb('ok', `Richtig! ${divText(t.z, t.m)}, also ${M(`${fmt(t.z)} ≡ ${t.ans} mod ${t.m}`)}.`);
+}
+function tipRest() {
+  const t = APP.task;
+  fb('tip', t.z >= 0 ? `Rechne ${t.z} : ${t.m} mit Rest. Der Rest ist die Nummer der Schublade.`
+    : `Negative Zahlen: Auf dem Ring gehst du von 0 aus ${-t.z} Schritte gegen den Uhrzeigersinn. Schneller: Addiere so oft ${t.m}, bis die Zahl zwischen 0 und ${t.m - 1} liegt. Dabei bleibt sie in derselben Schublade.`);
+}
+
+// ---------------- Üben: Gleiche Schublade ----------------
+function genGleich() {
+  const L = APP.level;
+  const m = L === 'leicht' ? rnd(3, 7) : rnd(4, 12);
+  const [lo, hi] = L === 'leicht' ? [0, 80] : L === 'mittel' ? [0, 300] : [-90, 90];
+  const z0 = L === 'schwer' ? rnd(-40, 40) : rnd(lo + 10, Math.min(hi - 10, L === 'leicht' ? 40 : 160));
+  const nRight = rnd(2, 4), right = new Set(), wrong = new Set();
+  let guard = 0;
+  while (right.size < nRight && guard++ < 500) { const z = z0 + rnd(-8, 8) * m * (L === 'mittel' ? rnd(1, 3) : 1); if (z !== z0 && z >= lo && z <= hi) right.add(z); }
+  if (L === 'schwer' && ![...right].some(z => z < 0)) { const z = z0 - m * rnd(1, 3); if (z >= lo && z !== z0) right.add(z); }
+  guard = 0;
+  while (right.size + wrong.size < 8 && guard++ < 500) {
+    const base = z0 + rnd(-6, 6) * m, d = pick([1, -1, 2, -2, Math.floor(m / 2) || 1, 10, -10]);
+    const z = pick([base + d, z0 + 10 * rnd(-3, 3) || z0 + 1, -z0]);        // knapp daneben, gleiche Endziffer, Vorzeichen getauscht
+    if (z >= lo && z <= hi && z !== z0 && mod(z - z0, m) !== 0) wrong.add(z);
+  }
+  if (right.size < 2 || wrong.size < 3) return genGleich();
+  return {m, z0, right, nums: [...right, ...wrong].sort((a, b) => a - b), sel: new Set()};
+}
+function renderGleich() {
+  const t = APP.task, box = $('#task'); box.innerHTML = '';
+  box.append(el('p', {html: `Wähle <b>alle</b> Zahlen z, die in derselben Schublade liegen wie ${fmt(t.z0)}, für die also gilt: ${M(`z ≡ ${fmt(t.z0)} mod ${t.m}`)}`}));
+  const chips = el('div', {class: 'chips', role: 'group', 'aria-label': 'Zahlen'});
+  t.nums.forEach(z => chips.append(el('button', {type: 'button', 'aria-pressed': 'false', onclick: e => {
+    const b = e.currentTarget; if (t.sel.has(z)) t.sel.delete(z); else t.sel.add(z);
+    b.classList.toggle('sel', t.sel.has(z)); b.setAttribute('aria-pressed', t.sel.has(z));
+  }}, fmt(z))));
+  box.append(chips);
+}
+function checkGleich() {
+  const t = APP.task;
+  if (!t.sel.size) return fb('tip', 'Wähle zuerst die passenden Zahlen aus. Es ist mindestens eine dabei.');
+  const ok = t.sel.size === t.right.size && [...t.sel].every(z => t.right.has(z));
+  if (!ok) { count(false); return fb('bad', `Noch nicht richtig: Mindestens eine Zahl ist falsch zugeordnet. Bestimme zuerst die Schublade von ${fmt(t.z0)} und prüfe dann jede Zahl einzeln.`); }
+  count(true);
+  const r = mod(t.z0, t.m);
+  fb('ok', `Richtig! ${fmt(t.z0)} liegt in der Schublade ${r} mod ${t.m}. Dort liegen auch ${[...t.right].sort((a, b) => a - b).map(fmt).join(', ')}. Die anderen Zahlen haben einen anderen Rest.`);
+}
+function tipGleich() {
+  const t = APP.task;
+  fb('tip', `Zwei Wege: Bestimme für jede Zahl den Rest bei „durch ${t.m}“ und vergleiche ihn mit dem Rest von ${fmt(t.z0)}. Oder berechne den Abstand z − ${fmtP(t.z0)}: Ist er durch ${t.m} teilbar, liegen beide in derselben Schublade.`);
+}
+
+// ---------------- Üben: Lücken im Ring ----------------
+function genLuecke() {
+  const L = APP.level, m = L === 'leicht' ? rnd(3, 7) : rnd(3, 9), r = rnd(0, m - 1);
+  const k0 = L === 'leicht' ? rnd(0, 4) : L === 'mittel' ? rnd(-4, -1) : rnd(-4, 0);
+  const vals = [0, 1, 2, 3, 4].map(i => r + (k0 + i) * m);
+  const nb = L === 'leicht' ? 2 : 3;
+  let blanks;
+  do { blanks = shuffle([0, 1, 2, 3, 4]).slice(0, nb).sort(); } while (L === 'schwer' && blanks.join() === '0,1,2');
+  return {m, r, vals, blanks: new Set(blanks), askR: L !== 'leicht', askM: L === 'schwer'};
+}
+function renderLuecke() {
+  const t = APP.task, box = $('#task'); box.innerHTML = '';
+  box.append(el('p', {html: t.askM ? 'Die Zahlen unten liegen <b>der Reihe nach</b> in einer Schublade, wie auf dem Ring. Das m ist diesmal nicht angegeben. Fülle die Lücken und bestimme die Schublade.'
+    : `Die Zahlen unten liegen <b>der Reihe nach</b> in einer Schublade bei „modulo ${t.m}“. Fülle die Lücken${t.askR ? ' und bestimme die Schublade' : ''}.`}));
+  t.inps = {};
+  const seq = el('div', {class: 'seq'}, '…');
+  t.vals.forEach((v, i) => { seq.append(i ? ';' : ''); if (t.blanks.has(i)) seq.append(t.inps[i] = numInput()); else seq.append(el('span', {class: 'known'}, fmt(v))); });
+  seq.append('; …');
+  t.rIn = numInput(); t.mIn = numInput();
+  const lab = el('div', {class: 'row math'}, el('span', {}, 'Schublade:'), t.askR ? t.rIn : el('span', {}, String(t.r)), el('span', {}, 'mod'), t.askM ? t.mIn : el('span', {}, String(t.m)));
+  if (APP.level === 'leicht') {
+    const rg = ring(t.m, {label: k => `${k} mod ${t.m}`, inner: k => String(k), small: true, lr: 56});
+    rg.hit(t.r);
+    box.append(el('div', {class: 'stage'}, el('div', {}, seq, lab), rg.svg));
+  } else box.append(seq, lab);
+}
+function checkLuecke() {
+  const t = APP.task;
+  const fields = [...Object.values(t.inps), ...(t.askR ? [t.rIn] : []), ...(t.askM ? [t.mIn] : [])];
+  const empty = fields.filter(i => !i.value.trim()).length;
+  if (empty) return fb('tip', empty === 1 ? 'Es ist noch ein Feld leer.' : `Es sind noch ${empty} Felder leer.`);
+  if (fields.some(i => readInt(i.value) == null)) return fb('tip', 'Bitte nur ganze Zahlen eintragen.');
+  if (t.askM && readInt(t.mIn.value) !== t.m) { count(false); return fb('bad', 'Das m stimmt noch nicht. Benachbarte Zahlen in einer Schublade haben immer den Abstand m. Hier sind die bekannten Zahlen nicht unbedingt benachbart.'); }
+  if (Object.entries(t.inps).some(([i, inp]) => readInt(inp.value) !== t.vals[i])) { count(false); return fb('bad', `Mindestens eine Lücke stimmt noch nicht. Von einer Zahl zur nächsten kommt immer ${t.askM ? 'm' : t.m} dazu.`); }
+  if (t.askR) {
+    const r = readInt(t.rIn.value);
+    if ((r < 0 || r >= t.m) && mod(r, t.m) === t.r) return fb('tip', `Die Lücken stimmen. Die Nummer der Schublade ist eine Zahl von 0 bis ${t.m - 1}.`);
+    if (r !== t.r) { count(false); return fb('bad', 'Die Lücken stimmen, die Schublade noch nicht. Welche Zahl von 0 bis m − 1 gehört auch in diese Reihe?'); }
+  }
+  count(true);
+  fb('ok', `Richtig! In der Schublade ${t.r} mod ${t.m} liegen ${classList(t.r, t.m, 6)} Der Abstand ist immer ${t.m}.`);
+}
+function tipLuecke() {
+  const t = APP.task;
+  fb('tip', t.askM ? 'Suche zwei bekannte Zahlen. Teile ihren Abstand durch die Anzahl der Schritte zwischen ihnen; das ist m. Die Schublade ist die Zahl von 0 bis m − 1, die in dieselbe Reihe gehört.'
+    : `Von einer Zahl zur nächsten kommt ${t.m} dazu, nach links geht es um ${t.m} zurück, auch unter 0.` + (t.askR ? ` Die Schublade ist die Zahl der Reihe, die zwischen 0 und ${t.m - 1} liegt.` : ''));
+}
+
+// ---------------- Steuerung ----------------
+const EX = {'ex-tag': exTag, 'ex-kommode': exKommode, 'ex-ring': exRing};
+const GEN = {tag: genTag, rest: genRest, gleich: genGleich, luecke: genLuecke};
+const REN = {tag: renderTag, rest: renderRest, gleich: renderGleich, luecke: renderLuecke};
+const CHK = {tag: checkTag, rest: checkRest, gleich: checkGleich, luecke: checkLuecke};
+const TIP = {tag: tipTag, rest: tipRest, gleich: tipGleich, luecke: tipLuecke};
+function newTask() { unlockCheck(); APP.task = GEN[APP.mode](); $('#fb').className = 'fb'; REN[APP.mode](); showScore(); }
+function renderLevels() {
+  const box = $('#lvlcards'); box.innerHTML = '';
+  ['leicht', 'mittel', 'schwer'].forEach((l, i) => box.append(el('button', {type: 'button', class: l === APP.level ? 'on' : '', 'aria-pressed': l === APP.level, onclick: () => { APP.level = l; renderLevels(); newTask(); }},
+    el('b', {}, l[0].toUpperCase() + l.slice(1)), el('span', {}, LEVEL_TEXT[APP.mode][i]))));
+}
+function setMode(m) {
+  APP.mode = m; animId++;
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  const ex = m in EX;
+  $('#explore').style.display = ex ? '' : 'none';
+  $('#practice').style.display = ex ? 'none' : '';
+  $('#lvlbox').style.display = ex ? 'none' : '';
+  try { localStorage.setItem('mod-mode', m); } catch (e) {}
+  if (ex) { $('#explore').innerHTML = ''; EX[m](); }
+  else { $('#explore').innerHTML = ''; renderLevels(); newTask(); }
+}
+function init() {
+  loadScore();
+  const nav = $('nav.tabs');
+  MODES.forEach(([m, n]) => nav.append(n ? el('button', {'data-m': m, type: 'button', onclick: () => setMode(m)}, n) : el('span', {class: 'grp'}, m)));
+  $('#new').onclick = newTask; $('#check').onclick = () => CHK[APP.mode](); $('#tip').onclick = () => TIP[APP.mode]();
+  let start = 'ex-tag'; try { const s = localStorage.getItem('mod-mode'); if (s && (s in EX || s in GEN)) start = s; } catch (e) {}
+  setMode(start);
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body></html>

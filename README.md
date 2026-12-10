@@ -46,6 +46,7 @@ Die HTML-Tools sind eigenständige Dateien ohne Abhängigkeiten. Man kann sie di
 | Thema | Tool | Stufe | Art | Online |
 |---|---|---|---|---|
 | Aussagenlogik | [Aussagenlogik-Trainer](mathematik/aussagenlogik/aussagenlogik-trainer/) | Kl. 10 (IMP) | Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/mathematik/aussagenlogik/aussagenlogik-trainer/) |
+| Kryptologie | [Kongruenz modulo m](mathematik/kryptologie/kongruenz-modulo/) | IMP | Interaktive Visualisierung (Wochentage, Kommode, Ring) + Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/mathematik/kryptologie/kongruenz-modulo/) |
 
 ### AES
 
