@@ -55,7 +55,6 @@
   .modes button .nr { font-weight: 700; color: var(--accent); }
   .modes button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
   .modes button.on .nr { color: inherit; }
-  .modes button.locked { opacity: .6; }
   .modes .cnt { font-size: 12px; color: var(--ok); font-weight: 600; }
   .modes button.on .cnt { color: inherit; opacity: .9; }
 
@@ -73,7 +72,6 @@
   .ls-card { position: relative; text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border: 2px solid var(--line); border-radius: 9px; background: var(--soft); }
   .ls-card:hover { border-color: var(--accent); background: var(--panel); }
   .ls-card:disabled:hover { border-color: var(--line); background: var(--soft); }
-  .ls-lock { font-size: 12.5px; color: var(--muted); }
   .ls-card.on { border-color: var(--accent); background: var(--accent-soft); }
   .ls-top { display: flex; align-items: baseline; gap: 7px; }
   .ls-stars { color: var(--warn); font-size: 15px; letter-spacing: 1px; }
@@ -448,7 +446,6 @@
         <span class="score" id="score"></span>
       </div>
       <div class="ls-row" id="levels"></div>
-      <p class="note" id="level-lock" hidden>Löse zuerst eine Aufgabe auf <b>leicht</b>. Wenn du sie geschafft hast, kannst du mittel und schwer wählen, und der nächste Aufgabentyp wird frei.</p>
       <p id="level-detail"></p>
     </section>
     <section class="card" id="card">
@@ -1328,12 +1325,8 @@ const KEY = 'methodenTrainer.v1';
 const APP = { stage: 0, mode: 'idee', level: 0, stats: {}, passed: {}, task: null, tries: 0, solved: false };
 try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s.stats) APP.stats = s.stats; if (s.passed) APP.passed = s.passed; if (s.level >= 0 && s.level <= 2) APP.level = s.level; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ stats: APP.stats, passed: APP.passed, level: APP.level })); } catch (e) {} };
-// Jeder Aufgabentyp muss einmal auf „leicht“ gelöst sein, bevor mittel/schwer und der nächste Typ frei sind.
-// Mit ?frei in der Adresse ist alles offen (zum Vorführen).
-const FREE = /[?&]frei\b/.test(location.search);
-const EX_ORDER = ['A', 'B', 'C', 'D'];
-const passed = m => FREE || !!APP.passed[m];
-const lockedBy = m => { const i = EX_ORDER.indexOf(m); return i > 0 && !passed(EX_ORDER[i - 1]) ? EX_ORDER[i - 1] : null; };
+// Alle Aufgabentypen und Stufen sind frei wählbar; gelöste Typen bekommen ein Häkchen.
+const passed = m => !!APP.passed[m];
 const stat = m => APP.stats[m] || (APP.stats[m] = { r: 0, t: 0 });
 
 // ============================================================
@@ -2392,12 +2385,6 @@ function fb(kind, html, action) {
 function renderModes() {
   const nav = $('#modes'); nav.innerHTML = '';
   MODES.forEach((m, index) => {
-    const lock = lockedBy(m.id);
-    if (lock) {
-      nav.append(el('button', { type: 'button', class: 'locked', disabled: true, 'aria-label': m.name + ' (gesperrt)', title: `Löse zuerst eine leichte Aufgabe bei „${EX[lock].title}“.` },
-        el('span', { class: 'nr' }, index + 1), m.name, el('span', { 'aria-label': 'gesperrt' }, '🔒')));
-      return;
-    }
     nav.append(el('button', { type: 'button', class: APP.mode === m.id ? 'on' : '', onclick: () => {
       if (m.id === APP.mode && !(m.id === 'viz' && V.custom)) { $('.free-choice').open = false; return; }
       if (m.id === V.custom?.returnMode && APP.mode === 'viz') { returnToTask(); return; }
@@ -2405,28 +2392,23 @@ function renderModes() {
       setMode(m.id);
       document.querySelector('main section:not([hidden]) h2').focus();
     } },
-      el('span', { class: 'nr' }, index + 1), m.name, EX[m.id] && passed(m.id) && !FREE ? el('span', { class: 'cnt' }, '✓') : null));
+      el('span', { class: 'nr' }, index + 1), m.name, EX[m.id] && passed(m.id) ? el('span', { class: 'cnt' }, '✓') : null));
   });
 }
 function renderLevels() {
   const box = $('#levels'); box.innerHTML = '';
   const ex = EX[APP.mode]; if (!ex) return;
-  const open = passed(APP.mode);
   ['leicht', 'mittel', 'schwer'].forEach((name, i) => {
-    const locked = i > 0 && !open;
-    box.append(el('button', { type: 'button', class: 'ls-card' + (APP.level === i ? ' on' : ''), disabled: locked, title: locked ? 'Erst nach einer gelösten leichten Aufgabe' : null, onclick: () => { if (APP.level === i) return; APP.level = i; save(); renderLevels(); newTask(); } },
+    box.append(el('button', { type: 'button', class: 'ls-card' + (APP.level === i ? ' on' : ''), onclick: () => { if (APP.level === i) return; APP.level = i; save(); renderLevels(); newTask(); } },
       APP.level === i ? el('span', { class: 'ls-here' }, 'gewählt') : null,
-      el('span', { class: 'ls-top' }, el('span', { class: 'ls-stars' }, '★'.repeat(i + 1) + '☆'.repeat(2 - i)), el('span', { class: 'ls-title' }, name), locked ? el('span', { class: 'ls-lock', 'aria-label': 'gesperrt' }, '🔒') : null),
-      el('span', { class: 'ls-blurb' }, locked ? 'Frei, sobald du eine leichte Aufgabe gelöst hast.' : ex.lv[i])));
+      el('span', { class: 'ls-top' }, el('span', { class: 'ls-stars' }, '★'.repeat(i + 1) + '☆'.repeat(2 - i)), el('span', { class: 'ls-title' }, name)),
+      el('span', { class: 'ls-blurb' }, ex.lv[i])));
   });
   $('#level-detail').textContent = ex.lv[APP.level];
-  $('#level-lock').hidden = open;
   const s = stat(APP.mode);
   $('#score').textContent = s.t ? `Beim 1. Versuch richtig: ${s.r} von ${s.t}` : '';
 }
 function setMode(id, stage = 0, resume = false) {
-  while (lockedBy(id)) id = lockedBy(id);
-  if (EX[id] && !passed(id) && !resume) APP.level = 0;
   APP.stage = id === 'idee' && ID.s <= 1 ? 1 : stage;
   const index = MODES.findIndex(m => m.id === id);
   $('#location').textContent = id === 'viz' && V.custom?.returnMode
@@ -2504,15 +2486,14 @@ $('#check').addEventListener('click', () => {
   if (APP.tries === 1) { s.t++; if (r.st === 'ok') s.r++; save(); }
   if (r.st === 'ok') {
     APP.solved = true;
-    const firstPass = APP.level === 0 && !APP.passed[APP.mode];
-    if (APP.level === 0) { APP.passed[APP.mode] = true; save(); }
+    APP.passed[APP.mode] = true; save();
     const next = MODES[MODES.findIndex(m => m.id === APP.mode) + 1];
     $('#path-done').hidden = false;
     $('#exercise-actions > .btns').hidden = true;
     $('#check').disabled = true;
     $('#card').classList.add('solved');
     fb('ok', r.msg + (APP.tries === 1 ? ' (beim 1. Versuch)' : ''), r.viz);
-    $('#path-done h3').textContent = !next ? 'Letzten Aufgabentyp geschafft!' : firstPass && !FREE ? `Leicht geschafft! „${next.name}“ und die Stufen mittel und schwer sind jetzt frei.` : 'Aufgabe gelöst';
+    $('#path-done h3').textContent = !next ? 'Letzten Aufgabentyp geschafft!' : 'Aufgabe gelöst';
     $('#practice-again').hidden = !next;
     $('#practice-next').textContent = next ? 'Weiter zu „' + next.name + '“' : 'Weitere Methode schreiben';
     document.querySelectorAll('#work input, #work textarea').forEach(input => { input.readOnly = true; });

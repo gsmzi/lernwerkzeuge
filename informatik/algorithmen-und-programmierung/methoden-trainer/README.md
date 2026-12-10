@@ -8,7 +8,7 @@ Interaktive Veranschaulichung und Übung zu eigenen Methoden in Processing/Java 
 2. **Im Code verfolgen.** „Im Programm verfolgen“ öffnet denselben Aufruf im Interpreter. Am Ende führt „Jetzt selbst einen Aufruf verfolgen“ zur ersten leichten Aufgabe.
 3. **Selbst ausprobieren.** Nach jeder richtigen Lösung führt eine Schaltfläche zum nächsten Aufgabentyp: Aufruf verfolgen → Aufrufe prüfen → Methodenkopf ergänzen → Methode schreiben. Jeder Typ lässt sich auch wiederholen.
 
-Die Bereichswahl zeigt den aktuellen Schritt von sechs an. **Freischaltung:** Jeder Aufgabentyp muss einmal auf *leicht* gelöst werden. Erst dann sind dort *mittel* und *schwer* wählbar und der nächste Aufgabentyp wird frei (Aufruf verfolgen → Aufrufe prüfen → Methodenkopf ergänzen → Methode schreiben). Gesperrte Bereiche sind mit 🔒 markiert. Die Freischaltung wird im Browser gespeichert. Zum Vorführen ist mit `?frei` am Ende der Adresse alles offen (z. B. `index.html?frei`).
+Die Bereichswahl zeigt den aktuellen Schritt von sechs an. Alle Aufgabentypen und Stufen sind von Anfang an frei wählbar; die Reihenfolge (Aufruf verfolgen → Aufrufe prüfen → Methodenkopf ergänzen → Methode schreiben) ist nur eine Empfehlung. Gelöste Aufgabentypen bekommen ein ✓, das im Browser gespeichert wird.
 
 ## Die Idee: vom Bild zum Code
 
