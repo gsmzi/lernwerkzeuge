@@ -2155,7 +2155,7 @@ function renderB(t, main, side) {
           } }, lbl)));
         qs.append(el('div', { class: 'bq' }, el('div', { class: 'bq-q' }, el('span', { class: 'bq-k' }, Q.k + ': '), typeof Q.q === 'function' ? Q.q(p) : Q.q), seg));
       }
-      if (bDone(p)) qs.append(el('div', { class: 'bres' }, 'Deine Einordnung: ', el('b', {}, BCATS.find(c => c.id === bCatOf(p)).lbl)));
+      if (bDone(p)) qs.append(el('div', { class: 'bres' }, 'Nach deinen Antworten ist dieser Aufruf: ', el('b', {}, BCATS.find(c => c.id === bCatOf(p)).lbl)));
     };
     drawQs();
     list.append(el('div', { class: 'bline' }, el('div', { class: 'bcode' }, el('span', { class: 'bnr' }, (i + 1) + '.'), el('span', { html: hlLines(ln)[0] })), qs));
@@ -2171,10 +2171,11 @@ function checkB(t) {
   if (open) return { st: 'info', msg: `Beantworte die Fragen noch bei ${open === 1 ? '1 Aufruf' : open + ' Aufrufen'}.` };
   const wrong = t.sel.map((p, i) => i).filter(i => t.sel[i].join() !== t.want[i].join());
   if (wrong.length) {
-    // nur die Fragen nennen, an denen es hakt, nicht die Zeilen
-    const at = [...new Set(wrong.map(i => { const k = t.want[i].findIndex((v, n) => t.sel[i][n] !== v); return k < 0 ? t.want[i].length : k; }))].map(k => Math.min(k, 3)).sort();
-    const ks = [...new Set(at)];
-    return { st: 'err', errCat: 'Aufrufe: ' + BQ[ks[0]].err, msg: `${t.lines.length - wrong.length} von ${t.lines.length} Aufrufen sind richtig eingeordnet. Schau noch einmal genau hin bei der Frage ${ks.map(k => '„' + BQ[k].k + '“').join(' und ')}. Vergleiche dafür jeden Aufruf mit dem Methodenkopf.` };
+    // nur den ersten falschen Aufruf und die erste falsche Frage dort nennen, nicht alle Zeilen
+    const i = wrong[0];
+    const d = t.want[i].findIndex((v, n) => t.sel[i][n] !== v), k = Math.min(3, d < 0 ? t.want[i].length : d);
+    const more = wrong.length > 2 ? ` Auch bei ${wrong.length - 1} weiteren Aufrufen stimmt noch etwas nicht.` : wrong.length > 1 ? ' Auch bei einem weiteren Aufruf stimmt noch etwas nicht.' : '';
+    return { st: 'err', errCat: 'Aufrufe: ' + BQ[k].err, msg: `${t.lines.length - wrong.length} von ${t.lines.length} Aufrufen sind richtig eingeordnet. Schau dir <b>Aufruf ${i + 1}</b> noch einmal an, besonders die Frage „${BQ[k].k}“. Vergleiche ihn dafür mit dem Methodenkopf.${more}` };
   }
   return { st: 'ok', msg: 'Richtig! Alle Aufrufe sind korrekt eingeordnet.' };
 }
