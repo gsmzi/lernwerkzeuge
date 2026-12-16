@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trainer für verschachtelte for-Schleifen · IMP 9</title>
+<style>
+/* basis: dunkel=nein | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+:root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#2f5bd0;--accent-strong:#2147a8;--accent-soft:#e9eefc;--on-accent:#ffffff;--head-bg:#2f5bd0;--head-bg-2:#2147a8;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+/* basis: ende */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+main,header>div{max-width:1110px;margin:auto;padding:0 22px}
+header{background:var(--head-bg);color:white;padding:18px 0}
+.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(20px,3vw,27px);letter-spacing:-.6px}
+small,.small{font-size:14px;color:var(--muted)}
+header small{color:#abd9ff;font-weight:600;letter-spacing:1.6px}
+#progress{color:#b6f4dd;font-weight:600}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid #bbc9db;border-radius:9px;padding:9px 14px;min-height:44px}
+button,select{cursor:pointer;font-weight:600}
+button:hover:enabled{border-color:#175cbc;background:#e8f2ff;color:#113e79}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #e08c0c;outline-offset:2px}
+.primary,nav [aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:20px 0}
+nav button{flex:auto;font-size:15px}
+.task{background:white;border:1px solid #d5dfed;border-radius:18px;padding:clamp(14px,2.4vw,27px);box-shadow:0 4px 14px #12356606}
+h2{font-size:23px}
+#prompt{margin:10px 0 20px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.columns>div{min-width:0}
+h3{font-size:15px;margin-bottom:10px}
+pre{margin:0 0 14px;padding:18px 12px;border-radius:12px;background:#112944;color:#f4f8ff;line-height:1.95;overflow:auto;tab-size:2}
+pre,code,input,.mono{font-family:var(--mono)}
+pre{font-size:clamp(13px,1.48vw,16px)}
+.outer{color:#99dbff}.inner{color:#ffcb83}
+input{width:64px;text-align:center;padding:5px;color:#142b49;border:1.5px solid #7895bb}
+pre input{width:3.3em;min-height:36px;padding:3px;background:#f2f7ff}
+input[aria-invalid=true]{background:#fff0e6;border-color:#bc4b13}
+label.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;gap:8px;border-bottom:1px solid #e0e7f2}
+.grid{display:grid;gap:1px;background:#d3dfea;margin:0 auto 10px;max-width:410px;border:1px solid #d3dfea;user-select:none;touch-action:manipulation}
+.grid>*{aspect-ratio:1;display:grid;place-items:center;min-width:0;min-height:0;background:white;font-size:clamp(10px,1.15vw,14px);padding:0;border:0;border-radius:0}
+.grid .axis{background:#edf3fa;color:#415673}
+.grid .marked:after{content:"";width:80%;height:80%;background:#2063bb;border-radius:2px}
+.grid .current:after{background:#ec8216;outline:2px solid #81440b}
+table{width:100%;border-collapse:collapse;text-align:center}
+th,td{padding:5px 1px;border-bottom:1px solid #dae2ee}
+th{background:#edf3fa}
+td input{width:min(13vw,60px);min-height:36px}
+.actions{border-top:1px solid #dce5ef;margin-top:20px;padding-top:16px}
+#message:not(:empty),#walk{margin-top:16px;padding:14px 16px;border-radius:10px;background:#eaf3ff}
+#message.good{background:#ddf7e9;color:#095438}
+#message.retry{background:#fff2db;color:#783909}
+#walk .columns{margin-top:12px}
+#walk pre{line-height:1.7}
+#walk p{margin:10px 0}
+footer{padding:18px 0 32px}
+@media(max-width:820px){.columns{grid-template-columns:1fr;gap:16px}main,header>div{padding:0 10px}nav{padding:12px 0}nav button{padding:7px;font-size:14px}pre{font-size:clamp(12px,3.55vw,16px);padding:12px 8px}.grid{max-width:390px}.actions button{flex:auto}}
+</style>
+<header><div class="flex between"><div><small>IMP 9 · PROCESSING</small><h1>Trainer für verschachtelte for-Schleifen</h1></div><div id="progress"></div></div></header>
+<main>
+<nav id="tabs" aria-label="Aufgabentyp"></nav>
+<section class="task">
+<div class="flex between"><h2 id="heading"></h2><select id="level" aria-label="Schwierigkeit"><option>Leicht</option><option>Mittel</option><option>Knifflig · Zusatz</option></select></div>
+<p id="prompt"></p>
+<div class="columns"><div id="left"></div><div id="right"></div></div>
+<div class="flex actions"><button class="primary" id="check">Prüfen</button><button id="hint">Tipp</button><button id="show">Ablauf ansehen</button><button id="next" style="margin-left:auto">Neue Aufgabe ↻</button></div>
+<div id="message" aria-live="polite"></div>
+<section id="walk" hidden></section>
+</section>
+<footer class="small">Für die Übung auf Papier kannst du zuerst im Heft lösen und anschließend hier prüfen. Die Koordinaten geben die linke obere Ecke jedes Quadrats an.</footer>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const types=['Quadrate zählen','Spurtabelle','Bild zeichnen','Code ergänzen','Fehler finden'];
+const titles=['Wie oft wird rect() ausgeführt?','Was passiert beim nächsten Schritt?','Welches Bild entsteht?','Wie entsteht das Zielbild?','Warum passt das Bild nicht?'];
+const pick=list=>list[Math.floor(Math.random()*list.length)];
+let mode=0, level=0, task, points, answers, marks, solved, revealed, step, hints, tipIndex;
+let total=0, failed=false, checkTimer;
+function unlockCheck(){
+  clearInterval(checkTimer);
+  byId('check').disabled=false;
+  byId('check').textContent='Prüfen';
+}
+function wrong(message){
+  failed=true;
+  let seconds=10;
+  const button=byId('check');
+  button.disabled=true;
+  button.textContent='Prüfen (10 s)';
+  checkTimer=setInterval(()=>{
+    seconds--;
+    if(seconds===0)unlockCheck();
+    else button.textContent='Prüfen ('+seconds+' s)';
+  },1000);
+  say(message,'retry');
+}
+const wins=new Set();
+function generate(){
+  const rows=pick([2,3,4]), cols=level===2?pick([3,4,5]):pick([2,3,4,5]);
+  const triangle=level===2;
+  const start=level===1?pick([0,1]):0;
+  const stride=level===1?pick([1,2]):1;
+  const inclusive=level>0 && Math.random()<.5;
+  return {rows,cols,start,stride,inclusive,triangle,
+    x:pick([0,1,2]),y:pick([0,1,2]),dx:level===0||stride===2||triangle?1:pick([1,2]),dy:level===0?1:pick([1,2]),
+    slope:triangle?pick([0,1]):0,bug:pick(['rows','cols','x','y'])};
+}
+function limit(t,j){
+  return t.triangle?j+t.cols-1:t.start+t.cols*t.stride;
+}
+function trace(t){
+  const list=[];
+  for(let j=0;j<t.rows;j++){
+    for(let i=t.start;i<limit(t,j);i+=t.stride){
+      list.push({j,i,x:20*(t.x+t.dx*i+t.slope*j),y:20*(t.y+t.dy*j)});
+    }
+  }
+  return list;
+}
+function field(name,value,help){
+  const id='answer'+answers.length;
+  answers.push({id,value,help});
+  return '<input id="'+id+'" inputmode="numeric" autocomplete="off" aria-label="'+name+'" placeholder="?">';
+}
+function code(t,blank=false){
+  const outer=blank?field('Obere Grenze für j',t.rows,'j beginnt bei 0. Zähle die Reihen im Zielbild.'):t.rows;
+  const offset=t.triangle?t.cols-1-Number(t.inclusive):limit(t,0)-Number(t.inclusive);
+  const end=blank?field('Grenze für i',offset,'Schau auf die erste Reihe. Beachte Startwert, Schrittweite und ob die Grenze mitzählt.'):offset;
+  const bound=t.triangle?'j + '+end:end;
+  const x=blank?field('Startwert x',20*t.x,'Bei i = 0 und j = 0 bleibt der konstante Anteil. Rechne bei einem Startwert von 1 den ersten Schritt zurück.'):20*t.x;
+  const dy=blank?field('Abstand der Zeilen',20*t.dy,'Vergleiche die y-Koordinaten der ersten beiden Reihen.'):20*t.dy;
+  return '<pre><span class="outer">for (int j = 0; j &lt; '+outer+'; j++) {</span>\n'+
+    '  <span class="inner">for (int i = '+t.start+'; i '+(t.inclusive?'&lt;=':'&lt;')+' '+bound+'; '+(t.stride===1?'i++':'i = i + 2')+') {</span>\n'+
+    '    int x = '+x+' + '+20*t.dx+'*i'+(t.slope?' + 20*j':'')+';\n'+
+    '    int y = '+20*t.y+' + '+dy+'*j;\n    rect(x, y, 16, 16);\n  }\n}</pre>';
+}
+function grid(list,interactive=false,current=false){
+  const cols=level===0?8:13;
+  const rows=level===0?7:10;
+  let html='<div class="grid" style="grid-template-columns:repeat('+(cols+1)+',1fr)">';
+  for(let r=-1;r<rows;r++){
+    for(let c=-1;c<cols;c++){
+      const key=c*20+','+r*20;
+      if(r<0||c<0){
+        html+='<span class="axis">'+(r===c?'x/y':20*Math.max(r,c))+'</span>';
+      }else if(interactive){
+        html+='<button data-key="'+key+'" aria-label="x '+c*20+', y '+r*20+'" aria-pressed="false"></button>';
+      }else{
+        const index=list.findIndex(p=>p.x===20*c&&p.y===20*r);
+        html+='<span class="'+(index<0?'':current&&index===list.length-1?'marked current':'marked')+'"></span>';
+      }
+    }
+  }
+  return html+'</div>';
+}
+function row(name,value,help){
+  return '<label class="row">'+name+field(name,value,help)+'</label>';
+}
+function table(){
+  const boundary=points.findIndex(p=>p.j===1);
+  const indices=[...new Set([0,boundary-1,boundary,boundary+1,points.length-1])];
+  let html='<table><tr><th>Aufruf</th><th>j</th><th>i</th><th>x</th><th>y</th></tr>';
+  for(const n of indices){
+    const p=points[n];
+    html+='<tr><td>'+(n+1)+'</td>';
+    for(const k of ['j','i','x','y']){
+      const gap=(n===boundary||n===boundary-1)?['j','i'].includes(k):['x','y'].includes(k);
+      const help={j:'Erhöhe j erst nach der ganzen Reihe.',i:'i startet in jeder Reihe wieder bei '+task.start+'.',x:'Setze die Zählwerte in den Term für x ein.',y:'Innerhalb einer Reihe bleibt y gleich.'};
+      html+='<td>'+(gap?field('Aufruf '+(n+1)+', '+k,p[k],'Aufruf '+(n+1)+' · '+k+' – '+help[k]):p[k])+'</td>';
+    }
+    html+='</tr>';
+  }
+  return html+'</table>';
+}
+function refresh(){
+  byId('progress').textContent=total+' selbst gelöst';
+  byId('tabs').innerHTML=types.map((s,n)=>'<button data-mode="'+n+'" aria-pressed="'+(mode===n)+'">'+s+(wins.has(n+'-'+level)?' ✓':'')+'</button>').join('');
+}
+function start(){
+  level=byId('level').selectedIndex;
+  const previous=JSON.stringify(task);
+  do{task=generate()}while(JSON.stringify(task)===previous);
+  points=trace(task);
+  answers=[]; marks=new Set(); solved=false; revealed=false; step=0; tipIndex=0;
+  refresh();
+  byId('heading').textContent=titles[mode];
+  byId('walk').hidden=true;
+  byId('show').textContent='Ablauf ansehen';
+  failed=false;
+  unlockCheck();
+  byId('hint').disabled=false;
+  say('');
+  const first=points.filter(p=>p.j===0).length;
+  let left='<h3>Processing-Code</h3>'+code(task);
+  let right='', prompt='';
+  hints=['Die äußere Schleife wählt eine Reihe. Die innere durchläuft diese Reihe vollständig.',
+    'Schreibe alle i-Werte für j = 0 auf. Beginne bei j = 1 wieder mit i = '+task.start+'.'];
+  if(mode===0){
+    prompt='Zähle die Durchläufe und bestimme, wie viele Quadrate insgesamt gezeichnet werden.';
+    right='<h3>Deine Vorhersage</h3>'+row('Durchläufe der äußeren Schleife',task.rows,'Welche Werte nimmt j an? Die obere Grenze zählt bei < nicht mit.')+
+      row('Quadrate in der ersten Reihe',first,'Setze j = 0 und liste die i-Werte der Reihe auf.')+
+      row('Quadrate in der letzten Reihe',points.filter(p=>p.j===task.rows-1).length,'Setze für j den letzten zulässigen Wert ein.')+
+      row('Quadrate insgesamt',points.length,'Addiere die Anzahlen der einzelnen Reihen.');
+  }else if(mode===1){
+    prompt='Ergänze die fehlenden Werte bei den angegebenen rect()-Aufrufen. Achte auf Sprünge in der Nummerierung.';
+    right=table();
+  }else if(mode===2){
+    prompt='Tippe die Felder an, in denen ein Quadrat entsteht. Erneutes Antippen entfernt ein Quadrat.';
+    right=grid([],true)+'<div class="flex between"><span id="amount">0 gesetzt</span><button id="clear">Raster leeren</button></div>';
+    hints.push('Berechne zuerst x und y für das erste Quadrat jeder Reihe. Die y-Achse zeigt nach unten.');
+  }else{
+    left='<h3>Zielbild</h3>'+grid(points);
+    if(mode===3){
+      prompt='Fülle die vier Lücken mit ganzen Zahlen, sodass genau das Zielbild entsteht.';
+      right='<h3>Dein Programm</h3>'+code(task,true);
+      hints.push('Der Abstand der Reihen ergibt sich aus der Differenz zweier benachbarter y-Werte.');
+    }else{
+      prompt='Eine Zahl im Programm ist falsch. Wähle die betroffene Stelle und gib die richtige Zahl ein.';
+      const wrong={...task};
+      wrong[task.bug]++;
+      const keys=['rows','cols','x','y'];
+      const labels=['Grenze für j','Grenze für i (Zahl)','Konstante in x','Konstante in y'];
+      const correct=[task.rows,task.triangle?task.cols-1-Number(task.inclusive):limit(task,0)-Number(task.inclusive),20*task.x,20*task.y];
+      const index=keys.indexOf(task.bug);
+      right='<h3>Fehlerhaftes Programm</h3>'+code(wrong)+'<select id="location" aria-label="Fehlerstelle"><option value="">Stelle wählen</option>'+labels.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select>';
+      answers.push({id:'location',value:index,help:'Prüfe zuerst die Anzahl der Reihen und Spalten. Stimmen beide, vergleiche die Startposition.'});
+      right+=row('Richtige Zahl',correct[index],'Die Stelle stimmt. Berechne die Zahl anhand des Zielbilds erneut.');
+      hints.push('Eine falsche Grenze verändert die Anzahl der Quadrate. Ein falscher Startpunkt verschiebt das Muster.');
+    }
+  }
+  if(task.triangle)hints.push('Die Grenze für i hängt von j ab. Bestimme sie für jede Reihe neu.');
+  byId('prompt').textContent=prompt;
+  byId('left').innerHTML=left;
+  byId('right').innerHTML=right;
+}
+function say(message,style=''){
+  byId('message').className=style;
+  byId('message').textContent=message;
+}
+function countSummary(){
+  const counts=Array.from({length:task.rows},(_,j)=>points.filter(p=>p.j===j).length);
+  return counts.join(' + ')+' = '+points.length+' Quadrate.';
+}
+function check(){
+  if(answers.some(({id})=>!byId(id).value.trim()))return say('Ergänze zuerst alle Felder.','retry');
+  if(mode===2){
+    if(!marks.size)return say('Setze zuerst ein Quadrat ins Raster.','retry');
+    const missing=points.find(p=>!marks.has(p.x+','+p.y));
+    const extra=[...marks].find(key=>!points.some(p=>p.x+','+p.y===key));
+    if(missing)return wrong('Prüfe, ob in jeder Reihe alle x-Werte gesetzt sind.');
+    if(extra)return wrong('Mindestens ein Quadrat ist zu viel. Prüfe die Schleifengrenzen.');
+  }
+  for(const a of answers){
+    const input=byId(a.id);
+    input.removeAttribute('aria-invalid');
+    if(!/^\d+$/.test(input.value.trim())||Number(input.value)!==a.value){
+      input.setAttribute('aria-invalid','true');
+      input.focus();
+      return wrong(a.help);
+    }
+  }
+  if(!revealed&&!solved&&!failed){total++;wins.add(mode+'-'+level);refresh()}
+  solved=true;
+  byId('check').disabled=true;
+  byId('hint').disabled=true;
+  document.querySelectorAll('#right input,#right select,#right button').forEach(el=>el.disabled=true);
+  say('Richtig! '+countSummary()+(revealed?' Mit Ablaufhilfe gelöst.':''),'good');
+}
+function walk(){
+  const list=points.slice(0,step);
+  const p=list.at(-1);
+  const reset=p&&step>1&&points[step-2].j!==p.j;
+  const caption=p?'j = '+p.j+' · i = '+p.i+' → rect('+p.x+', '+p.y+', 16, 16);':'Vor dem ersten Aufruf';
+  const explanation=reset?'Neue Reihe! j wurde erhöht. Die innere Schleife startet wieder bei i = '+task.start+'.':p?'Orange markiert das gerade gezeichnete Quadrat.':'Gehe mit „Weiter“ von einem rect()-Aufruf zum nächsten.';
+  byId('walk').innerHTML='<h3>Ablauf der richtigen Lösung · '+step+' von '+points.length+'</h3><div class="columns"><div>'+code(task)+'<strong class="mono">'+caption+'</strong><p>'+explanation+'</p><div class="flex"><button id="back" '+(!step?'disabled':'')+'>Zurück</button><button class="primary" id="forward" '+(step===points.length?'disabled':'')+'>Weiter</button><button id="end">Zum Ende</button><button id="reset">Anfang</button></div></div><div>'+grid(list,false,true)+(step===points.length?countSummary():'')+'</div></div>';
+}
+byId('tabs').onclick=e=>{
+  if(e.target.dataset.mode!==undefined){mode=Number(e.target.dataset.mode);start()}
+};
+byId('level').onchange=start;
+byId('next').onclick=start;
+byId('check').onclick=check;
+byId('hint').onclick=()=>say(hints[tipIndex++%hints.length]);
+byId('right').onclick=e=>{
+  const key=e.target.dataset.key;
+  if(solved||mode!==2)return;
+  if(key){
+    if(marks.has(key))marks.delete(key);else marks.add(key);
+    e.target.classList.toggle('marked',marks.has(key));
+    e.target.setAttribute('aria-pressed',String(marks.has(key)));
+  }else if(e.target.id==='clear'){
+    marks.clear();
+    document.querySelectorAll('[data-key]').forEach(el=>{el.classList.remove('marked');el.setAttribute('aria-pressed','false')});
+  }
+  byId('amount').textContent=marks.size+' gesetzt';
+};
+byId('show').onclick=()=>{
+  const panel=byId('walk');
+  panel.hidden=!panel.hidden;
+  byId('show').textContent=panel.hidden?'Ablauf ansehen':'Ablauf schließen';
+  if(!panel.hidden){
+    if(!solved){revealed=true;say('Du übst mit Lösungshilfe. Die Aufgabe zählt deshalb nicht als selbst gelöst.')}
+    walk();panel.scrollIntoView({block:'nearest'});
+  }
+};
+byId('walk').onclick=e=>{
+  const action=e.target.id;
+  if(action==='back')step--;
+  else if(action==='forward')step++;
+  else if(action==='end')step=points.length;
+  else if(action==='reset')step=0;
+  else return;
+  walk();
+  byId(action).focus({preventScroll:true});
+};
+start();
+</script>
+</html>
