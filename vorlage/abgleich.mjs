@@ -22,6 +22,34 @@ const NUR_PRUEFEN = process.argv.includes('--pruefen');
 const HINWEIS = 'aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs';
 const BLOCK = /^([ \t]*)\/\* basis:(?! ende)([^|*]*)(?:\|[^*]*)?\*\/[\s\S]*?\/\* basis: ende \*\//gm;
 
+function teileDeklarationen(cssBlock) {
+  const out = [];
+  let cur = '', quote = '', paren = 0;
+  for (let i = 0; i < cssBlock.length; i++) {
+    const ch = cssBlock[i];
+    if (quote) {
+      if (ch === quote && cssBlock[i - 1] !== '\\') quote = '';
+      cur += ch;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+      cur += ch;
+    } else if (ch === '(') {
+      paren++;
+      cur += ch;
+    } else if (ch === ')' && paren > 0) {
+      paren--;
+      cur += ch;
+    } else if (ch === ';' && paren === 0) {
+      out.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) out.push(cur);
+  return out;
+}
+
 // ---- Vorlage lesen ----
 function leseVorlage() {
   const css = readFileSync(VORLAGE, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -36,7 +64,7 @@ function leseVorlage() {
     else if ((m2 = /^\.fach-([a-z0-9-]+)(\.dunkel)?$/.exec(sel))) [fach, art] = [m2[1], m2[2] ? 'dunkel' : 'hell'];
     else throw new Error(`basis.css: unbekannter Selektor „${sel}“ (erlaubt: :root, .dunkel, .fach-name, .fach-name.dunkel)`);
     const ziel = ((teile[fach] ??= { hell: new Map(), dunkel: new Map() })[art]);
-    for (const d of m[2].split(';')) {
+    for (const d of teileDeklarationen(m[2])) {
       const i = d.indexOf(':');
       if (i < 0) { if (d.trim()) throw new Error(`basis.css: Zeile „${d.trim()}“ ist keine Angabe der Form --name: wert`); continue; }
       const name = d.slice(0, i).trim(), wert = d.slice(i + 1).trim().replace(/\s+/g, ' ');
@@ -88,11 +116,10 @@ function htmlDateien(dir, out = []) {
 
 // ---- Warnung: Werte, die im Dunkelmodus fehlen ----
 function pruefeVorlage(teile) {
-  const dk = new Set(teile[''].dunkel.keys());
   for (const [fach, t] of Object.entries(teile))
     for (const k of t.hell.keys())
-      if (!k.match(/^--(sans|mono)$/) && !dk.has(k) && !t.dunkel.has(k))
-        console.warn(`Hinweis: ${k} ist für ${fach ? `.fach-${fach}` : ':root'} hell gesetzt, aber nicht im Dunkelmodus.`);
+      if (!k.match(/^--(sans|mono)$/) && !t.dunkel.has(k))
+        console.warn(`Hinweis: ${k} ist für ${fach ? `.fach-${fach}` : ':root'} hell gesetzt, aber nicht in ${fach ? `.fach-${fach}.dunkel` : '.dunkel'}.`);
 }
 
 // ---- Abgleich ----
@@ -108,7 +135,18 @@ for (const datei of htmlDateien(ROOT).sort()) {
   let treffer = 0;
   try {
     const neu = alt.replace(BLOCK, (_, einzug, opt) => { treffer++; return erzeugeBlock(teile, leseOptionen(opt), einzug, nl); });
-    if (!treffer) { ohne.push(rel); continue; }
+    if (!treffer) {
+      if (/\/\*\s*basis:/i.test(alt)) {
+        fehler.push(`${rel}: unvollständiger oder ungültiger basis-Block (Start-/Ende-Marker prüfen)`);
+      } else {
+        ohne.push(rel);
+      }
+      continue;
+    }
+    if (treffer > 1) {
+      fehler.push(`${rel}: mehr als ein basis-Block (${treffer} gefunden)`);
+      continue;
+    }
     if (neu === alt) { aktuell.push(rel); continue; }
     geaendert.push(rel);
     if (!NUR_PRUEFEN) writeFileSync(datei, neu, 'utf8');

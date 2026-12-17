@@ -29,7 +29,7 @@
       margin: 0;
       background: var(--bg);
       color: var(--ink);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--sans);
       line-height: 1.5;
     }
 
@@ -42,7 +42,62 @@
     header h1 { margin: 0 0 6px; font-size: 2rem; }
     header p { margin: 0; color: var(--muted); max-width: 60ch; }
 
-    section { margin-top: 40px; }
+    .controls {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+    }
+    .search-wrap {
+      flex: 1 1 240px;
+      min-width: 0;
+      position: relative;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 9px 12px;
+      font: inherit;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .search-wrap input:focus-visible, .pills button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pills button {
+      font: inherit;
+      font-size: .88rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .pills button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+      font-weight: 600;
+    }
+    .empty-msg {
+      margin-top: 24px;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--soft);
+      color: var(--muted);
+    }
+    [hidden] { display: none !important; }
+
+    section { margin-top: 32px; }
     section h2 {
       margin: 0 0 14px;
       font-size: 1.25rem;
@@ -95,88 +150,100 @@
 <main>
   <header>
     <h1>Lernwerkzeuge</h1>
-    <p>Interaktive Werkzeuge für den Unterricht, sortiert nach Fach und Thema. Alle Tools laufen direkt im Browser.</p>
+    <p>Interaktive Werkzeuge für den Unterricht, sortiert nach Fach und Thema. Die meisten Tools laufen direkt im Browser.</p>
+    <div class="controls" aria-label="Werkzeuge filtern">
+      <div class="search-wrap">
+        <input id="q" type="search" placeholder="Suche nach Tool, Thema oder Stufe …" aria-label="Werkzeuge durchsuchen">
+      </div>
+      <div class="pills" role="group" aria-label="Fachfilter">
+        <button type="button" data-fach="alle" aria-pressed="true">Alle</button>
+        <button type="button" data-fach="informatik" aria-pressed="false">Informatik</button>
+        <button type="button" data-fach="chemie" aria-pressed="false">Chemie</button>
+        <button type="button" data-fach="mathematik" aria-pressed="false">Mathematik</button>
+        <button type="button" data-fach="aes" aria-pressed="false">AES</button>
+      </div>
+    </div>
   </header>
 
-  <section>
+  <section data-fach="informatik">
     <h2>Informatik</h2>
     <div class="grid">
-      <a class="card" href="informatik/daten-und-codierung/zweierkomplement/">
+      <a class="card" href="informatik/daten-und-codierung/zweierkomplement/index.html">
         <span class="topic">Daten und Codierung</span>
         <span class="name">Zweierkomplement</span>
-        <span class="kind">Interaktive Visualisierung</span>
+        <span class="kind">Interaktive Visualisierung + Übungsmodus</span>
         <span class="level">Sek II</span>
       </a>
-      <a class="card" href="informatik/daten-und-codierung/morse-trainer/">
+      <a class="card" href="informatik/daten-und-codierung/morse-trainer/index.html">
         <span class="topic">Daten und Codierung</span>
         <span class="name">Morse-Trainer</span>
         <span class="kind">Übungsaufgaben (zufällig erzeugt): Morse-Baum lesen, codieren, decodieren, Signale empfangen, Knobelaufgaben</span>
         <span class="level">Kl. 6 (IuM)</span>
       </a>
-      <a class="card" href="informatik/algorithmen-und-programmierung/for-schleifen-puzzle/">
+      <a class="card" href="informatik/algorithmen-und-programmierung/for-schleifen-puzzle/index.html">
         <span class="topic">Algorithmen und Programmierung</span>
         <span class="name">for-Schleifen-Puzzle</span>
         <span class="kind">Puzzle</span>
         <span class="level">Kl. 9 (IMP)</span>
       </a>
-      <a class="card" href="informatik/algorithmen-und-programmierung/zaehlschleifen-training/">
+      <a class="card" href="informatik/algorithmen-und-programmierung/zaehlschleifen-training/index.html">
         <span class="topic">Algorithmen und Programmierung</span>
         <span class="name">Zählschleifen-Training</span>
         <span class="kind">Übungsaufgaben (zufällig erzeugt)</span>
         <span class="level">Kl. 9 (IMP)</span>
       </a>
-      <a class="card" href="informatik/algorithmen-und-programmierung/verschachtelte-for-schleifen/">
+      <a class="card" href="informatik/algorithmen-und-programmierung/verschachtelte-for-schleifen/index.html">
         <span class="topic">Algorithmen und Programmierung</span>
         <span class="name">Trainer für verschachtelte for-Schleifen</span>
-        <span class="kind">Klassenarbeitsübung bis AB 7: 9 Aufgabentypen (ohne while/Methoden), inkl. Koordinatenschleifen</span>
+        <span class="kind">Klassenarbeitsübung bis AB 7 (zufällig erzeugt): 9 Aufgabentypen inkl. Koordinatenschleifen</span>
         <span class="level">Kl. 9 (IMP)</span>
       </a>
-      <a class="card" href="informatik/algorithmen-und-programmierung/algorithmen-trainer/">
+      <a class="card" href="informatik/algorithmen-und-programmierung/algorithmen-trainer/index.html">
         <span class="topic">Algorithmen und Programmierung</span>
         <span class="name">Algorithmen-Trainer</span>
-        <span class="kind">Klassenarbeitsübung Blatt 1–9: Schleifen, while, if/else, Methoden &amp; Arrays</span>
+        <span class="kind">Klassenarbeitsübung Blatt 1–9 (zufällig erzeugt): Schleifen, while, if/else, Methoden &amp; Arrays</span>
         <span class="level">Kl. 9 (IMP)</span>
       </a>
-      <a class="card" href="informatik/algorithmen-und-programmierung/methoden-trainer/">
+      <a class="card" href="informatik/algorithmen-und-programmierung/methoden-trainer/index.html">
         <span class="topic">Algorithmen und Programmierung</span>
         <span class="name">Methoden-Trainer</span>
-        <span class="kind">Bildergeschichten, schrittweiser Ablauf + Übungen: Übergabeparameter &amp; Rückgabewerte</span>
+        <span class="kind">Bildergeschichten, schrittweiser Ablauf + Übungen (zufällig erzeugt): Übergabeparameter &amp; Rückgabewerte</span>
         <span class="level">Kl. 9 (IMP)</span>
       </a>
-      <a class="card" href="informatik/algorithmen-und-programmierung/zaehlschleife-uebungen/">
+      <a class="card" href="informatik/algorithmen-und-programmierung/zaehlschleife-uebungen/index.html">
         <span class="topic">Algorithmen und Programmierung</span>
         <span class="name">Zählschleife – Übungen</span>
-        <span class="kind">Übungsaufgaben</span>
+        <span class="kind">Übungsaufgaben im Browser-Editor</span>
         <span class="level">Kl. 9 (IMP)</span>
       </a>
-      <a class="card" href="informatik/bildverarbeitung/pixel-trainer/">
+      <a class="card" href="informatik/bildverarbeitung/pixel-trainer/index.html">
         <span class="topic">Bildverarbeitung</span>
         <span class="name">Pixel-Trainer</span>
         <span class="kind">Übungsaufgaben (zufällig erzeugt)</span>
         <span class="level">Kl. 10 (IMP)</span>
       </a>
-      <a class="card" href="informatik/bildverarbeitung/faltungs-lerngang/">
+      <a class="card" href="informatik/bildverarbeitung/faltungs-lerngang/index.html">
         <span class="topic">Bildverarbeitung</span>
         <span class="name">Lerngang Faltung</span>
-        <span class="kind">Interaktiver Lerngang</span>
+        <span class="kind">Interaktiver Lerngang (ersetzt Blatt 03)</span>
         <span class="level">Kl. 10 (IMP)</span>
       </a>
-      <a class="card" href="informatik/bildverarbeitung/faltungs-trainer/">
+      <a class="card" href="informatik/bildverarbeitung/faltungs-trainer/index.html">
         <span class="topic">Bildverarbeitung</span>
         <span class="name">Faltungs-Trainer</span>
         <span class="kind">Übungsaufgaben (zufällig erzeugt)</span>
         <span class="level">Kl. 10 (IMP)</span>
       </a>
-      <a class="card" href="informatik/technische-informatik/mehrbit-addierer/">
+      <a class="card" href="informatik/technische-informatik/mehrbit-addierer/index.html">
         <span class="topic">Technische Informatik</span>
         <span class="name">Mehrbit-Addierer</span>
-        <span class="kind">Interaktive Visualisierung</span>
+        <span class="kind">Interaktive Visualisierung + Übungsmodus</span>
         <span class="level">Sek II</span>
       </a>
-      <a class="card" href="informatik/technische-informatik/rs-flipflop/">
+      <a class="card" href="informatik/technische-informatik/rs-flipflop/index.html">
         <span class="topic">Technische Informatik</span>
         <span class="name">RS-Flipflop</span>
-        <span class="kind">Interaktive Visualisierung</span>
+        <span class="kind">Interaktive Visualisierung + Quiz</span>
         <span class="level">Sek II</span>
       </a>
       <a class="card offline" href="https://github.com/gsmzi/lernwerkzeuge/tree/main/informatik/datenstrukturen/adt-programmierbeispiele">
@@ -188,117 +255,154 @@
       <a class="card offline" href="https://github.com/gsmzi/lernwerkzeuge/tree/main/informatik/netze-und-internet/internet-simulator">
         <span class="topic">Netze und Internet</span>
         <span class="name">Internet-Simulator (Palastnetzwerk)</span>
-        <span class="kind">Netzwerkspiel digital, dann Adressen und Routing · lokaler Node.js-Server</span>
+        <span class="kind">Netzwerkspiel, Adressen &amp; Routing (lokaler Node.js-Server)</span>
         <span class="level">Kl. 6 / 8</span>
       </a>
-      <a class="card" href="informatik/kommunikation-und-sicherheit/wer-liest-mit/">
+      <a class="card" href="informatik/kommunikation-und-sicherheit/wer-liest-mit/index.html">
         <span class="topic">Kommunikation und Sicherheit</span>
         <span class="name">Wer liest mit?</span>
-        <span class="kind">Simulation: Transport- und Ende-zu-Ende-Verschlüsselung</span>
+        <span class="kind">Simulation + Arbeitsblatt: Transport- und Ende-zu-Ende-Verschlüsselung</span>
         <span class="level">Kl. 7 (IuM)</span>
       </a>
-      <a class="card" href="informatik/kommunikation-und-sicherheit/metadaten-detektiv/">
+      <a class="card" href="informatik/kommunikation-und-sicherheit/metadaten-detektiv/index.html">
         <span class="topic">Kommunikation und Sicherheit</span>
         <span class="name">Metadaten-Detektiv</span>
-        <span class="kind">Interaktive Ermittlung: Was Metadaten verraten</span>
+        <span class="kind">Interaktive Ermittlung + Arbeitsblatt: Was Metadaten verraten</span>
         <span class="level">Kl. 7 (IuM)</span>
       </a>
     </div>
   </section>
 
-  <section>
+  <section data-fach="chemie">
     <h2>Chemie</h2>
     <div class="grid">
-      <a class="card" href="chemie/grundlagen/grundlagen-trainer/">
+      <a class="card" href="chemie/grundlagen/grundlagen-trainer/index.html">
         <span class="topic">Grundlagen</span>
         <span class="name">Grundlagen-Trainer</span>
-        <span class="kind">Übungsaufgaben: Ionen, Säure-Base-Paare, Stöchiometrie</span>
+        <span class="kind">Übungsaufgaben (zufällig erzeugt): Ionen, Säure-Base-Paare, Stöchiometrie</span>
         <span class="level">Kursstufe (LF)</span>
       </a>
-      <a class="card" href="chemie/energetik/rechentrainer/">
+      <a class="card" href="chemie/energetik/rechentrainer/index.html">
         <span class="topic">Energetik</span>
         <span class="name">Energetik-Rechentrainer</span>
-        <span class="kind">Übungsaufgaben: Kalorimetrie, Satz von Hess</span>
+        <span class="kind">Übungsaufgaben (zufällig erzeugt): Kalorimetrie, Satz von Hess</span>
         <span class="level">Kursstufe (LF)</span>
       </a>
-      <a class="card" href="chemie/energetik/gibbs-helmholtz/">
+      <a class="card" href="chemie/energetik/gibbs-helmholtz/index.html">
         <span class="topic">Energetik</span>
         <span class="name">Gibbs-Helmholtz-Explorer</span>
         <span class="kind">Interaktive Visualisierung + Übungsaufgaben</span>
         <span class="level">Kursstufe (LF)</span>
       </a>
-      <a class="card" href="chemie/kohlenhydrate/fischer-haworth-trainer/">
+      <a class="card" href="chemie/kohlenhydrate/fischer-haworth-trainer/index.html">
         <span class="topic">Kohlenhydrate</span>
         <span class="name">Zucker zeichnen und vergleichen</span>
-        <span class="kind">Fischer- und Haworth-Projektion, Chiralität und D/L</span>
+        <span class="kind">Geführter Ringschluss, Fischer-/Haworth-Projektion, Chiralität &amp; Zuckerpaare</span>
         <span class="level">Kursstufe (LF)</span>
       </a>
-      <a class="card" href="chemie/kohlenhydrate/glucose-im-polarimeter/">
+      <a class="card" href="chemie/kohlenhydrate/glucose-im-polarimeter/index.html">
         <span class="topic">Kohlenhydrate</span>
         <span class="name">Glucose im Polarimeter</span>
-        <span class="kind">Verfolge die Mutarotation, berechne Anomerenanteile und untersuche die Sesselkonformation.</span>
+        <span class="kind">Mutarotation, Anomerenanteile berechnen &amp; Sesselkonformation</span>
         <span class="level">Kursstufe (LF)</span>
       </a>
-      <a class="card" href="chemie/kohlenhydrate/zuckerketten/">
+      <a class="card" href="chemie/kohlenhydrate/zuckerketten/index.html">
         <span class="topic">Kohlenhydrate</span>
         <span class="name">Vom Zuckerpaar zur Zuckerkette</span>
-        <span class="kind">Baue glykosidische Bindungen und vergleiche die Strukturen von Speicher- und Gerüststoffen.</span>
+        <span class="kind">Glykosidische Bindungen bauen, Speicher- &amp; Gerüststoffe vergleichen</span>
         <span class="level">Kursstufe (LF)</span>
       </a>
-      <a class="card" href="chemie/kohlenhydrate/zuckernachweise/">
+      <a class="card" href="chemie/kohlenhydrate/zuckernachweise/index.html">
         <span class="topic">Kohlenhydrate</span>
         <span class="name">Zuckerlabor: unbekannte Probe</span>
-        <span class="kind">Wähle Nachweise, vergleiche Originalprobe und Hydrolysat und begründe die Identifikation anhand deiner Befunde.</span>
+        <span class="kind">Nachweise wählen, Originalprobe &amp; Hydrolysat vergleichen</span>
         <span class="level">Kursstufe (LF)</span>
       </a>
-      <a class="card" href="chemie/saeure-base/titration/">
+      <a class="card" href="chemie/saeure-base/titration/index.html">
         <span class="topic">Säure-Base</span>
         <span class="name">Titrations-Simulator</span>
-        <span class="kind">Simulation + Übungsaufgaben</span>
+        <span class="kind">Simulation + Übungsaufgaben (zufällig erzeugt)</span>
         <span class="level">Kursstufe (LF)</span>
       </a>
-      <a class="card" href="chemie/chemieolympiade/tga-lernlabor/">
+      <a class="card" href="chemie/chemieolympiade/tga-lernlabor/index.html">
         <span class="topic">Chemieolympiade</span>
         <span class="name">TGA-Lernlabor</span>
-        <span class="kind">TGA-Kurven auswerten: Aufgaben aus dem Auswahlverfahren</span>
-        <span class="level">Chemie-AG · IChO</span>
+        <span class="kind">TGA-Kurven auswerten: Aufgaben aus dem Auswahlverfahren + Zufallsaufgaben</span>
+        <span class="level">Chemie-AG (IChO)</span>
       </a>
     </div>
   </section>
 
-  <section>
+  <section data-fach="mathematik">
     <h2>Mathematik</h2>
     <div class="grid">
-      <a class="card" href="mathematik/aussagenlogik/aussagenlogik-trainer/">
+      <a class="card" href="mathematik/aussagenlogik/aussagenlogik-trainer/index.html">
         <span class="topic">Aussagenlogik</span>
         <span class="name">Aussagenlogik-Trainer</span>
         <span class="kind">Übungsaufgaben (zufällig erzeugt)</span>
         <span class="level">Kl. 10 (IMP)</span>
       </a>
-      <a class="card" href="mathematik/kryptologie/kongruenz-modulo/">
+      <a class="card" href="mathematik/kryptologie/kongruenz-modulo/index.html">
         <span class="topic">Kryptologie</span>
         <span class="name">Kongruenz modulo m</span>
-        <span class="kind">Visualisierungen (Wochentage, Kommode, Ring, Differenz, Gleichung, Transitivität, WTR) + 10 Übungsbereiche</span>
+        <span class="kind">Visualisierungen (Wochentage, Kommode, Ring, Abstand, Gleichung, Transitivität, WTR) + 10 Übungsbereiche</span>
         <span class="level">IMP</span>
       </a>
     </div>
   </section>
 
-  <section>
+  <section data-fach="aes">
     <h2>AES</h2>
     <div class="grid">
-      <a class="card" href="aes/pruefungsvorbereitung/aes-pruefungstrainer/">
+      <a class="card" href="aes/pruefungsvorbereitung/aes-pruefungstrainer/index.html">
         <span class="topic">Prüfungsvorbereitung</span>
         <span class="name">AES-Prüfungstrainer</span>
-        <span class="kind">Übungsaufgaben (zufällig erzeugt), offline nutzbar</span>
+        <span class="kind">Übungsaufgaben (zufällig erzeugt), installierbar und offline nutzbar</span>
         <span class="level">Kl. 10 (Realschule)</span>
       </a>
     </div>
   </section>
 
+  <p id="empty" class="empty-msg" hidden>Keine passenden Werkzeuge gefunden.</p>
+
   <footer>
     Quellcode und Hinweise zum Einsatz: <a href="https://github.com/gsmzi/lernwerkzeuge">github.com/gsmzi/lernwerkzeuge</a>
   </footer>
 </main>
+<script>
+(() => {
+  const q = document.getElementById('q');
+  const pills = [...document.querySelectorAll('.pills button')];
+  const sections = [...document.querySelectorAll('section[data-fach]')];
+  const empty = document.getElementById('empty');
+  let fach = 'alle';
+
+  function apply() {
+    const term = q.value.trim().toLowerCase();
+    let visibleCards = 0;
+    for (const sec of sections) {
+      const matchFach = fach === 'alle' || sec.dataset.fach === fach;
+      let secCount = 0;
+      for (const card of sec.querySelectorAll('.card')) {
+        const hit = matchFach && (!term || card.textContent.toLowerCase().includes(term));
+        card.hidden = !hit;
+        if (hit) secCount++;
+      }
+      sec.hidden = secCount === 0;
+      visibleCards += secCount;
+    }
+    empty.hidden = visibleCards > 0;
+  }
+
+  q.addEventListener('input', apply);
+  for (const b of pills) {
+    b.addEventListener('click', () => {
+      fach = b.dataset.fach;
+      for (const x of pills) x.setAttribute('aria-pressed', String(x === b));
+      apply();
+    });
+  }
+})();
+</script>
 </body>
 </html>
