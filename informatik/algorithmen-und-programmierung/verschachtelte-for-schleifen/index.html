@@ -1,322 +1,2334 @@
 <!doctype html>
 <html lang="de">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trainer für verschachtelte for-Schleifen · IMP 9</title>
 <style>
-/* basis: dunkel=nein | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
-:root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#2f5bd0;--accent-strong:#2147a8;--accent-soft:#e9eefc;--on-accent:#ffffff;--head-bg:#2f5bd0;--head-bg-2:#2147a8;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
-/* basis: ende */
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
-main,header>div{max-width:1110px;margin:auto;padding:0 22px}
-header{background:var(--head-bg);color:white;padding:18px 0}
-.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.between{justify-content:space-between}
-h1,h2,h3,p{margin:0}
-h1{font-size:clamp(20px,3vw,27px);letter-spacing:-.6px}
-small,.small{font-size:14px;color:var(--muted)}
-header small{color:#abd9ff;font-weight:600;letter-spacing:1.6px}
-#progress{color:#b6f4dd;font-weight:600}
-button,select,input{font:inherit;color:inherit;background:white;border:1px solid #bbc9db;border-radius:9px;padding:9px 14px;min-height:44px}
-button,select{cursor:pointer;font-weight:600}
-button:hover:enabled{border-color:#175cbc;background:#e8f2ff;color:#113e79}
-button:disabled{opacity:.55;cursor:default}
-:focus-visible{outline:3px solid #e08c0c;outline-offset:2px}
-.primary,nav [aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
-nav{display:flex;gap:6px;flex-wrap:wrap;padding:20px 0}
-nav button{flex:auto;font-size:15px}
-.task{background:white;border:1px solid #d5dfed;border-radius:18px;padding:clamp(14px,2.4vw,27px);box-shadow:0 4px 14px #12356606}
-h2{font-size:23px}
-#prompt{margin:10px 0 20px}
-.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.columns>div{min-width:0}
-h3{font-size:15px;margin-bottom:10px}
-pre{margin:0 0 14px;padding:18px 12px;border-radius:12px;background:#112944;color:#f4f8ff;line-height:1.95;overflow:auto;tab-size:2}
-pre,code,input,.mono{font-family:var(--mono)}
-pre{font-size:clamp(13px,1.48vw,16px)}
-.outer{color:#99dbff}.inner{color:#ffcb83}
-input{width:64px;text-align:center;padding:5px;color:#142b49;border:1.5px solid #7895bb}
-pre input{width:3.3em;min-height:36px;padding:3px;background:#f2f7ff}
-input[aria-invalid=true]{background:#fff0e6;border-color:#bc4b13}
-label.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;gap:8px;border-bottom:1px solid #e0e7f2}
-.grid{display:grid;gap:1px;background:#d3dfea;margin:0 auto 10px;max-width:410px;border:1px solid #d3dfea;user-select:none;touch-action:manipulation}
-.grid>*{aspect-ratio:1;display:grid;place-items:center;min-width:0;min-height:0;background:white;font-size:clamp(10px,1.15vw,14px);padding:0;border:0;border-radius:0}
-.grid .axis{background:#edf3fa;color:#415673}
-.grid .marked:after{content:"";width:80%;height:80%;background:#2063bb;border-radius:2px}
-.grid .current:after{background:#ec8216;outline:2px solid #81440b}
-table{width:100%;border-collapse:collapse;text-align:center}
-th,td{padding:5px 1px;border-bottom:1px solid #dae2ee}
-th{background:#edf3fa}
-td input{width:min(13vw,60px);min-height:36px}
-.actions{border-top:1px solid #dce5ef;margin-top:20px;padding-top:16px}
-#message:not(:empty),#walk{margin-top:16px;padding:14px 16px;border-radius:10px;background:#eaf3ff}
-#message.good{background:#ddf7e9;color:#095438}
-#message.retry{background:#fff2db;color:#783909}
-#walk .columns{margin-top:12px}
-#walk pre{line-height:1.7}
-#walk p{margin:10px 0}
-footer{padding:18px 0 32px}
-@media(max-width:820px){.columns{grid-template-columns:1fr;gap:16px}main,header>div{padding:0 10px}nav{padding:12px 0}nav button{padding:7px;font-size:14px}pre{font-size:clamp(12px,3.55vw,16px);padding:12px 8px}.grid{max-width:390px}.actions button{flex:auto}}
-</style>
-<header><div class="flex between"><div><small>IMP 9 · PROCESSING</small><h1>Trainer für verschachtelte for-Schleifen</h1></div><div id="progress"></div></div></header>
-<main>
-<nav id="tabs" aria-label="Aufgabentyp"></nav>
-<section class="task">
-<div class="flex between"><h2 id="heading"></h2><select id="level" aria-label="Schwierigkeit"><option>Leicht</option><option>Mittel</option><option>Knifflig · Zusatz</option></select></div>
-<p id="prompt"></p>
-<div class="columns"><div id="left"></div><div id="right"></div></div>
-<div class="flex actions"><button class="primary" id="check">Prüfen</button><button id="hint">Tipp</button><button id="show">Ablauf ansehen</button><button id="next" style="margin-left:auto">Neue Aufgabe ↻</button></div>
-<div id="message" aria-live="polite"></div>
-<section id="walk" hidden></section>
-</section>
-<footer class="small">Für die Übung auf Papier kannst du zuerst im Heft lösen und anschließend hier prüfen. Die Koordinaten geben die linke obere Ecke jedes Quadrats an.</footer>
-</main>
-<script>
-'use strict';
-const byId=id=>document.getElementById(id);
-const types=['Quadrate zählen','Spurtabelle','Bild zeichnen','Code ergänzen','Fehler finden'];
-const titles=['Wie oft wird rect() ausgeführt?','Was passiert beim nächsten Schritt?','Welches Bild entsteht?','Wie entsteht das Zielbild?','Warum passt das Bild nicht?'];
-const pick=list=>list[Math.floor(Math.random()*list.length)];
-let mode=0, level=0, task, points, answers, marks, solved, revealed, step, hints, tipIndex;
-let total=0, failed=false, checkTimer;
-function unlockCheck(){
-  clearInterval(checkTimer);
-  byId('check').disabled=false;
-  byId('check').textContent='Prüfen';
-}
-function wrong(message){
-  failed=true;
-  let seconds=10;
-  const button=byId('check');
-  button.disabled=true;
-  button.textContent='Prüfen (10 s)';
-  checkTimer=setInterval(()=>{
-    seconds--;
-    if(seconds===0)unlockCheck();
-    else button.textContent='Prüfen ('+seconds+' s)';
-  },1000);
-  say(message,'retry');
-}
-const wins=new Set();
-function generate(){
-  const rows=pick([2,3,4]), cols=level===2?pick([3,4,5]):pick([2,3,4,5]);
-  const triangle=level===2;
-  const start=level===1?pick([0,1]):0;
-  const stride=level===1?pick([1,2]):1;
-  const inclusive=level>0 && Math.random()<.5;
-  return {rows,cols,start,stride,inclusive,triangle,
-    x:pick([0,1,2]),y:pick([0,1,2]),dx:level===0||stride===2||triangle?1:pick([1,2]),dy:level===0?1:pick([1,2]),
-    slope:triangle?pick([0,1]):0,bug:pick(['rows','cols','x','y'])};
-}
-function limit(t,j){
-  return t.triangle?j+t.cols-1:t.start+t.cols*t.stride;
-}
-function trace(t){
-  const list=[];
-  for(let j=0;j<t.rows;j++){
-    for(let i=t.start;i<limit(t,j);i+=t.stride){
-      list.push({j,i,x:20*(t.x+t.dx*i+t.slope*j),y:20*(t.y+t.dy*j)});
+  /* basis: dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+  :root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#2f5bd0;--accent-strong:#2147a8;--accent-soft:#e9eefc;--on-accent:#ffffff;--head-bg:#2f5bd0;--head-bg-2:#2147a8;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+  @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#8fa8ff;--accent-strong:#b8c8ff;--accent-soft:#232c4a;--on-accent:#10141f;--head-bg:#2b3f86;--head-bg-2:#1c2a5c;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+  :root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#8fa8ff;--accent-strong:#b8c8ff;--accent-soft:#232c4a;--on-accent:#10141f;--head-bg:#2b3f86;--head-bg-2:#1c2a5c;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
+  /* basis: ende */
+  :root {
+    color-scheme: light;
+    --c-kw: #137a26;
+    --c-type: #a85000;
+    --c-fn: #1469c7;
+    --c-com: #636c7c;
+    --c-outer: #1659b8;
+    --c-inner: #a45100;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --c-kw: #6bdb7d;
+      --c-type: #ffaa54;
+      --c-fn: #75baff;
+      --c-com: #8b97aa;
+      --c-outer: #8ec5ff;
+      --c-inner: #ffca80;
     }
   }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --c-kw: #6bdb7d;
+    --c-type: #ffaa54;
+    --c-fn: #75baff;
+    --c-com: #8b97aa;
+    --c-outer: #8ec5ff;
+    --c-inner: #ffca80;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: hidden; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.48; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 7px; padding: 7px 13px; min-height: 38px; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  button.primary:hover:not(:disabled) { filter: brightness(0.95); }
+  button.toggle.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); font-weight: 600; }
+  button.danger-subtle { color: var(--muted); border-color: var(--line); background: transparent; font-size: 13px; padding: 5px 10px; min-height: 32px; }
+  button.danger-subtle:hover:not(:disabled) { color: var(--err); border-color: var(--err); }
+  code, .mono { font-family: var(--mono); }
+  p code, li code, .fb code, .task-text code, dd code, .note code, .chg-box code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: 0.93em; }
+
+  /* Kopfzeile */
+  .topbar { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 11px 20px; background: linear-gradient(180deg, var(--head-bg), var(--head-bg-2)); color: #fff; }
+  .topbar h1 { margin: 0; font-size: 19px; letter-spacing: .02em; font-weight: 700; }
+  .topbar h1 small { font-weight: 400; opacity: .9; letter-spacing: 0; margin-left: 6px; font-size: 14px; }
+  .topbar .spacer { flex: 1; }
+  .head-prog { font-size: 13.5px; font-weight: 600; background: rgba(255,255,255,.16); padding: 4px 10px; border-radius: 999px; }
+  .topbar button { background: rgba(255,255,255,.94); color: #162235; border-color: transparent; padding: 5px 11px; font-size: 14px; min-height: 34px; }
+  .topbar button.toggle.on { background: #fff; color: #0f4584; box-shadow: inset 0 0 0 2px #ffd24c; font-weight: 600; }
+
+  /* Aufgabentyp-Reiter */
+  .modes { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 20px 0; max-width: 1220px; margin: 0 auto; }
+  .modes button { display: flex; align-items: baseline; gap: 6px; border-radius: 8px; padding: 7px 11px; font-size: 14.2px; }
+  .modes button .nr { font-weight: 700; color: var(--accent); }
+  .modes button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .modes button.on .nr { color: inherit; }
+  .modes .cnt { font-size: 12px; color: var(--ok); font-weight: 700; }
+  .modes button.on .cnt { color: inherit; opacity: .92; }
+
+  main { padding: 12px 20px 28px; max-width: 1220px; margin: 0 auto; }
+
+  /* Auffällige Stufenwahl */
+  .level-strip { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px 13px; margin-bottom: 12px; }
+  .ls-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .ls-head strong { font-size: 15px; }
+  .score { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+  .ls-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .ls-card { position: relative; text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border: 2px solid var(--line); border-radius: 9px; background: var(--soft); }
+  .ls-card:hover { border-color: var(--accent); background: var(--panel); }
+  .ls-card.on { border-color: var(--accent); background: var(--accent-soft); }
+  .ls-top { display: flex; align-items: baseline; gap: 7px; }
+  .ls-stars { color: var(--warn); font-size: 15px; letter-spacing: 1px; }
+  .ls-title { font-size: 15.5px; font-weight: 700; }
+  .ls-blurb { font-size: 12.6px; color: var(--muted); line-height: 1.35; }
+  .ls-here { position: absolute; top: -9px; right: 10px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+
+  /* Karten & Spaltenlayout */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 15px 16px 17px; margin-bottom: 14px; }
+  .card.solved { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok-soft); }
+  .card h2 { margin: 0 0 5px; font-size: 18px; }
+  .card h3 { margin: 10px 0 6px; font-size: 14.8px; }
+  .card h3:first-child { margin-top: 0; }
+  .intro { margin: 0 0 12px; color: var(--muted); font-size: 14.3px; }
+  .col { display: flex; flex-direction: column; gap: 9px; min-width: 0; max-width: 100%; }
+  .work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  .work.two { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 860px) {
+    .work.two { grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: 20px; }
+  }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .btns .far-right { margin-left: auto; }
+  .note { font-size: 13.5px; color: var(--muted); background: var(--soft); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 0 6px 6px 0; }
+  .chg-box { font-size: 14.2px; background: var(--warn-soft); color: var(--warn-ink); border-left: 4px solid var(--warn); padding: 8px 11px; border-radius: 0 7px 7px 0; }
+  .scroll { overflow-x: auto; max-width: 100%; }
+
+  /* Code & Syntaxhervorhebung */
+  pre.code { margin: 0; font-family: var(--mono); font-size: 14.2px; line-height: 1.52; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; overflow-x: auto; max-width: 100%; tab-size: 2; }
+  .k-kw { color: var(--c-kw); font-weight: 600; }
+  .k-type { color: var(--c-type); font-weight: 600; }
+  .k-fn { color: var(--c-fn); }
+  .k-com { color: var(--c-com); font-style: italic; }
+  .k-outer { color: var(--c-outer); font-weight: 600; }
+  .k-inner { color: var(--c-inner); font-weight: 600; }
+
+  /* Processing-Fenster */
+  .pwin-wrap { max-width: 100%; min-width: 0; }
+  .wlabel { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 3px; text-transform: uppercase; letter-spacing: .04em; min-height: 18px; }
+  .wlabel .coords { font-family: var(--mono); font-size: 12px; color: var(--accent); text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 8px; }
+  .pwin { display: inline-block; max-width: 100%; border: 1.5px solid #2b3240; background: #fff; border-radius: 5px; overflow: hidden; }
+  .pbar { display: flex; align-items: center; gap: 7px; height: 22px; padding: 0 8px; font-size: 12px; color: #222; background: #f1f3f6; border-bottom: 1px solid #d0d5de; white-space: nowrap; overflow: hidden; }
+  .pbar .play { width: 12px; height: 12px; border-radius: 50%; background: #1d2330; position: relative; flex: none; }
+  .pbar .play::after { content: ""; position: absolute; left: 4px; top: 2.5px; border-left: 5px solid #fff; border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent; }
+  .pwin canvas { display: block; max-width: 100%; height: auto; cursor: crosshair; touch-action: manipulation; }
+
+  /* Eingaben & Tabellen */
+  .num-rows { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+  label.num-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  label.num-row:last-child { border-bottom: none; }
+  input.num { width: 76px; font: 600 14.5px var(--mono); text-align: center; padding: 5px 6px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--code-bg); color: var(--ink); flex: none; }
+  input.num.bad { border-color: var(--err); background: var(--err-soft); color: var(--err-ink); }
+  input.num.ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ok-ink); }
+
+  table.vals { border-collapse: collapse; font-size: 14px; background: var(--panel); width: 100%; }
+  table.vals th, table.vals td { border: 1px solid var(--line); padding: 5px 6px; text-align: center; }
+  table.vals th { background: var(--soft); font-weight: 600; white-space: nowrap; }
+  table.vals td.given { color: var(--muted); background: var(--code-bg); font-family: var(--mono); }
+  table.vals input { width: 58px; max-width: 100%; font: 600 14px var(--mono); text-align: center; border: 1.5px solid var(--line); border-radius: 5px; padding: 4px 2px; background: var(--panel); color: var(--ink); }
+  table.vals input.bad { border-color: var(--err); background: var(--err-soft); }
+
+  /* Interaktives Raster (Bild zeichnen) */
+  .grid-box { width: 100%; max-width: 420px; }
+  .igrid { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); user-select: none; touch-action: manipulation; border-radius: 6px; overflow: hidden; }
+  .igrid > * { aspect-ratio: 1; display: grid; place-items: center; min-width: 0; min-height: 0; background: #fff; color: #1d2533; padding: 0; border: 0; border-radius: 0; font-size: clamp(9px, 1.15vw, 12.5px); min-height: 0; }
+  .igrid .axis { background: var(--soft); color: var(--muted); font-family: var(--mono); font-weight: 600; }
+  .igrid button.cell { position: relative; }
+  .igrid button.cell:hover:not(:disabled) { outline: 2px solid var(--accent); z-index: 1; }
+  .igrid button.cell.marked::after { content: ""; width: 78%; height: 78%; background: var(--accent); border-radius: 2px; }
+  .igrid.circle button.cell.marked::after { border-radius: 50%; }
+
+  /* Interaktives Reihenfolge-Canvas/SVG (Reihenfolge B) */
+  .order-stage { position: relative; display: inline-block; max-width: 100%; border: 1.5px solid #2b3240; border-radius: 5px; background: #fff; overflow: hidden; }
+  .order-svg { display: block; width: 100%; max-width: 340px; height: auto; touch-action: manipulation; }
+  .order-hit { cursor: pointer; }
+  .order-hit:hover { stroke: var(--accent); stroke-width: 2.5; }
+  .order-badge { font-family: var(--sans); font-weight: 700; pointer-events: none; }
+
+  /* Auswahl-Bilder (Was passiert wenn & Zuordnen) */
+  .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); gap: 10px; }
+  .choice { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 9px; border: 2px solid var(--line); border-radius: 10px; background: var(--panel); text-align: center; }
+  .choice:hover:not(:disabled) { border-color: var(--accent); }
+  .choice.sel { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .choice.right { border-color: var(--ok); background: var(--ok-soft); }
+  .choice.wrong { border-color: var(--err); background: var(--err-soft); }
+  .choice .lbl { font-weight: 700; font-size: 14.5px; }
+
+  .match-list { display: flex; flex-direction: column; gap: 12px; }
+  .match-item { border: 1px solid var(--line); border-radius: 9px; padding: 10px; background: var(--panel); display: flex; flex-direction: column; gap: 8px; }
+  .match-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .match-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+  .match-btns button { min-width: 38px; padding: 4px 10px; min-height: 34px; font-weight: 700; }
+  .match-btns button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .gallery-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 10px; }
+  .gal-card { border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--soft); display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .gal-card .lbl { font-weight: 700; color: var(--accent-strong); }
+
+  /* Lückenprogramm & feste Auswahlliste (Einzelreihen -> Schleife & Code ergänzen) */
+  .skel { font-family: var(--mono); font-size: 14px; line-height: 1.95; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; max-width: 100%; white-space: pre; tab-size: 2; }
+  .slot { display: inline-flex; align-items: center; gap: 4px; font: 600 13.5px var(--mono); padding: 1px 8px; margin: 1px 0; border: 1.5px dashed var(--accent); border-radius: 5px; background: var(--panel); color: var(--accent-strong); min-width: 68px; min-height: 28px; vertical-align: baseline; white-space: nowrap; }
+  .slot.filled { border-style: solid; color: var(--ink); background: var(--accent-soft); }
+  .slot.active { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--accent-soft); }
+  .slot .tag { font-weight: 700; color: var(--accent); font-family: var(--sans); font-size: 12px; }
+  .picklist { display: flex; flex-direction: column; gap: 6px; max-height: 56vh; overflow-y: auto; padding: 2px; }
+  .pickbtn { display: flex; align-items: baseline; gap: 9px; text-align: left; font: 13.8px/1.4 var(--mono); padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--panel); word-break: break-word; white-space: normal; }
+  .pickbtn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .pickbtn.sel { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .pickbtn.used { opacity: .65; }
+  .pickbtn .ltr { font-family: var(--sans); font-weight: 700; color: var(--accent); flex: none; }
+
+  /* Fehler finden: anklickbare Codezeilen */
+  .code-lines { font-family: var(--mono); font-size: 13.8px; line-height: 1.55; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px; overflow-x: auto; max-width: 100%; }
+  .cline { display: flex; align-items: baseline; gap: 8px; width: 100%; text-align: left; background: transparent; border: 1.5px solid transparent; border-radius: 5px; padding: 3px 8px; min-height: 30px; font-family: var(--mono); font-size: 13.8px; white-space: pre; }
+  .cline:hover:not(:disabled) { background: var(--soft); border-color: var(--line); }
+  .cline.sel { background: var(--accent-soft); border-color: var(--accent); }
+  .cline .lnr { color: var(--muted); font-size: 12px; width: 18px; text-align: right; flex: none; user-select: none; }
+
+  /* Rückmeldung & Ablaufansicht */
+  .fb { margin-top: 12px; padding: 10px 13px; border-radius: 8px; display: none; white-space: pre-line; }
+  .fb.show { display: block; }
+  .fb.ok { background: var(--ok-soft); color: var(--ok-ink); border-left: 4px solid var(--ok); }
+  .fb.err { background: var(--err-soft); color: var(--err-ink); border-left: 4px solid var(--err); }
+  .fb.info { background: var(--warn-soft); color: var(--warn-ink); border-left: 4px solid var(--warn); }
+
+  .walk-box { margin-top: 14px; padding: 14px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
+  .walk-box h3 { margin: 0 0 10px; }
+  .walk-vars { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .vchip { font-family: var(--mono); font-size: 13.5px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; }
+
+  /* Begriffe */
+  details.terms { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; margin-bottom: 14px; }
+  details.terms summary { cursor: pointer; font-weight: 600; color: var(--accent-strong); }
+  details.terms dl { margin: 10px 0 4px; display: grid; grid-template-columns: minmax(150px, max-content) minmax(0, 1fr); gap: 7px 14px; }
+  details.terms dt { font-weight: 600; }
+  details.terms dd { margin: 0; color: var(--ink); }
+
+  footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 0 20px 28px; color: var(--muted); font-size: 12.8px; max-width: 1220px; margin: 0 auto; }
+
+  @media (max-width: 720px) {
+    .topbar, .modes, main, footer { padding-left: 12px; padding-right: 12px; }
+    .ls-row { grid-template-columns: 1fr; }
+    details.terms dl { grid-template-columns: 1fr; gap: 2px; }
+    details.terms dd { margin-bottom: 6px; }
+    pre.code, .skel, .cline { font-size: 12.8px; }
+    table.vals th { white-space: normal; font-size: 12.5px; }
+    table.vals input { width: 44px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1>VERSCHACHTELTE FOR-SCHLEIFEN <small>IMP 9 · Training bis AB 7</small></h1>
+  <span class="spacer"></span>
+  <span class="head-prog" id="head-prog">0 selbst gelöst</span>
+  <button id="btn-grid" class="toggle" type="button" title="Koordinatenlinien alle 20 Pixel in Zeichenfenstern anzeigen">Raster</button>
+  <button id="btn-theme" type="button" title="Zwischen heller und dunkler Ansicht wechseln">Ansicht</button>
+</header>
+
+<nav class="modes" id="modes" aria-label="Aufgabentyp"></nav>
+
+<main>
+  <section class="level-strip" aria-label="Schwierigkeitsstufe">
+    <div class="ls-head">
+      <strong>Schwierigkeitsstufe wählen:</strong>
+      <span class="score" id="score"></span>
+    </div>
+    <div class="ls-row" id="levels"></div>
+  </section>
+
+  <section class="card" id="card">
+    <h2 id="m-title"></h2>
+    <p class="intro" id="m-intro"></p>
+    <div class="work two" id="work">
+      <div id="task-main" class="col"></div>
+      <div id="side" class="col"></div>
+    </div>
+    <div class="btns">
+      <button class="primary" id="check" type="button">Prüfen</button>
+      <button id="tip" type="button">Tipp</button>
+      <button id="show-walk" type="button" disabled title="Erst nach dem Lösen der Aufgabe verfügbar.">Ablauf ansehen (nach Lösung)</button>
+      <button id="new" class="far-right" type="button">Neue Aufgabe ↻</button>
+    </div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <section id="walk" class="walk-box" hidden></section>
+  </section>
+
+  <details class="terms">
+    <summary>Nachschlagen: Wichtige Begriffe &amp; Schreibweisen (IMP 9 bis AB 7)</summary>
+    <dl>
+      <dt>Äußere und innere Schleife</dt>
+      <dd>Für <b>jeden einzelnen Schritt</b> der äußeren Schleife läuft die innere Schleife <b>einmal komplett</b> von vorn bis hinten durch. Erst wenn die innere Schleife fertig ist, wird die äußere Zählvariable weitergezählt.</dd>
+      <dt>Zeilen- vs. Spaltenaufbau</dt>
+      <dd>Meist steuert die äußere Variable (z. B. <code>j</code> oder <code>y</code>) die Reihen von oben nach unten und die innere (<code>i</code> oder <code>x</code>) die Figuren von links nach rechts. Wenn <code>i</code> außen und <code>j</code> innen steht, wird spaltenweise von oben nach unten gezeichnet.</dd>
+      <dt>Index- vs. Koordinatenschleife</dt>
+      <dd><b>Indexschleife:</b> <code>for (int i = 0; i &lt; 4; i++)</code> zählt Schritte <code>0, 1, 2, 3</code>; der Abstand steht in der Koordinate (<code>20 + i * 30</code>). <b>Koordinatenschleife:</b> <code>for (int x = 20; x &lt;= 110; x = x + 30)</code> zählt direkt die Pixel-Koordinate.</dd>
+      <dt>Grenzen &amp; Schrittweite</dt>
+      <dd>Bei <code>&lt; 4</code> ist bei <code>3</code> Schluss; bei <code>&lt;= 4</code> zählt die <code>4</code> noch mit. Mit <code>i = i + 2</code> wird immer um 2 erhöht, mit <code>i--</code> rückwärts gezählt.</dd>
+      <dt>Bezugspunkte &amp; Farben</dt>
+      <dd><code>rect(x, y, b, h)</code>: <code>(x|y)</code> ist die <b>linke obere Ecke</b>. <code>ellipse(x, y, b, h)</code>: <code>(x|y)</code> ist der <b>Mittelpunkt</b>. <code>fill(0)</code> ist schwarz, <code>fill(255)</code> weiß; Werte dazwischen ergeben Graustufen.</dd>
+      <dt>Verzweigungen (AB 7)</dt>
+      <dd><code>if (i == j)</code> prüft Gleichheit mit doppeltem <code>==</code>. Mit <code>||</code> (ODER) reicht eine Bedingung, mit <code>&amp;&amp;</code> (UND) müssen beide gelten. Ein Wechsel wie <code>farbe = 255 - farbe;</code> schaltet zwischen <code>0</code> und <code>255</code> um.</dd>
+    </dl>
+  </details>
+</main>
+
+<footer>
+  <span>Passend zu <i>I02_alg – Algorithmen</i> bis Arbeitsblatt 7 (ohne <code>while</code> und ohne eigene Methoden). Koordinaten zeigen beim Überfahren im Zeichenfenster. Fortschritt bleibt nur in deinem Browser.</span>
+  <button id="reset-progress" class="danger-subtle" type="button">Fortschritt zurücksetzen</button>
+</footer>
+
+<script>
+(() => {
+'use strict';
+
+// =====================================================================
+//  Hilfsfunktionen & UI-Helfer
+// =====================================================================
+const $ = s => document.querySelector(s);
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const LETTERS = 'ABCDEFGH';
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+}
+
+function hlLine(line) {
+  const comIdx = line.indexOf('//');
+  const codePart = comIdx >= 0 ? line.slice(0, comIdx) : line;
+  const comPart = comIdx >= 0 ? line.slice(comIdx) : '';
+  let h = esc(codePart)
+    .replace(/\b(for|if|else)\b/g, '<span class="k-kw">$1</span>')
+    .replace(/\b(int)\b/g, '<span class="k-type">$1</span>')
+    .replace(/\b(rect|ellipse|line|fill|stroke|noStroke|background)\b(?=\s*\()/g, '<span class="k-fn">$1</span>');
+  if (comPart) h += `<span class="k-com">${esc(comPart)}</span>`;
+  return h;
+}
+function hl(src) {
+  const lines = Array.isArray(src) ? src : String(src).split('\n');
+  return lines.map(hlLine).join('\n');
+}
+const codeBox = src => el('pre', { class: 'code', html: hl(src) });
+
+// =====================================================================
+//  Zustand, Speicherung & Theme
+// =====================================================================
+const STORE = 'nestedForTrainer.v2';
+const LEVELS = [
+  { id: 'leicht', stars: '★☆☆', title: 'Leicht', blurb: 'Rechtecke & Kreise, j außen / i innen, Start 0, <, Schritt 1' },
+  { id: 'mittel', stars: '★★☆', title: 'Mittel', blurb: '<=, Start 1, i = i + 2, rückwärts, i außen, Koordinatenschleifen, Größe/Grau' },
+  { id: 'knifflig', stars: '★★★', title: 'Knifflig · Zusatz', blurb: 'Abhängige Grenzen (i <= j, n - j), Versatz, einfache if-Muster' },
+];
+const MODES = [
+  { id: 'count', nr: '1', name: 'Durchläufe & Anzahl', title: 'Wie oft wird gezeichnet?' },
+  { id: 'order', nr: '2', name: 'Reihenfolge', title: 'Wann entsteht welche Form?' },
+  { id: 'trace', nr: '3', name: 'Spurtabelle', title: 'Werte Schritt für Schritt verfolgen' },
+  { id: 'draw', nr: '4', name: 'Bild zeichnen', title: 'Welches Bild entsteht?' },
+  { id: 'whatif', nr: '5', name: 'Was passiert, wenn …?', title: 'Wirkung einer Änderung vorhersagen' },
+  { id: 'match', nr: '6', name: 'Zuordnen', title: 'Vier Programme und fünf Bilder zuordnen' },
+  { id: 'rows', nr: '7', name: 'Einzelreihen → Schleife', title: 'Wiederholte Reihen zusammenfassen' },
+  { id: 'fillcode', nr: '8', name: 'Code ergänzen', title: 'Passende Bausteine zum Zielbild einsetzen' },
+  { id: 'bug', nr: '9', name: 'Fehler finden', title: 'Fehlerzeile und richtige Korrektur bestimmen' },
+];
+
+const APP = {
+  mode: 0,
+  level: 'leicht',
+  gridOn: false,
+  theme: '',
+  stats: { solved: 0, byMode: {} },
+  task: null,
+  solved: false,
+  failed: false,
+  tipIdx: 0,
+  walkStep: 0,
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if (saved) {
+    if (typeof saved.solved === 'number') APP.stats.solved = saved.solved;
+    if (saved.byMode && typeof saved.byMode === 'object') APP.stats.byMode = saved.byMode;
+    if (saved.gridOn) APP.gridOn = true;
+    if (saved.theme === 'light' || saved.theme === 'dark') APP.theme = saved.theme;
+  }
+} catch (e) { /* ohne Speicher */ }
+
+function saveState() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify({
+      solved: APP.stats.solved,
+      byMode: APP.stats.byMode,
+      gridOn: APP.gridOn,
+      theme: APP.theme,
+    }));
+  } catch (e) { /* ohne Speicher */ }
+}
+
+function applyTheme() {
+  const root = document.documentElement;
+  if (APP.theme) root.setAttribute('data-theme', APP.theme);
+  else root.removeAttribute('data-theme');
+  const dark = APP.theme === 'dark' || (!APP.theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  $('#btn-theme').textContent = dark ? 'Hell' : 'Dunkel';
+}
+
+// =====================================================================
+//  Prüfsperre (10 s) & Rückmeldung
+// =====================================================================
+const LOCK_SECONDS = 10;
+let lockTimer = null;
+function unlockCheck() {
+  clearInterval(lockTimer);
+  lockTimer = null;
+  const b = $('#check');
+  b.disabled = false;
+  b.textContent = 'Prüfen';
+}
+function lockCheck() {
+  unlockCheck();
+  const b = $('#check');
+  let left = LOCK_SECONDS;
+  const show = () => { b.textContent = `Prüfen (${left} s)`; };
+  b.disabled = true;
+  show();
+  lockTimer = setInterval(() => {
+    if (--left > 0) show();
+    else unlockCheck();
+  }, 1000);
+}
+
+function fb(kind, html) {
+  const box = $('#fb');
+  if (!kind) { box.className = 'fb'; box.innerHTML = ''; return; }
+  box.className = 'fb show ' + kind;
+  box.innerHTML = html;
+}
+
+// =====================================================================
+//  Sicherer Mini-Processing-Interpreter (int, for, if/else, Zeichenbefehle)
+// =====================================================================
+function tokenize(src) {
+  const toks = []; let p = 0, line = 1;
+  while (p < src.length) {
+    const c = src[p];
+    if (c === '\n') { line++; p++; continue; }
+    if (/\s/.test(c)) { p++; continue; }
+    if (src.startsWith('//', p)) { while (p < src.length && src[p] !== '\n') p++; continue; }
+    let m;
+    if ((m = /^\d+/.exec(src.slice(p)))) { toks.push({ t: 'num', v: parseInt(m[0], 10), line }); p += m[0].length; continue; }
+    if ((m = /^[A-Za-z_]\w*/.exec(src.slice(p)))) { toks.push({ t: 'id', v: m[0], line }); p += m[0].length; continue; }
+    const two = src.slice(p, p + 2);
+    if (['++', '--', '<=', '>=', '==', '!=', '&&', '||'].includes(two)) { toks.push({ t: 'sym', v: two, line }); p += 2; continue; }
+    if ('(){};,+-*/%<>=!'.includes(c)) { toks.push({ t: 'sym', v: c, line }); p++; continue; }
+    throw new Error(`Unbekanntes Zeichen "${c}" in Zeile ${line}`);
+  }
+  toks.push({ t: 'eof', v: '', line });
+  return toks;
+}
+
+function parseProgram(src) {
+  const T = tokenize(src); let p = 0;
+  const peek = (o = 0) => T[p + o] || T[T.length - 1];
+  const isSym = (v, o = 0) => peek(o).t === 'sym' && peek(o).v === v;
+  const isId = (v, o = 0) => peek(o).t === 'id' && peek(o).v === v;
+  const eatSym = v => { if (!isSym(v)) throw new Error(`Erwartet "${v}"`); return T[p++]; };
+  const eatId = () => { if (peek().t !== 'id') throw new Error('Bezeichner erwartet'); return T[p++]; };
+
+  function expr() { return orE(); }
+  function bin(next, ops) {
+    return function f() {
+      let l = next();
+      while (peek().t === 'sym' && ops.includes(peek().v)) {
+        const op = T[p++].v;
+        l = { k: 'bin', op, l, r: next() };
+      }
+      return l;
+    };
+  }
+  function unary() {
+    if (isSym('-')) { p++; return { k: 'neg', e: unary() }; }
+    if (isSym('!')) { p++; return { k: 'not', e: unary() }; }
+    return primary();
+  }
+  function primary() {
+    const t = peek();
+    if (t.t === 'num') { p++; return { k: 'num', v: t.v }; }
+    if (t.t === 'id') { p++; return { k: 'var', name: t.v }; }
+    if (isSym('(')) { p++; const e = expr(); eatSym(')'); return e; }
+    throw new Error(`Unerwartetes Token "${t.v}"`);
+  }
+  const mulE = bin(unary, ['*', '/', '%']);
+  const addE = bin(mulE, ['+', '-']);
+  const cmpE = bin(addE, ['<', '<=', '>', '>=', '==', '!=']);
+  const andE = bin(cmpE, ['&&']);
+  const orE = bin(andE, ['||']);
+
+  function simple() {
+    const t = peek();
+    if (isId('int')) {
+      p++; const name = eatId().v;
+      let init = { k: 'num', v: 0 };
+      if (isSym('=')) { p++; init = expr(); }
+      return { k: 'decl', name, init, line: t.line };
+    }
+    if (t.t === 'id') {
+      if (isSym('(', 1)) {
+        p += 2; const args = [];
+        if (!isSym(')')) { args.push(expr()); while (isSym(',')) { p++; args.push(expr()); } }
+        eatSym(')');
+        return { k: 'call', name: t.v, args, line: t.line };
+      }
+      if (isSym('++', 1) || isSym('--', 1)) {
+        const op = T[p + 1].v; p += 2;
+        return { k: 'assign', name: t.v, e: { k: 'bin', op: op === '++' ? '+' : '-', l: { k: 'var', name: t.v }, r: { k: 'num', v: 1 } }, line: t.line };
+      }
+      if (isSym('=', 1)) {
+        p += 2;
+        return { k: 'assign', name: t.v, e: expr(), line: t.line };
+      }
+    }
+    throw new Error(`Ungültige Anweisung in Zeile ${t.line}`);
+  }
+
+  function stmt() {
+    const t = peek();
+    if (isId('for')) {
+      p++; eatSym('(');
+      const init = isSym(';') ? null : simple(); eatSym(';');
+      const cond = isSym(';') ? null : expr(); eatSym(';');
+      const upd = isSym(')') ? null : simple(); eatSym(')');
+      return { k: 'for', init, cond, upd, body: stmt(), line: t.line };
+    }
+    if (isId('if')) {
+      p++; eatSym('('); const cond = expr(); eatSym(')');
+      const th = stmt();
+      let elS = null;
+      if (isId('else')) { p++; elS = stmt(); }
+      return { k: 'if', cond, th, el: elS, line: t.line };
+    }
+    if (isSym('{')) {
+      p++; const body = [];
+      while (!isSym('}')) body.push(stmt());
+      p++;
+      return { k: 'block', body };
+    }
+    if (isSym(';')) { p++; return { k: 'empty' }; }
+    const s = simple(); eatSym(';'); return s;
+  }
+
+  const list = [];
+  while (peek().t !== 'eof') list.push(stmt());
   return list;
 }
-function field(name,value,help){
-  const id='answer'+answers.length;
-  answers.push({id,value,help});
-  return '<input id="'+id+'" inputmode="numeric" autocomplete="off" aria-label="'+name+'" placeholder="?">';
-}
-function code(t,blank=false){
-  const outer=blank?field('Obere Grenze für j',t.rows,'j beginnt bei 0. Zähle die Reihen im Zielbild.'):t.rows;
-  const offset=t.triangle?t.cols-1-Number(t.inclusive):limit(t,0)-Number(t.inclusive);
-  const end=blank?field('Grenze für i',offset,'Schau auf die erste Reihe. Beachte Startwert, Schrittweite und ob die Grenze mitzählt.'):offset;
-  const bound=t.triangle?'j + '+end:end;
-  const x=blank?field('Startwert x',20*t.x,'Bei i = 0 und j = 0 bleibt der konstante Anteil. Rechne bei einem Startwert von 1 den ersten Schritt zurück.'):20*t.x;
-  const dy=blank?field('Abstand der Zeilen',20*t.dy,'Vergleiche die y-Koordinaten der ersten beiden Reihen.'):20*t.dy;
-  return '<pre><span class="outer">for (int j = 0; j &lt; '+outer+'; j++) {</span>\n'+
-    '  <span class="inner">for (int i = '+t.start+'; i '+(t.inclusive?'&lt;=':'&lt;')+' '+bound+'; '+(t.stride===1?'i++':'i = i + 2')+') {</span>\n'+
-    '    int x = '+x+' + '+20*t.dx+'*i'+(t.slope?' + 20*j':'')+';\n'+
-    '    int y = '+20*t.y+' + '+dy+'*j;\n    rect(x, y, 16, 16);\n  }\n}</pre>';
-}
-function grid(list,interactive=false,current=false){
-  const cols=level===0?8:13;
-  const rows=level===0?7:10;
-  let html='<div class="grid" style="grid-template-columns:repeat('+(cols+1)+',1fr)">';
-  for(let r=-1;r<rows;r++){
-    for(let c=-1;c<cols;c++){
-      const key=c*20+','+r*20;
-      if(r<0||c<0){
-        html+='<span class="axis">'+(r===c?'x/y':20*Math.max(r,c))+'</span>';
-      }else if(interactive){
-        html+='<button data-key="'+key+'" aria-label="x '+c*20+', y '+r*20+'" aria-pressed="false"></button>';
-      }else{
-        const index=list.findIndex(p=>p.x===20*c&&p.y===20*r);
-        html+='<span class="'+(index<0?'':current&&index===list.length-1?'marked current':'marked')+'"></span>';
+
+function runCode(src) {
+  const stmts = parseProgram(src);
+  const ops = [];
+  const state = { fill: 36, stroke: 24, noStroke: false };
+  const scopes = [{}];
+  let steps = 0;
+  let outerIter = 0;
+  let loopDepth = 0;
+  let outerVarName = null, outerVarVal = null;
+  let innerVarName = null, innerVarVal = null;
+  const outerCounts = [];
+
+  const findScope = name => {
+    for (let k = scopes.length - 1; k >= 0; k--) if (name in scopes[k]) return scopes[k];
+    return null;
+  };
+  function ev(e) {
+    switch (e.k) {
+      case 'num': return e.v;
+      case 'var': { const s = findScope(e.name); if (!s) throw new Error(`Unbekannte Variable ${e.name}`); return s[e.name]; }
+      case 'neg': return -ev(e.e);
+      case 'not': return !ev(e.e);
+      case 'bin': {
+        const a = ev(e.l), b = ev(e.r);
+        switch (e.op) {
+          case '+': return a + b;
+          case '-': return a - b;
+          case '*': return a * b;
+          case '/': return b === 0 ? 0 : Math.trunc(a / b);
+          case '%': return b === 0 ? 0 : a % b;
+          case '<': return a < b;
+          case '<=': return a <= b;
+          case '>': return a > b;
+          case '>=': return a >= b;
+          case '==': return a === b;
+          case '!=': return a !== b;
+          case '&&': return Boolean(a) && Boolean(b);
+          case '||': return Boolean(a) || Boolean(b);
+        }
       }
     }
   }
-  return html+'</div>';
-}
-function row(name,value,help){
-  return '<label class="row">'+name+field(name,value,help)+'</label>';
-}
-function table(){
-  const boundary=points.findIndex(p=>p.j===1);
-  const indices=[...new Set([0,boundary-1,boundary,boundary+1,points.length-1])];
-  let html='<table><tr><th>Aufruf</th><th>j</th><th>i</th><th>x</th><th>y</th></tr>';
-  for(const n of indices){
-    const p=points[n];
-    html+='<tr><td>'+(n+1)+'</td>';
-    for(const k of ['j','i','x','y']){
-      const gap=(n===boundary||n===boundary-1)?['j','i'].includes(k):['x','y'].includes(k);
-      const help={j:'Erhöhe j erst nach der ganzen Reihe.',i:'i startet in jeder Reihe wieder bei '+task.start+'.',x:'Setze die Zählwerte in den Term für x ein.',y:'Innerhalb einer Reihe bleibt y gleich.'};
-      html+='<td>'+(gap?field('Aufruf '+(n+1)+', '+k,p[k],'Aufruf '+(n+1)+' · '+k+' – '+help[k]):p[k])+'</td>';
+  function exec(s) {
+    if (++steps > 8000) throw new Error('Zu viele Schleifenschritte (Endlosschleife?)');
+    switch (s.k) {
+      case 'empty': return;
+      case 'block': scopes.push({}); s.body.forEach(exec); scopes.pop(); return;
+      case 'decl': scopes[scopes.length - 1][s.name] = ev(s.init); return s.name;
+      case 'assign': { const sc = findScope(s.name) || scopes[scopes.length - 1]; sc[s.name] = ev(s.e); return; }
+      case 'if': if (ev(s.cond)) exec(s.th); else if (s.el) exec(s.el); return;
+      case 'for': {
+        scopes.push({});
+        loopDepth++;
+        const isOuter = loopDepth === 1;
+        const isInner = loopDepth === 2;
+        const vName = s.init && s.init.name ? s.init.name : null;
+        if (s.init) exec(s.init);
+        while (!s.cond || ev(s.cond)) {
+          if (++steps > 8000) throw new Error('Zu viele Schleifenschritte');
+          if (isOuter) {
+            outerIter++;
+            outerVarName = vName;
+            outerVarVal = vName ? findScope(vName)[vName] : outerIter;
+            outerCounts.push(0);
+          } else if (isInner) {
+            innerVarName = vName;
+            innerVarVal = vName ? findScope(vName)[vName] : null;
+          }
+          exec(s.body);
+          if (s.upd) exec(s.upd);
+        }
+        if (isInner) { innerVarName = null; innerVarVal = null; }
+        if (isOuter) { outerVarName = null; outerVarVal = null; }
+        loopDepth--;
+        scopes.pop();
+        return;
+      }
+      case 'call': {
+        const args = s.args.map(ev);
+        if (s.name === 'fill') { state.fill = args[0]; return; }
+        if (s.name === 'stroke') { state.stroke = args[0]; state.noStroke = false; return; }
+        if (s.name === 'noStroke') { state.noStroke = true; return; }
+        if (s.name === 'background') return;
+        if (s.name === 'rect' || s.name === 'ellipse') {
+          if (outerCounts.length) outerCounts[outerCounts.length - 1]++;
+          const scVars = {};
+          for (const sc of scopes) Object.assign(scVars, sc);
+          ops.push({
+            idx: ops.length + 1,
+            shape: s.name,
+            x: args[0], y: args[1], w: args[2], h: args[3],
+            fill: state.fill,
+            stroke: state.noStroke ? null : state.stroke,
+            outerIter,
+            oVar: outerVarName,
+            oVal: outerVarVal,
+            iVar: innerVarName,
+            iVal: innerVarVal,
+            vars: scVars,
+            line: s.line,
+          });
+        }
+      }
     }
-    html+='</tr>';
   }
-  return html+'</table>';
+  stmts.forEach(exec);
+
+  // Fenstergröße so wählen, dass alle Figuren sauber sichtbar bleiben
+  let maxX = 120, maxY = 100;
+  for (const op of ops) {
+    const x2 = op.shape === 'ellipse' ? op.x + op.w / 2 : op.x + op.w;
+    const y2 = op.shape === 'ellipse' ? op.y + op.h / 2 : op.y + op.h;
+    if (x2 > maxX) maxX = x2;
+    if (y2 > maxY) maxY = y2;
+  }
+  const W = Math.max(140, Math.ceil((maxX + 16) / 20) * 20);
+  const H = Math.max(120, Math.ceil((maxY + 16) / 20) * 20);
+  return { ops, W, H, outerIter, outerCounts };
 }
-function refresh(){
-  byId('progress').textContent=total+' selbst gelöst';
-  byId('tabs').innerHTML=types.map((s,n)=>'<button data-mode="'+n+'" aria-pressed="'+(mode===n)+'">'+s+(wins.has(n+'-'+level)?' ✓':'')+'</button>').join('');
+
+function opsSignature(res) {
+  return res.ops.map(o => `${o.shape}:${Math.round(o.x)},${Math.round(o.y)},${Math.round(o.w)},${Math.round(o.h)},${Math.round(o.fill)}`).sort().join('|');
 }
-function start(){
-  level=byId('level').selectedIndex;
-  const previous=JSON.stringify(task);
-  do{task=generate()}while(JSON.stringify(task)===previous);
-  points=trace(task);
-  answers=[]; marks=new Set(); solved=false; revealed=false; step=0; tipIndex=0;
-  refresh();
-  byId('heading').textContent=titles[mode];
-  byId('walk').hidden=true;
-  byId('show').textContent='Ablauf ansehen';
-  failed=false;
+
+function samePicture(a, b) {
+  return opsSignature(a) === opsSignature(b);
+}
+
+// =====================================================================
+//  Canvas-Darstellung
+// =====================================================================
+function paintCanvas(canvas, res, opts = {}) {
+  const { maxW = 360, maxH = 260, highlightLast = false, labels = null } = opts;
+  const W = res.W, H = res.H;
+  const scale = Math.min(maxW / W, maxH / H, 2.2);
+  const cw = Math.round(W * scale), ch = Math.round(H * scale);
+  canvas.width = cw;
+  canvas.height = ch;
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(scale, scale);
+
+  // Weißer Processing-Hintergrund
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  // Optionales 20px-Koordinatenraster
+  if (APP.gridOn) {
+    ctx.strokeStyle = '#dde5f2';
+    ctx.lineWidth = 0.7;
+    for (let x = 20; x < W; x += 20) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 20; y < H; y += 20) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+  }
+
+  // Formen zeichnen
+  res.ops.forEach((op, idx) => {
+    const isLast = highlightLast && idx === res.ops.length - 1;
+    const g = Math.max(0, Math.min(255, Math.round(op.fill)));
+    ctx.fillStyle = isLast ? '#e97316' : `rgb(${g},${g},${g})`;
+    ctx.beginPath();
+    if (op.shape === 'rect') {
+      ctx.rect(op.x, op.y, op.w, op.h);
+    } else {
+      ctx.ellipse(op.x, op.y, op.w / 2, op.h / 2, 0, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    if (op.stroke !== null || isLast) {
+      const sg = Math.max(0, Math.min(255, op.stroke ?? 0));
+      ctx.strokeStyle = isLast ? '#7c2d12' : `rgb(${sg},${sg},${sg})`;
+      ctx.lineWidth = isLast ? 2 : 1;
+      ctx.stroke();
+    }
+
+    // Optionale Buchstaben-Markierung (Modus 1 Variante A)
+    if (labels && labels.has(idx)) {
+      const lbl = labels.get(idx);
+      const cx = op.shape === 'ellipse' ? op.x : op.x + op.w / 2;
+      const cy = op.shape === 'ellipse' ? op.y : op.y + op.h / 2;
+      ctx.save();
+      ctx.fillStyle = '#e07a00';
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(8, Math.min(op.w, op.h) * 0.42), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lbl, cx, cy + 0.5);
+      ctx.restore();
+    }
+  });
+  ctx.restore();
+}
+
+function makeWin(res, opts = {}) {
+  const { title = 'Zeichenfenster', maxW = 340, maxH = 240, highlightLast = false, labels = null } = opts;
+  const wrap = el('div', { class: 'pwin-wrap' });
+  const coords = el('span', { class: 'coords' });
+  const lbl = el('div', { class: 'wlabel' }, title, coords);
+  const canvas = el('canvas');
+  paintCanvas(canvas, res, { maxW, maxH, highlightLast, labels });
+
+  canvas.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    const x = Math.round(((e.clientX - r.left) / r.width) * res.W);
+    const y = Math.round(((e.clientY - r.top) / r.height) * res.H);
+    coords.textContent = `(x = ${x} | y = ${y})`;
+  });
+  canvas.addEventListener('mouseleave', () => { coords.textContent = ''; });
+
+  const win = el('div', { class: 'pwin' },
+    el('div', { class: 'pbar' }, el('span', { class: 'play' }), `${res.W} × ${res.H}`),
+    canvas
+  );
+  wrap.append(lbl, win);
+  wrap.canvas = canvas;
+  return wrap;
+}
+
+// =====================================================================
+//  Code-Generatoren (Index- & Koordinatenschleifen bis AB 7)
+// =====================================================================
+function headStr(loop) {
+  const init = `int ${loop.v} = ${loop.start}`;
+  const cond = `${loop.v} ${loop.op} ${loop.endExpr || loop.end}`;
+  let upd;
+  if (loop.step === 1) upd = `${loop.v}++`;
+  else if (loop.step === -1) upd = `${loop.v}--`;
+  else if (loop.step > 0) upd = `${loop.v} = ${loop.v} + ${loop.step}`;
+  else upd = `${loop.v} = ${loop.v} - ${Math.abs(loop.step)}`;
+  return `for (${init}; ${cond}; ${upd}) {`;
+}
+
+function buildCodeFromSpec(sp) {
+  const lines = [];
+  if (sp.vars) {
+    for (const [k, v] of sp.vars) lines.push(`int ${k} = ${v};`);
+  }
+  if (sp.initColor != null) lines.push(`int farbe = ${sp.initColor};`);
+  if (sp.fillInit != null && !sp.fillInInner && !sp.fillInOuter) lines.push(`fill(${sp.fillInit});`);
+  lines.push(headStr(sp.outer));
+  if (sp.fillInOuter) lines.push(`  ${sp.fillInOuter}`);
+  lines.push(`  ${headStr(sp.inner)}`);
+  if (sp.fillInInner) lines.push(`    ${sp.fillInInner}`);
+  if (sp.ifBlock) {
+    lines.push(`    if (${sp.ifBlock.cond}) {`);
+    lines.push(`      ${sp.ifBlock.th}`);
+    if (sp.ifBlock.el) {
+      lines.push(`    } else {`);
+      lines.push(`      ${sp.ifBlock.el}`);
+    }
+    lines.push(`    }`);
+  }
+  if (!sp.skipDraw) lines.push(`    ${sp.drawCmd}`);
+  if (sp.afterDrawInner) lines.push(`    ${sp.afterDrawInner}`);
+  lines.push(`  }`);
+  if (sp.afterInner) lines.push(`  ${sp.afterInner}`);
+  lines.push(`}`);
+  return lines.join('\n');
+}
+
+function linTerm(base, v1, f1, v2, f2) {
+  const parts = [];
+  if (base !== 0 || (!f1 && !f2)) parts.push(String(base));
+  const addMul = (v, f) => {
+    if (!f) return;
+    const abs = Math.abs(f);
+    const term = abs === 1 ? v : `${abs} * ${v}`;
+    if (!parts.length) parts.push(f < 0 ? `-${term}` : term);
+    else parts.push(f < 0 ? `- ${term}` : `+ ${term}`);
+  };
+  addMul(v1, f1);
+  addMul(v2, f2);
+  return parts.join(' ');
+}
+
+function genSpec(lv, opts = {}) {
+  const {
+    forceRect = false,
+    allowIf = lv === 'knifflig',
+    gridAlign20 = false,
+    allowNoIf = false,
+  } = opts;
+
+  const shape = forceRect ? 'rect' : pick(['rect', 'ellipse']);
+  const isCoord = lv !== 'leicht' && !opts.onlyIndex && Math.random() < (lv === 'mittel' ? 0.35 : 0.28);
+
+  // Koordinatenschleifen-Variante (z. B. for (int y = 20; y <= 100; y = y + 30))
+  if (isCoord) {
+    const step = gridAlign20 ? 20 : pick([20, 30]);
+    const rows = pick([3, 4]);
+    const cols = pick([3, 4]);
+    const sx = pick([20, 40]);
+    const sy = pick([20, 40]);
+    const sz = shape === 'rect' ? (step - 4) : (step - 6);
+    const colMajor = Math.random() < 0.5;
+    const back = lv === 'mittel' && Math.random() < 0.25;
+    const tri = lv === 'knifflig' && !colMajor;
+    const xEnd = sx + (cols - 1) * step;
+    const yEnd = sy + (rows - 1) * step;
+
+    const loopX = back
+      ? { v: 'x', start: xEnd, end: sx, op: '>=', step: -step }
+      : { v: 'x', start: sx, end: tri ? undefined : xEnd, endExpr: tri ? `y + ${sx - sy}` : undefined, op: '<=', step };
+    const loopY = { v: 'y', start: sy, end: yEnd, op: '<=', step };
+    const outer = colMajor ? loopX : loopY;
+    const inner = colMajor ? loopY : loopX;
+    if (tri) {
+      // Sicherstellen, dass y und x zusammenpassen
+      outer.start = 20; outer.end = 20 + (rows - 1) * step; outer.op = '<='; outer.step = step;
+      inner.start = 20; inner.endExpr = 'y'; inner.op = '<='; inner.step = step;
+    }
+    const cx = shape === 'ellipse' ? `x + ${sz / 2}` : 'x';
+    const cy = shape === 'ellipse' ? `y + ${sz / 2}` : 'y';
+    const sp = {
+      kind: 'coord',
+      order: colMajor ? 'col' : 'row',
+      shape,
+      outer,
+      inner,
+      fillInit: 36,
+      drawCmd: `${shape}(${cx}, ${cy}, ${sz}, ${sz});`,
+    };
+    const code = buildCodeFromSpec(sp);
+    return { sp, code, res: runCode(code) };
+  }
+
+  // Indexschleifen-Variante (i und j)
+  const rows = pick(lv === 'leicht' ? [2, 3, 4] : [3, 4]);
+  const cols = pick(lv === 'knifflig' ? [3, 4, 5] : [3, 4]);
+  const colMajor = lv !== 'leicht' && !opts.onlyRow && Math.random() < 0.35;
+  const startI = lv === 'mittel' && Math.random() < 0.3 ? 1 : 0;
+  const strideI = lv === 'mittel' && !gridAlign20 && Math.random() < 0.25 ? 2 : 1;
+  const incl = lv !== 'leicht' && Math.random() < 0.45;
+  const backI = lv === 'mittel' && startI === 0 && strideI === 1 && !incl && Math.random() < 0.25;
+
+  const stepPx = gridAlign20 ? 20 : pick([20, 30]);
+  const szBase = shape === 'rect' ? stepPx - 4 : stepPx - 6;
+  const x0 = gridAlign20 ? (shape === 'ellipse' ? 10 : 0) + pick([0, 20]) : (shape === 'ellipse' ? 20 : 10);
+  const y0 = gridAlign20 ? (shape === 'ellipse' ? 10 : 0) + pick([0, 20]) : (shape === 'ellipse' ? 20 : 10);
+
+  let outer = { v: colMajor ? 'i' : 'j', start: 0, end: colMajor ? cols - (incl ? 1 : 0) : rows - (incl ? 1 : 0), op: incl ? '<=' : '<', step: 1 };
+  let inner;
+
+  if (backI) {
+    inner = { v: colMajor ? 'j' : 'i', start: (colMajor ? rows : cols) - 1, end: 0, op: '>=', step: -1 };
+  } else {
+    const cnt = colMajor ? rows : cols;
+    const st = colMajor ? 0 : startI;
+    const str = colMajor ? 1 : strideI;
+    const endVal = st + (cnt - 1) * str + (incl ? 0 : str);
+    inner = { v: colMajor ? 'j' : 'i', start: st, end: endVal, op: incl ? '<=' : '<', step: str };
+  }
+
+  let fillInit = 36;
+  let fillInOuter = null;
+  let fillInInner = null;
+  let ifBlock = null;
+  let afterDrawInner = null;
+  let afterInner = null;
+  let initColor = null;
+  let skipDraw = false;
+  let drawCmd = null;
+  let extraVars = null;
+  let shiftX = 0;
+
+  if (lv === 'mittel' && !gridAlign20 && Math.random() < 0.35) {
+    // Farbverlauf oder wachsende Größe
+    if (Math.random() < 0.5) {
+      fillInInner = colMajor ? `fill(30 + 45 * i);` : `fill(30 + 45 * j);`;
+    } else if (shape === 'ellipse') {
+      const dExpr = `10 + 4 * i`;
+      drawCmd = `ellipse(${linTerm(x0, 'i', stepPx, 'j', 0)}, ${linTerm(y0, 'j', stepPx, 'i', 0)}, ${dExpr}, ${dExpr});`;
+    }
+  }
+
+  if (lv === 'knifflig') {
+    const variant = allowNoIf ? pick(['tri_le', 'tri_rev', 'shift']) : pick(['tri_le', 'tri_rev', 'shift', 'diag', 'frame', 'chess']);
+    if (variant === 'tri_le') {
+      outer = { v: 'j', start: 0, end: rows - 1, op: '<=', step: 1 };
+      inner = { v: 'i', start: 0, endExpr: 'j', op: '<=', step: 1 };
+    } else if (variant === 'tri_rev') {
+      const n = Math.max(rows, 4);
+      outer = { v: 'j', start: 0, end: n, op: '<', step: 1 };
+      inner = { v: 'i', start: 0, endExpr: `${n} - j`, op: '<', step: 1 };
+    } else if (variant === 'shift') {
+      shiftX = gridAlign20 ? 20 : 10;
+      outer = { v: 'j', start: 0, end: rows, op: '<', step: 1 };
+      inner = { v: 'i', start: 0, end: cols, op: '<', step: 1 };
+    } else if (variant === 'diag' && allowIf) {
+      const n = 4;
+      outer = { v: 'j', start: 0, end: n, op: '<', step: 1 };
+      inner = { v: 'i', start: 0, end: n, op: '<', step: 1 };
+      ifBlock = { cond: 'i == j', th: 'fill(30);', el: 'fill(220);' };
+    } else if (variant === 'frame' && allowIf) {
+      const n = 4;
+      outer = { v: 'j', start: 0, end: n, op: '<', step: 1 };
+      inner = { v: 'i', start: 0, end: n, op: '<', step: 1 };
+      ifBlock = { cond: `i == 0 || i == ${n - 1} || j == 0 || j == ${n - 1}`, th: 'fill(35);', el: 'fill(235);' };
+    } else if (variant === 'chess' && allowIf) {
+      const n = 4;
+      outer = { v: 'j', start: 0, end: n, op: '<', step: 1 };
+      inner = { v: 'i', start: 0, end: n, op: '<', step: 1 };
+      initColor = 20;
+      fillInInner = 'fill(farbe);';
+      afterDrawInner = 'farbe = 255 - farbe;';
+      afterInner = 'farbe = 255 - farbe;';
+    }
+  }
+
+  // Hermann-Gitter-Stil mit Variablen auf Leicht/Mittel
+  if (!drawCmd && !gridAlign20 && lv !== 'knifflig' && !fillInInner && Math.random() < 0.25) {
+    const s = 20, g = 8;
+    extraVars = [['seitenlaenge', s], ['abstand', g]];
+    const cx = shape === 'ellipse' ? `20 + i * (seitenlaenge + abstand)` : `12 + i * (seitenlaenge + abstand)`;
+    const cy = shape === 'ellipse' ? `20 + j * (seitenlaenge + abstand)` : `12 + j * (seitenlaenge + abstand)`;
+    drawCmd = `${shape}(${cx}, ${cy}, seitenlaenge, seitenlaenge);`;
+  }
+
+  if (!drawCmd) {
+    const xExpr = linTerm(x0, 'i', strideI === 2 ? stepPx / 2 : stepPx, 'j', shiftX);
+    const yExpr = linTerm(y0, 'j', stepPx, 'i', 0);
+    drawCmd = `${shape}(${xExpr}, ${yExpr}, ${szBase}, ${szBase});`;
+  }
+
+  const sp = {
+    kind: 'index',
+    order: outer.v === 'i' ? 'col' : 'row',
+    shape,
+    vars: extraVars,
+    initColor,
+    fillInit,
+    fillInOuter,
+    fillInInner,
+    ifBlock,
+    afterDrawInner,
+    afterInner,
+    skipDraw,
+    outer,
+    inner,
+    drawCmd,
+    stepPx,
+    x0,
+    y0,
+  };
+  const code = buildCodeFromSpec(sp);
+  return { sp, code, res: runCode(code) };
+}
+
+// =====================================================================
+//  MODUS 0: Durchläufe & Anzahl
+// =====================================================================
+function buildCount(lv) {
+  const { sp, code, res } = genSpec(lv, { allowIf: false, allowNoIf: true });
+  const counts = res.outerCounts;
+  const firstRow = counts[0] || 0;
+  const lastRow = counts[counts.length - 1] || 0;
+  const total = res.ops.length;
+  return {
+    code,
+    res,
+    fields: [
+      { id: 'c0', label: `Durchläufe der äußeren Schleife (${sp.outer.v})`, val: res.outerIter, help: `Prüfe Startwert, Bedingung und Schrittweite von ${sp.outer.v} in der äußeren Schleife.` },
+      { id: 'c1', label: 'Gezeichnete Formen im 1. äußeren Durchlauf', val: firstRow, help: `Setze den Startwert von ${sp.outer.v} ein und bestimme alle Durchläufe der inneren Schleife (${sp.inner.v}).` },
+      { id: 'c2', label: 'Gezeichnete Formen im letzten äußeren Durchlauf', val: lastRow, help: `Bestimme den letzten gültigen Wert von ${sp.outer.v} und zähle damit die inneren Durchläufe.` },
+      { id: 'c3', label: 'Gezeichnete Formen insgesamt', val: total, help: `Addiere die Anzahlen aller äußeren Durchläufe (${counts.join(' + ')}).` },
+    ],
+    tips: [
+      `Die äußere Schleife (${sp.outer.v}) legt fest, wie oft die innere Schleife (${sp.inner.v}) jeweils komplett von vorn startet.`,
+      `Bei "<" zählt der Endwert nicht mehr mit, bei "<=" hingegen schon.`,
+      `Notiere alle Werte von ${sp.outer.v} und bestimme für den ersten und letzten Wert die Anzahl der ${sp.inner.v}-Werte.`,
+    ],
+  };
+}
+
+// =====================================================================
+//  MODUS 1: Reihenfolge (Wann entsteht welches Feld?)
+// =====================================================================
+function buildOrder(lv) {
+  const { sp, code, res } = genSpec(lv, { allowIf: false, allowNoIf: true });
+  // Ensure at least 6 shapes so both variants work nicely
+  if (res.ops.length < 6) return buildOrder(lv);
+
+  const variant = Math.random() < 0.5 ? 'numbers' : 'click4';
+  if (variant === 'numbers') {
+    const n = res.ops.length;
+    const picks = shuffle([...Array(n).keys()].slice(1)).slice(0, 3).sort((a, b) => a - b);
+    const labels = new Map();
+    const fields = picks.map((idx, k) => {
+      const ltr = LETTERS[k];
+      labels.set(idx, ltr);
+      return {
+        id: 'ord' + k,
+        ltr,
+        val: idx + 1,
+        op: res.ops[idx],
+        help: `Bei Punkt ${ltr} wird die ${idx + 1}. Form gezeichnet (${sp.outer.v} = ${res.ops[idx].oVal}, ${sp.inner.v} = ${res.ops[idx].iVal}).`,
+      };
+    });
+    return {
+      variant, sp, code, res, labels, fields,
+      tips: [
+        `Gehe Schritt für Schritt: Zuerst läuft die innere Schleife (${sp.inner.v}) komplett durch, während ${sp.outer.v} gleich bleibt.`,
+        sp.order === 'col' ? `Achtung: Hier steht ${sp.outer.v} außen – es wird spaltenweise gezeichnet!` : `Beginne bei Aufruf 1 und zähle in Zeichenrichtung weiter bis A, B und C.`,
+      ],
+    };
+  } else {
+    return {
+      variant, sp, code, res,
+      chosen: [],
+      tips: [
+        `Achte darauf, welche Variable außen und welche innen steht: Zuerst ändert sich nur ${sp.inner.v}.`,
+        `Prüfe auch den Startwert und ob vorwärts oder rückwärts gezählt wird.`,
+      ],
+    };
+  }
+}
+
+// =====================================================================
+//  MODUS 2: Spurtabelle
+// =====================================================================
+function buildTrace(lv) {
+  const { sp, code, res } = genSpec(lv, { allowIf: false, allowNoIf: true });
+  const ops = res.ops;
+  if (ops.length < 4) return buildTrace(lv);
+
+  const boundary = ops.findIndex(o => o.outerIter === 2);
+  const rawIndices = boundary > 0
+    ? [0, boundary - 1, boundary, boundary + 1, ops.length - 1]
+    : [0, 1, 2, ops.length - 1];
+  const indices = [...new Set(rawIndices.filter(i => i >= 0 && i < ops.length))].sort((a, b) => a - b);
+
+  const hasVaryingSize = new Set(ops.map(o => o.w)).size > 1;
+  const hasVaryingFill = new Set(ops.map(o => o.fill)).size > 1;
+  const cols = [
+    { key: 'oVal', label: sp.outer.v },
+    { key: 'iVal', label: sp.inner.v },
+    { key: 'x', label: 'x' },
+    { key: 'y', label: 'y' },
+  ];
+  if (hasVaryingSize) cols.push({ key: 'w', label: 'Größe' });
+  if (hasVaryingFill) cols.push({ key: 'fill', label: 'fill' });
+
+  const rows = indices.map((opIdx, rIdx) => {
+    const o = ops[opIdx];
+    const cells = cols.map(c => {
+      let ask = false;
+      if (lv === 'knifflig') {
+        ask = (opIdx === boundary || opIdx === boundary - 1) ? true : ['x', 'y', 'w', 'fill'].includes(c.key);
+      } else {
+        ask = (opIdx === boundary || opIdx === boundary - 1)
+          ? (c.key === 'oVal' || c.key === 'iVal')
+          : ['x', 'y', 'w', 'fill'].includes(c.key);
+      }
+      const val = Math.round(o[c.key]);
+      return {
+        id: `tr_${rIdx}_${c.key}`,
+        key: c.key,
+        label: c.label,
+        val,
+        ask,
+        help: `Aufruf ${opIdx + 1}, Spalte „${c.label}“: Setze ${sp.outer.v} = ${o.oVal} und ${sp.inner.v} = ${o.iVal} ein.`,
+      };
+    });
+    return { callNo: opIdx + 1, cells };
+  });
+
+  return {
+    sp, code, res, cols, rows,
+    tips: [
+      `Am Ende eines Durchlaufs der inneren Schleife springt ${sp.outer.v} um einen Schritt weiter, und ${sp.inner.v} startet wieder von vorn.`,
+      `Achte auf Sprünge bei der Aufrufnummer in der ersten Spalte!`,
+    ],
+  };
+}
+
+// =====================================================================
+//  MODUS 3: Bild zeichnen (Interaktives Raster)
+// =====================================================================
+function buildDraw(lv) {
+  const { sp, code, res } = genSpec(lv, { gridAlign20: true, allowIf: false, allowNoIf: true });
+  const cols = lv === 'leicht' ? 7 : 10;
+  const rows = lv === 'leicht' ? 6 : 8;
+  // Prüfen, ob alle Mittelpunkte/Ecken sauber im Raster liegen
+  const targets = res.ops.map(o => {
+    const gx = o.shape === 'ellipse' ? Math.round((o.x - 10) / 20) : Math.round(o.x / 20);
+    const gy = o.shape === 'ellipse' ? Math.round((o.y - 10) / 20) : Math.round(o.y / 20);
+    return { gx, gy, key: `${gx},${gy}` };
+  });
+  if (targets.some(t => t.gx < 0 || t.gx >= cols || t.gy < 0 || t.gy >= rows)) {
+    return buildDraw(lv);
+  }
+  return {
+    sp, code, res, cols, rows,
+    targetSet: new Set(targets.map(t => t.key)),
+    marks: new Set(),
+    tips: [
+      sp.shape === 'ellipse'
+        ? `Beachte den Bezugspunkt: ellipse(x, y, …) gibt den Mittelpunkt an – das erste Feld beginnt bei Mittelpunkt (10|10).`
+        : `Beachte den Bezugspunkt: rect(x, y, …) gibt die linke obere Ecke an.`,
+      `Bestimme für jede äußere Wiederholung das erste Feld und zähle dann die Schritte der inneren Schleife ab.`,
+    ],
+  };
+}
+
+// =====================================================================
+//  MODUS 4: Was passiert, wenn …?
+// =====================================================================
+function buildWhatIf(lv) {
+  for (let tries = 0; tries < 60; tries++) {
+    const { sp, code, res } = genSpec(lv, { onlyIndex: true, allowIf: lv === 'knifflig' });
+    const origSig = opsSignature(res);
+    const baseSpec = JSON.parse(JSON.stringify(sp));
+
+    // Verschiedene sinnvolle Abwandlungen bauen
+    const candidates = [];
+
+    // 1) < <-> <=
+    if (baseSpec.inner.op === '<' && !baseSpec.inner.endExpr) {
+      const s2 = JSON.parse(JSON.stringify(baseSpec));
+      s2.inner.op = '<=';
+      candidates.push({
+        desc: `Im Kopf der inneren Schleife wird <code>&lt;</code> durch <code>&lt;=</code> ersetzt.`,
+        spec: s2,
+        whyWrongOrig: `Durch <code>&lt;=</code> läuft die innere Schleife einmal öfter – jede Reihe/Spalte bekommt eine Form mehr.`,
+      });
+    } else if (baseSpec.inner.op === '<=' && !baseSpec.inner.endExpr) {
+      const s2 = JSON.parse(JSON.stringify(baseSpec));
+      s2.inner.op = '<';
+      candidates.push({
+        desc: `Im Kopf der inneren Schleife wird <code>&lt;=</code> durch <code>&lt;</code> ersetzt.`,
+        spec: s2,
+        whyWrongOrig: `Durch <code>&lt;</code> zählt der Endwert nicht mehr mit – es entsteht in jedem Durchlauf eine Form weniger.`,
+      });
+    }
+
+    // 2) i++ -> i = i + 2
+    if (baseSpec.inner.step === 1 && !baseSpec.ifBlock) {
+      const s2 = JSON.parse(JSON.stringify(baseSpec));
+      s2.inner.step = 2;
+      candidates.push({
+        desc: `In der inneren Schleife wird <code>${s2.inner.v}++</code> durch <code>${s2.inner.v} = ${s2.inner.v} + 2</code> ersetzt.`,
+        spec: s2,
+        whyWrongOrig: `Bei Schrittweite 2 wird jeder zweite Wert übersprungen – dadurch entstehen Lücken und weniger Formen.`,
+      });
+    }
+
+    // 3) i und j im Zeichenbefehl vertauscht
+    if (baseSpec.drawCmd.includes('* i') && baseSpec.drawCmd.includes('* j')) {
+      const s2 = JSON.parse(JSON.stringify(baseSpec));
+      s2.drawCmd = s2.drawCmd.replace(/\* i/g, '* __TMP__').replace(/\* j/g, '* i').replace(/\* __TMP__/g, '* j');
+      candidates.push({
+        desc: `Im Zeichenbefehl werden die Variablen <code>i</code> und <code>j</code> vertauscht.`,
+        spec: s2,
+        whyWrongOrig: `Wenn <code>i</code> und <code>j</code> in x und y vertauscht sind, kippt das Muster (Reihen und Spalten vertauschen ihre Rollen).`,
+      });
+    }
+
+    // 4) Startwert 0 -> 1
+    if (baseSpec.inner.start === 0 && !baseSpec.inner.endExpr) {
+      const s2 = JSON.parse(JSON.stringify(baseSpec));
+      s2.inner.start = 1;
+      candidates.push({
+        desc: `In der inneren Schleife startet <code>${s2.inner.v}</code> bei <code>1</code> statt bei <code>0</code>.`,
+        spec: s2,
+        whyWrongOrig: `Startet die innere Schleife bei 1 statt 0, entfällt der erste Schritt (<code>${s2.inner.v} = 0</code>) in jedem Durchlauf.`,
+      });
+    }
+
+    // 5) Äußere und innere Schleife tauschen (wenn Farbverlauf oder Dreieck sichtbar ändert)
+    if (baseSpec.fillInInner || baseSpec.inner.endExpr || baseSpec.afterInner) {
+      const s2 = JSON.parse(JSON.stringify(baseSpec));
+      [s2.outer, s2.inner] = [s2.inner, s2.outer];
+      if (!s2.inner.endExpr && !s2.outer.endExpr) {
+        candidates.push({
+          desc: `Äußere und innere Schleife werden miteinander vertauscht.`,
+          spec: s2,
+          whyWrongOrig: `Beim Vertauschen von äußerer und innerer Schleife ändert sich die Reihenfolge bzw. welche Anweisung wann zurückgesetzt wird.`,
+        });
+      }
+    }
+
+    // 6) fill(...) vor die innere Schleife verschieben oder weglassen
+    if (baseSpec.fillInInner && !baseSpec.afterDrawInner) {
+      const s2 = JSON.parse(JSON.stringify(baseSpec));
+      s2.fillInOuter = s2.fillInInner.replace(/\b[ij]\b/g, s2.outer.v);
+      s2.fillInInner = null;
+      candidates.push({
+        desc: `Die <code>fill(…)</code>-Anweisung wird aus der inneren Schleife vor die innere Schleife verschoben.`,
+        spec: s2,
+        whyWrongOrig: `Vor der inneren Schleife gilt die Farbe für eine ganze Reihe gleich.`,
+      });
+    }
+
+    for (const c of shuffle(candidates)) {
+      let cRes;
+      try { cRes = runCode(buildCodeFromSpec(c.spec)); } catch (e) { continue; }
+      if (!cRes.ops.length || opsSignature(cRes) === origSig) continue;
+
+      // 3 weitere plausible Ablenker erzeugen (u.a. Originalbild + weitere Abwandlungen)
+      const opts = [{ res: cRes, ok: true, why: '' }];
+      const seen = new Set([opsSignature(cRes)]);
+
+      // Originalbild ist ein klassischer Ablenker ("nichts ändert sich")
+      if (!seen.has(origSig)) {
+        seen.add(origSig);
+        opts.push({ res, ok: false, why: `Das ist noch das unveränderte Ausgangsbild. ${c.whyWrongOrig}` });
+      }
+
+      // Weitere Mutationen als Ablenker
+      const mutators = [
+        () => { const s = JSON.parse(JSON.stringify(baseSpec)); s.outer.op = s.outer.op === '<' ? '<=' : '<'; return { s, why: `Hier hat sich die Anzahl der äußeren Durchläufe geändert, nicht die genannte Stelle.` }; },
+        () => { const s = JSON.parse(JSON.stringify(baseSpec)); s.inner.start = s.inner.start === 0 ? 1 : 0; return { s, why: `Hier wurde der Startwert der inneren Schleife verändert.` }; },
+        () => { const s = JSON.parse(JSON.stringify(baseSpec)); s.inner.step = s.inner.step === 1 ? 2 : 1; return { s, why: `Hier wurde die Schrittweite der inneren Schleife verändert.` }; },
+        () => { const s = JSON.parse(JSON.stringify(baseSpec)); s.drawCmd = s.drawCmd.replace(/\* i/g, '* __T__').replace(/\* j/g, '* i').replace(/\* __T__/g, '* j'); return { s, why: `Hier sind <code>i</code> und <code>j</code> im Zeichenbefehl vertauscht.` }; },
+      ];
+      for (const mk of mutators) {
+        if (opts.length >= 4) break;
+        try {
+          const m = mk();
+          const mRes = runCode(buildCodeFromSpec(m.s));
+          const sig = opsSignature(mRes);
+          if (mRes.ops.length && !seen.has(sig)) {
+            seen.add(sig);
+            opts.push({ res: mRes, ok: false, why: m.why });
+          }
+        } catch (e) { /* skip */ }
+      }
+      if (opts.length === 4) {
+        return {
+          code,
+          origRes: res,
+          desc: c.desc,
+          opts: shuffle(opts),
+          chosen: null,
+          tips: [
+            `Vergleiche genau, was gleich bleibt und was sich durch die Änderung bei jedem Durchlauf ändert.`,
+            `Berechne die ersten 2–3 Formen des geänderten Programms und vergleiche mit dem Ausgangsbild.`,
+          ],
+        };
+      }
+    }
+  }
+  return buildWhatIf('leicht');
+}
+
+// =====================================================================
+//  MODUS 5: Zuordnen (4 Programme <-> 5 Bilder)
+// =====================================================================
+function buildMatch(lv) {
+  for (let tries = 0; tries < 40; tries++) {
+    const base = genSpec(lv, { onlyIndex: lv === 'leicht', allowIf: lv === 'knifflig' });
+    const items = [{ code: base.code, res: base.res, sp: base.sp }];
+    const seen = new Set([opsSignature(base.res)]);
+
+    // 4 gezielte Varianten aus derselben Familie erzeugen, sodass sie sich ähneln, aber verschieden aussehen
+    const mkVariants = [
+      () => { const s = JSON.parse(JSON.stringify(base.sp)); s.drawCmd = s.drawCmd.replace(/\* i/g, '* __T__').replace(/\* j/g, '* i').replace(/\* __T__/g, '* j'); return s; },
+      () => { const s = JSON.parse(JSON.stringify(base.sp)); if (!s.inner.endExpr) s.inner.op = s.inner.op === '<' ? '<=' : '<'; else s.inner.endExpr = `${s.inner.endExpr} + 1`; return s; },
+      () => { const s = JSON.parse(JSON.stringify(base.sp)); s.outer.op = s.outer.op === '<' ? '<=' : '<'; return s; },
+      () => { const s = JSON.parse(JSON.stringify(base.sp)); s.inner.step = s.inner.step === 1 ? 2 : 1; return s; },
+      () => { const s = JSON.parse(JSON.stringify(base.sp)); s.inner.start = s.inner.start === 0 ? 1 : 0; return s; },
+      () => genSpec(lv, { forceRect: base.sp.shape === 'rect', allowIf: lv === 'knifflig' }).sp,
+      () => genSpec(lv, { allowIf: lv === 'knifflig' }).sp,
+    ];
+
+    for (const fn of mkVariants) {
+      if (items.length >= 5) break;
+      try {
+        const sp2 = fn();
+        const c2 = buildCodeFromSpec(sp2);
+        const r2 = runCode(c2);
+        const sig = opsSignature(r2);
+        if (r2.ops.length && !seen.has(sig)) {
+          seen.add(sig);
+          items.push({ code: c2, res: r2, sp: sp2 });
+        }
+      } catch (e) { /* skip */ }
+    }
+    if (items.length < 5) continue;
+
+    // 4 Codes und 5 Bilder (1 Ablenkerbild) mischen
+    const pics = shuffle(items.map((it, idx) => ({ res: it.res, origIdx: idx })));
+    const letterOfOrig = new Map();
+    pics.forEach((p, picIdx) => letterOfOrig.set(p.origIdx, LETTERS[picIdx]));
+
+    const codes = shuffle(items.slice(0, 4).map((it, idx) => ({
+      code: it.code,
+      answer: letterOfOrig.get(idx),
+      chosen: null,
+    })));
+
+    return {
+      codes,
+      pics,
+      tips: [
+        `Zähle zuerst Reihen und Spalten: So erkennst du sofort den Unterschied zwischen <code>&lt;</code> und <code>&lt;=</code> oder <code>i = i + 2</code>.`,
+        `Achte danach auf Startwert (<code>0</code> vs. <code>1</code>) und darauf, welche Variable in x und welche in y steckt.`,
+      ],
+    };
+  }
+  return buildMatch('leicht');
+}
+
+// =====================================================================
+//  MODUS 6: Einzelreihen -> Verschachtelte Schleife
+// =====================================================================
+function buildRowsToLoop(lv) {
+  const shape = pick(['rect', 'ellipse']);
+  const cols = pick([3, 4]);
+  const rows = lv === 'leicht' ? 3 : pick([3, 4]);
+  const dx = pick([20, 30]);
+  const dy = pick([20, 30]);
+  const x0 = shape === 'ellipse' ? 20 : 10;
+  const y0 = shape === 'ellipse' ? 20 : 10;
+  const sz = shape === 'rect' ? dx - 4 : dx - 6;
+
+  const isCoord = lv !== 'leicht' && Math.random() < 0.35;
+  const hasShift = lv === 'knifflig' && !isCoord && Math.random() < 0.5;
+  const hasGrow = lv === 'knifflig' && !isCoord && !hasShift;
+  const shiftPx = 10;
+
+  // Einzelne Schleifen (links gezeigt)
+  const singleLoops = [];
+  for (let r = 0; r < rows; r++) {
+    const curY = y0 + r * dy;
+    const curX0 = x0 + (hasShift ? r * shiftPx : 0);
+    const innerEnd = hasGrow ? `i <= ${r}` : `i < ${cols}`;
+    const line = isCoord
+      ? `for (int x = ${x0}; x <= ${x0 + (cols - 1) * dx}; x = x + ${dx}) {\n  ${shape}(x, ${curY}, ${sz}, ${sz});\n}`
+      : `for (int i = 0; ${innerEnd}; i++) {\n  ${shape}(${curX0} + ${dx} * i, ${curY}, ${sz}, ${sz});\n}`;
+    singleLoops.push(`// Reihe ${r + 1}\n${line}`);
+  }
+  const singleCode = `fill(36);\n` + singleLoops.join('\n\n');
+  const targetRes = runCode(singleCode);
+
+  // Ziel-Gerüst mit 3 Lücken
+  let outerCorrect, innerHeadCorrect, drawCorrect, distractorsOuter, distractorsInner, distractorsDraw;
+  if (isCoord) {
+    const yEnd = y0 + (rows - 1) * dy;
+    const xEnd = x0 + (cols - 1) * dx;
+    outerCorrect = `for (int y = ${y0}; y <= ${yEnd}; y = y + ${dy}) {`;
+    innerHeadCorrect = `for (int x = ${x0}; x <= ${xEnd}; x = x + ${dx}) {`;
+    drawCorrect = `${shape}(x, y, ${sz}, ${sz});`;
+    distractorsOuter = [
+      `for (int y = ${y0}; y < ${yEnd}; y = y + ${dy}) {`,
+      `for (int y = 0; y <= ${rows}; y = y + ${dy}) {`,
+    ];
+    distractorsInner = [
+      `for (int x = ${x0}; x <= ${xEnd}; x = x + ${dy + 10}) {`,
+    ];
+    distractorsDraw = [
+      `${shape}(y, x, ${sz}, ${sz});`,
+    ];
+  } else {
+    outerCorrect = `for (int j = 0; j < ${rows}; j++) {`;
+    innerHeadCorrect = hasGrow
+      ? `for (int i = 0; i <= j; i++) {`
+      : `for (int i = 0; i < ${cols}; i++) {`;
+    const xTerm = hasShift ? `${x0} + ${dx} * i + ${shiftPx} * j` : `${x0} + ${dx} * i`;
+    drawCorrect = `${shape}(${xTerm}, ${y0} + ${dy} * j, ${sz}, ${sz});`;
+    distractorsOuter = [
+      `for (int j = 0; j <= ${rows}; j++) {`,
+      `for (int j = 1; j < ${rows}; j++) {`,
+    ];
+    distractorsInner = hasGrow
+      ? [`for (int i = 0; i < j; i++) {`, `for (int i = 0; i < ${cols}; i++) {`]
+      : [`for (int i = 0; i <= ${cols}; i++) {`];
+    distractorsDraw = [
+      `${shape}(${x0} + ${dx} * j, ${y0} + ${dy} * i, ${sz}, ${sz});`,
+      `${shape}(${x0} + ${dx} * i, ${y0} + ${dy}, ${sz}, ${sz});`,
+    ];
+  }
+
+  const slots = [
+    { id: 'r_out', answer: outerCorrect, chosen: null },
+    { id: 'r_in', answer: innerHeadCorrect, chosen: null },
+    { id: 'r_draw', answer: drawCorrect, chosen: null },
+  ];
+  const pool = shuffle([
+    outerCorrect, innerHeadCorrect, drawCorrect,
+    ...distractorsOuter.slice(0, 1),
+    ...distractorsInner.slice(0, 1),
+    ...distractorsDraw.slice(0, 1),
+  ].filter((v, idx, a) => a.indexOf(v) === idx));
+
+  const renderTemplate = vals => `fill(36);\n${vals[0]}\n  ${vals[1]}\n    ${vals[2]}\n  }\n}`;
+  return {
+    singleCode,
+    targetRes,
+    slots,
+    pool,
+    activeSlot: 0,
+    renderTemplate,
+    tips: [
+      `Vergleiche die ${rows} Einzel-Schleifen zeilenweise: Was bleibt in jeder Reihe gleich (innere Schleife), und welche Zahl ändert sich von Reihe zu Reihe?`,
+      isCoord
+        ? `Bei der Koordinatenschleife startet y beim Wert der 1. Reihe (${y0}) und steigt pro Reihe um ${dy} bis ${y0 + (rows - 1) * dy}.`
+        : `Für j = 0, 1, … muss der Ausdruck für y nacheinander ${y0}, ${y0 + dy}, ${y0 + 2 * dy}, … ergeben.`,
+    ],
+  };
+}
+
+// =====================================================================
+//  MODUS 7: Code ergänzen (feste Bausteinliste, inhaltliche Prüfung)
+// =====================================================================
+function buildFillCode(lv) {
+  const { sp, code, res } = genSpec(lv, { allowIf: lv === 'knifflig', onlyIndex: lv === 'leicht' });
+  const lines = code.split('\n');
+  // Identifiziere äußeren Kopf, inneren Kopf, Zeichenzeile (oder fill-Zeile)
+  const outIdx = lines.findIndex(l => l.startsWith('for ('));
+  const inIdx = lines.findIndex((l, k) => k > outIdx && l.trim().startsWith('for ('));
+  const drawIdx = lines.findIndex(l => l.includes('rect(') || l.includes('ellipse('));
+  const fillIdx = lines.findIndex((l, k) => k > inIdx && l.trim().startsWith('fill('));
+  if (outIdx < 0 || inIdx < 0 || drawIdx < 0) return buildFillCode(lv);
+
+  const slots = [];
+  const distractors = [];
+  const templateLines = lines.slice();
+
+  // Slot 1: äußere Grenze / äußerer Kopf
+  if (lv === 'leicht') {
+    const m = lines[outIdx].match(/^(for \(int \w+ = \d+; \w+ <=? )(\d+)(; .*\) \{)$/);
+    if (!m) return buildFillCode(lv);
+    slots.push({ id: 'fc0', answer: m[2], chosen: null });
+    templateLines[outIdx] = m[1] + '[[0]]' + m[3];
+    distractors.push(String(Number(m[2]) + 1), String(Math.max(1, Number(m[2]) - 1)));
+  } else {
+    const correctOut = lines[outIdx].trim();
+    slots.push({ id: 'fc0', answer: correctOut, chosen: null });
+    templateLines[outIdx] = '[[0]]';
+    distractors.push(
+      correctOut.includes(' < ') ? correctOut.replace(' < ', ' <= ') : correctOut.replace(' <= ', ' < ')
+    );
+  }
+
+  // Slot 2: innerer Schleifenkopf (inkl. abhängiger Grenze)
+  const correctIn = lines[inIdx].trim();
+  slots.push({ id: 'fc1', answer: correctIn, chosen: null });
+  templateLines[inIdx] = '  [[1]]';
+  if (correctIn.includes('++')) distractors.push(correctIn.replace(/(\w+)\+\+/, '$1 = $1 + 2'));
+  else if (correctIn.includes(' < ')) distractors.push(correctIn.replace(' < ', ' <= '));
+  else if (correctIn.includes(' <= ')) distractors.push(correctIn.replace(' <= ', ' < '));
+
+  // Slot 3: Zeichenbefehl oder fill-Zeile
+  const targetLineIdx = (fillIdx >= 0 && lv !== 'leicht' && Math.random() < 0.45) ? fillIdx : drawIdx;
+  const correctLine = lines[targetLineIdx].trim();
+  slots.push({ id: 'fc2', answer: correctLine, chosen: null });
+  templateLines[targetLineIdx] = '    [[2]]';
+
+  if (targetLineIdx === drawIdx) {
+    if (correctLine.includes('* i') && correctLine.includes('* j')) {
+      distractors.push(correctLine.replace(/\* i/g, '* __T__').replace(/\* j/g, '* i').replace(/\* __T__/g, '* j'));
+    } else if (correctLine.includes('x') && correctLine.includes('y')) {
+      distractors.push(correctLine.replace(/\(x([^,]*), y([^,]*),/, '(y$2, x$1,'));
+    } else {
+      distractors.push(correctLine.replace(/(\d+)\s*\*/, m => `${Number(m.slice(0, -1)) + 10} *`));
+    }
+  } else {
+    distractors.push(correctLine.includes('j') ? correctLine.replace(/\bj\b/g, 'i') : correctLine.replace(/\bi\b/g, 'j'));
+  }
+
+  const poolSet = new Set(slots.map(s => s.answer));
+  for (const d of distractors) if (d && !poolSet.has(d)) poolSet.add(d);
+  while (poolSet.size < 6) {
+    const extra = slots[0].answer.includes('for')
+      ? `for (int ${sp.inner.v} = 1; ${sp.inner.v} < 4; ${sp.inner.v}++) {`
+      : String(R(2, 6));
+    if (!poolSet.has(extra)) poolSet.add(extra);
+    else break;
+  }
+
+  return {
+    sp,
+    targetRes: res,
+    templateLines,
+    slots,
+    pool: shuffle([...poolSet]),
+    activeSlot: 0,
+    renderTemplate: vals => templateLines.map(l => l.replace('[[0]]', vals[0]).replace('[[1]]', vals[1]).replace('[[2]]', vals[2])).join('\n'),
+    tips: [
+      `Lies aus dem Zielbild die Anzahl der Reihen und Spalten sowie die ersten beiden Positionen ab (Tipp: Maus über das Bild bewegen).`,
+      `Prüfe beim Einsetzen genau, ob <code>&lt;</code> oder <code>&lt;=</code> steht und welche Variable x bzw. y steuert.`,
+    ],
+  };
+}
+
+// =====================================================================
+//  MODUS 8: Fehler finden (Zeile anklicken + Korrektur wählen)
+// =====================================================================
+function buildBug(lv) {
+  for (let tries = 0; tries < 50; tries++) {
+    const { sp, code, res } = genSpec(lv, { allowIf: lv === 'knifflig' });
+    const lines = code.split('\n');
+    const outIdx = lines.findIndex(l => l.startsWith('for ('));
+    const inIdx = lines.findIndex((l, k) => k > outIdx && l.trim().startsWith('for ('));
+    const drawIdx = lines.findIndex(l => l.includes('rect(') || l.includes('ellipse('));
+    const fillIdx = lines.findIndex((l, k) => k > inIdx && l.trim().startsWith('fill('));
+    if (outIdx < 0 || inIdx < 0 || drawIdx < 0) continue;
+
+    const bugs = [];
+
+    const flipCmp = s => s.includes(' < ') ? s.replace(' < ', ' <= ') : s.includes(' <= ') ? s.replace(' <= ', ' < ') : s;
+
+    // 1. Falscher Zähler im Kopf (j++ im inneren Kopf statt i++)
+    if (lines[inIdx].includes('++') && sp.inner.v !== sp.outer.v) {
+      const bLines = lines.slice();
+      bLines[inIdx] = bLines[inIdx].replace(`${sp.inner.v}++`, `${sp.outer.v}++`);
+      bugs.push({
+        bugLine: inIdx,
+        bugLines: bLines,
+        correctFix: lines[inIdx].trim(),
+        wrongFixes: [
+          lines[outIdx].trim().replace(`${sp.outer.v}++`, `${sp.inner.v}++`),
+          flipCmp(lines[inIdx].trim()),
+          lines[inIdx].trim().replace(`${sp.inner.v}++`, `${sp.inner.v} = ${sp.inner.v} + 2`),
+          lines[drawIdx].trim().replace(/\* i/g, '* __T__').replace(/\* j/g, '* i').replace(/\* __T__/g, '* j'),
+        ],
+        why: `Im Kopf der inneren Schleife wurde versehentlich <code>${sp.outer.v}++</code> statt <code>${sp.inner.v}++</code> erhöht – das führt sogar zu einer Endlosschleife!`,
+      });
+    }
+
+    // 2. i und j im Zeichenbefehl vertauscht
+    if (lines[drawIdx].includes('* i') && lines[drawIdx].includes('* j')) {
+      const bLines = lines.slice();
+      bLines[drawIdx] = bLines[drawIdx].replace(/\* i/g, '* __T__').replace(/\* j/g, '* i').replace(/\* __T__/g, '* j');
+      bugs.push({
+        bugLine: drawIdx,
+        bugLines: bLines,
+        correctFix: lines[drawIdx].trim(),
+        wrongFixes: [
+          flipCmp(lines[inIdx].trim()),
+          flipCmp(lines[outIdx].trim()),
+          lines[drawIdx].trim().replace(/ \+ /g, ' - '),
+          bLines[drawIdx].trim(),
+        ],
+        why: `In der Zeichenzeile sind <code>i</code> und <code>j</code> vertauscht.`,
+      });
+    }
+
+    // 3. < vs <= in der inneren Schleife
+    if (!sp.inner.endExpr && (lines[inIdx].includes(' < ') || lines[inIdx].includes(' <= '))) {
+      const bLines = lines.slice();
+      bLines[inIdx] = flipCmp(bLines[inIdx]);
+      const startSwap = sp.inner.start === 0
+        ? lines[inIdx].trim().replace('= 0', '= 1')
+        : lines[inIdx].trim().replace(/= \d+/, '= 0');
+      bugs.push({
+        bugLine: inIdx,
+        bugLines: bLines,
+        correctFix: lines[inIdx].trim(),
+        wrongFixes: [
+          startSwap,
+          flipCmp(lines[outIdx].trim()),
+          lines[inIdx].trim().replace(`${sp.inner.v}++`, `${sp.inner.v} = ${sp.inner.v} + 2`),
+          lines[drawIdx].trim(),
+        ],
+        why: `Die Abbruchbedingung in der inneren Schleife stimmt nicht mit der Anzahl pro Reihe/Spalte im Zielbild überein.`,
+      });
+    }
+
+    // 4. Abstand vergessen (Hermann-Gitter)
+    const distIdx = lines.findIndex(l => l.includes('seitenlaenge + abstand'));
+    if (distIdx >= 0) {
+      const bLines = lines.slice();
+      bLines[distIdx] = bLines[distIdx].replace(/\(seitenlaenge \+ abstand\)/g, 'seitenlaenge');
+      bugs.push({
+        bugLine: distIdx,
+        bugLines: bLines,
+        correctFix: lines[distIdx].trim(),
+        wrongFixes: [
+          flipCmp(lines[inIdx].trim()),
+          bLines[distIdx].trim().replace('seitenlaenge', 'abstand'),
+          flipCmp(lines[outIdx].trim()),
+          lines[inIdx].trim(),
+        ],
+        why: `Beim Abstand zwischen den Quadraten wurde <code>+ abstand</code> vergessen – die Quadrate kleben aneinander.`,
+      });
+    }
+
+    // 5. fill(...) aus der inneren Schleife vor die innere Schleife gerutscht
+    if (fillIdx >= 0 && !sp.initColor && !sp.ifBlock) {
+      const bLines = lines.slice();
+      const fillTxt = bLines[fillIdx].trim();
+      bLines.splice(fillIdx, 1);
+      bLines.splice(inIdx, 0, '  ' + fillTxt);
+      bugs.push({
+        bugLine: inIdx,
+        bugLines: bLines,
+        correctFix: `${fillTxt} innerhalb der inneren Schleife aufrufen`,
+        wrongFixes: [
+          `Die äußere Schleife rückwärts laufen lassen`,
+          `In der inneren Schleife <= statt < schreiben`,
+          `x- und y-Koordinate im Zeichenbefehl tauschen`,
+        ],
+        why: `<code>${esc(fillTxt)}</code> steht vor der inneren Schleife und wechselt daher innerhalb einer Reihe/Spalte nicht mehr.`,
+      });
+    }
+
+    for (const b of shuffle(bugs)) {
+      // Prüfen, ob der Fehler auch wirklich sichtbar (oder Endlosschleife) vom Zielbild abweicht
+      let bugDiff = false;
+      try {
+        const br = runCode(b.bugLines.join('\n'));
+        bugDiff = !samePicture(br, res);
+      } catch (e) { bugDiff = true; }
+      if (!bugDiff) continue;
+
+      const wrongSet = new Set();
+      for (const wf of b.wrongFixes) {
+        if (wf && wf !== b.correctFix) wrongSet.add(wf);
+        if (wrongSet.size === 3) break;
+      }
+      const fallbacks = [
+        `In der äußeren Schleife einen Schritt mehr zählen`,
+        `Die innere Schleife bei 1 statt 0 starten`,
+        `x- und y-Werte im Zeichenbefehl tauschen`,
+        `Beide Schleifenköpfe miteinander vertauschen`,
+      ];
+      for (const fbFix of fallbacks) {
+        if (wrongSet.size === 3) break;
+        if (fbFix !== b.correctFix) wrongSet.add(fbFix);
+      }
+      const fixes = shuffle([b.correctFix, ...wrongSet]);
+      return {
+        sp,
+        targetRes: res,
+        correctCode: code,
+        bugLines: b.bugLines,
+        bugLine: b.bugLine,
+        fixes,
+        correctFix: b.correctFix,
+        why: b.why,
+        chosenLine: null,
+        chosenFix: null,
+        tips: [
+          `Vergleiche zuerst die Anzahl der Formen im Zielbild mit den beiden Schleifenköpfen.`,
+          `Stimmt die Anzahl, prüfe die Koordinaten bzw. wo <code>fill(…)</code> steht.`,
+        ],
+      };
+    }
+  }
+  return buildBug('leicht');
+}
+
+// =====================================================================
+//  Aufgaben-Erzeugung & Rendering
+// =====================================================================
+function generateTask(modeId, lv) {
+  switch (modeId) {
+    case 'count': return buildCount(lv);
+    case 'order': return buildOrder(lv);
+    case 'trace': return buildTrace(lv);
+    case 'draw': return buildDraw(lv);
+    case 'whatif': return buildWhatIf(lv);
+    case 'match': return buildMatch(lv);
+    case 'rows': return buildRowsToLoop(lv);
+    case 'fillcode': return buildFillCode(lv);
+    case 'bug': return buildBug(lv);
+  }
+}
+
+function renderTop() {
+  $('#head-prog').textContent = `${APP.stats.solved} selbst gelöst`;
+  $('#btn-grid').classList.toggle('on', APP.gridOn);
+
+  const nav = $('#modes');
+  nav.innerHTML = '';
+  MODES.forEach((m, idx) => {
+    const c = APP.stats.byMode[m.id] || 0;
+    const b = el('button', {
+      type: 'button',
+      class: APP.mode === idx ? 'on' : '',
+      onclick: () => { APP.mode = idx; startTask(); },
+    },
+      el('span', { class: 'nr' }, m.nr + '.'),
+      m.name,
+      c ? el('span', { class: 'cnt' }, `✓${c > 1 ? ' ' + c : ''}`) : null
+    );
+    nav.append(b);
+  });
+
+  const lvBox = $('#levels');
+  lvBox.innerHTML = '';
+  LEVELS.forEach(l => {
+    const on = APP.level === l.id;
+    const card = el('button', {
+      type: 'button',
+      class: 'ls-card' + (on ? ' on' : ''),
+      onclick: () => { if (APP.level !== l.id) { APP.level = l.id; startTask(); } },
+    },
+      on ? el('span', { class: 'ls-here' }, 'Aktuell') : null,
+      el('div', { class: 'ls-top' }, el('span', { class: 'ls-stars' }, l.stars), el('span', { class: 'ls-title' }, l.title)),
+      el('div', { class: 'ls-blurb' }, l.blurb)
+    );
+    lvBox.append(card);
+  });
+  $('#score').textContent = `Gesamt gelöst: ${APP.stats.solved}`;
+}
+
+function updateWalkButton() {
+  const btn = $('#show-walk');
+  const walkEl = $('#walk');
+  if (!APP.solved) {
+    btn.disabled = true;
+    btn.textContent = 'Ablauf ansehen (nach Lösung)';
+    btn.title = 'Erst nach dem Lösen der Aufgabe verfügbar.';
+    walkEl.hidden = true;
+  } else {
+    btn.disabled = false;
+    btn.title = 'Zeigt Schritt für Schritt, wie das Programm zeichnet.';
+    btn.textContent = walkEl.hidden ? 'Ablauf ansehen' : 'Ablauf schließen';
+  }
+}
+
+function renderWalk() {
+  const w = $('#walk');
+  const t = APP.task;
+  const res = t.targetRes || t.origRes || t.res || (t.pics ? t.pics[0].res : null);
+  const code = t.correctCode || (t.renderTemplate ? t.renderTemplate(t.slots.map(s => s.answer)) : t.code);
+  if (!res || !code) return;
+  const total = res.ops.length;
+  const step = Math.max(0, Math.min(total, APP.walkStep));
+  const subRes = { W: res.W, H: res.H, ops: res.ops.slice(0, step) };
+  const cur = step > 0 ? res.ops[step - 1] : null;
+  const prev = step > 1 ? res.ops[step - 2] : null;
+  const outerChanged = cur && prev && cur.outerIter !== prev.outerIter;
+
+  w.innerHTML = '';
+  w.append(el('h3', {}, `Ablauf der Lösung · Schritt ${step} von ${total}`));
+  const cols = el('div', { class: 'work two' });
+
+  const left = el('div', { class: 'col' }, codeBox(code));
+  const chips = el('div', { class: 'walk-vars' });
+  if (cur) {
+    if (cur.oVar) chips.append(el('span', { class: 'vchip' }, `${cur.oVar} = ${cur.oVal}`));
+    if (cur.iVar) chips.append(el('span', { class: 'vchip' }, `${cur.iVar} = ${cur.iVal}`));
+    chips.append(el('span', { class: 'vchip' }, `${cur.shape}(${Math.round(cur.x)}, ${Math.round(cur.y)}, ${Math.round(cur.w)}, ${Math.round(cur.h)})`));
+  } else {
+    chips.append(el('span', { class: 'vchip' }, 'Noch keine Form gezeichnet'));
+  }
+  const noteText = outerChanged
+    ? `Nächster Durchlauf der äußeren Schleife (${cur.oVar} = ${cur.oVal})! Die innere Schleife (${cur.iVar}) startet wieder von vorn.`
+    : cur
+      ? 'Orange markiert die gerade gezeichnete Form.'
+      : 'Gehe mit „Weiter“ Schritt für Schritt durch die verschachtelte Schleife.';
+
+  const nav = el('div', { class: 'btns', style: 'margin-top:4px;padding-top:8px' },
+    el('button', { type: 'button', disabled: step === 0 ? 'disabled' : null, onclick: () => { APP.walkStep = 0; renderWalk(); } }, 'Anfang'),
+    el('button', { type: 'button', disabled: step === 0 ? 'disabled' : null, onclick: () => { APP.walkStep--; renderWalk(); } }, 'Zurück'),
+    el('button', { type: 'button', class: 'primary', disabled: step === total ? 'disabled' : null, onclick: () => { APP.walkStep++; renderWalk(); } }, 'Weiter'),
+    el('button', { type: 'button', disabled: step === total ? 'disabled' : null, onclick: () => { APP.walkStep = total; renderWalk(); } }, 'Zum Ende')
+  );
+  left.append(chips, el('div', { class: 'note' }, noteText), nav);
+
+  const right = el('div', { class: 'col' }, makeWin(subRes, { title: 'Fortschritt im Zeichenfenster', highlightLast: true }));
+  cols.append(left, right);
+  w.append(cols);
+}
+
+function renderTask() {
+  const m = MODES[APP.mode];
+  const t = APP.task;
+  $('#m-title').textContent = m.title;
+  const main = $('#task-main'), side = $('#side'), work = $('#work');
+  main.innerHTML = ''; side.innerHTML = '';
+  work.classList.add('two');
+
+  if (m.id === 'count') {
+    $('#m-intro').textContent = 'Verfolge das Programm im Kopf oder auf Papier. Wie oft wird gezeichnet?';
+    main.append(el('h3', {}, 'Processing-Code'), codeBox(t.code));
+    const list = el('div', { class: 'num-rows' });
+    t.fields.forEach(f => {
+      const inp = el('input', { id: f.id, class: 'num', type: 'text', inputmode: 'numeric', placeholder: '?', 'aria-label': f.label });
+      list.append(el('label', { class: 'num-row' }, f.label, inp));
+    });
+    side.append(el('h3', {}, 'Deine Vorhersage'), list);
+  }
+  else if (m.id === 'order') {
+    if (t.variant === 'numbers') {
+      $('#m-intro').textContent = 'Bestimme für die markierten Formen A, B und C, als wievielte Form sie jeweils gezeichnet werden (1., 2., 3., …).';
+      main.append(el('h3', {}, 'Processing-Code'), codeBox(t.code));
+      side.append(el('h3', {}, 'Markierte Formen'), makeWin(t.res, { title: 'Reihenfolge bestimmen', labels: t.labels }));
+      const list = el('div', { class: 'num-rows' });
+      t.fields.forEach(f => {
+        const inp = el('input', { id: f.id, class: 'num', type: 'text', inputmode: 'numeric', placeholder: '?', 'aria-label': `Aufrufnummer für ${f.ltr}` });
+        list.append(el('label', { class: 'num-row' }, `Form ${f.ltr} entsteht als …-te Form`, inp));
+      });
+      side.append(list);
+    } else {
+      $('#m-intro').textContent = 'Klicke die ersten 4 gezeichneten Formen genau in der Reihenfolge an, in der das Programm sie zeichnet.';
+      main.append(el('h3', {}, 'Processing-Code'), codeBox(t.code));
+      side.append(el('h3', {}, 'Klicke 1 → 2 → 3 → 4 an'));
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', `0 0 ${t.res.W} ${t.res.H}`);
+      svg.setAttribute('class', 'order-svg');
+      const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bg.setAttribute('width', t.res.W); bg.setAttribute('height', t.res.H); bg.setAttribute('fill', '#ffffff');
+      svg.append(bg);
+
+      const drawOrderOverlay = () => {
+        [...svg.querySelectorAll('.dyn')].forEach(n => n.remove());
+        t.res.ops.forEach((op, idx) => {
+          const pos = t.chosen.indexOf(idx);
+          const node = document.createElementNS('http://www.w3.org/2000/svg', op.shape === 'rect' ? 'rect' : 'ellipse');
+          node.setAttribute('class', 'dyn order-hit');
+          if (op.shape === 'rect') {
+            node.setAttribute('x', op.x); node.setAttribute('y', op.y);
+            node.setAttribute('width', op.w); node.setAttribute('height', op.h);
+          } else {
+            node.setAttribute('cx', op.x); node.setAttribute('cy', op.y);
+            node.setAttribute('rx', op.w / 2); node.setAttribute('ry', op.h / 2);
+          }
+          const g = Math.max(0, Math.min(255, Math.round(op.fill)));
+          node.setAttribute('fill', pos >= 0 ? '#2f5bd0' : `rgb(${g},${g},${g})`);
+          node.setAttribute('stroke', pos >= 0 ? '#12317a' : '#222');
+          node.setAttribute('stroke-width', pos >= 0 ? '2' : '1');
+          node.addEventListener('click', () => {
+            if (APP.solved) return;
+            const at = t.chosen.indexOf(idx);
+            if (at >= 0) t.chosen.splice(at, 1);
+            else if (t.chosen.length < 4) t.chosen.push(idx);
+            drawOrderOverlay();
+          });
+          svg.append(node);
+          if (pos >= 0) {
+            const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            txt.setAttribute('class', 'dyn order-badge');
+            txt.setAttribute('x', op.shape === 'ellipse' ? op.x : op.x + op.w / 2);
+            txt.setAttribute('y', (op.shape === 'ellipse' ? op.y : op.y + op.h / 2) + 4);
+            txt.setAttribute('text-anchor', 'middle');
+            txt.setAttribute('fill', '#ffffff');
+            txt.setAttribute('font-size', '11');
+            txt.textContent = String(pos + 1);
+            svg.append(txt);
+          }
+        });
+        status.textContent = `${t.chosen.length} von 4 gewählt`;
+      };
+      const status = el('span', { class: 'score' }, '0 von 4 gewählt');
+      const clr = el('button', { type: 'button', onclick: () => { if (!APP.solved) { t.chosen = []; drawOrderOverlay(); } } }, 'Auswahl leeren');
+      const stage = el('div', { class: 'order-stage' }, svg);
+      drawOrderOverlay();
+      side.append(stage, el('div', { class: 'ls-head', style: 'max-width:340px' }, status, clr));
+    }
+  }
+  else if (m.id === 'trace') {
+    $('#m-intro').textContent = 'Ergänze die fehlenden Werte der angegebenen Aufrufe. Achte auf Sprünge bei der Aufrufnummer in der ersten Spalte!';
+    main.append(el('h3', {}, 'Processing-Code'), codeBox(t.code));
+    const tbl = el('table', { class: 'vals' });
+    const thead = el('tr', {}, el('th', {}, 'Aufruf'), ...t.cols.map(c => el('th', {}, c.label)));
+    tbl.append(thead);
+    t.rows.forEach(r => {
+      const tr = el('tr', {}, el('td', { class: 'given' }, r.callNo + '.'));
+      r.cells.forEach(c => {
+        if (c.ask) {
+          tr.append(el('td', {}, el('input', { id: c.id, type: 'text', inputmode: 'numeric', placeholder: '?', 'aria-label': `Aufruf ${r.callNo} ${c.label}` })));
+        } else {
+          tr.append(el('td', { class: 'given' }, String(c.val)));
+        }
+      });
+      tbl.append(tr);
+    });
+    side.append(el('h3', {}, 'Spurtabelle'), el('div', { class: 'scroll' }, tbl));
+  }
+  else if (m.id === 'draw') {
+    $('#m-intro').textContent = 'Tippe die Felder im Koordinatenraster an, in denen eine Form gezeichnet wird. Erneutes Antippen entfernt sie.';
+    main.append(el('h3', {}, 'Processing-Code'), codeBox(t.code));
+    const refNote = t.sp.shape === 'ellipse'
+      ? 'Hinweis: ellipse(x, y, …) nutzt den Mittelpunkt als Bezugspunkt. Feld (0–20) hat Mittelpunkt x = 10.'
+      : 'Hinweis: rect(x, y, …) nutzt die linke obere Ecke als Bezugspunkt.';
+    const grid = el('div', { class: 'igrid' + (t.sp.shape === 'ellipse' ? ' circle' : ''), style: `grid-template-columns: repeat(${t.cols + 1}, minmax(0, 1fr))` });
+    const countLbl = el('span', { class: 'score' }, '0 gesetzt');
+    for (let r = -1; r < t.rows; r++) {
+      for (let c = -1; c < t.cols; c++) {
+        if (r < 0 || c < 0) {
+          const val = r === c ? 'x/y' : (r < 0 ? (t.sp.shape === 'ellipse' ? 10 + 20 * c : 20 * c) : (t.sp.shape === 'ellipse' ? 10 + 20 * r : 20 * r));
+          grid.append(el('span', { class: 'axis' }, val));
+        } else {
+          const key = `${c},${r}`;
+          const btn = el('button', {
+            type: 'button',
+            class: 'cell',
+            'data-key': key,
+            'aria-label': `Spalte ${c}, Reihe ${r}`,
+            'aria-pressed': 'false',
+            onclick: () => {
+              if (APP.solved) return;
+              if (t.marks.has(key)) t.marks.delete(key); else t.marks.add(key);
+              btn.classList.toggle('marked', t.marks.has(key));
+              btn.setAttribute('aria-pressed', String(t.marks.has(key)));
+              countLbl.textContent = `${t.marks.size} gesetzt`;
+            },
+          });
+          grid.append(btn);
+        }
+      }
+    }
+    const clr = el('button', { type: 'button', onclick: () => {
+      if (APP.solved) return;
+      t.marks.clear();
+      grid.querySelectorAll('.cell').forEach(b => { b.classList.remove('marked'); b.setAttribute('aria-pressed', 'false'); });
+      countLbl.textContent = '0 gesetzt';
+    } }, 'Raster leeren');
+    side.append(el('h3', {}, 'Dein Zeichenraster'), el('div', { class: 'note' }, refNote), el('div', { class: 'grid-box' }, grid, el('div', { class: 'ls-head', style: 'margin-top:8px' }, countLbl, clr)));
+  }
+  else if (m.id === 'whatif') {
+    $('#m-intro').textContent = 'Vergleiche das Ausgangsprogramm und die geplante Änderung. Welches Bild entsteht danach?';
+    main.append(el('h3', {}, 'Ausgangsprogramm'), codeBox(t.code), el('div', { class: 'chg-box', html: `<b>Änderung:</b> ${t.desc}` }), makeWin(t.origRes, { title: 'Ausgangsbild', maxW: 250, maxH: 180 }));
+    side.append(el('h3', {}, 'Welches Bild entsteht nach der Änderung?'));
+    const choices = el('div', { class: 'choices' });
+    t.opts.forEach((o, idx) => {
+      const btn = el('button', {
+        type: 'button',
+        class: 'choice',
+        onclick: () => {
+          if (APP.solved) return;
+          t.chosen = idx;
+          [...choices.children].forEach((ch, k) => ch.classList.toggle('sel', k === idx));
+        },
+      }, el('span', { class: 'lbl' }, 'Bild ' + LETTERS[idx]), makeWin(o.res, { title: '', maxW: 190, maxH: 150 }));
+      choices.append(btn);
+    });
+    side.append(choices);
+  }
+  else if (m.id === 'match') {
+    $('#m-intro').textContent = 'Ordne jedem der vier Programme das passende Bild (A–E) zu. Ein Bild bleibt übrig.';
+    const mList = el('div', { class: 'match-list' });
+    t.codes.forEach((c, idx) => {
+      const btns = el('div', { class: 'match-btns' });
+      for (let k = 0; k < 5; k++) {
+        const ltr = LETTERS[k];
+        const b = el('button', {
+          type: 'button',
+          class: c.chosen === ltr ? 'on' : '',
+          onclick: () => {
+            if (APP.solved) return;
+            c.chosen = ltr;
+            [...btns.children].forEach(ch => ch.classList.toggle('on', ch.textContent === ltr));
+          },
+        }, ltr);
+        btns.append(b);
+      }
+      mList.append(el('div', { class: 'match-item' },
+        el('div', { class: 'match-head' }, el('strong', {}, `Programm ${idx + 1}`), btns),
+        codeBox(c.code)
+      ));
+    });
+    main.append(mList);
+
+    const gal = el('div', { class: 'gallery-5' });
+    t.pics.forEach((p, idx) => {
+      gal.append(el('div', { class: 'gal-card' }, el('span', { class: 'lbl' }, 'Bild ' + LETTERS[idx]), makeWin(p.res, { title: '', maxW: 175, maxH: 140 })));
+    });
+    side.append(el('h3', {}, 'Fünf Bilder zur Auswahl'), gal);
+  }
+  else if (m.id === 'rows') {
+    $('#m-intro').textContent = 'Fasse die einzelnen for-Schleifen zu einer verschachtelten Schleife zusammen. Tippe eine Lücke an und wähle den passenden Baustein.';
+    main.append(el('h3', {}, 'Einzelne Reihen'), codeBox(t.singleCode), makeWin(t.targetRes, { title: 'Ergebnis der Einzelreihen', maxW: 250, maxH: 175 }));
+    renderSlotWorkspace(side, t);
+  }
+  else if (m.id === 'fillcode') {
+    $('#m-intro').textContent = 'Ergänze das Programm mithilfe der Bausteine so, dass genau das Zielbild entsteht.';
+    main.append(el('h3', {}, 'Zielbild'), makeWin(t.targetRes, { title: 'Zielbild (Maus zeigt Koordinaten)' }));
+    renderSlotWorkspace(side, t);
+  }
+  else if (m.id === 'bug') {
+    $('#m-intro').textContent = 'Im Programm stimmt genau eine Stelle nicht. Klicke zuerst die fehlerhafte Zeile an und wähle dann die passende Korrektur.';
+    main.append(el('h3', {}, 'Zielbild'), makeWin(t.targetRes, { title: 'Zielbild (Maus zeigt Koordinaten)' }));
+    side.append(el('h3', {}, '1. Fehlerhafte Zeile anklicken'));
+    const box = el('div', { class: 'code-lines' });
+    t.bugLines.forEach((ln, idx) => {
+      const b = el('button', {
+        type: 'button',
+        class: 'cline',
+        onclick: () => {
+          if (APP.solved) return;
+          t.chosenLine = idx;
+          [...box.children].forEach((ch, k) => ch.classList.toggle('sel', k === idx));
+        },
+      }, el('span', { class: 'lnr' }, String(idx + 1)), el('span', { html: hlLine(ln) }));
+      box.append(b);
+    });
+    side.append(box, el('h3', {}, '2. Richtige Korrektur wählen'));
+    const fixes = el('div', { class: 'picklist' });
+    t.fixes.forEach((fx, idx) => {
+      const b = el('button', {
+        type: 'button',
+        class: 'pickbtn',
+        onclick: () => {
+          if (APP.solved) return;
+          t.chosenFix = fx;
+          [...fixes.children].forEach((ch, k) => ch.classList.toggle('sel', k === idx));
+        },
+      }, el('span', { class: 'ltr' }, LETTERS[idx]), fx);
+      fixes.append(b);
+    });
+    side.append(fixes);
+  }
+}
+
+function renderSlotWorkspace(container, t) {
+  container.append(el('h3', {}, 'Programm vervollständigen'));
+  const skel = el('div', { class: 'skel' });
+  const picklist = el('div', { class: 'picklist' });
+
+  const redrawSlots = () => {
+    const codeTxt = t.renderTemplate(t.slots.map((s, idx) => `@@SLOT${idx}@@`));
+    skel.innerHTML = '';
+    codeTxt.split('\n').forEach((line, lIdx) => {
+      if (lIdx > 0) skel.append(document.createTextNode('\n'));
+      const parts = line.split(/(@@SLOT\d+@@)/);
+      parts.forEach(part => {
+        const m = /^@@SLOT(\d+)@@$/.exec(part);
+        if (!m) {
+          skel.append(el('span', { html: hlLine(part) }));
+        } else {
+          const idx = Number(m[1]);
+          const sl = t.slots[idx];
+          const btn = el('button', {
+            type: 'button',
+            class: 'slot' + (sl.chosen ? ' filled' : '') + (t.activeSlot === idx ? ' active' : ''),
+            onclick: () => {
+              if (APP.solved) return;
+              if (t.activeSlot === idx && sl.chosen) { sl.chosen = null; }
+              else t.activeSlot = idx;
+              redrawSlots();
+            },
+          }, el('span', { class: 'tag' }, `[${idx + 1}]`), sl.chosen ? sl.chosen : 'Lücke');
+          skel.append(btn);
+        }
+      });
+    });
+
+    const usedSet = new Set(t.slots.map(s => s.chosen).filter(Boolean));
+    [...picklist.children].forEach((btn, k) => {
+      btn.classList.toggle('used', usedSet.has(t.pool[k]));
+    });
+  };
+
+  t.pool.forEach((opt, k) => {
+    const btn = el('button', {
+      type: 'button',
+      class: 'pickbtn',
+      onclick: () => {
+        if (APP.solved) return;
+        const target = t.activeSlot ?? t.slots.findIndex(s => !s.chosen);
+        const idx = target >= 0 ? target : 0;
+        t.slots[idx].chosen = opt;
+        const nextEmpty = t.slots.findIndex((s, j) => j > idx && !s.chosen);
+        t.activeSlot = nextEmpty >= 0 ? nextEmpty : (idx + 1 < t.slots.length ? idx + 1 : idx);
+        redrawSlots();
+      },
+    }, el('span', { class: 'ltr' }, LETTERS[k]), opt);
+    picklist.append(btn);
+  });
+
+  redrawSlots();
+  container.append(skel, el('h3', {}, 'Bausteine zum Einsetzen'), picklist);
+}
+
+// =====================================================================
+//  Aufgabenprüfung (Anti-Raten: unvollständig ohne Sperre, falsch 10 s)
+// =====================================================================
+function succeed(msg) {
+  if (!APP.failed && !APP.solved) {
+    APP.stats.solved++;
+    const id = MODES[APP.mode].id;
+    APP.stats.byMode[id] = (APP.stats.byMode[id] || 0) + 1;
+    saveState();
+    renderTop();
+  }
+  APP.solved = true;
+  $('#card').classList.add('solved');
+  $('#check').disabled = true;
+  $('#tip').disabled = true;
+  document.querySelectorAll('#task-main input, #task-main button, #side input, #side button').forEach(e => { e.disabled = true; });
+  updateWalkButton();
+  fb('ok', msg);
+}
+
+function fail(msg) {
+  APP.failed = true;
+  lockCheck();
+  fb('err', msg);
+}
+
+function checkTask() {
+  const m = MODES[APP.mode];
+  const t = APP.task;
+  if (APP.solved) return;
+
+  if (m.id === 'count' || m.id === 'order' && t.variant === 'numbers') {
+    const empty = t.fields.some(f => $('#' + f.id).value.trim() === '');
+    if (empty) return fb('info', 'Trage zuerst alle Felder ein – dann wird geprüft.');
+    for (const f of t.fields) {
+      const inp = $('#' + f.id);
+      const raw = inp.value.trim();
+      inp.classList.remove('bad');
+      if (!/^\d+$/.test(raw) || Number(raw) !== f.val) {
+        inp.classList.add('bad');
+        inp.focus();
+        return fail(`<b>Noch nicht ganz:</b> ${f.help}`);
+      }
+    }
+    return succeed(`<b>Richtig!</b> ${t.res.outerCounts.join(' + ')} = ${t.res.ops.length} Formen insgesamt.`);
+  }
+
+  if (m.id === 'order' && t.variant === 'click4') {
+    if (t.chosen.length < 4) return fb('info', `Wähle noch ${4 - t.chosen.length} Form(en) in der richtigen Zeichenreihenfolge.`);
+    const firstWrong = t.chosen.findIndex((val, idx) => val !== idx);
+    if (firstWrong >= 0) {
+      return fail(`<b>Die Reihenfolge stimmt noch nicht</b> (ab Schritt ${firstWrong + 1}). Verfolge genau, welche Variable sich zuerst ändert.`);
+    }
+    return succeed(`<b>Richtig!</b> Genau so arbeitet die innere Schleife Schritt für Schritt.`);
+  }
+
+  if (m.id === 'trace') {
+    const askCells = t.rows.flatMap(r => r.cells.filter(c => c.ask));
+    if (askCells.some(c => $('#' + c.id).value.trim() === '')) {
+      return fb('info', 'Ergänze zuerst alle leeren Felder in der Tabelle.');
+    }
+    for (const c of askCells) {
+      const inp = $('#' + c.id);
+      const raw = inp.value.trim();
+      inp.classList.remove('bad');
+      if (!/^-?\d+$/.test(raw) || Number(raw) !== c.val) {
+        inp.classList.add('bad');
+        inp.focus();
+        return fail(`<b>Hier steckt noch ein Fehler:</b> ${c.help}`);
+      }
+    }
+    return succeed(`<b>Spurtabelle komplett richtig!</b>`);
+  }
+
+  if (m.id === 'draw') {
+    if (t.marks.size === 0) return fb('info', 'Setze zuerst mindestens eine Form ins Raster.');
+    const missing = [...t.targetSet].some(k => !t.marks.has(k));
+    const extra = [...t.marks].some(k => !t.targetSet.has(k));
+    if (missing && extra) return fail('<b>Noch nicht ganz:</b> Prüfe sowohl die Anzahl pro Reihe/Spalte als auch die genauen Startkoordinaten.');
+    if (missing) return fail('<b>Es fehlen noch Formen:</b> Prüfe, ob jede Reihe bzw. Spalte vollständig ist.');
+    if (extra) return fail('<b>Es sind zu viele Formen gesetzt:</b> Prüfe Startwert und Schleifengrenzen.');
+    return succeed(`<b>Genau richtig!</b> Alle ${t.res.ops.length} Formen liegen an der richtigen Stelle.`);
+  }
+
+  if (m.id === 'whatif') {
+    if (t.chosen === null) return fb('info', 'Wähle zuerst eines der vier Bilder A–D aus.');
+    const ch = t.opts[t.chosen];
+    const cards = document.querySelectorAll('.choices .choice');
+    cards.forEach(c => c.classList.remove('wrong', 'right'));
+    if (ch.ok) {
+      cards[t.chosen].classList.add('right');
+      return succeed(`<b>Richtig!</b> Bild ${LETTERS[t.chosen]} entsteht nach der Änderung.`);
+    }
+    cards[t.chosen].classList.add('wrong');
+    return fail(`<b>Bild ${LETTERS[t.chosen]} stimmt nicht:</b> ${ch.why}`);
+  }
+
+  if (m.id === 'match') {
+    if (t.codes.some(c => c.chosen === null)) return fb('info', 'Ordne zuerst allen vier Programmen einen Bildbuchstaben A–E zu.');
+    const rightCount = t.codes.filter(c => c.chosen === c.answer).length;
+    if (rightCount === 4) {
+      return succeed(`<b>Alle vier Programme richtig zugeordnet!</b>`);
+    }
+    return fail(`<b>Es stimmen ${rightCount} von 4 Zuordnungen.</b> Vergleiche Anzahl, Startwert und Reihen/Spalten genau.`);
+  }
+
+  if (m.id === 'rows' || m.id === 'fillcode') {
+    if (t.slots.some(s => !s.chosen)) return fb('info', 'Fülle zuerst alle Lücken im Programm aus.');
+    const codeTxt = t.renderTemplate(t.slots.map(s => s.chosen));
+    try {
+      const userRes = runCode(codeTxt);
+      if (samePicture(userRes, t.targetRes)) {
+        return succeed(`<b>Stimmt genau!</b> Das zusammengesetzte Programm erzeugt exakt das Zielbild.`);
+      }
+      return fail(`<b>Das Bild passt noch nicht</b> (dein Code zeichnet ${userRes.ops.length} Formen statt ${t.targetRes.ops.length} oder an anderen Stellen). Prüfe zuerst die äußere Schleife und danach innere Grenze und Zeichenzeile.`);
+    } catch (e) {
+      return fail(`<b>Das Programm lässt sich so nicht sinnvoll ausführen</b> (${esc(e.message)}). Prüfe die eingesetzten Bausteine.`);
+    }
+  }
+
+  if (m.id === 'bug') {
+    if (t.chosenLine === null || t.chosenFix === null) {
+      return fb('info', 'Markiere zuerst eine Codezeile (1.) und wähle eine Korrektur (2.).');
+    }
+    if (t.chosenLine !== t.bugLine) {
+      return fail(`<b>Diese Zeile ist nicht die Ursache:</b> Zeile ${t.chosenLine + 1} arbeitet korrekt. Schau dir Schleifenköpfe, Koordinaten und <code>fill(…)</code> noch einmal an.`);
+    }
+    if (t.chosenFix !== t.correctFix) {
+      return fail(`<b>Die Fehlerzeile stimmt (Zeile ${t.bugLine + 1}),</b> aber diese Korrektur führt noch nicht zum Zielbild.`);
+    }
+    return succeed(`<b>Fehler gefunden und behoben!</b> ${t.why}`);
+  }
+}
+
+// =====================================================================
+//  Aufgaben-Steuerung & Events
+// =====================================================================
+function startTask() {
   unlockCheck();
-  byId('hint').disabled=false;
-  say('');
-  const first=points.filter(p=>p.j===0).length;
-  let left='<h3>Processing-Code</h3>'+code(task);
-  let right='', prompt='';
-  hints=['Die äußere Schleife wählt eine Reihe. Die innere durchläuft diese Reihe vollständig.',
-    'Schreibe alle i-Werte für j = 0 auf. Beginne bei j = 1 wieder mit i = '+task.start+'.'];
-  if(mode===0){
-    prompt='Zähle die Durchläufe und bestimme, wie viele Quadrate insgesamt gezeichnet werden.';
-    right='<h3>Deine Vorhersage</h3>'+row('Durchläufe der äußeren Schleife',task.rows,'Welche Werte nimmt j an? Die obere Grenze zählt bei < nicht mit.')+
-      row('Quadrate in der ersten Reihe',first,'Setze j = 0 und liste die i-Werte der Reihe auf.')+
-      row('Quadrate in der letzten Reihe',points.filter(p=>p.j===task.rows-1).length,'Setze für j den letzten zulässigen Wert ein.')+
-      row('Quadrate insgesamt',points.length,'Addiere die Anzahlen der einzelnen Reihen.');
-  }else if(mode===1){
-    prompt='Ergänze die fehlenden Werte bei den angegebenen rect()-Aufrufen. Achte auf Sprünge in der Nummerierung.';
-    right=table();
-  }else if(mode===2){
-    prompt='Tippe die Felder an, in denen ein Quadrat entsteht. Erneutes Antippen entfernt ein Quadrat.';
-    right=grid([],true)+'<div class="flex between"><span id="amount">0 gesetzt</span><button id="clear">Raster leeren</button></div>';
-    hints.push('Berechne zuerst x und y für das erste Quadrat jeder Reihe. Die y-Achse zeigt nach unten.');
-  }else{
-    left='<h3>Zielbild</h3>'+grid(points);
-    if(mode===3){
-      prompt='Fülle die vier Lücken mit ganzen Zahlen, sodass genau das Zielbild entsteht.';
-      right='<h3>Dein Programm</h3>'+code(task,true);
-      hints.push('Der Abstand der Reihen ergibt sich aus der Differenz zweier benachbarter y-Werte.');
-    }else{
-      prompt='Eine Zahl im Programm ist falsch. Wähle die betroffene Stelle und gib die richtige Zahl ein.';
-      const wrong={...task};
-      wrong[task.bug]++;
-      const keys=['rows','cols','x','y'];
-      const labels=['Grenze für j','Grenze für i (Zahl)','Konstante in x','Konstante in y'];
-      const correct=[task.rows,task.triangle?task.cols-1-Number(task.inclusive):limit(task,0)-Number(task.inclusive),20*task.x,20*task.y];
-      const index=keys.indexOf(task.bug);
-      right='<h3>Fehlerhaftes Programm</h3>'+code(wrong)+'<select id="location" aria-label="Fehlerstelle"><option value="">Stelle wählen</option>'+labels.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select>';
-      answers.push({id:'location',value:index,help:'Prüfe zuerst die Anzahl der Reihen und Spalten. Stimmen beide, vergleiche die Startposition.'});
-      right+=row('Richtige Zahl',correct[index],'Die Stelle stimmt. Berechne die Zahl anhand des Zielbilds erneut.');
-      hints.push('Eine falsche Grenze verändert die Anzahl der Quadrate. Ein falscher Startpunkt verschiebt das Muster.');
-    }
+  APP.solved = false;
+  APP.failed = false;
+  APP.tipIdx = 0;
+  APP.walkStep = 0;
+  $('#card').classList.remove('solved');
+  $('#tip').disabled = false;
+  fb(null);
+  const m = MODES[APP.mode];
+  APP.task = generateTask(m.id, APP.level);
+  renderTop();
+  renderTask();
+  updateWalkButton();
+}
+
+$('#check').addEventListener('click', checkTask);
+$('#new').addEventListener('click', startTask);
+$('#tip').addEventListener('click', () => {
+  const tips = APP.task.tips || [];
+  if (!tips.length) return;
+  fb('info', `<b>Tipp:</b> ${tips[APP.tipIdx % tips.length]}`);
+  APP.tipIdx++;
+});
+$('#show-walk').addEventListener('click', () => {
+  if (!APP.solved) return;
+  const w = $('#walk');
+  w.hidden = !w.hidden;
+  updateWalkButton();
+  if (!w.hidden) {
+    renderWalk();
+    w.scrollIntoView({ block: 'nearest' });
   }
-  if(task.triangle)hints.push('Die Grenze für i hängt von j ab. Bestimme sie für jede Reihe neu.');
-  byId('prompt').textContent=prompt;
-  byId('left').innerHTML=left;
-  byId('right').innerHTML=right;
-}
-function say(message,style=''){
-  byId('message').className=style;
-  byId('message').textContent=message;
-}
-function countSummary(){
-  const counts=Array.from({length:task.rows},(_,j)=>points.filter(p=>p.j===j).length);
-  return counts.join(' + ')+' = '+points.length+' Quadrate.';
-}
-function check(){
-  if(answers.some(({id})=>!byId(id).value.trim()))return say('Ergänze zuerst alle Felder.','retry');
-  if(mode===2){
-    if(!marks.size)return say('Setze zuerst ein Quadrat ins Raster.','retry');
-    const missing=points.find(p=>!marks.has(p.x+','+p.y));
-    const extra=[...marks].find(key=>!points.some(p=>p.x+','+p.y===key));
-    if(missing)return wrong('Prüfe, ob in jeder Reihe alle x-Werte gesetzt sind.');
-    if(extra)return wrong('Mindestens ein Quadrat ist zu viel. Prüfe die Schleifengrenzen.');
-  }
-  for(const a of answers){
-    const input=byId(a.id);
-    input.removeAttribute('aria-invalid');
-    if(!/^\d+$/.test(input.value.trim())||Number(input.value)!==a.value){
-      input.setAttribute('aria-invalid','true');
-      input.focus();
-      return wrong(a.help);
-    }
-  }
-  if(!revealed&&!solved&&!failed){total++;wins.add(mode+'-'+level);refresh()}
-  solved=true;
-  byId('check').disabled=true;
-  byId('hint').disabled=true;
-  document.querySelectorAll('#right input,#right select,#right button').forEach(el=>el.disabled=true);
-  say('Richtig! '+countSummary()+(revealed?' Mit Ablaufhilfe gelöst.':''),'good');
-}
-function walk(){
-  const list=points.slice(0,step);
-  const p=list.at(-1);
-  const reset=p&&step>1&&points[step-2].j!==p.j;
-  const caption=p?'j = '+p.j+' · i = '+p.i+' → rect('+p.x+', '+p.y+', 16, 16);':'Vor dem ersten Aufruf';
-  const explanation=reset?'Neue Reihe! j wurde erhöht. Die innere Schleife startet wieder bei i = '+task.start+'.':p?'Orange markiert das gerade gezeichnete Quadrat.':'Gehe mit „Weiter“ von einem rect()-Aufruf zum nächsten.';
-  byId('walk').innerHTML='<h3>Ablauf der richtigen Lösung · '+step+' von '+points.length+'</h3><div class="columns"><div>'+code(task)+'<strong class="mono">'+caption+'</strong><p>'+explanation+'</p><div class="flex"><button id="back" '+(!step?'disabled':'')+'>Zurück</button><button class="primary" id="forward" '+(step===points.length?'disabled':'')+'>Weiter</button><button id="end">Zum Ende</button><button id="reset">Anfang</button></div></div><div>'+grid(list,false,true)+(step===points.length?countSummary():'')+'</div></div>';
-}
-byId('tabs').onclick=e=>{
-  if(e.target.dataset.mode!==undefined){mode=Number(e.target.dataset.mode);start()}
+});
+$('#btn-grid').addEventListener('click', () => {
+  APP.gridOn = !APP.gridOn;
+  saveState();
+  renderTop();
+  renderTask();
+  if (!$('#walk').hidden && APP.solved) renderWalk();
+});
+$('#btn-theme').addEventListener('click', () => {
+  const dark = APP.theme === 'dark' || (!APP.theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  APP.theme = dark ? 'light' : 'dark';
+  saveState();
+  applyTheme();
+});
+$('#reset-progress').addEventListener('click', () => {
+  APP.stats = { solved: 0, byMode: {} };
+  saveState();
+  renderTop();
+  fb('info', 'Dein lokaler Lernstand wurde zurückgesetzt.');
+});
+
+// Test-Hook nur für automatische Qualitätsprüfung im Browser (keine UI-Änderung)
+window.__TRAINER_DEBUG__ = {
+  modes: MODES,
+  levels: LEVELS,
+  generateTask,
+  runCode,
+  samePicture,
+  opsSignature,
+  getApp: () => APP,
 };
-byId('level').onchange=start;
-byId('next').onclick=start;
-byId('check').onclick=check;
-byId('hint').onclick=()=>say(hints[tipIndex++%hints.length]);
-byId('right').onclick=e=>{
-  const key=e.target.dataset.key;
-  if(solved||mode!==2)return;
-  if(key){
-    if(marks.has(key))marks.delete(key);else marks.add(key);
-    e.target.classList.toggle('marked',marks.has(key));
-    e.target.setAttribute('aria-pressed',String(marks.has(key)));
-  }else if(e.target.id==='clear'){
-    marks.clear();
-    document.querySelectorAll('[data-key]').forEach(el=>{el.classList.remove('marked');el.setAttribute('aria-pressed','false')});
-  }
-  byId('amount').textContent=marks.size+' gesetzt';
-};
-byId('show').onclick=()=>{
-  const panel=byId('walk');
-  panel.hidden=!panel.hidden;
-  byId('show').textContent=panel.hidden?'Ablauf ansehen':'Ablauf schließen';
-  if(!panel.hidden){
-    if(!solved){revealed=true;say('Du übst mit Lösungshilfe. Die Aufgabe zählt deshalb nicht als selbst gelöst.')}
-    walk();panel.scrollIntoView({block:'nearest'});
-  }
-};
-byId('walk').onclick=e=>{
-  const action=e.target.id;
-  if(action==='back')step--;
-  else if(action==='forward')step++;
-  else if(action==='end')step=points.length;
-  else if(action==='reset')step=0;
-  else return;
-  walk();
-  byId(action).focus({preventScroll:true});
-};
-start();
+
+applyTheme();
+startTask();
+})();
 </script>
+</body>
 </html>
