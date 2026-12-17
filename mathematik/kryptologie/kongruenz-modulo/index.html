@@ -13,8 +13,11 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
 header{padding:18px 16px 8px;max-width:980px;margin:0 auto}
+header .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-size:1.45rem}
 header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.back-home{font-size:.88rem;color:var(--accent);text-decoration:none;white-space:nowrap}
+.back-home:hover{text-decoration:underline}
 main{max-width:980px;margin:0 auto;padding:0 16px 40px}
 nav.tabs{display:grid;gap:6px;margin:12px 0}
 .tabrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
@@ -37,7 +40,8 @@ nav.tabs button.on{background:var(--accent);border-color:var(--accent);color:var
 .btn.sec{background:var(--panel);color:var(--accent)}
 button:disabled{opacity:.55;cursor:not-allowed}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.fb{margin-top:12px;padding:10px 12px;border-radius:8px;display:none}
+.fb{margin-top:12px;padding:10px 12px;border-radius:8px;display:none;overflow-wrap:anywhere}
+.fb .math{white-space:normal;overflow-wrap:anywhere}
 .fb.ok{display:block;background:var(--ok-soft);border-left:4px solid var(--ok)}
 .fb.bad{display:block;background:var(--err-soft);border-left:4px solid var(--err)}
 .fb.tip{display:block;background:var(--warn-soft);border-left:4px solid var(--warn)}
@@ -136,11 +140,12 @@ svg .bar-fill{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
 .right{margin-left:auto}
 @media (max-width:680px){.cmp,.wtr-steps{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){svg .lbl{font-size:28px}svg .sub{display:none}svg .inn{font-size:21px}
+.svgwide .svg-sm,.svgwide .svg-mut{font-size:16px}.svgwide .svg-md{font-size:18px}
 .tabrow .grp{width:100%;margin-top:2px}
 .lvlcards{grid-template-columns:minmax(0,1fr)}.days{grid-template-columns:repeat(4,minmax(0,1fr))}.row.math,.seq{gap:5px}input.num{width:3.8em}}
 </style></head>
 <body>
-<header><h1>Kongruenz modulo m</h1><p>Mathematische Grundlagen der Kryptologie · Einführungsblatt &amp; Übungen 1–6</p></header>
+<header><div class="hd"><h1>Kongruenz modulo m</h1><a class="back-home" href="../../../index.html">← Übersicht</a></div><p>Mathematische Grundlagen der Kryptologie · Einführungsblatt &amp; Übungen 1–6</p></header>
 <main>
 <nav class="tabs" aria-label="Bereich"></nav>
 <section class="card" id="lvlbox">
@@ -246,10 +251,14 @@ function lockCheck() {
 }
 function count(ok) {
   if (!ok) lockCheck();
+  else { APP.task.solved = true; clearInterval(lockTimer); lockTimer = null; const b = $('#check'); b.disabled = true; b.textContent = 'Prüfen'; }
   const s = APP.score[APP.mode] || (APP.score[APP.mode] = {r: 0, n: 0});
   if (!APP.task.counted) { s.n++; if (ok) s.r++; APP.task.counted = true; saveScore(); }
-  if (ok) APP.task.solved = true;
   showScore();
+}
+function runCheck() {
+  if ($('#check').disabled || APP.task?.solved) return;
+  CHK[APP.mode]();
 }
 function showScore() { const s = APP.score[APP.mode] || {r: 0, n: 0}; $('#score').textContent = `Richtig beim ersten Versuch: ${s.r} von ${s.n}`; }
 function fb(kind, html) { const f = $('#fb'); f.className = 'fb ' + kind; f.innerHTML = html; }
@@ -838,7 +847,7 @@ function genRest() {
 function renderRest() {
   const t = APP.task, box = $('#task'); box.innerHTML = '';
   box.append(el('p', {html: `In welche Schublade kommt die Zahl <b>${fmt(t.z)}</b> bei der Kongruenz modulo <b>${t.m}</b>?`}));
-  t.inp = numInput(); t.inp.onkeydown = e => { if (e.key === 'Enter') checkRest(); };
+  t.inp = numInput(); t.inp.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
   box.append(el('div', {class: 'row math'}, `${fmt(t.z)} ≡`, t.inp, `mod ${t.m}`));
   box.append(el('p', {class: 'small'}, `Gesucht ist die Nummer der Schublade, also eine Zahl von 0 bis ${t.m - 1}.`));
 }
@@ -1052,7 +1061,7 @@ function renderModuln() {
     box.append(ch);
   } else {
     t.inp = el('input', {type: 'text', class: 'list-in', placeholder: 'z. B. 2, 5, 10', autocomplete: 'off', 'aria-label': 'Passende Moduln'});
-    t.inp.onkeydown = e => { if (e.key === 'Enter') checkModuln(); };
+    t.inp.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
     box.append(el('div', {class: 'row'}, el('label', {}, 'm =', t.inp)),
       el('p', {class: 'small'}, 'Mehrere Zahlen mit Komma oder Leerzeichen trennen.'));
   }
@@ -1078,7 +1087,7 @@ function checkModuln() {
   const ok = got.size === want.size && [...got].every(n => want.has(n));
   if (!ok) {
     count(false);
-    if (got.size < want.size && [...got].every(n => want.has(n))) return fb('bad', `Deine gewählten Moduln passen, es fehlen aber noch welche. Prüfe alle Teiler des Abstands |${fmt(t.a)} − ${fmtP(t.b)}| = ${t.d}.`);
+    if (got.size < want.size && [...got].every(n => want.has(n))) return fb('bad', `Deine gewählten Moduln passen, es fehlen aber noch welche. Prüfe alle Teiler des Abstands |${fmt(t.a)} − ${fmtP(t.b)}|.`);
     return fb('bad', `Noch nicht ganz richtig (mindestens ein m fehlt oder passt nicht). Bestimme alle Teiler ≥ 2 des Abstands |${fmt(t.a)} − ${fmtP(t.b)}|.`);
   }
   count(true);
@@ -1087,7 +1096,7 @@ function checkModuln() {
 }
 function tipModuln() {
   const t = APP.task;
-  fb('tip', `Zwei Zahlen sind genau dann kongruent modulo m, wenn ihr Abstand |${fmt(t.a)} − ${fmtP(t.b)}| durch m teilbar ist. Finde also alle Teiler ≥ 2 von ${t.d}.`);
+  fb('tip', `Zwei Zahlen sind genau dann kongruent modulo m, wenn ihr Abstand |${fmt(t.a)} − ${fmtP(t.b)}| durch m teilbar ist. Berechne zuerst diesen Abstand und finde dann alle Teiler ≥ 2.`);
 }
 
 // ---------------- Üben: Gleichung lösen (Nr. 3) ----------------
@@ -1105,8 +1114,8 @@ function renderGleichung() {
     : `Finde mindestens eine ganze Zahl <b>x &gt; 0</b>, sodass die Kongruenz erfüllt ist:`}));
   box.append(el('p', {class: 'math'}, `${fmt(t.a)} + x ≡ ${fmt(t.b)} mod ${t.m}`));
   t.x1 = numInput(); t.x2 = numInput();
-  t.x1.onkeydown = e => { if (e.key === 'Enter') checkGleichung(); };
-  t.x2.onkeydown = e => { if (e.key === 'Enter') checkGleichung(); };
+  t.x1.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
+  t.x2.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
   if (t.two) box.append(el('div', {class: 'row'}, el('label', {}, 'x₁ =', t.x1), el('label', {}, 'x₂ =', t.x2)));
   else box.append(el('div', {class: 'row'}, el('label', {}, 'x =', t.x1)));
 }
@@ -1129,7 +1138,7 @@ function checkGleichung() {
 }
 function tipGleichung() {
   const t = APP.task;
-  fb('tip', `Bestimme ${fmt(t.a)} mod ${t.m} = ${mod(t.a, t.m)} und ${fmt(t.b)} mod ${t.m} = ${mod(t.b, t.m)}. Wie viele Schritte im Uhrzeigersinn liegen auf dem ${t.m}er-Ring dazwischen? Jedes weitere +${t.m} liefert eine neue Lösung.`);
+  fb('tip', `Bestimme zuerst die Schubladen von ${fmt(t.a)} und ${fmt(t.b)} modulo ${t.m}. Wie viele Schritte im Uhrzeigersinn liegen auf dem ${t.m}er-Ring dazwischen? Jedes weitere +${t.m} liefert eine neue Lösung.`);
 }
 
 // ---------------- Üben: Transitivität (Nr. 4) ----------------
@@ -1156,15 +1165,15 @@ function renderTrans() {
   if (t.kind === 'triple') {
     box.append(el('p', {html: `Bilde ein <b>Zahlentripel</b> aus drei <b>verschiedenen</b> ganzen Zahlen a, b, c zur Kongruenz <b>modulo ${t.m}</b>, sodass ${M(`a ≡ b mod ${t.m}`)} und ${M(`b ≡ c mod ${t.m}`)} gelten:`}));
     t.bIn = numInput(); t.cIn = numInput();
-    t.bIn.onkeydown = e => { if (e.key === 'Enter') checkTrans(); };
-    t.cIn.onkeydown = e => { if (e.key === 'Enter') checkTrans(); };
+    t.bIn.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
+    t.cIn.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
     box.append(el('div', {class: 'row'}, el('span', {}, `a = ${t.a}`), el('label', {}, 'b =', t.bIn), el('label', {}, 'c =', t.cIn)));
   } else if (t.kind === 'bridge') {
     box.append(el('p', {html: `Zwischen <b>${t.a}</b> und <b>${t.c}</b> soll eine passende <b>Brückenzahl b</b> liegen, die die Transitivität modulo <b>${t.m}</b> zeigt (wie 5 → 75 → 82 mod 7).`}),
       el('p', {class: 'small'}, `Finde eine Zahl b mit ${t.a} < b < ${t.c}, für die ${t.a} ≡ b mod ${t.m} und b ≡ ${t.c} mod ${t.m} gilt, und gib die gemeinsame Schublade an.`));
     t.bIn = numInput(); t.rIn = numInput();
-    t.bIn.onkeydown = e => { if (e.key === 'Enter') checkTrans(); };
-    t.rIn.onkeydown = e => { if (e.key === 'Enter') checkTrans(); };
+    t.bIn.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
+    t.rIn.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
     box.append(el('div', {class: 'row'}, el('label', {}, `Brückenzahl b (${t.a} < b < ${t.c}):`, t.bIn)),
       el('div', {class: 'row math'}, el('span', {}, 'Gemeinsame Schublade:'), t.rIn, el('span', {}, `mod ${t.m}`)));
   } else {
@@ -1196,7 +1205,7 @@ function checkTrans() {
     const b = readInt(t.bIn.value), r = readInt(t.rIn.value);
     if (b == null || r == null) return fb('tip', 'Bitte nur ganze Zahlen eintragen.');
     if (b <= t.a || b >= t.c) return fb('tip', `Die Brückenzahl b soll zwischen ${t.a} und ${t.c} liegen.`);
-    if ((r < 0 || r >= t.m) && mod(r, t.m) === t.r) return fb('tip', `Die Schublade ist eine Nummer von 0 bis ${t.m - 1}.`);
+    if (mod(b - t.a, t.m) === 0 && (r < 0 || r >= t.m) && mod(r, t.m) === t.r) return fb('tip', `Die Schublade ist eine Nummer von 0 bis ${t.m - 1}.`);
     if (mod(b - t.a, t.m) !== 0 || r !== t.r) { count(false); return fb('bad', `Noch nicht richtig. Achte darauf, dass b − ${t.a} durch ${t.m} teilbar ist und die Schublade zwischen 0 und ${t.m - 1} liegt.`); }
     count(true);
     fb('ok', `Richtig! ${M(`${t.a} ≡ ${b} mod ${t.m}`)} (+${b - t.a}) und ${M(`${b} ≡ ${t.c} mod ${t.m}`)} (+${t.c - b}), also ${M(`${t.a} ≡ ${t.c} mod ${t.m}`)} in Schublade ${t.r} mod ${t.m}.`);
@@ -1250,7 +1259,7 @@ function renderDiff() {
   box.append(el('p', {html: `Prüfe mithilfe der <b>Differenz-Regel</b> („a − b durch m teilbar“), ob die Zahlen kongruent <b>modulo ${t.m}</b> sind:`}));
   t.pairs.forEach(p => {
     p.inp = numInput();
-    p.inp.onkeydown = e => { if (e.key === 'Enter') checkDiff(); };
+    p.inp.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
     const grp = el('div', {class: 'relbtns'});
     [true, false].forEach(val => grp.append(el('button', {type: 'button', html: M(`${fmt(p.x)} ${val ? '≡' : '≢'} ${fmt(p.y)} mod ${t.m}`), onclick: e => {
       p.sel = val;
@@ -1300,15 +1309,15 @@ function renderWtr() {
   if (t.kind === 'dec') {
     box.append(el('p', {html: `Über eine ganze Zahl <b>a</b> ist bekannt, dass im WTR bei der Rechnung <b>a : ${t.m}</b> hinter dem Komma die Ziffern <b>${t.after}</b> erscheinen.`}),
       el('p', {class: 'small'}, `Welcher Rest entsteht bei der Rechnung a : ${t.m}?`));
-    t.rIn = numInput(); t.rIn.onkeydown = e => { if (e.key === 'Enter') checkWtr(); };
+    t.rIn = numInput(); t.rIn.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
     box.append(el('div', {class: 'row'}, el('label', {}, 'Rest =', t.rIn)));
   } else {
     box.append(el('p', {html: `Bestimme mit der <b>WTR-Regel</b> den Rest der Rechnung <b>${t.a} : ${t.m}</b>.`}),
       el('div', {class: 'screen'}, `${t.a} : ${t.m} ${t.full.endsWith('…') ? '≈' : '='} ${t.full}`),
       el('p', {class: 'small'}, `Lies die Vorkommastelle ab, ersetze sie durch 0 und multipliziere mit ${t.m}.`));
     t.qIn = numInput(); t.rIn = numInput();
-    t.qIn.onkeydown = e => { if (e.key === 'Enter') checkWtr(); };
-    t.rIn.onkeydown = e => { if (e.key === 'Enter') checkWtr(); };
+    t.qIn.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
+    t.rIn.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
     box.append(el('div', {class: 'row'}, el('label', {}, 'Vorkommastelle:', t.qIn), el('label', {}, `Rest bei ${t.a} : ${t.m}:`, t.rIn)));
   }
 }
@@ -1320,7 +1329,11 @@ function checkWtr() {
   if (r == null || (t.kind === 'calc' && q == null)) return fb('tip', 'Bitte nur ganze Zahlen eintragen.');
   if (r < 0 || r >= t.m) { count(false); return fb('bad', `Bei der Rechnung durch ${t.m} muss der Rest zwischen 0 und ${t.m - 1} liegen.`); }
   if (t.kind === 'calc' && q !== t.q) { count(false); return fb('bad', 'Die Vorkommastelle stimmt noch nicht. Lies die ganze Zahl vor dem Komma direkt von der WTR-Anzeige ab.'); }
-  if (r !== t.r) { count(false); return fb('bad', `Der Rest stimmt noch nicht. Multipliziere 0,${t.kind === 'dec' ? t.after.replace('…', '') : decStr(t.r, t.m, 6).slice(2).replace('…', '')} mit ${t.m} und runde.`); }
+  if (r !== t.r) {
+    count(false);
+    if (t.r === 0) return fb('bad', `Der Rest stimmt noch nicht. Bei ${t.a} : ${t.m} = ${t.q} gibt es keine Nachkommastellen – also bleibt kein Rest.`);
+    return fb('bad', `Der Rest stimmt noch nicht. Multipliziere 0,${t.kind === 'dec' ? t.after.replace('…', '') : decStr(t.r, t.m, 6).slice(2).replace('…', '')} mit ${t.m} und runde.`);
+  }
   count(true);
   if (t.kind === 'dec') fb('ok', `Richtig! ${t.dec} = ${t.r}/${t.m}, also ist der Rest <b>${t.r}</b>.`);
   else {
@@ -1364,7 +1377,7 @@ function init() {
   MODES.forEach(([grp, items]) => nav.append(el('div', {class: 'tabrow'},
     el('span', {class: 'grp'}, grp),
     items.map(([m, n]) => el('button', {'data-m': m, type: 'button', onclick: () => setMode(m)}, n)))));
-  $('#new').onclick = newTask; $('#check').onclick = () => CHK[APP.mode](); $('#tip').onclick = () => TIP[APP.mode]();
+  $('#new').onclick = newTask; $('#check').onclick = runCheck; $('#tip').onclick = () => TIP[APP.mode]();
   let start = 'ex-tag'; try { const s = localStorage.getItem('mod-mode'); if (s && (s in EX || s in GEN)) start = s; } catch (e) {}
   setMode(start);
 }

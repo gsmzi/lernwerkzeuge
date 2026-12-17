@@ -8,21 +8,29 @@
 :root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#b4a0ff;--accent-strong:#d2c6ff;--accent-soft:#2d2550;--on-accent:#10141f;--head-bg:#44308f;--head-bg-2:#2c1f5e;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
 /* basis: ende */
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
 header{padding:18px 16px 8px;max-width:980px;margin:0 auto}
+header .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-size:1.45rem}
 header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.back-home{font-size:.88rem;color:var(--accent);text-decoration:none;white-space:nowrap}
+.back-home:hover{text-decoration:underline}
 main{max-width:980px;margin:0 auto;padding:0 16px 40px}
 nav.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 nav.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:.95rem}
 nav.tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.levels button{font:inherit;text-align:left;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:0}
+.levels button b{display:block;font-size:1rem}
+.levels button small{display:block;font-size:.84rem;color:var(--muted)}
+.levels button.on{border-color:var(--accent);background:var(--accent-soft)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 12px}
 .bar label{font-size:.92rem;color:var(--muted)}
-select,input[type=text],input[type=number]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+select,input[type=text],input[type=number]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
 .card h2{margin:0 0 8px;font-size:1.1rem}
 .task{font-size:1.05rem}
-.term{font-family:var(--mono);font-size:1.1rem;background:var(--accent-soft);padding:2px 8px;border-radius:6px;white-space:nowrap}
+.term{font-family:var(--mono);font-size:1.1rem;background:var(--accent-soft);padding:2px 8px;border-radius:6px;display:inline-block;max-width:100%;overflow-wrap:anywhere}
 pre.code{font-family:var(--mono);font-size:.95rem;background:var(--accent-soft);padding:10px 12px;border-radius:8px;overflow-x:auto;margin:8px 0}
 .btn{font:inherit;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);padding:7px 14px;border-radius:8px;cursor:pointer}
 .btn.sec{background:var(--panel);color:var(--accent)}
@@ -31,7 +39,7 @@ pre.code{font-family:var(--mono);font-size:.95rem;background:var(--accent-soft);
 .fb{margin-top:12px;padding:10px 12px;border-radius:8px;display:none}
 .fb.ok{display:block;background:var(--ok-soft);border-left:4px solid var(--ok)}
 .fb.bad{display:block;background:var(--err-soft);border-left:4px solid var(--err)}
-.fb.tip{display:block;background:var(--warn-soft);border-left:4px solid #c98a00}
+.fb.tip{display:block;background:var(--warn-soft);border-left:4px solid var(--warn)}
 .score{margin-left:auto;font-size:.92rem;color:var(--muted)}
 table.tt{border-collapse:collapse;margin:8px 0;font-family:var(--mono)}
 table.tt th,table.tt td{border:1px solid var(--line);padding:4px 8px;text-align:center;min-width:40px}
@@ -55,38 +63,24 @@ details summary{cursor:pointer;color:var(--accent)}
 .symbols{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .symbols button{font:inherit;font-family:var(--mono);min-width:38px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer;padding:4px 8px}
 canvas{max-width:100%;height:auto;border-radius:8px;touch-action:manipulation}
-.grid{display:inline-grid;gap:0;border:2px solid var(--ink);margin:6px 0}
-.grid div{width:42px;height:42px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.15rem;font-family:var(--mono)}
-.grid input{width:42px;height:42px;border:1px solid var(--line);text-align:center;font-weight:700;font-size:1.1rem;font-family:var(--mono);text-transform:uppercase;background:var(--panel);color:var(--ink);border-radius:0;padding:0}
-.grid input.wrong{background:var(--err-soft)}.grid input.right{background:var(--ok-soft)}
-.gwrap{display:inline-block;vertical-align:top;margin:4px 14px 4px 0}
-.gwrap .lbl{font-size:.88rem;color:var(--muted)}
-.axis{display:flex;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
-.axis span{width:42px;text-align:center}
-.opts{display:flex;flex-wrap:wrap;gap:12px}
-.opt{border:2px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;background:var(--panel)}
-.opt.sel{border-color:var(--accent)}.opt.right{border-color:var(--ok);background:var(--ok-soft)}.opt.wrong{border-color:var(--err);background:var(--err-soft)}
-.swatch{display:inline-block;width:56px;height:36px;border-radius:6px;border:1px solid var(--line);vertical-align:middle}
 footer{max-width:980px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.85rem}
-.ylab{height:42px;display:flex;align-items:center}
 #side{display:none}
 .work.two #side{display:block;margin-top:12px}
-.work.two .term{display:inline-block;white-space:normal}
 #side p{margin:0 0 6px}
 .lawpick{max-height:45vh;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:4px}
 .lawpick label{display:flex;gap:8px;align-items:baseline;padding:4px 8px;border-radius:6px;font-size:.92rem;cursor:pointer}
 .lawpick label:hover{background:var(--accent-soft)}
 .lawpick label:has(input:checked){background:var(--accent-soft);outline:1px solid var(--accent)}
 @media (min-width:800px){.work.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}.work.two #main{position:sticky;top:12px}.work.two #side{margin-top:0}.lawpick{max-height:none}}
-@media (max-width:600px){.grid div,.grid input{width:36px;height:36px}.axis span{width:36px}.ylab{height:36px}}
+@media (max-width:600px){.levels{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
-<header><h1>Aussagenlogik-Trainer</h1><p>IMP 10 · Wahrheitstafeln, Rechengesetze, Venn-Diagramme, Kontraposition</p></header>
+<header><div class="hd"><h1>Aussagenlogik-Trainer</h1><a class="back-home" href="../../../index.html">← Übersicht</a></div><p>IMP 10 · Wahrheitstafeln, Rechengesetze, Venn-Diagramme, Kontraposition</p></header>
 <main>
 <nav class="tabs" aria-label="Aufgabentyp"></nav>
+<div class="levels" id="levels" role="group" aria-label="Stufe wählen"></div>
 <div class="bar">
-  <label>Stufe <select id="level"><option value="leicht">leicht</option><option value="mittel">mittel</option><option value="schwer">schwer</option></select></label>
-  <label><input type="checkbox" id="predict"> Erst vorhersagen (bei Wahrheitstafeln)</label>
+  <label id="predict-wrap"><input type="checkbox" id="predict"> Erst vorhersagen (bei Wahrheitstafeln)</label>
   <span class="score" id="score"></span>
 </div>
 <section class="card"><div class="work" id="work"><div id="main"><div id="task"></div>
@@ -425,6 +419,7 @@ function lockCheck() {
 }
 function count(ok) {
   if (!ok) lockCheck();
+  else { APP.task.solved = true; clearInterval(lockTimer); const b = $('#check'); b.disabled = true; b.textContent = 'Prüfen'; }
   const s = APP.score[APP.mode] || (APP.score[APP.mode] = {r: 0, n: 0});
   if (!APP.task.counted) { s.n++; if (ok) s.r++; APP.task.counted = true; saveScore(); }
   showScore();
@@ -514,12 +509,12 @@ function renderWT() {
 function checkWT() {
   const t = APP.task;
   const empty = t.rows.length * t.cols.length - Object.keys(t.cells).length;
-  if (empty) return fb('bad', `Fülle zuerst die ganze Tafel aus. Es sind noch ${empty} Zellen leer.`);
+  if (empty) return fb('tip', `Fülle zuerst die ganze Tafel aus. Es sind noch ${empty} Zellen leer.`);
+  if (t.answer === null) return fb('tip', 'Entscheide noch unter der Tabelle, ob der Term allgemeingültig ist.');
   // Nur die erste falsche Spalte nennen, nicht einzelne Zellen: sonst verrät die Färbung die Lösung
   const bad = t.cols.findIndex((c, k) => t.rows.some((env, r) => +t.cells[r + ',' + k] !== ev(c, env)));
   document.querySelectorAll('th[data-col]').forEach(h => { const k = +h.dataset.col; h.classList.toggle('wrong', k === bad); h.classList.toggle('right', bad < 0 || k < bad); });
   if (bad >= 0) { count(false); return fb('bad', `Die Spalte ${T(t.cols[bad])} stimmt noch nicht. Prüfe sie Zeile für Zeile.`); }
-  if (t.answer === null) return fb('bad', 'Die Tafel stimmt. Entscheide jetzt noch, ob der Term allgemeingültig ist.');
   if (t.answer !== t.taut) { count(false); return fb('bad', t.taut ? 'Schau dir die letzte Spalte an: Steht dort überall 1?' : 'Schau dir die letzte Spalte an: Es gibt eine Zeile mit 0.'); }
   count(true);
   let msg = t.taut ? `Richtig! In der letzten Spalte steht überall 1, also ist der Term eine Tautologie.` : `Richtig! Der Term ist nicht allgemeingültig, denn es gibt eine Zeile mit 0 (z. B. ${envText(t.rows.find(e => !ev(t.term, e)))}).`;
@@ -528,18 +523,11 @@ function checkWT() {
   if (t.pred !== null) msg += t.pred === t.taut ? ' Deine Vorhersage war richtig.' : ' Deine Vorhersage war falsch – gut, dass du nachgerechnet hast.';
   fb('ok', msg);
 }
-const OPRULE = {not: 'Die Negation ¬ dreht den Wert um.', and: '∧ ergibt nur dann 1, wenn beide Seiten 1 sind.', or: '∨ ergibt 1, sobald mindestens eine Seite 1 ist.', imp: '→ ist nur dann 0, wenn links 1 und rechts 0 steht.', iff: '↔ ergibt 1, wenn beide Seiten gleich sind.'};
+const OPRULE = {not: '¬ dreht 0 und 1 um', and: '∧ gibt nur 1, wenn beide Seiten 1 sind', or: '∨ gibt 1, sobald mindestens eine Seite 1 ist', imp: '→ ist nur 0 bei 1 → 0', iff: '↔ gibt 1, wenn beide Seiten gleich sind'};
 function tipWT() {
   const t = APP.task;
-  for (let k = 0; k < t.cols.length; k++) {
-    const bad = t.rows.some((env, r) => t.cells[r + ',' + k] == null || +t.cells[r + ',' + k] !== ev(t.cols[k], env));
-    if (bad) {
-      const c = t.cols[k];
-      const parts = c.t === 'not' ? `der Spalte ${str(c.a)}` : `den Spalten ${str(c.a)} und ${str(c.b)}`;
-      return fb('tip', `Schau dir die Spalte ${T(c)} an. Sie entsteht aus ${parts}. ${OPRULE[c.t]}`);
-    }
-  }
-  fb('tip', 'Die Tafel ist vollständig. Allgemeingültig heißt: In der letzten Spalte steht in jeder Zeile 1.');
+  const ops = [...new Set(t.cols.map(c => c.t))].filter(k => OPRULE[k]).map(k => OPRULE[k]);
+  fb('tip', `Gehe spaltenweise von innen nach außen vor. Regeln: ${ops.join('; ')}. Allgemeingültig ist der Term, wenn in der letzten Spalte überall 1 steht.`);
 }
 
 // ---------------- Gesetz erkennen ----------------
@@ -668,28 +656,34 @@ function renderFehler() {
 }
 function checkFehler() {
   const t = APP.task;
-  if (t.selRow == null) return fb('bad', 'Bitte klicke zuerst die Zeile mit dem Fehler an.');
+  if (t.selRow == null) return fb('tip', 'Bitte klicke zuerst die Zeile mit dem Fehler an.');
   const ty = APP.level === 'leicht' ? t.type : t.selType;
-  if (!ty) return fb('bad', 'Bitte wähle die Art des Fehlers.');
+  if (!ty) return fb('tip', 'Bitte wähle die Art des Fehlers.');
+  let lawSel = null, inpTerm = null;
+  if (ty === 'gesetz') {
+    lawSel = $('input[name=flaw]:checked')?.value;
+    if (!lawSel) return fb('tip', 'Wähle noch ein Rechengesetz aus.');
+  }
+  if (ty === 'umformung' && APP.level === 'schwer') {
+    const raw = $('#fterm').value.trim();
+    if (!raw) return fb('tip', 'Gib zuerst deinen korrigierten Term ein.');
+    try { inpTerm = parse(raw); } catch (e) { return fb('tip', 'Dein Term ist noch nicht lesbar: ' + e.message); }
+  }
   const lis = document.querySelectorAll('#flines li');
   if (t.selRow !== t.errIdx || ty !== t.type) {
     count(false);
-    let why = '';
-    const i = t.selRow, prev = t.lines[i - 1].term, cur = t.lines[i].term;
-    if (!equiv(prev, cur)) why = 'Diese Zeile ist tatsächlich nicht gleichwertig zur vorherigen – aber du hast die falsche Fehlerart gewählt.';
-    else if (!stepFits(prev, cur, t.lines[i].law)) why = 'In dieser Zeile passt das Gesetz wirklich nicht – aber du hast die falsche Fehlerart gewählt.';
-    else why = `Zeile Z${i + 1} ist richtig: Sie ist gleichwertig zur Zeile davor und passt zu Gesetz (${t.lines[i].law}).`;
-    return fb('bad', why + ' Versuche es noch einmal.');
+    return fb('bad', 'Zeile oder Fehlerart stimmt noch nicht. Prüfe für jeden Schritt zuerst die Gleichwertigkeit zur Zeile davor und danach das angegebene Gesetz.');
   }
-  if (ty === 'gesetz') {
-    const v = $('input[name=flaw]:checked')?.value;
-    if (!v) return fb('bad', 'Richtige Zeile! Wähle jetzt noch das tatsächlich angewendete Gesetz.');
-    if (!stepFits(t.lines[t.errIdx - 1].term, t.lines[t.errIdx].term, v)) { count(false); return fb('bad', `Richtige Zeile, aber (${v}) passt auch nicht. Vergleiche Z${t.errIdx} und Z${t.errIdx + 1} genau.`); }
+  if (ty === 'gesetz' && !stepFits(t.lines[t.errIdx - 1].term, t.lines[t.errIdx].term, lawSel)) {
+    count(false);
+    return fb('bad', `Das Gesetz (${lawSel}) passt bei dieser Umformung nicht. Vergleiche genau, welcher Teil sich verändert hat.`);
   }
   if (ty === 'umformung' && APP.level === 'schwer') {
-    let inp; try { inp = parse($('#fterm').value); } catch (e) { return fb('bad', 'Richtige Zeile! Dein Term ist aber nicht lesbar: ' + e.message); }
     const prev = t.lines[t.errIdx - 1].term;
-    if (!(equiv(prev, inp) && stepFits(prev, inp, t.lines[t.errIdx].law))) { count(false); return fb('bad', `Richtige Zeile! Dein Term passt aber noch nicht: Er muss aus Z${t.errIdx} mit Gesetz (${t.lines[t.errIdx].law}) entstehen. Richtig wäre z. B. ${T(t.correctTerm)}.`); }
+    if (!(equiv(prev, inpTerm) && stepFits(prev, inpTerm, t.lines[t.errIdx].law))) {
+      count(false);
+      return fb('bad', `Der korrigierte Term passt noch nicht zur vorherigen Zeile mit Gesetz (${t.lines[t.errIdx].law}).`);
+    }
   }
   lis[t.errIdx].classList.add('wrong');
   count(true);
@@ -721,18 +715,28 @@ function genVenn() {
     return {kind: 'venn', sub: kind, term, vs, n, target: regionSet(term, vs), sel: new Set()};
   }
 }
+function hexRgb(hex, fallback) {
+  const m = hex.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (!m) return fallback;
+  let h = m[1];
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
 function drawVenn(cv, t, sel, interactive) {
   const G = t.n === 3 ? VENN3 : VENN2, ctx = cv.getContext('2d');
   cv.width = G.w; cv.height = G.h;
-  const img = ctx.createImageData(G.w, G.h), dark = matchMedia('(prefers-color-scheme: dark)').matches;
-  const bg = dark ? [29, 35, 44] : [255, 255, 255], fill = dark ? [70, 120, 190] : [150, 190, 235];
+  const st = getComputedStyle(document.documentElement);
+  const bg = hexRgb(st.getPropertyValue('--panel'), [255, 255, 255]);
+  const fill = hexRgb(st.getPropertyValue('--accent'), [103, 65, 217]);
+  const blend = [Math.round(bg[0] * 0.55 + fill[0] * 0.45), Math.round(bg[1] * 0.55 + fill[1] * 0.45), Math.round(bg[2] * 0.55 + fill[2] * 0.45)];
+  const img = ctx.createImageData(G.w, G.h);
   for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) {
     const inside = x > 8 && y > 8 && x < G.w - 8 && y < G.h - 8;
-    const r = regionOf(G, x, y, t.n), col = inside && sel.has(r) ? fill : bg, p = 4 * (y * G.w + x);
+    const r = regionOf(G, x, y, t.n), col = inside && sel.has(r) ? blend : bg, p = 4 * (y * G.w + x);
     img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2]; img.data[p + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
-  ctx.strokeStyle = dark ? '#e6e9ee' : '#1d2430'; ctx.lineWidth = 2; ctx.strokeRect(8, 8, G.w - 16, G.h - 16);
+  ctx.strokeStyle = st.getPropertyValue('--ink').trim() || '#1c2128'; ctx.lineWidth = 2; ctx.strokeRect(8, 8, G.w - 16, G.h - 16);
   G.c.slice(0, t.n).forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); });
   ctx.fillStyle = ctx.strokeStyle; ctx.font = 'italic 22px serif';
   t.vs.forEach((v, i) => ctx.fillText(v, G.lab[i][0], G.lab[i][1]));
@@ -762,13 +766,15 @@ function setEq(a, b) { return a.size === b.size && [...a].every(x => b.has(x)); 
 function checkVenn() {
   const t = APP.task;
   if (t.sub === 'faerben') {
+    if (!t.sel.size) return fb('tip', 'Färbe zuerst mindestens einen Bereich im Diagramm.');
     if (setEq(t.sel, t.target)) { count(true); return fb('ok', 'Richtig gefärbt!'); }
     count(false);
-    const miss = [...t.target].filter(x => !t.sel.has(x)).length, extra = [...t.sel].filter(x => !t.target.has(x)).length;
-    return fb('bad', `Noch nicht ganz: ${miss} Bereich(e) fehlen, ${extra} Bereich(e) sind zu viel gefärbt.`);
+    return fb('bad', 'Die gefärbte Menge passt noch nicht zum Term. Prüfe die Bereiche einzeln für alle Belegungen.');
   }
-  let x; try { x = parse($('#vterm').value); } catch (e) { return fb('bad', e.message); }
-  if ([...varsOf(x)].some(v => !t.vs.includes(v))) return fb('bad', `Verwende nur die Variablen ${t.vs.join(', ')}.`);
+  const raw = $('#vterm').value.trim();
+  if (!raw) return fb('tip', 'Gib zuerst einen Term ein.');
+  let x; try { x = parse(raw); } catch (e) { return fb('tip', e.message); }
+  if ([...varsOf(x)].some(v => !t.vs.includes(v))) return fb('tip', `Verwende nur die Variablen ${t.vs.join(', ')}.`);
   if (setEq(regionSet(x, t.vs), t.target)) { count(true); return fb('ok', `Richtig! ${T(x)} passt.` + (eq(x, t.term) ? '' : ` Eine andere Lösung wäre ${T(t.term)}.`)); }
   count(false);
   fb('bad', `${T(x)} beschreibt eine andere Menge. Prüfe die Bereiche einzeln: Welche Bedingung gilt dort für ${t.vs.join(', ')}?`);
@@ -847,16 +853,19 @@ function describe(it, S) {
 }
 function checkGleich() {
   const t = APP.task;
-  if (t.items.some(it => it.ans === null)) return fb('bad', 'Bitte entscheide für jeden Satz.');
-  let wrong = 0;
+  if (t.items.some(it => it.ans === null)) return fb('tip', 'Bitte entscheide für jeden Satz.');
+  const wrong = t.items.filter(it => it.ans !== it.isEq).length;
+  if (wrong) {
+    count(false);
+    return fb('bad', `${wrong} von ${t.items.length} Einordnung(en) stimmen noch nicht. Übersetze die Sätze in Terme und vergleiche ihre Wahrheitswerte.`);
+  }
   document.querySelectorAll('#glist li').forEach((li, i) => {
-    const it = t.items[i], ok = it.ans === it.isEq;
-    li.classList.toggle('right', ok); li.classList.toggle('wrong', !ok);
+    const it = t.items[i];
+    li.classList.add('right');
     li.querySelector('.gfb').innerHTML = describe(it, t.S);
-    if (!ok) wrong++;
   });
-  count(!wrong);
-  fb(wrong ? 'bad' : 'ok', wrong ? `${wrong} Entscheidung(en) sind falsch. Unter jedem Satz steht jetzt die Begründung.` : `Alles richtig! Die Aussage S lautet als Term ${T(t.S.term)}.`);
+  count(true);
+  fb('ok', `Alles richtig! Die Aussage S lautet als Term ${T(t.S.term)}.`);
 }
 function tipGleich() { fb('tip', 'Übersetze jeden Satz in einen Term mit p und q. Prüfe dann die Belegungen einzeln, besonders die Zeile, in der S falsch ist: Ein gleichwertiger Satz muss bei jeder Belegung denselben Wahrheitswert haben wie S. Denke auch an Kontraposition und Umkehrung.'); }
 
@@ -873,20 +882,38 @@ const GEN = {wt: genWT, gesetz: genGesetz, fehler: genFehler, venn: genVenn, gle
 const REN = {wt: renderWT, gesetz: renderGesetz, fehler: renderFehler, venn: renderVenn, gleich: renderGleich};
 const CHK = {wt: checkWT, gesetz: checkGesetz, fehler: checkFehler, venn: checkVenn, gleich: checkGleich};
 const TIP = {wt: tipWT, gesetz: tipGesetz, fehler: tipFehler, venn: tipVenn, gleich: tipGleich};
+const LEVELS = [
+  ['leicht', '2 Variablen, kurze Terme'],
+  ['mittel', 'Alle Junktoren, mehrere Schritte'],
+  ['schwer', '3 Variablen und komplexe Umformungen']
+];
+function renderLevels() {
+  const box = $('#levels'); box.innerHTML = '';
+  LEVELS.forEach(([l, desc]) => box.append(el('button', {
+    type: 'button', class: l === APP.level ? 'on' : '', 'aria-pressed': String(l === APP.level),
+    onclick: () => { APP.level = l; renderLevels(); newTask(); }
+  }, el('b', {}, l[0].toUpperCase() + l.slice(1)), el('small', {}, desc))));
+}
 function newTask() { unlockCheck(); APP.task = GEN[APP.mode](); $('#fb').className = 'fb'; $('#side').innerHTML = ''; $('#work').classList.toggle('two', APP.mode === 'gesetz'); REN[APP.mode](); showScore(); }
 function setMode(m) {
   APP.mode = m;
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   $('#lawbox').style.display = (m === 'gesetz' || m === 'fehler') ? '' : 'none';
+  $('#predict-wrap').style.display = m === 'wt' ? '' : 'none';
   newTask();
 }
 function init() {
   loadScore();
   const nav = $('nav.tabs');
   MODES.forEach(([m, n]) => nav.append(el('button', {'data-m': m, onclick: () => setMode(m)}, n)));
-  $('#level').onchange = e => { APP.level = e.target.value; newTask(); };
-  $('#predict').onchange = e => { APP.predict = e.target.checked; newTask(); };
-  $('#new').onclick = newTask; $('#check').onclick = () => CHK[APP.mode](); $('#tip').onclick = () => TIP[APP.mode]();
+  renderLevels();
+  $('#predict').onchange = e => { APP.predict = e.target.checked; if (APP.mode === 'wt') newTask(); };
+  $('#new').onclick = newTask;
+  $('#check').onclick = () => { if (!APP.task.solved && !$('#check').disabled) CHK[APP.mode](); };
+  $('#tip').onclick = () => TIP[APP.mode]();
+  const redrawVenn = () => { const cv = $('#vcv'); if (cv && APP.task?.kind === 'venn') drawVenn(cv, APP.task, APP.task.sub === 'faerben' ? APP.task.sel : APP.task.target, APP.task.sub === 'faerben'); };
+  if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawVenn);
+  new MutationObserver(redrawVenn).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
   const tb = $('#lawtable');
   LAWS.forEach(l => tb.append(el('tr', {}, el('td', {}, '(' + l.id + ')'), el('td', {}, l.name), el('td', {class: 'term'}, lawText(l.id).split(': ')[1]))));
   setMode('wt');
