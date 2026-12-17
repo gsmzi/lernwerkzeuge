@@ -9,15 +9,16 @@
 /* basis: ende */
 :root{--b2:#b45f06;--b2-soft:#fdf0e1}
 @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--b2:#f0a35a;--b2-soft:#3a2a18}}
+:root:where([data-theme="dark"]){--b2:#f0a35a;--b2-soft:#3a2a18}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
 header{padding:18px 16px 8px;max-width:980px;margin:0 auto}
 header h1{margin:0;font-size:1.45rem}
 header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
 main{max-width:980px;margin:0 auto;padding:0 16px 40px}
-nav.tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
-nav.tabs .grp{font-size:.85rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin:0 2px 0 4px}
-nav.tabs .grp:not(:first-child){margin-left:14px}
+nav.tabs{display:grid;gap:6px;margin:12px 0}
+.tabrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.tabrow .grp{font-size:.82rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;min-width:5.4em;margin:0 2px 0 0}
 nav.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:.95rem}
 nav.tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
@@ -95,12 +96,51 @@ svg .arr{fill:none;stroke:var(--muted);stroke-width:1.5}
 .drawer .dc{display:flex;flex-wrap:wrap;gap:4px;font-family:var(--mono);min-width:0}
 .drawer .dc span{padding:0 5px;border-radius:4px;background:var(--soft)}
 .drawer .dc span.new{background:var(--accent);color:var(--on-accent)}
+.drawer.pick{cursor:pointer}
+.drawer.pick:hover{border-color:var(--accent)}
+.drawer .dc button{font:inherit;font-family:var(--mono);border:1px solid var(--line);padding:0 6px;border-radius:4px;background:var(--soft);color:var(--ink);cursor:pointer}
+.drawer .dc button:hover{border-color:var(--accent)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.presets button{font:inherit;font-size:.86rem;padding:4px 9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;cursor:pointer}
+.presets button:hover{border-color:var(--accent)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.cmp .box{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.cmp .box h3{margin:0 0 6px;font-size:.98rem}
+.cmp .box p{margin:0 0 6px}
+.cmp .box p:last-child{margin:0}
+.svgwide{width:100%;max-width:100%;height:auto;display:block;margin:8px 0}
+svg .svg-ok{fill:var(--ok-ink);font-weight:700}
+svg .svg-err{fill:var(--err-ink);font-weight:700}
+svg .svg-acc{fill:var(--accent);font-weight:700}
+svg .svg-b2{fill:var(--b2);font-weight:700}
+svg .svg-mut{fill:var(--muted);font-size:13px}
+svg .svg-sm{font-size:13px}
+svg .svg-md{font-size:15px;font-weight:700}
+svg .arc-ok{fill:none;stroke:var(--ok);stroke-width:2.5}
+svg .arc-acc{fill:none;stroke:var(--accent);stroke-width:2.5}
+svg .arc-err{fill:none;stroke:var(--err);stroke-width:2.5;stroke-dasharray:5 4}
+svg .box-node{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+svg .bar-bg{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+svg .bar-fill{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.wtr-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.wtr-step{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.wtr-step b{display:block;font-size:.95rem}
+.screen{font-family:var(--mono);background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin:6px 0;overflow-wrap:anywhere}
+.screen .hi{color:var(--accent);font-weight:700}
+.screen .dim{color:var(--muted)}
+.relrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:8px 10px;background:var(--soft);border-radius:8px}
+.relbtns{display:flex;flex-wrap:wrap;gap:6px}
+.relbtns button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+.relbtns button.sel{border-color:var(--accent);background:var(--accent-soft);outline:1px solid var(--accent)}
+.list-in{width:min(20em,100%);font-family:var(--mono);font-size:1.05rem}
 .right{margin-left:auto}
+@media (max-width:680px){.cmp,.wtr-steps{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){svg .lbl{font-size:28px}svg .sub{display:none}svg .inn{font-size:21px}
+.tabrow .grp{width:100%;margin-top:2px}
 .lvlcards{grid-template-columns:minmax(0,1fr)}.days{grid-template-columns:repeat(4,minmax(0,1fr))}.row.math,.seq{gap:5px}input.num{width:3.8em}}
 </style></head>
 <body>
-<header><h1>Kongruenz modulo m</h1><p>Mathematische Grundlagen der Kryptologie · Wochentage, Kommode mit Schubladen, Ring der ganzen Zahlen</p></header>
+<header><h1>Kongruenz modulo m</h1><p>Mathematische Grundlagen der Kryptologie · Einführungsblatt &amp; Übungen 1–6</p></header>
 <main>
 <nav class="tabs" aria-label="Bereich"></nav>
 <section class="card" id="lvlbox">
@@ -121,10 +161,13 @@ Man schreibt <span class="math"><i>a</i> ≡ <i>b</i> mod <i>m</i></span> und sp
 <p><b>Schublade (Restklasse):</b> Bei „modulo m“ gibt es die Reste 0, 1, …, m − 1, also m Schubladen. In der Schublade „1 mod 6“ liegen 1, 7, 13, … und auch −5, −11, …</p>
 <p><b>Ring:</b> Ordnet man die Schubladen im Kreis an, geht man für +1 einen Schritt im Uhrzeigersinn, für −1 einen Schritt gegen den Uhrzeigersinn. So bekommt jede ganze Zahl ihre Schublade.</p>
 <p><b>Nicht kongruent:</b> <span class="math">7 ≢ 9 mod 6</span>, denn die Reste 1 und 3 sind verschieden.</p>
-<p><b>Merkhilfe:</b> a ≡ b mod m genau dann, wenn a − b durch m teilbar ist.</p>
+<p><b>Differenz-Definition (gleichwertig):</b> <span class="math"><i>a</i> ≡ <i>b</i> mod <i>m</i></span> genau dann, wenn <span class="math"><i>a</i> − <i>b</i></span> durch <span class="math"><i>m</i></span> teilbar ist. Vorteil: Diese Definition gilt unmittelbar auch für negative ganze Zahlen (z. B. <span class="math">−17 − (−5) = −12</span>, durch 3 teilbar).</p>
+<p><b>Alle passenden Moduln:</b> Zwei verschiedene Zahlen a und b sind genau für die natürlichen Teiler <span class="math"><i>m</i> ≥ 2</span> ihres Abstands <span class="math">|<i>a</i> − <i>b</i>|</span> kongruent modulo m (z. B. <span class="math">|25 − 15| = 10</span> → <span class="math"><i>m</i> ∈ {2; 5; 10}</span>).</p>
+<p><b>Transitivität:</b> Wenn <span class="math"><i>a</i> ≡ <i>b</i> mod <i>m</i></span> und <span class="math"><i>b</i> ≡ <i>c</i> mod <i>m</i></span>, dann gilt auch <span class="math"><i>a</i> ≡ <i>c</i> mod <i>m</i></span>. Praktisch beim Rechnen mit einer Brückenzahl b, z. B. <span class="math">5 ≡ 75 mod 7</span> und <span class="math">75 ≡ 82 mod 7</span> ⇒ <span class="math">5 ≡ 82 mod 7</span>.</p>
+<p><b>Rest mit dem WTR:</b> Berechne <span class="math"><i>a</i> : <i>m</i></span>, ersetze die Zahl vor dem Komma durch 0 und multipliziere das Ergebnis mit m (bei gerundeten Dezimalzahlen ggf. auf die nächste ganze Zahl runden).</p>
 </details></section>
 </main>
-<footer>Nach dem Arbeitsblatt „Die Kongruenzrelation ‚Modulo m‘“ (Math. Grundlagen der Kryptologie) von Dr. Höfer, ZPG IMP, Januar 2019, lizenziert unter CC BY-NC-SA. Diese interaktive Fassung steht unter derselben Lizenz. Der Lernfortschritt wird nur in diesem Browser gespeichert.</footer>
+<footer>Nach den Arbeitsblättern „Die Kongruenzrelation ‚Modulo m‘“ und „Erste Übungen zu Kongruenzen“ (Math. Grundlagen der Kryptologie) von Dr. Höfer, ZPG IMP, Januar 2019, lizenziert unter CC BY-NC-SA. Diese interaktive Fassung steht unter derselben Lizenz. Der Lernfortschritt wird nur in diesem Browser gespeichert.</footer>
 <script>
 const $ = s => document.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
@@ -154,17 +197,39 @@ const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce
 const sleep = ms => new Promise(r => setTimeout(r, REDUCED ? 0 : ms));
 // Division mit Rest als Text: 150 = 21 · 7 + 3
 const divText = (z, m) => { const q = Math.floor(z / m), r = mod(z, m); return z >= 0 ? `${fmt(z)} : ${m} = ${q} Rest ${r}` : `${fmt(z)} = ${fmtP(q)} · ${m} + ${r}`; };
+const divisorsGE2 = d => { d = Math.abs(d); if (d < 2) return []; const out = []; for (let i = 2; i <= d; i++) if (d % i === 0) out.push(i); return out; };
+function decStr(r, m, maxDigits = 6) {
+  if (r === 0) return '0';
+  let rem = r, digits = '';
+  for (let i = 0; i < maxDigits && rem !== 0; i++) { rem *= 10; digits += Math.floor(rem / m); rem %= m; }
+  return '0,' + digits + (rem ? '…' : '');
+}
+const fullDecStr = (a, m, maxDigits = 6) => { const q = Math.floor(a / m), r = a % m; return r === 0 ? String(q) : q + ',' + decStr(r, m, maxDigits).slice(2); };
 
 const APP = {mode: 'ex-tag', level: 'leicht', task: null, score: {}};
 const MODES = [
-  ['Erkunden'], ['ex-tag', 'Wochentage'], ['ex-kommode', 'Kommode'], ['ex-ring', 'Ring'],
-  ['Üben'], ['tag', 'Wochentag'], ['rest', 'Schublade finden'], ['gleich', 'Gleiche Schublade'], ['luecke', 'Lücken im Ring']
+  ['Erkunden', [
+    ['ex-tag', 'Wochentage'], ['ex-kommode', 'Kommode'], ['ex-ring', 'Ring'],
+    ['ex-diff', 'Abstand & Teiler'], ['ex-gleichung', 'Gleichung am Ring'],
+    ['ex-trans', 'Transitivität'], ['ex-wtr', 'Rest mit dem WTR']
+  ]],
+  ['Üben', [
+    ['tag', 'Wochentag'], ['rest', 'Schublade finden'], ['gleich', 'Gleiche Schublade'], ['luecke', 'Lücken im Ring'],
+    ['sortieren', 'Zahlen sortieren'], ['moduln', 'Passende Moduln'], ['gleichung', 'Gleichung lösen'],
+    ['trans', 'Transitivität'], ['diff', 'Differenz-Regel'], ['wtr', 'Rest mit dem WTR']
+  ]]
 ];
 const LEVEL_TEXT = {
-  tag:    ['Heute ist Sonntag. Division mit Rest hinschreiben.', 'Beliebiger Starttag, größere Zahlen.', 'Auch rückwärts: „vor n Tagen“.'],
-  rest:   ['Kleine Zahlen, m bis 7.', 'Große Zahlen, m bis 12.', 'Negative Zahlen: auf dem Ring zurück.'],
-  gleich: ['Positive Zahlen, m bis 7.', 'Größere Zahlen, m bis 12.', 'Auch negative Zahlen.'],
-  luecke: ['Schublade ist angegeben.', 'Schublade selbst bestimmen, auch negative Zahlen.', 'Auch m selbst herausfinden.']
+  tag:       ['Heute ist Sonntag. Division mit Rest hinschreiben.', 'Beliebiger Starttag, größere Zahlen.', 'Auch rückwärts: „vor n Tagen“.'],
+  rest:      ['Kleine Zahlen, m bis 7.', 'Große Zahlen, m bis 12.', 'Negative Zahlen: auf dem Ring zurück.'],
+  gleich:    ['Positive Zahlen, m bis 7.', 'Größere Zahlen, m bis 12.', 'Auch negative Zahlen.'],
+  luecke:    ['Schublade ist angegeben.', 'Schublade selbst bestimmen, auch negative Zahlen.', 'Auch m selbst herausfinden.'],
+  sortieren: ['6 Zahlen in die Schubladen einordnen (m bis 6).', '8 größere Zahlen einordnen (m bis 7).', '10 Zahlen bis 700 einordnen (m bis 9).'],
+  moduln:    ['Kleiner Abstand – alle passenden m ≥ 2 aus einer Liste wählen.', 'Größerer Abstand – alle m ≥ 2 selbst eintragen.', 'Auch negative Zahlen – alle m ≥ 2 selbst eintragen.'],
+  gleichung: ['Kleine Zahlen, eine Zahl x > 0 finden.', 'Größeres a (wie 12 + x ≡ 4 mod 7 oder 120 + x ≡ 5 mod 11).', 'Zwei verschiedene Lösungen x > 0 finden, größere Zahlen.'],
+  trans:     ['Eigenes Zahlentripel a, b, c zu vorgegebenem a und m bilden.', 'Brückenzahl b zwischen a und c finden (wie 5 → 75 → 82 mod 7).', 'Drei Aussagen für ein Tripel prüfen (auch Gegenbeispiele).'],
+  diff:      ['Positive Zahlen: a − b berechnen und Teilbarkeit prüfen.', 'Auch negative Zahlen (wie −17 und 13 oder −17 und −5).', 'Drei Zahlen a, b, c vergleichen (wie Nr. 5a–c).'],
+  wtr:       ['Abbrechende Nachkommastellen (wie ,75 bei : 4 oder ,4 bei : 5).', 'Periodische / längere Nachkommastellen (wie ,615384… bei : 13).', 'Konkrete Rechnung a : m mit der WTR-Regel lösen (wie Nr. 6d).']
 };
 function loadScore() { try { APP.score = JSON.parse(localStorage.getItem('mod-score') || '{}'); } catch (e) { APP.score = {}; } }
 function saveScore() { try { localStorage.setItem('mod-score', JSON.stringify(APP.score)); } catch (e) {} }
@@ -390,6 +455,342 @@ function exRing() {
   build();
 }
 
+// ---------------- Erkunden: Abstand & Teiler (Nr. 2 & 5) ----------------
+function exDiff() {
+  const box = $('#explore'); box.innerHTML = '';
+  const ain = numInput(), bin = numInput(), min = numInput();
+  const msl = el('input', {type: 'range', min: 2, max: 30, value: 2, 'aria-label': 'Modul m'});
+  ain.value = '15'; bin.value = '25'; min.value = '2';
+  const msg = el('div', {class: 'out'}), svgWrap = el('div'), cmpWrap = el('div', {class: 'cmp'}), divsWrap = el('div');
+  const presets = [
+    ['15 und 25 (Nr. 2)', 15, 25, 2],
+    ['17 und 32, mod 3 (Nr. 5a)', 17, 32, 3],
+    ['17 und 25, mod 3 (Nr. 5a)', 17, 25, 3],
+    ['−17 und 13, mod 3 (Nr. 5c)', -17, 13, 3],
+    ['−17 und −5, mod 3 (Nr. 5c)', -17, -5, 3]
+  ];
+  const pRow = el('div', {class: 'presets'}, presets.map(([lbl, a, b, m]) => el('button', {type: 'button', onclick: () => {
+    ain.value = fmt(a); bin.value = fmt(b); min.value = String(m); if (m <= 30) msl.value = m; draw();
+  }}, lbl)));
+
+  function drawLine(a, b, m) {
+    const svg = S('svg', {viewBox: '0 0 640 190', class: 'svgwide', role: 'img', 'aria-label': `Abstand von ${fmt(a)} und ${fmt(b)} in ${m}er-Sprüngen`});
+    const lo = Math.min(a, b), hi = Math.max(a, b), D = hi - lo, y0 = 118;
+    if (D === 0) {
+      svg.append(S('line', {x1: 44, y1: y0, x2: 596, y2: y0, class: 'rl'}));
+      svg.append(S('circle', {cx: 320, cy: y0, r: 7, class: 'nd hit'}));
+      svg.append(S('text', {x: 320, y: 146, 'text-anchor': 'middle', class: 'svg-md svg-ok'}, `a = b = ${fmt(a)} (Abstand 0)`));
+      return svg;
+    }
+    const pad = Math.max(1, Math.round(D * 0.14)), xMin = lo - pad, xMax = hi + pad;
+    const px = v => 44 + ((v - xMin) / (xMax - xMin)) * 552;
+    const xL = px(lo), xR = px(hi);
+    svg.append(S('line', {x1: 30, y1: y0, x2: 610, y2: y0, class: 'rl'}));
+    if (0 > xMin && 0 < xMax && 0 !== lo && 0 !== hi && Math.abs(px(0) - xL) > 30 && Math.abs(px(0) - xR) > 30) {
+      const x0 = px(0);
+      svg.append(S('line', {x1: x0, y1: y0 - 5, x2: x0, y2: y0 + 5, class: 'rl'}));
+      svg.append(S('text', {x: x0, y: y0 + 20, 'text-anchor': 'middle', class: 'svg-mut'}, '0'));
+    }
+    const drawPt = (val, x, txt, cls) => {
+      svg.append(S('circle', {cx: x, cy: y0, r: 6.5, class: 'nd ' + cls}));
+      svg.append(S('text', {x, y: y0 + 22, 'text-anchor': 'middle', class: 'svg-md ' + (cls === 'hit' ? 'svg-acc' : 'svg-b2')}, txt));
+    };
+    drawPt(a, px(a), `a = ${fmt(a)}`, 'hit');
+    drawPt(b, px(b), `b = ${fmt(b)}`, 'hit2');
+    svg.append(S('path', {d: `M ${xL} ${y0 + 32} v 8 H ${xR} v -8`, class: 'rl'}));
+    svg.append(S('text', {x: (xL + xR) / 2, y: y0 + 58, 'text-anchor': 'middle', class: 'svg-md'}, `Abstand |a − b| = ${D}`));
+
+    const q = Math.floor(D / m), rem = D % m, clsArc = rem === 0 ? 'arc-ok' : 'arc-acc';
+    const arc = (x1, x2, cls, lbl, lblCls, yPeak = 44, yTxt = 32) => {
+      svg.append(S('path', {d: `M ${x1} ${y0 - 8} Q ${(x1 + x2) / 2} ${yPeak} ${x2} ${y0 - 8}`, class: cls}));
+      if (lbl) svg.append(S('text', {x: (x1 + x2) / 2, y: yTxt, 'text-anchor': 'middle', class: 'svg-sm ' + lblCls}, lbl));
+    };
+    if (q === 0) {
+      arc(xL, xR, 'arc-err', `Abstand ${D} < ${m} (Rest ${D})`, 'svg-err', 42, 34);
+    } else if (q <= 14) {
+      for (let k = 0; k < q; k++) {
+        const x1 = px(lo + k * m), x2 = px(lo + (k + 1) * m);
+        const showLbl = q <= 8 || k === 0 || k === q - 1;
+        arc(x1, x2, clsArc, showLbl ? `+${m}` : '', rem === 0 ? 'svg-ok' : 'svg-acc');
+      }
+      if (q > 8) svg.append(S('text', {x: (xL + px(lo + q * m)) / 2, y: 20, 'text-anchor': 'middle', class: 'svg-sm ' + (rem === 0 ? 'svg-ok' : 'svg-acc')}, `${q} × +${m} = ${q * m}`));
+      if (rem > 0) {
+        const xQ = px(lo + q * m);
+        svg.append(S('path', {d: `M ${xQ} ${y0 - 8} Q ${(xQ + xR) / 2} 54 ${xR} ${y0 - 8}`, class: 'arc-err'}));
+        svg.append(S('text', {x: xR, y: 22, 'text-anchor': 'end', class: 'svg-sm svg-err'}, `Rest ${rem}`));
+      }
+    } else {
+      const w = Math.min(56, (xR - xL) / 5);
+      arc(xL, xL + w, clsArc, `+${m}`, rem === 0 ? 'svg-ok' : 'svg-acc');
+      arc(xL + w, xL + 2 * w, clsArc, `+${m}`, rem === 0 ? 'svg-ok' : 'svg-acc');
+      const endFull = rem ? xR - w : xR;
+      svg.append(S('text', {x: (xL + 2 * w + endFull - w) / 2, y: 74, 'text-anchor': 'middle', class: 'svg-md ' + (rem === 0 ? 'svg-ok' : 'svg-acc')}, `… (${q} × +${m}) …`));
+      arc(endFull - w, endFull, clsArc, `+${m}`, rem === 0 ? 'svg-ok' : 'svg-acc');
+      if (rem > 0) arc(xR - w, xR, 'arc-err', `Rest ${rem}`, 'svg-err', 52, 30);
+    }
+    return svg;
+  }
+
+  function draw() {
+    const a = readInt(ain.value), b = readInt(bin.value), m = readInt(min.value);
+    if (a == null || b == null || m == null || Math.abs(a) > 200 || Math.abs(b) > 200 || m < 2 || m > 60) {
+      msg.innerHTML = '<p>Bitte ganze Zahlen a, b von −200 bis 200 und einen Modul m von 2 bis 60 eingeben.</p>';
+      svgWrap.innerHTML = ''; cmpWrap.innerHTML = ''; divsWrap.innerHTML = ''; return;
+    }
+    const diff = a - b, absD = Math.abs(diff), rA = mod(a, m), rB = mod(b, m), same = diff % m === 0;
+    msg.innerHTML = same
+      ? `<p>Der Abstand |${fmt(a)} − ${fmtP(b)}| = <b>${absD}</b> lässt sich ohne Rest in Sprünge der Länge <b>${m}</b> zerlegen: <b>${M(`${fmt(a)} ≡ ${fmt(b)} mod ${m}`)}</b>.</p>`
+      : `<p>Bei Sprüngen der Länge <b>${m}</b> über den Abstand <b>${absD}</b> bleibt der Rest ${absD % m}: <b>${M(`${fmt(a)} ≢ ${fmt(b)} mod ${m}`)}</b>.</p>`;
+    svgWrap.innerHTML = ''; svgWrap.append(drawLine(a, b, m));
+
+    const negNote = (a < 0 || b < 0)
+      ? el('p', {class: 'small'}, 'Hinweis (Nr. 5d): Bei negativen Zahlen funktioniert das Grundschul-Teilen mit Rest nicht ohne Weiteres – dafür nutzt man den Ring oder rechts die Differenz-Regel.')
+      : null;
+    const leftBox = el('div', {class: 'box'}, el('h3', {}, '1. Über den Rest (Schubladen)'),
+      el('p', {html: `${divText(a, m)} → Schublade <b>${rA} mod ${m}</b>`}),
+      el('p', {html: `${divText(b, m)} → Schublade <b>${rB} mod ${m}</b>`}),
+      negNote,
+      el('p', {html: rA === rB ? `Gleiche Schublade: ${M(`${fmt(a)} ≡ ${fmt(b)} mod ${m}`)}` : `Verschiedene Schubladen: ${M(`${fmt(a)} ≢ ${fmt(b)} mod ${m}`)}`}));
+    const q = diff / m;
+    const rightBox = el('div', {class: 'box'}, el('h3', {}, '2. Über die Differenz (Nr. 5)'),
+      el('p', {html: `${fmt(a)} − ${fmtP(b)} = <b>${fmt(diff)}</b>`}),
+      el('p', {html: same
+        ? `${fmt(diff)} = ${fmtP(q)} · ${m} (durch ${m} teilbar) → ${M(`${fmt(a)} ≡ ${fmt(b)} mod ${m}`)}`
+        : `|${fmt(diff)}| : ${m} = ${Math.floor(absD / m)} Rest ${absD % m} (nicht durch ${m} teilbar) → ${M(`${fmt(a)} ≢ ${fmt(b)} mod ${m}`)}`}),
+      el('p', {class: 'small'}, 'Beide Definitionen sind gleichwertig – bei negativen Zahlen spart die Differenz-Regel das Weiterzählen auf dem Ring.'));
+    cmpWrap.innerHTML = ''; cmpWrap.append(leftBox, rightBox);
+
+    divsWrap.innerHTML = '';
+    const divs = divisorsGE2(absD);
+    if (absD === 0) {
+      divsWrap.append(el('p', {class: 'small', html: `Da a = b = ${fmt(a)} ist, gilt ${M(`${fmt(a)} ≡ ${fmt(b)} mod m`)} für jede natürliche Zahl m ≥ 2.`}));
+    } else if (!divs.length) {
+      divsWrap.append(el('p', {class: 'small'}, `Der Abstand |${fmt(a)} − ${fmtP(b)}| = 1 hat keinen Teiler m ≥ 2. Diese Zahlen sind für kein m ≥ 2 kongruent.`));
+    } else {
+      const chips = el('div', {class: 'chips'}, divs.map(d => el('button', {
+        type: 'button', class: d === m ? 'sel' : '', onclick: () => { min.value = String(d); if (d <= 30) msl.value = d; draw(); }
+      }, String(d))));
+      divsWrap.append(
+        el('p', {html: `<b>Alle passenden Moduln m ≥ 2 (Nr. 2):</b> Genau die Teiler von |${fmt(a)} − ${fmtP(b)}| = ${absD} (anklicken zum Wechseln):`}),
+        chips,
+        same ? el('p', {class: 'small', html: `Notation für m = ${m}: ${M(`${fmt(a)} ≡ ${rA} mod ${m}`)} und ${M(`${fmt(b)} ≡ ${rB} mod ${m}`)}`}) : null);
+    }
+  }
+  msl.oninput = () => { min.value = msl.value; draw(); };
+  min.oninput = () => { const v = readInt(min.value); if (v != null && v >= 2 && v <= 30) msl.value = v; draw(); };
+  ain.oninput = draw; bin.oninput = draw;
+  box.append(el('h2', {}, 'Abstand, Differenz-Regel und alle passenden Moduln'),
+    el('p', {class: 'small'}, 'Zwei Zahlen a und b sind genau dann kongruent modulo m, wenn ihr Abstand |a − b| ohne Rest durch m teilbar ist. Deshalb stimmen die Reste genau für alle Teiler m ≥ 2 von |a − b| überein.'),
+    pRow,
+    el('div', {class: 'row'}, el('label', {}, 'a =', ain), el('label', {}, 'b =', bin), el('label', {}, 'm =', min), msl),
+    msg, svgWrap, cmpWrap, divsWrap);
+  draw();
+}
+
+// ---------------- Erkunden: Gleichung am Ring (Nr. 3) ----------------
+function exGleichung() {
+  const box = $('#explore'); box.innerHTML = '';
+  const ain = numInput(), bin = numInput();
+  const msel = el('select', {'aria-label': 'Modul m'}, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(v => el('option', {value: v}, v)));
+  ain.value = '12'; bin.value = '4'; msel.value = '7';
+  const holder = el('div'), out = el('div', {class: 'out', 'aria-live': 'polite'});
+  let m = 7, rg = null, curX = 0;
+  const presets = [
+    ['2 + x ≡ 4 mod 7 (Nr. 3a)', 2, 4, 7],
+    ['12 + x ≡ 4 mod 7 (Nr. 3b)', 12, 4, 7],
+    ['120 + x ≡ 5 mod 11 (Nr. 3c)', 120, 5, 11],
+    ['14 + x ≡ 0 mod 7 (x > 0!)', 14, 0, 7]
+  ];
+  const pRow = el('div', {class: 'presets'}, presets.map(([lbl, a, b, mv]) => el('button', {type: 'button', onclick: () => {
+    ain.value = fmt(a); bin.value = fmt(b); msel.value = String(mv); build();
+  }}, lbl)));
+
+  function readVals() {
+    const a = readInt(ain.value), b = readInt(bin.value);
+    if (a == null || b == null || Math.abs(a) > 200 || Math.abs(b) > 200) {
+      out.innerHTML = '<p>Bitte ganze Zahlen a und b von −200 bis 200 eingeben.</p>'; return null;
+    }
+    return {a, b, rA: mod(a, m), rB: mod(b, m)};
+  }
+  function showInfo(v, xShow) {
+    const x0 = mod(v.rB - v.rA, m) || m;
+    const sols = [0, 1, 2, 3].map(k => x0 + k * m).join('; ');
+    out.innerHTML = `<p>Start: ${M(`${fmt(v.a)} ≡ ${v.rA} mod ${m}`)} · Ziel: ${M(`${fmt(v.b)} ≡ ${v.rB} mod ${m}`)}</p>`
+      + (xShow ? `<p>Probe mit <b>x = ${xShow}</b>: ${fmt(v.a)} + ${xShow} = ${fmt(v.a + xShow)} ≡ <b>${v.rB} mod ${m}</b>.</p>`
+        : `<p>Wie viele Schritte im Uhrzeigersinn führen von Schublade <b>${v.rA}</b> zur Schublade <b>${v.rB}</b>? (Mindestens 1 Schritt, weil x &gt; 0.)</p>`)
+      + `<p>Lösungen x &gt; 0: <b>${sols}; …</b> (immer + ${m}, eine volle Runde auf dem Ring).</p>`;
+  }
+  function build() {
+    m = +msel.value; animId++; curX = 0;
+    rg = ring(m, {label: r => `${r} mod ${m}`, inner: r => String(r), lr: m <= 8 ? 58 : 50});
+    holder.innerHTML = ''; holder.append(rg.svg);
+    const v = readVals(); if (!v) return;
+    rg.hit(v.rA); rg.hit(v.rB, 'hit2'); rg.move(v.rA); rg.center(String(v.rA), 'Start');
+    showInfo(v, 0);
+  }
+  async function walk(addLap) {
+    const v = readVals(); if (!v) return;
+    const id = ++animId, x0 = mod(v.rB - v.rA, m) || m;
+    const startX = addLap && curX > 0 ? curX : 0;
+    const targetX = addLap && curX > 0 ? curX + m : x0;
+    const steps = targetX - startX, ms = Math.max(90, Math.min(340, 2200 / Math.max(steps, 1)));
+    rg.clear(); rg.hit(v.rA); rg.hit(v.rB, 'hit2');
+    rg.move(mod(v.rA + startX, m));
+    for (let k = startX + 1; k <= targetX; k++) {
+      await sleep(ms); if (id !== animId) return;
+      rg.move(mod(v.rA + k, m)); rg.center('+' + k, 'x = ' + k);
+    }
+    curX = targetX;
+    showInfo(v, curX);
+  }
+  msel.onchange = build; ain.oninput = build; bin.oninput = build;
+  box.append(el('h2', {}, 'Kongruenzgleichung am Ring: a + x ≡ b mod m'),
+    el('p', {class: 'small'}, 'Bestimme zuerst die Startschublade von a und die Zielschublade von b. Jedes +1 bei x ist ein Schritt im Uhrzeigersinn; jede volle Runde (+ m) führt wieder in dieselbe Zielschublade.'),
+    pRow,
+    el('div', {class: 'stage'}, holder, el('div', {},
+      el('div', {class: 'row'}, el('label', {}, 'm =', msel)),
+      el('div', {class: 'row'}, el('label', {}, 'a =', ain), el('label', {}, '+ x ≡ b =', bin), el('span', {class: 'small'}, 'mod m')),
+      el('div', {class: 'row'},
+        el('button', {class: 'btn', type: 'button', onclick: () => walk(false)}, 'Kleinstes x > 0 laufen lassen'),
+        el('button', {class: 'btn sec', type: 'button', onclick: () => walk(true)}, 'Nächste Lösung (+ m)')),
+      out)));
+  build();
+}
+
+// ---------------- Erkunden: Transitivität (Nr. 4) ----------------
+function exTrans() {
+  const box = $('#explore'); box.innerHTML = '';
+  const ain = numInput(), bin = numInput(), cin = numInput();
+  const msel = el('select', {'aria-label': 'Modul m'}, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(v => el('option', {value: v}, v)));
+  ain.value = '5'; bin.value = '75'; cin.value = '82'; msel.value = '7';
+  const svgWrap = el('div'), out = el('div', {class: 'out'});
+  const presets = [
+    ['5, 75, 82 mod 7 (Brücke 75)', 5, 75, 82, 7],
+    ['4, 39, 46 mod 7', 4, 39, 46, 7],
+    ['2, 32, 35 mod 3', 2, 32, 35, 3],
+    ['17, 20, 23 mod 3', 17, 20, 23, 3],
+    ['Gegenbeispiel: 1, 2, 4 mod 3', 1, 2, 4, 3]
+  ];
+  const pRow = el('div', {class: 'presets'}, presets.map(([lbl, a, b, c, mv]) => el('button', {type: 'button', onclick: () => {
+    ain.value = fmt(a); bin.value = fmt(b); cin.value = fmt(c); msel.value = String(mv); draw();
+  }}, lbl)));
+
+  function stepLabel(x, y, m) {
+    const d = y - x, sign = d >= 0 ? '+' : '−';
+    return d % m === 0 ? `${fmt(x)} ≡ ${fmt(y)} (${sign}${Math.abs(d)} = ${fmtP(d / m)}·${m})`
+      : `${fmt(x)} ≢ ${fmt(y)} (Abstand ${fmt(d)})`;
+  }
+  function draw() {
+    const a = readInt(ain.value), b = readInt(bin.value), c = readInt(cin.value), m = +msel.value;
+    if (a == null || b == null || c == null || Math.abs(a) > 999 || Math.abs(b) > 999 || Math.abs(c) > 999) {
+      svgWrap.innerHTML = ''; out.innerHTML = '<p>Bitte ganze Zahlen von −999 bis 999 eingeben.</p>'; return;
+    }
+    const rA = mod(a, m), rB = mod(b, m), rC = mod(c, m), ab = rA === rB, bc = rB === rC, ac = rA === rC;
+    const svg = S('svg', {viewBox: '0 0 640 218', class: 'svgwide', role: 'img', 'aria-label': 'Transitivität der Kongruenzrelation'});
+    const xs = [110, 320, 530], vals = [a, b, c], rs = [rA, rB, rC], names = ['a', 'b', 'c'];
+    const arc = (x1, x2, yBase, yCtrl, ok, yTxt, txt) => {
+      svg.append(S('path', {d: `M ${x1} ${yBase} Q ${(x1 + x2) / 2} ${yCtrl} ${x2} ${yBase}`, class: ok ? 'arc-ok' : 'arc-err'}));
+      svg.append(S('text', {x: (x1 + x2) / 2, y: yTxt, 'text-anchor': 'middle', class: 'svg-sm ' + (ok ? 'svg-ok' : 'svg-err')}, txt));
+    };
+    arc(xs[0], xs[1], 80, 16, ab, 28, stepLabel(a, b, m));
+    arc(xs[1], xs[2], 80, 16, bc, 28, stepLabel(b, c, m));
+    arc(xs[0], xs[2], 136, 202, ac, 198, stepLabel(a, c, m));
+    xs.forEach((x, i) => {
+      svg.append(S('rect', {x: x - 56, y: 80, width: 112, height: 56, rx: 10, class: 'box-node'}));
+      svg.append(S('text', {x, y: 104, 'text-anchor': 'middle', class: 'svg-md'}, `${names[i]} = ${fmt(vals[i])}`));
+      svg.append(S('text', {x, y: 125, 'text-anchor': 'middle', class: 'svg-mut'}, `Schublade ${rs[i]} mod ${m}`));
+    });
+    svgWrap.innerHTML = ''; svgWrap.append(svg);
+
+    if (ab && bc) {
+      out.innerHTML = `<p><b>Transitivität greift:</b> ${M(`${fmt(a)} ≡ ${fmt(b)} mod ${m}`)} und ${M(`${fmt(b)} ≡ ${fmt(c)} mod ${m}`)}, also gilt automatisch <b>${M(`${fmt(a)} ≡ ${fmt(c)} mod ${m}`)}</b> (alle drei liegen in Schublade ${rA} mod ${m}).</p>`
+        + `<p class="small">Brückenzahl-Trick: Wenn du ${fmt(a)} und ${fmt(c)} direkt vergleichen willst, hilft oft eine offensichtliche Brückenzahl b dazwischen (z. B. ${fmt(a)} → ${fmt(b)} → ${fmt(c)}).</p>`;
+    } else if (ab !== bc) {
+      out.innerHTML = `<p>Eine der beiden Ketten-Beziehungen gilt nicht, deshalb liegt ${fmt(c)} in einer anderen Schublade als ${fmt(a)}: <b>${M(`${fmt(a)} ≢ ${fmt(c)} mod ${m}`)}</b>.</p>`;
+    } else {
+      out.innerHTML = `<p>Weder ${fmt(a)} und ${fmt(b)} noch ${fmt(b)} und ${fmt(c)} sind kongruent modulo ${m}. Direkt gilt hier: <b>${M(`${fmt(a)} ${ac ? '≡' : '≢'} ${fmt(c)} mod ${m}`)}</b>.</p>`
+        + `<p class="small"><b>Achtung:</b> „nicht kongruent“ (≢) ist <b>nicht</b> transitiv! Aus a ≢ b und b ≢ c folgt nichts über a und c.</p>`;
+    }
+  }
+  msel.onchange = draw; [ain, bin, cin].forEach(i => i.oninput = draw);
+  box.append(el('h2', {}, 'Transitivität und Brückenzahlen'),
+    el('p', {class: 'small'}, 'Wenn a ≡ b mod m und b ≡ c mod m gelten, liegen alle drei Zahlen in derselben Schublade – also gilt auch a ≡ c mod m. So lassen sich große Abstände in einfache Teilschritte zerlegen.'),
+    pRow,
+    el('div', {class: 'row'}, el('label', {}, 'm =', msel), el('label', {}, 'a =', ain), el('label', {}, 'b =', bin), el('label', {}, 'c =', cin)),
+    svgWrap, out);
+  draw();
+}
+
+// ---------------- Erkunden: Rest mit dem WTR (Nr. 6) ----------------
+function exWtr() {
+  const box = $('#explore'); box.innerHTML = '';
+  const ain = numInput(), min = numInput();
+  ain.value = '103'; min.value = '26';
+  const presets = [
+    ['7 : 4', 7, 4], ['19 : 11', 19, 11], ['54 : 7', 54, 7], ['91 : 11', 91, 11],
+    ['103 : 26', 103, 26], ['1100 : 13', 1100, 13],
+    ['3 : 4 (Nr. 6a)', 3, 4], ['2 : 5 (Nr. 6b)', 2, 5], ['8 : 13 (Nr. 6c)', 8, 13]
+  ];
+  const pRow = el('div', {class: 'presets'}, presets.map(([lbl, a, m]) => el('button', {type: 'button', onclick: () => {
+    ain.value = String(a); min.value = String(m); draw();
+  }}, lbl)));
+  const stepsWrap = el('div', {class: 'wtr-steps'}), svgWrap = el('div'), tblWrap = el('div'), msg = el('div', {class: 'out'});
+
+  function draw() {
+    const a = readInt(ain.value), m = readInt(min.value);
+    if (a == null || m == null || a < 0 || a > 99999 || m < 2 || m > 99) {
+      stepsWrap.innerHTML = ''; svgWrap.innerHTML = ''; tblWrap.innerHTML = '';
+      msg.innerHTML = '<p>Bitte eine ganze Zahl a (0 bis 99999) und einen Teiler m (2 bis 99) eingeben.</p>'; return;
+    }
+    const q = Math.floor(a / m), r = a % m, dec = decStr(r, m, 6), full = fullDecStr(a, m, 6);
+    const isRep = dec.endsWith('…'), decClean = dec.replace('…', '');
+    const approx = Number((Number(decClean.replace(',', '.')) * m).toFixed(6)).toString().replace('.', ',');
+    const after = r === 0 ? '' : full.slice(String(q).length);
+
+    stepsWrap.innerHTML = '';
+    stepsWrap.append(
+      el('div', {class: 'wtr-step'}, el('b', {}, '1. Im WTR teilen'),
+        el('div', {class: 'screen'}, `${a} : ${m} ${isRep ? '≈' : '='} `, el('span', {class: 'dim'}, String(q)), after ? el('span', {class: 'hi'}, after) : null),
+        el('span', {class: 'small'}, `Vorkommazahl: ${q} volle ${m}er-Blöcke.`)),
+      el('div', {class: 'wtr-step'}, el('b', {}, '2. Vorkomma durch 0 ersetzen'),
+        el('div', {class: 'screen'}, `${dec}`),
+        el('span', {class: 'small'}, `= ${r}/${m} (auf dem WTR: Ans − ${q})`)),
+      el('div', {class: 'wtr-step'}, el('b', {}, `3. Mit ${m} malnehmen`),
+        el('div', {class: 'screen'}, isRep ? `${decClean} · ${m} = ${approx} ≈ ${r}` : `${decClean} · ${m} = ${r}`),
+        el('span', {class: 'small'}, `Der Rest der Rechnung ${a} : ${m} ist ${r}.`))
+    );
+
+    const svg = S('svg', {viewBox: '0 0 640 84', class: 'svgwide', role: 'img', 'aria-label': `Restanteil ${r} von ${m}`});
+    const x0 = 20, W = 600;
+    if (m <= 30) {
+      const cw = W / m;
+      for (let i = 0; i < m; i++) svg.append(S('rect', {x: x0 + i * cw, y: 14, width: cw - 1.5, height: 34, rx: 3, class: i < r ? 'bar-fill' : 'bar-bg'}));
+    } else {
+      svg.append(S('rect', {x: x0, y: 14, width: W, height: 34, rx: 4, class: 'bar-bg'}));
+      if (r > 0) svg.append(S('rect', {x: x0, y: 14, width: (r / m) * W, height: 34, rx: 4, class: 'bar-fill'}));
+    }
+    svg.append(S('text', {x: 320, y: 72, 'text-anchor': 'middle', class: 'svg-md'}, `${r} von ${m} Teilen = ${r}/${m} = ${dec} → Rest ${r}`));
+    svgWrap.innerHTML = ''; svgWrap.append(svg);
+
+    msg.innerHTML = `<p><b>${a} = ${q} · ${m} + ${r}</b> → ${M(`${a} ≡ ${r} mod ${m}`)}. Die Nachkommastellen bilden genau den Bruch <b>${r}/${m}</b>.</p>`;
+
+    tblWrap.innerHTML = '';
+    if (m <= 20) {
+      tblWrap.append(el('p', {class: 'small', style: 'margin:10px 0 4px'}, `Alle möglichen Reste bei „durch ${m}“ mit ihren Nachkommastellen (anklicken zum Testen):`),
+        el('div', {class: 'chips'}, Array.from({length: m}, (_, i) => el('button', {
+          type: 'button', class: i === r ? 'sel' : '', onclick: () => { ain.value = String(q * m + i); draw(); }
+        }, `${i} → ${decStr(i, m, 6)}`))));
+    }
+  }
+  ain.oninput = draw; min.oninput = draw;
+  box.append(el('h2', {}, 'Restbestimmung mit dem WTR (Regel aus Nr. 6)'),
+    el('p', {class: 'small'}, 'Ein Taschenrechner zeigt statt „Rest r“ den Bruch r/m als Dezimalzahl hinter dem Komma an. Zieht man die Vorkommastelle ab und multipliziert wieder mit m, erhält man den Rest.'),
+    pRow,
+    el('div', {class: 'row'}, el('label', {}, 'a =', ain), el('label', {}, ': m =', min)),
+    stepsWrap, svgWrap, msg, tblWrap);
+  draw();
+}
+
 // ---------------- Üben: Wochentag ----------------
 function genTag() {
   const L = APP.level;
@@ -548,12 +949,398 @@ function tipLuecke() {
     : `Von einer Zahl zur nächsten kommt ${t.m} dazu, nach links geht es um ${t.m} zurück, auch unter 0.` + (t.askR ? ` Die Schublade ist die Zahl der Reihe, die zwischen 0 und ${t.m - 1} liegt.` : ''));
 }
 
+// ---------------- Üben: Zahlen sortieren (Nr. 1) ----------------
+function genSortieren() {
+  const L = APP.level;
+  const m = L === 'leicht' ? rnd(4, 6) : L === 'mittel' ? rnd(5, 7) : rnd(6, 9);
+  const cnt = L === 'leicht' ? 6 : L === 'mittel' ? 8 : 10;
+  const hi = L === 'leicht' ? 45 : L === 'mittel' ? 160 : 700;
+  const minBig = L === 'leicht' ? 0 : L === 'mittel' ? 2 : 3;
+  const minMulti = L === 'schwer' ? 3 : 2;
+  for (let g = 0; g < 200; g++) {
+    const s = new Set();
+    while (s.size < minBig) s.add(rnd(100, hi));
+    while (s.size < cnt) s.add(rnd(1, hi));
+    const nums = [...s].sort((a, b) => a - b);
+    const counts = Array(m).fill(0);
+    nums.forEach(z => counts[mod(z, m)]++);
+    if (counts.filter(c => c >= 2).length >= minMulti) return {m, nums, placed: {}, active: nums[0]};
+  }
+  const nums = [2, 5, 7, 11, 14, 15].slice(0, cnt);
+  return {m: 6, nums, placed: {}, active: nums[0]};
+}
+function renderSortieren() {
+  const t = APP.task, box = $('#task'); box.innerHTML = '';
+  box.append(el('p', {html: `Sortiere alle Zahlen in die passende Schublade der <b>Kommode modulo ${t.m}</b>. Wähle eine Zahl und klicke auf ihre Schublade (klicke eine eingeordnete Zahl zum Entfernen an).`}));
+  const bank = el('div', {class: 'chips', role: 'group', 'aria-label': 'Noch einzuordnende Zahlen'});
+  const chest = el('div', {class: 'kommode', 'aria-label': `Kommode modulo ${t.m}`});
+  box.append(bank, chest);
+  const redraw = () => {
+    const unplaced = t.nums.filter(z => t.placed[z] == null);
+    if (t.active == null || t.placed[t.active] != null) t.active = unplaced[0] ?? null;
+    bank.innerHTML = '';
+    if (!unplaced.length) bank.append(el('span', {class: 'small'}, 'Alle Zahlen sind eingeordnet. Klicke jetzt auf „Prüfen“ oder entferne eine Zahl per Klick aus einer Schublade.'));
+    else unplaced.forEach(z => bank.append(el('button', {
+      type: 'button', class: z === t.active ? 'sel' : '', 'aria-pressed': z === t.active,
+      onclick: () => { t.active = z; redraw(); }
+    }, fmt(z))));
+    chest.innerHTML = '';
+    for (let r = 0; r < t.m; r++) {
+      const items = t.nums.filter(z => t.placed[z] === r);
+      chest.append(el('div', {class: 'drawer pick', role: 'button', tabindex: '0',
+        onclick: () => { if (t.active != null) { t.placed[t.active] = r; redraw(); } },
+        onkeydown: e => { if ((e.key === 'Enter' || e.key === ' ') && t.active != null) { e.preventDefault(); t.placed[t.active] = r; redraw(); } }
+      }, el('span', {class: 'dl'}, `${r} mod ${t.m}`),
+        el('span', {class: 'dc'}, items.map(z => el('button', {
+          type: 'button', title: `${fmt(z)} zurücklegen`,
+          onclick: e => { e.stopPropagation(); delete t.placed[z]; t.active = z; redraw(); }
+        }, fmt(z))))));
+    }
+  };
+  redraw();
+}
+function checkSortieren() {
+  const t = APP.task, unplaced = t.nums.filter(z => t.placed[z] == null);
+  if (unplaced.length) return fb('tip', unplaced.length === 1 ? `Es fehlt noch eine Zahl (${fmt(unplaced[0])}).` : `Es sind noch ${unplaced.length} Zahlen nicht eingeordnet.`);
+  const wrong = t.nums.find(z => t.placed[z] !== mod(z, t.m));
+  if (wrong != null) { count(false); return fb('bad', `Mindestens eine Zahl liegt noch in der falschen Schublade. Prüfe z. B. ${fmt(wrong)} : ${t.m} mit Rest.`); }
+  count(true);
+  const groups = [];
+  for (let r = 0; r < t.m; r++) {
+    const items = t.nums.filter(z => mod(z, t.m) === r);
+    if (items.length) groups.push(M(`${items.map(fmt).join(' ≡ ')} ≡ ${r} mod ${t.m}`));
+  }
+  fb('ok', `Richtig! Alle Zahlen liegen in den passenden Schubladen: ${groups.join(', ')}.`);
+}
+function tipSortieren() {
+  const t = APP.task;
+  fb('tip', `Teile jede Zahl durch ${t.m}. Der Rest sagt dir sofort die Nummer der Schublade. Zahlen in derselben Schublade haben immer einen Abstand, der durch ${t.m} teilbar ist.`);
+}
+
+// ---------------- Üben: Passende Moduln (Nr. 2) ----------------
+function genModuln() {
+  const L = APP.level;
+  if (L === 'leicht') {
+    const d = pick([6, 8, 10, 12, 14, 15, 16, 18, 20, 21, 22, 24]), a = rnd(3, 35), b = a + d;
+    const divs = divisorsGE2(d), want = new Set(divs), cands = new Set(divs);
+    const big = [d + 1, d + 2, d + rnd(3, 6)].filter(x => x <= 32);
+    cands.add(pick(big));
+    let guard = 0;
+    while (cands.size < Math.min(11, Math.max(8, divs.length + 5)) && guard++ < 200) {
+      const k = rnd(2, Math.max(12, d + 4));
+      if (!want.has(k)) cands.add(k);
+    }
+    return {a, b, d, divs, cands: [...cands].sort((x, y) => x - y), sel: new Set(), chips: true};
+  }
+  let d, divs;
+  do { d = L === 'mittel' ? rnd(12, 60) : rnd(18, 84); divs = divisorsGE2(d); } while (divs.length < 3 || divs.length > 7);
+  let a = L === 'mittel' ? rnd(10, 90) : rnd(-45, 70), b = a + (L === 'schwer' ? pick([-1, 1]) : 1) * d;
+  if (L === 'schwer' && a >= 0 && b >= 0) { const shift = a + rnd(5, 25); a -= shift; b -= shift; }
+  if (Math.random() < .5) [a, b] = [b, a];
+  return {a, b, d, divs, chips: false};
+}
+function renderModuln() {
+  const t = APP.task, box = $('#task'); box.innerHTML = '';
+  box.append(el('p', {html: `Finde <b>alle</b> natürlichen Zahlen <b>m ≥ 2</b>, für die ${fmt(t.a)} und ${fmt(t.b)} kongruent modulo m sind (${M(`${fmt(t.a)} ≡ ${fmt(t.b)} mod m`)}).`}));
+  if (t.chips) {
+    const ch = el('div', {class: 'chips', role: 'group', 'aria-label': 'Mögliche Moduln'});
+    t.cands.forEach(m => ch.append(el('button', {type: 'button', 'aria-pressed': 'false', onclick: e => {
+      if (t.sel.has(m)) t.sel.delete(m); else t.sel.add(m);
+      e.currentTarget.classList.toggle('sel', t.sel.has(m));
+      e.currentTarget.setAttribute('aria-pressed', t.sel.has(m));
+    }}, String(m))));
+    box.append(ch);
+  } else {
+    t.inp = el('input', {type: 'text', class: 'list-in', placeholder: 'z. B. 2, 5, 10', autocomplete: 'off', 'aria-label': 'Passende Moduln'});
+    t.inp.onkeydown = e => { if (e.key === 'Enter') checkModuln(); };
+    box.append(el('div', {class: 'row'}, el('label', {}, 'm =', t.inp)),
+      el('p', {class: 'small'}, 'Mehrere Zahlen mit Komma oder Leerzeichen trennen.'));
+  }
+}
+function checkModuln() {
+  const t = APP.task, want = new Set(t.divs);
+  let got;
+  if (t.chips) {
+    if (!t.sel.size) return fb('tip', 'Wähle mindestens eine Zahl m ≥ 2 aus.');
+    got = new Set(t.sel);
+  } else {
+    const raw = t.inp.value.trim();
+    if (!raw) return fb('tip', 'Trage alle passenden Moduln m ≥ 2 ein.');
+    const parts = raw.split(/[,;\s]+/).filter(Boolean), nums = parts.map(readInt);
+    if (nums.some(n => n == null)) return fb('tip', 'Bitte nur ganze Zahlen (mit Komma oder Leerzeichen getrennt) eintragen.');
+    if (nums.includes(1)) {
+      const rest = new Set(nums.filter(n => n !== 1));
+      if (rest.size === want.size && [...rest].every(n => want.has(n))) return fb('tip', 'Fast richtig! Bei m = 1 gibt es nur eine Schublade; gesucht sind alle m ≥ 2. Lass die 1 weg.');
+    }
+    if (nums.some(n => n < 2)) return fb('tip', 'Gesucht sind natürliche Zahlen m ≥ 2.');
+    got = new Set(nums);
+  }
+  const ok = got.size === want.size && [...got].every(n => want.has(n));
+  if (!ok) {
+    count(false);
+    if (got.size < want.size && [...got].every(n => want.has(n))) return fb('bad', `Deine gewählten Moduln passen, es fehlen aber noch welche. Prüfe alle Teiler des Abstands |${fmt(t.a)} − ${fmtP(t.b)}| = ${t.d}.`);
+    return fb('bad', `Noch nicht ganz richtig (mindestens ein m fehlt oder passt nicht). Bestimme alle Teiler ≥ 2 des Abstands |${fmt(t.a)} − ${fmtP(t.b)}|.`);
+  }
+  count(true);
+  const notes = t.divs.map(m => M(`${fmt(t.a)} ≡ ${mod(t.a, m)} mod ${m}`)).join(', ');
+  fb('ok', `Richtig! Der Abstand ist |${fmt(t.a)} − ${fmtP(t.b)}| = ${t.d}. Seine Teiler ≥ 2 sind <b>${t.divs.join(', ')}</b> (${notes}).`);
+}
+function tipModuln() {
+  const t = APP.task;
+  fb('tip', `Zwei Zahlen sind genau dann kongruent modulo m, wenn ihr Abstand |${fmt(t.a)} − ${fmtP(t.b)}| durch m teilbar ist. Finde also alle Teiler ≥ 2 von ${t.d}.`);
+}
+
+// ---------------- Üben: Gleichung lösen (Nr. 3) ----------------
+function genGleichung() {
+  const L = APP.level;
+  const m = L === 'leicht' ? rnd(4, 8) : L === 'mittel' ? rnd(5, 13) : rnd(6, 15);
+  const a = L === 'leicht' ? rnd(1, m - 1) : L === 'mittel' ? rnd(m + 2, 160) : rnd(30, 350);
+  const b = L === 'schwer' ? rnd(0, 80) : rnd(0, m - 1);
+  return {m, a, b, two: L === 'schwer', xMin: mod(b - a, m) || m};
+}
+function renderGleichung() {
+  const t = APP.task, box = $('#task'); box.innerHTML = '';
+  box.append(el('p', {html: t.two
+    ? `Finde <b>zwei verschiedene</b> ganze Zahlen <b>x &gt; 0</b>, sodass die Kongruenz erfüllt ist:`
+    : `Finde mindestens eine ganze Zahl <b>x &gt; 0</b>, sodass die Kongruenz erfüllt ist:`}));
+  box.append(el('p', {class: 'math'}, `${fmt(t.a)} + x ≡ ${fmt(t.b)} mod ${t.m}`));
+  t.x1 = numInput(); t.x2 = numInput();
+  t.x1.onkeydown = e => { if (e.key === 'Enter') checkGleichung(); };
+  t.x2.onkeydown = e => { if (e.key === 'Enter') checkGleichung(); };
+  if (t.two) box.append(el('div', {class: 'row'}, el('label', {}, 'x₁ =', t.x1), el('label', {}, 'x₂ =', t.x2)));
+  else box.append(el('div', {class: 'row'}, el('label', {}, 'x =', t.x1)));
+}
+function checkGleichung() {
+  const t = APP.task, fields = t.two ? [t.x1, t.x2] : [t.x1];
+  const empty = fields.filter(i => !i.value.trim()).length;
+  if (empty) return fb('tip', empty === 1 ? 'Trage zuerst eine Zahl ein.' : 'Fülle zuerst beide Felder aus.');
+  const vals = fields.map(i => readInt(i.value));
+  if (vals.some(v => v == null)) return fb('tip', 'Bitte nur ganze Zahlen eintragen.');
+  if (t.two && vals[0] === vals[1]) return fb('tip', 'Die beiden Lösungen sollen verschieden sein.');
+  const rightMod = vals.every(x => mod(t.a + x, t.m) === mod(t.b, t.m));
+  if (vals.some(x => x <= 0)) {
+    if (rightMod) return fb('tip', `Die Kongruenz stimmt zwar, gesucht ist aber x > 0. Addiere ein Vielfaches von ${t.m}.`);
+    count(false); return fb('bad', 'Das stimmt noch nicht, und außerdem soll x > 0 sein.');
+  }
+  if (!rightMod) { count(false); return fb('bad', `Noch nicht richtig. Bestimme zuerst die Schubladen von ${fmt(t.a)} und ${fmt(t.b)} modulo ${t.m} und zähle auf dem Ring weiter.`); }
+  count(true);
+  const rB = mod(t.b, t.m), sols = [0, 1, 2].map(k => t.xMin + k * t.m).join(', ');
+  fb('ok', `Richtig! ${vals.map(x => `${fmt(t.a)} + ${x} = ${fmt(t.a + x)} ≡ ${rB} mod ${t.m}`).join(' und ')}. Alle Lösungen x &gt; 0: ${sols}, …`);
+}
+function tipGleichung() {
+  const t = APP.task;
+  fb('tip', `Bestimme ${fmt(t.a)} mod ${t.m} = ${mod(t.a, t.m)} und ${fmt(t.b)} mod ${t.m} = ${mod(t.b, t.m)}. Wie viele Schritte im Uhrzeigersinn liegen auf dem ${t.m}er-Ring dazwischen? Jedes weitere +${t.m} liefert eine neue Lösung.`);
+}
+
+// ---------------- Üben: Transitivität (Nr. 4) ----------------
+function genTrans() {
+  const L = APP.level, m = pick(L === 'leicht' ? [3, 4, 5, 6, 7] : [3, 4, 5, 6, 7, 8, 9]);
+  if (L === 'leicht') return {kind: 'triple', m, a: rnd(1, 20)};
+  if (L === 'mittel') {
+    const r = rnd(0, m - 1), a = r + rnd(0, 2) * m, c = a + rnd(5, 14) * m;
+    return {kind: 'bridge', m, r, a, c};
+  }
+  const typ = pick([0, 1, 2, 3]), r0 = rnd(0, m - 1), r1 = mod(r0 + rnd(1, m - 1), m);
+  let r2 = mod(r0 + rnd(1, m - 1), m);
+  if (m >= 3 && typ === 3 && Math.random() < .5) while (r2 === r1) r2 = mod(r0 + rnd(1, m - 1), m);
+  const rA = r0, rB = typ === 0 || typ === 1 ? r0 : r1;
+  const rC = typ === 0 || typ === 2 ? r0 : typ === 1 ? r1 : (Math.random() < .5 ? r0 : r2);
+  const mk = r => r + rnd(-4, 10) * m;
+  let a = mk(rA), b = mk(rB), c = mk(rC), g = 0;
+  while ((b === a || c === a || c === b) && g++ < 50) { b = mk(rB); c = mk(rC); }
+  if (b === a || c === a || c === b) return genTrans();
+  return {kind: 'check', m, a, b, c, ans: [rA === rB, rB === rC, rA === rC], sel: [null, null, null]};
+}
+function renderTrans() {
+  const t = APP.task, box = $('#task'); box.innerHTML = '';
+  if (t.kind === 'triple') {
+    box.append(el('p', {html: `Bilde ein <b>Zahlentripel</b> aus drei <b>verschiedenen</b> ganzen Zahlen a, b, c zur Kongruenz <b>modulo ${t.m}</b>, sodass ${M(`a ≡ b mod ${t.m}`)} und ${M(`b ≡ c mod ${t.m}`)} gelten:`}));
+    t.bIn = numInput(); t.cIn = numInput();
+    t.bIn.onkeydown = e => { if (e.key === 'Enter') checkTrans(); };
+    t.cIn.onkeydown = e => { if (e.key === 'Enter') checkTrans(); };
+    box.append(el('div', {class: 'row'}, el('span', {}, `a = ${t.a}`), el('label', {}, 'b =', t.bIn), el('label', {}, 'c =', t.cIn)));
+  } else if (t.kind === 'bridge') {
+    box.append(el('p', {html: `Zwischen <b>${t.a}</b> und <b>${t.c}</b> soll eine passende <b>Brückenzahl b</b> liegen, die die Transitivität modulo <b>${t.m}</b> zeigt (wie 5 → 75 → 82 mod 7).`}),
+      el('p', {class: 'small'}, `Finde eine Zahl b mit ${t.a} < b < ${t.c}, für die ${t.a} ≡ b mod ${t.m} und b ≡ ${t.c} mod ${t.m} gilt, und gib die gemeinsame Schublade an.`));
+    t.bIn = numInput(); t.rIn = numInput();
+    t.bIn.onkeydown = e => { if (e.key === 'Enter') checkTrans(); };
+    t.rIn.onkeydown = e => { if (e.key === 'Enter') checkTrans(); };
+    box.append(el('div', {class: 'row'}, el('label', {}, `Brückenzahl b (${t.a} < b < ${t.c}):`, t.bIn)),
+      el('div', {class: 'row math'}, el('span', {}, 'Gemeinsame Schublade:'), t.rIn, el('span', {}, `mod ${t.m}`)));
+  } else {
+    box.append(el('p', {html: `Prüfe für <b>a = ${fmt(t.a)}</b>, <b>b = ${fmt(t.b)}</b> und <b>c = ${fmt(t.c)}</b> modulo <b>${t.m}</b> alle drei Beziehungen:`}));
+    const pairs = [[t.a, t.b, 'a', 'b'], [t.b, t.c, 'b', 'c'], [t.a, t.c, 'a', 'c']];
+    pairs.forEach(([x, y, nx, ny], idx) => {
+      const grp = el('div', {class: 'relbtns'});
+      [true, false].forEach(val => grp.append(el('button', {type: 'button', html: M(`${fmt(x)} ${val ? '≡' : '≢'} ${fmt(y)} mod ${t.m}`), onclick: e => {
+        t.sel[idx] = val;
+        grp.querySelectorAll('button').forEach(btn => btn.classList.remove('sel'));
+        e.currentTarget.classList.add('sel');
+      }})));
+      box.append(el('div', {class: 'relrow'}, el('span', {class: 'small', style: 'min-width:4.5em'}, `${nx} und ${ny}:`), grp));
+    });
+  }
+}
+function checkTrans() {
+  const t = APP.task;
+  if (t.kind === 'triple') {
+    if (!t.bIn.value.trim() || !t.cIn.value.trim()) return fb('tip', 'Trage zuerst Zahlen für b und c ein.');
+    const b = readInt(t.bIn.value), c = readInt(t.cIn.value);
+    if (b == null || c == null) return fb('tip', 'Bitte nur ganze Zahlen eintragen.');
+    if (b === t.a || c === t.a || b === c) return fb('tip', 'Bitte wähle drei verschiedene Zahlen a, b und c.');
+    if (mod(b - t.a, t.m) !== 0 || mod(c - b, t.m) !== 0) { count(false); return fb('bad', `Mindestens eine Zahl passt noch nicht. Von einer Zahl zur nächsten muss immer ein Vielfaches von ${t.m} addiert oder subtrahiert werden.`); }
+    count(true);
+    fb('ok', `Richtig! ${M(`${t.a} ≡ ${fmt(b)} mod ${t.m}`)} und ${M(`${fmt(b)} ≡ ${fmt(c)} mod ${t.m}`)}, also ist nach der Transitivität auch ${M(`${t.a} ≡ ${fmt(c)} mod ${t.m}`)}.`);
+  } else if (t.kind === 'bridge') {
+    if (!t.bIn.value.trim() || !t.rIn.value.trim()) return fb('tip', 'Fülle zuerst die Brückenzahl b und die Schublade aus.');
+    const b = readInt(t.bIn.value), r = readInt(t.rIn.value);
+    if (b == null || r == null) return fb('tip', 'Bitte nur ganze Zahlen eintragen.');
+    if (b <= t.a || b >= t.c) return fb('tip', `Die Brückenzahl b soll zwischen ${t.a} und ${t.c} liegen.`);
+    if ((r < 0 || r >= t.m) && mod(r, t.m) === t.r) return fb('tip', `Die Schublade ist eine Nummer von 0 bis ${t.m - 1}.`);
+    if (mod(b - t.a, t.m) !== 0 || r !== t.r) { count(false); return fb('bad', `Noch nicht richtig. Achte darauf, dass b − ${t.a} durch ${t.m} teilbar ist und die Schublade zwischen 0 und ${t.m - 1} liegt.`); }
+    count(true);
+    fb('ok', `Richtig! ${M(`${t.a} ≡ ${b} mod ${t.m}`)} (+${b - t.a}) und ${M(`${b} ≡ ${t.c} mod ${t.m}`)} (+${t.c - b}), also ${M(`${t.a} ≡ ${t.c} mod ${t.m}`)} in Schublade ${t.r} mod ${t.m}.`);
+  } else {
+    if (t.sel.some(v => v == null)) return fb('tip', 'Entscheide dich zuerst bei allen drei Zeilen für ≡ oder ≢.');
+    if (t.sel.some((v, i) => v !== t.ans[i])) {
+      count(false);
+      if (t.sel[0] === true && t.sel[1] === true && t.sel[2] === false) return fb('bad', `Beachte die Transitivität: Wenn a ≡ b mod ${t.m} und b ≡ c mod ${t.m} gelten, dann muss auch a ≡ c mod ${t.m} gelten.`);
+      return fb('bad', `Mindestens eine der drei Aussagen stimmt noch nicht. Prüfe für jede Zahl die Schublade modulo ${t.m} oder den Abstand.`);
+    }
+    count(true);
+    const extra = !t.ans[0] && !t.ans[1] ? ' Merke: „nicht kongruent“ (≢) ist nicht transitiv!' : '';
+    fb('ok', `Richtig! Schubladen mod ${t.m}: ${fmt(t.a)} → ${mod(t.a, t.m)}, ${fmt(t.b)} → ${mod(t.b, t.m)}, ${fmt(t.c)} → ${mod(t.c, t.m)}.${extra}`);
+  }
+}
+function tipTrans() {
+  const t = APP.task;
+  if (t.kind === 'triple') fb('tip', `Starte bei ${t.a} und addiere (oder subtrahiere) zweimal ein Vielfaches von ${t.m}, z. B. +${t.m} oder +${2 * t.m}.`);
+  else if (t.kind === 'bridge') fb('tip', `Addiere zu ${t.a} ein leichtes Vielfaches von ${t.m} (z. B. ${t.m} oder ${2 * t.m} oder ein 10er-Schritt, falls ${t.m} passt), sodass du noch unter ${t.c} bleibst.`);
+  else fb('tip', `Bestimme die Reste von ${fmt(t.a)}, ${fmt(t.b)} und ${fmt(t.c)} modulo ${t.m} (oder prüfe die Differenzen). Wenn a ≡ b und b ≡ c gelten, folgt automatisch a ≡ c.`);
+}
+
+// ---------------- Üben: Differenz-Regel (Nr. 5) ----------------
+function genDiff() {
+  const L = APP.level;
+  const m = L === 'leicht' ? rnd(3, 9) : L === 'mittel' ? rnd(3, 11) : rnd(3, 9);
+  const mkPair = (a, b) => ({x: a, y: b, d: a - b, ok: (a - b) % m === 0, sel: null});
+  if (L === 'leicht') {
+    const b = rnd(2, 35), cong = Math.random() < .5;
+    const a = b + rnd(1, 6) * m + (cong ? 0 : rnd(1, m - 1));
+    return {m, pairs: [mkPair(a, b)]};
+  }
+  if (L === 'mittel') {
+    const mode = pick([0, 1, 2]), cong = Math.random() < .5;
+    let a = mode === 0 ? -rnd(4, 45) : mode === 1 ? rnd(4, 45) : -rnd(10, 55);
+    const step = rnd(1, 5) * m + (cong ? 0 : rnd(1, m - 1));
+    let b = mode === 0 ? rnd(3, 35) : mode === 1 ? -rnd(3, 35) : a + step;
+    if (mode !== 2) b = a + (mode === 0 ? 1 : -1) * step;
+    if (a === b || (a >= 0 && b >= 0)) return genDiff();
+    return {m, pairs: [mkPair(a, b)]};
+  }
+  const c1 = Math.random() < .5, c2 = Math.random() < .5;
+  const a = -rnd(5, 35);
+  const b = a + pick([-1, 1]) * (rnd(2, 6) * m + (c1 ? 0 : rnd(1, m - 1)));
+  let c = a + pick([-1, 1]) * (rnd(2, 6) * m + (c2 ? 0 : rnd(1, m - 1)));
+  if (c === b || c === a) c = a + 3 * m + (c2 ? 0 : 1);
+  return {m, pairs: [mkPair(a, b), mkPair(a, c)]};
+}
+function renderDiff() {
+  const t = APP.task, box = $('#task'); box.innerHTML = '';
+  box.append(el('p', {html: `Prüfe mithilfe der <b>Differenz-Regel</b> („a − b durch m teilbar“), ob die Zahlen kongruent <b>modulo ${t.m}</b> sind:`}));
+  t.pairs.forEach(p => {
+    p.inp = numInput();
+    p.inp.onkeydown = e => { if (e.key === 'Enter') checkDiff(); };
+    const grp = el('div', {class: 'relbtns'});
+    [true, false].forEach(val => grp.append(el('button', {type: 'button', html: M(`${fmt(p.x)} ${val ? '≡' : '≢'} ${fmt(p.y)} mod ${t.m}`), onclick: e => {
+      p.sel = val;
+      grp.querySelectorAll('button').forEach(btn => btn.classList.remove('sel'));
+      e.currentTarget.classList.add('sel');
+    }})));
+    box.append(el('div', {class: 'relrow'},
+      el('span', {class: 'math'}, `${fmt(p.x)} − ${fmtP(p.y)} =`), p.inp, grp));
+  });
+}
+function checkDiff() {
+  const t = APP.task;
+  const missIn = t.pairs.filter(p => !p.inp.value.trim()).length, missRel = t.pairs.filter(p => p.sel == null).length;
+  if (missIn || missRel) return fb('tip', 'Berechne zuerst alle Differenzen und wähle jeweils ≡ oder ≢ aus.');
+  if (t.pairs.some(p => readInt(p.inp.value) == null)) return fb('tip', 'Bitte nur ganze Zahlen als Differenz eintragen.');
+  if (t.pairs.some(p => readInt(p.inp.value) !== p.d)) { count(false); return fb('bad', 'Mindestens eine Differenz stimmt noch nicht. Achte besonders auf Minuszeichen und Klammern (z. B. − (−5) = +5).'); }
+  if (t.pairs.some(p => p.sel !== p.ok)) { count(false); return fb('bad', `Die Differenz stimmt, aber die Entscheidung zu ≡ / ≢ noch nicht. Prüfe, ob die Differenz ohne Rest durch ${t.m} teilbar ist.`); }
+  count(true);
+  const txt = t.pairs.map(p => `${fmt(p.x)} − ${fmtP(p.y)} = ${fmt(p.d)} (${p.ok ? `${fmt(p.d)} = ${fmtP(p.d / t.m)}·${t.m}` : `nicht durch ${t.m} teilbar`})`).join(' · ');
+  fb('ok', `Richtig! ${txt}.`);
+}
+function tipDiff() {
+  const t = APP.task;
+  fb('tip', `Rechne a − b (bei negativer zweiter Zahl wird „minus minus“ zu „plus“). Ist das Ergebnis durch ${t.m} teilbar, gilt a ≡ b mod ${t.m}; bleibt ein Rest, gilt a ≢ b mod ${t.m}.`);
+}
+
+// ---------------- Üben: Rest mit dem WTR (Nr. 6) ----------------
+function genWtr() {
+  const L = APP.level;
+  if (L === 'leicht') {
+    const m = pick([2, 4, 5, 8, 10, 20, 25]), r = rnd(1, m - 1), dec = decStr(r, m, 8);
+    return {kind: 'dec', m, r, dec, after: dec.slice(2)};
+  }
+  if (L === 'mittel') {
+    const ms = [3, 6, 7, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+    for (let g = 0; g < 100; g++) {
+      const m = pick(ms), r = rnd(1, m - 1), dec = decStr(r, m, 6);
+      if (dec.length > 4) return {kind: 'dec', m, r, dec, after: dec.slice(2)};
+    }
+    return {kind: 'dec', m: 13, r: 8, dec: '0,615384…', after: '615384…'};
+  }
+  const m = rnd(7, 29), q = rnd(2, 95), r = rnd(0, m - 1), a = q * m + r;
+  return {kind: 'calc', m, q, r, a, full: fullDecStr(a, m, 6)};
+}
+function renderWtr() {
+  const t = APP.task, box = $('#task'); box.innerHTML = '';
+  if (t.kind === 'dec') {
+    box.append(el('p', {html: `Über eine ganze Zahl <b>a</b> ist bekannt, dass im WTR bei der Rechnung <b>a : ${t.m}</b> hinter dem Komma die Ziffern <b>${t.after}</b> erscheinen.`}),
+      el('p', {class: 'small'}, `Welcher Rest entsteht bei der Rechnung a : ${t.m}?`));
+    t.rIn = numInput(); t.rIn.onkeydown = e => { if (e.key === 'Enter') checkWtr(); };
+    box.append(el('div', {class: 'row'}, el('label', {}, 'Rest =', t.rIn)));
+  } else {
+    box.append(el('p', {html: `Bestimme mit der <b>WTR-Regel</b> den Rest der Rechnung <b>${t.a} : ${t.m}</b>.`}),
+      el('div', {class: 'screen'}, `${t.a} : ${t.m} ${t.full.endsWith('…') ? '≈' : '='} ${t.full}`),
+      el('p', {class: 'small'}, `Lies die Vorkommastelle ab, ersetze sie durch 0 und multipliziere mit ${t.m}.`));
+    t.qIn = numInput(); t.rIn = numInput();
+    t.qIn.onkeydown = e => { if (e.key === 'Enter') checkWtr(); };
+    t.rIn.onkeydown = e => { if (e.key === 'Enter') checkWtr(); };
+    box.append(el('div', {class: 'row'}, el('label', {}, 'Vorkommastelle:', t.qIn), el('label', {}, `Rest bei ${t.a} : ${t.m}:`, t.rIn)));
+  }
+}
+function checkWtr() {
+  const t = APP.task;
+  if (t.kind === 'calc' && !t.qIn.value.trim()) return fb('tip', 'Trage zuerst die Vorkommastelle und den Rest ein.');
+  if (!t.rIn.value.trim()) return fb('tip', 'Trage zuerst den Rest ein.');
+  const r = readInt(t.rIn.value), q = t.kind === 'calc' ? readInt(t.qIn.value) : 0;
+  if (r == null || (t.kind === 'calc' && q == null)) return fb('tip', 'Bitte nur ganze Zahlen eintragen.');
+  if (r < 0 || r >= t.m) { count(false); return fb('bad', `Bei der Rechnung durch ${t.m} muss der Rest zwischen 0 und ${t.m - 1} liegen.`); }
+  if (t.kind === 'calc' && q !== t.q) { count(false); return fb('bad', 'Die Vorkommastelle stimmt noch nicht. Lies die ganze Zahl vor dem Komma direkt von der WTR-Anzeige ab.'); }
+  if (r !== t.r) { count(false); return fb('bad', `Der Rest stimmt noch nicht. Multipliziere 0,${t.kind === 'dec' ? t.after.replace('…', '') : decStr(t.r, t.m, 6).slice(2).replace('…', '')} mit ${t.m} und runde.`); }
+  count(true);
+  if (t.kind === 'dec') fb('ok', `Richtig! ${t.dec} = ${t.r}/${t.m}, also ist der Rest <b>${t.r}</b>.`);
+  else {
+    const d = decStr(t.r, t.m, 6);
+    fb('ok', `Richtig! ${t.a} : ${t.m} → Vorkomma ${t.q}, Nachkommaanteil ${d} = ${t.r}/${t.m}, ${d.replace('…', '')} · ${t.m} ≈ <b>${t.r}</b> (Probe: ${t.q} · ${t.m} + ${t.r} = ${t.a}).`);
+  }
+}
+function tipWtr() {
+  const t = APP.task;
+  fb('tip', t.kind === 'dec'
+    ? `Der Teil hinter dem Komma (${t.dec}) entspricht dem Bruch Rest/${t.m}. Rechne ${t.dec.replace('…', '')} · ${t.m} und runde auf eine ganze Zahl.`
+    : `Ersetze bei ${t.full} die Zahl vor dem Komma durch 0, multipliziere mit ${t.m} und runde das Ergebnis auf die nächste ganze Zahl.`);
+}
+
 // ---------------- Steuerung ----------------
-const EX = {'ex-tag': exTag, 'ex-kommode': exKommode, 'ex-ring': exRing};
-const GEN = {tag: genTag, rest: genRest, gleich: genGleich, luecke: genLuecke};
-const REN = {tag: renderTag, rest: renderRest, gleich: renderGleich, luecke: renderLuecke};
-const CHK = {tag: checkTag, rest: checkRest, gleich: checkGleich, luecke: checkLuecke};
-const TIP = {tag: tipTag, rest: tipRest, gleich: tipGleich, luecke: tipLuecke};
+const EX = {'ex-tag': exTag, 'ex-kommode': exKommode, 'ex-ring': exRing, 'ex-diff': exDiff, 'ex-gleichung': exGleichung, 'ex-trans': exTrans, 'ex-wtr': exWtr};
+const GEN = {tag: genTag, rest: genRest, gleich: genGleich, luecke: genLuecke, sortieren: genSortieren, moduln: genModuln, gleichung: genGleichung, trans: genTrans, diff: genDiff, wtr: genWtr};
+const REN = {tag: renderTag, rest: renderRest, gleich: renderGleich, luecke: renderLuecke, sortieren: renderSortieren, moduln: renderModuln, gleichung: renderGleichung, trans: renderTrans, diff: renderDiff, wtr: renderWtr};
+const CHK = {tag: checkTag, rest: checkRest, gleich: checkGleich, luecke: checkLuecke, sortieren: checkSortieren, moduln: checkModuln, gleichung: checkGleichung, trans: checkTrans, diff: checkDiff, wtr: checkWtr};
+const TIP = {tag: tipTag, rest: tipRest, gleich: tipGleich, luecke: tipLuecke, sortieren: tipSortieren, moduln: tipModuln, gleichung: tipGleichung, trans: tipTrans, diff: tipDiff, wtr: tipWtr};
 function newTask() { unlockCheck(); APP.task = GEN[APP.mode](); $('#fb').className = 'fb'; REN[APP.mode](); showScore(); }
 function renderLevels() {
   const box = $('#lvlcards'); box.innerHTML = '';
@@ -574,7 +1361,9 @@ function setMode(m) {
 function init() {
   loadScore();
   const nav = $('nav.tabs');
-  MODES.forEach(([m, n]) => nav.append(n ? el('button', {'data-m': m, type: 'button', onclick: () => setMode(m)}, n) : el('span', {class: 'grp'}, m)));
+  MODES.forEach(([grp, items]) => nav.append(el('div', {class: 'tabrow'},
+    el('span', {class: 'grp'}, grp),
+    items.map(([m, n]) => el('button', {'data-m': m, type: 'button', onclick: () => setMode(m)}, n)))));
   $('#new').onclick = newTask; $('#check').onclick = () => CHK[APP.mode](); $('#tip').onclick = () => TIP[APP.mode]();
   let start = 'ex-tag'; try { const s = localStorage.getItem('mod-mode'); if (s && (s in EX || s in GEN)) start = s; } catch (e) {}
   setMode(start);
