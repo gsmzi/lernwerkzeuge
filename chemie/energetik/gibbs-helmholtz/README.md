@@ -15,6 +15,6 @@ Reaktionen: Knallgas (Wasser gasförmig und flüssig), Ammoniaksynthese, Kalkbre
 
 Tabellenwerte (im Modus Erkunden und in Stufe schwer als Gesamttabelle einsehbar): Δ<sub>f</sub>H° und S° wie auf dem Arbeitsblatt „Gibbs-Helmholtz-Gleichung“ und im Unterrichtsverlauf Energetik; ergänzte Stoffe nach üblichen Tafelwerken (auf ganze Zahlen gerundet). Δ<sub>r</sub>H und Δ<sub>r</sub>S werden näherungsweise als temperaturunabhängig behandelt.
 
-Der Lernfortschritt wird nur im Browser gespeichert.
+Der Lernfortschritt (nur im ersten Versuch gelöste Aufgaben) wird nur im Browser gespeichert; bei Fehlversuchen greift eine 10-Sekunden-Prüfsperre, und neben Tipps steht ab dem zweiten Fehlversuch „Lösung zeigen“ bereit.
 
 **Einsatz:** [index.html](index.html) im Browser öffnen, keine Installation nötig.

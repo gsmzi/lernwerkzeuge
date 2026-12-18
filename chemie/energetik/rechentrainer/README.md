@@ -20,4 +20,4 @@ Der Lernfortschritt wird nur im Browser gespeichert.
 
 **Einsatz:** [index.html](index.html) im Browser öffnen, keine Installation nötig.
 
-Bei Rechenaufgaben werden die Eingaben gemeinsam ausgewertet, sobald alle Zahlen und gegebenenfalls die Reaktionsfaktoren eingetragen sind.
+Bei Rechenaufgaben werden die Eingaben gemeinsam ausgewertet, sobald alle Zahlen und gegebenenfalls die Reaktionsfaktoren eingetragen sind. Bei Fehlversuchen greift eine 10-Sekunden-Prüfsperre; nach mindestens zwei Fehlversuchen lässt sich die Musterlösung einblenden (nur im ersten Versuch gelöste Aufgaben zählen).

@@ -6,42 +6,49 @@
 <meta name="author" content="M. Zimmer">
 <title>Energetik-Rechentrainer</title>
 <style>
-  /* basis: fach=chemie dunkel=nein | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+  /* basis: fach=chemie dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
   :root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#0f7a6a;--accent-strong:#0a5a4e;--accent-soft:#e3f2ef;--on-accent:#ffffff;--head-bg:#0c6b5d;--head-bg-2:#0a5a4e;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+  @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+  :root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
   /* basis: ende */
   :root {
     --a1: rgba(31,111,209,.22); --a2: rgba(178,106,0,.25);
   }
+  @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--a1:rgba(143,168,255,.26);--a2:rgba(240,185,70,.24)}}
+  :root:where([data-theme="dark"]){--a1:rgba(143,168,255,.26);--a2:rgba(240,185,70,.24)}
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
-  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px; padding: 5px 12px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 5px 12px; }
   button:hover { border-color: var(--accent); }
   button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-  button.primary:hover { background: #0b6356; }
-  button:disabled { opacity: .55; cursor: default; }
+  button.primary:hover { background: var(--accent-strong); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
 
   .topbar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 10px 20px; background: linear-gradient(180deg, var(--head-bg), var(--head-bg-2)); color: #fff; }
   .topbar h1 { margin: 0; font-size: 20px; letter-spacing: .04em; font-weight: 700; }
   .topbar h1 small { font-weight: 400; opacity: .85; letter-spacing: 0; margin-left: 6px; }
   .topbar .spacer { flex: 1; }
-  .topbar button { background: rgba(255,255,255,.95); border-color: transparent; }
-  .levels { display: flex; background: rgba(0,0,0,.18); border-radius: 8px; padding: 3px; gap: 3px; align-items: center; }
-  .levels span { font-size: 13px; padding: 0 6px 0 4px; opacity: .9; }
-  .levels button { background: transparent; color: #fff; border: none; border-radius: 6px; padding: 4px 11px; }
-  .levels button:hover { background: rgba(255,255,255,.15); }
-  .levels button.on { background: #fff; color: #0d5f53; font-weight: 600; }
+  .topbar .back-home { color: #e2f6ee; font-size: 13.5px; text-decoration: none; white-space: nowrap; }
+  .topbar .back-home:hover { text-decoration: underline; }
+  .topbar button { background: var(--panel); color: var(--ink); border-color: transparent; }
+
+  .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+  .levels button { text-align: left; border: 2px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 10px; padding: 8px 12px; min-width: 0; }
+  .levels button b { display: block; font-size: 15px; }
+  .levels button small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; font-weight: 400; }
+  .levels button.on { border-color: var(--accent); background: var(--accent-soft); }
 
   .modes { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px 0; }
   .modes button { display: flex; align-items: baseline; gap: 7px; border-radius: 8px; padding: 6px 12px; }
   .modes button .nr { font-weight: 700; color: var(--accent); }
   .modes button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-  .modes button.on .nr { color: #fff; }
+  .modes button.on .nr { color: var(--on-accent); }
   .modes .cnt { font-size: 12px; color: var(--ok); font-weight: 600; }
-  .modes button.on .cnt { color: #d9ffe3; }
+  .modes button.on .cnt { color: var(--on-accent); opacity: .9; }
 
-  main { padding: 14px 20px 30px; max-width: 1250px; }
+  main { padding: 14px 20px 30px; max-width: 1250px; margin: 0 auto; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; margin-bottom: 14px; }
   .card.solved { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok-soft); }
   .card h2 { margin: 0 0 6px; font-size: 18px; }
@@ -50,69 +57,71 @@
   .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .task-text { margin: 4px 0 10px; }
   .bar { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-  .note { font-size: 13.5px; color: var(--muted); background: #f4f6f7; border-left: 3px solid #8fc2b8; padding: 5px 10px; border-radius: 0 6px 6px 0; margin: 6px 0; }
-  .lvl { font-size: 13px; color: var(--muted); background: #f4f6f7; border-left: 3px solid #8fc2b8; padding: 4px 10px; border-radius: 0 6px 6px 0; margin: 0 0 8px; }
+  .note { font-size: 13.5px; color: var(--muted); background: var(--soft); border-left: 3px solid var(--accent); padding: 5px 10px; border-radius: 0 6px 6px 0; margin: 6px 0; }
+  .lvl { font-size: 13px; color: var(--muted); background: var(--soft); border-left: 3px solid var(--accent); padding: 4px 10px; border-radius: 0 6px 6px 0; margin: 0 0 8px; }
   .lbl-small { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
   details.terms { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; margin-bottom: 14px; }
   details.terms summary { cursor: pointer; font-weight: 600; }
-  details.terms dl { margin: 8px 0 4px; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
-  details.terms dt { font-weight: 600; } details.terms dd { margin: 0; }
-  .eq { font-size: 16.5px; padding: 7px 12px; background: #f7faf9; border: 1px solid var(--line); border-radius: 8px; display: inline-block; max-width: 100%; overflow-x: auto; }
+  details.terms dl { margin: 8px 0 4px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; }
+  details.terms dt { font-weight: 600; } details.terms dd { margin: 0; min-width: 0; }
+  .eq { font-size: 16.5px; padding: 7px 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; display: inline-block; max-width: 100%; overflow-x: auto; }
   .formula { font-family: Cambria, "Times New Roman", serif; font-size: 17px; font-weight: 600; }
   .scroll { overflow-x: auto; max-width: 100%; }
 
   table.data { border-collapse: collapse; font-size: 14px; }
   table.data th, table.data td { border: 1px solid var(--line); padding: 3px 9px; text-align: center; white-space: nowrap; }
-  table.data th { background: #f1f5f4; font-weight: 600; }
-  table.data td.hl { background: #fff3c4; font-weight: 600; }
+  table.data th { background: var(--soft); font-weight: 600; }
+  table.data td.hl { background: var(--warn-soft); color: var(--warn-ink); font-weight: 600; }
 
   .qa { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; max-width: 780px; }
   .qa .why { grid-column: 1 / -1; font-size: 13.5px; margin: -4px 0 4px; white-space: pre-line; }
-  .qa .why.ok { color: #145c2e; } .qa .why.err { color: #8c1c1c; }
+  .qa .why.ok { color: var(--ok-ink); } .qa .why.err { color: var(--err-ink); }
   .unitbox { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .unit { color: var(--muted); }
-  input.num { width: 110px; font: 15px var(--mono); padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; text-align: center; }
+  input.num { width: 110px; font: 15px var(--mono); padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; text-align: center; background: var(--panel); color: var(--ink); max-width: 100%; }
   input.num.small { width: 64px; }
   input.num.right { background: var(--ok-soft); border-color: var(--ok); } input.num.wrong { background: var(--err-soft); border-color: var(--err); }
-  select { font: 15px var(--sans); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line); background: #fff; max-width: 100%; }
+  select { font: 15px var(--sans); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); max-width: 100%; }
 
   .fb { margin-top: 10px; padding: 8px 12px; border-radius: 8px; display: none; white-space: pre-line; }
   .fb.show { display: block; }
-  .fb.ok { background: var(--ok-soft); color: #145c2e; border: 1px solid #9fd8b2; }
-  .fb.err { background: var(--err-soft); color: #8c1c1c; border: 1px solid #f0b4b0; }
-  .fb.info { background: var(--warn-soft); color: #6b5100; border: 1px solid #ecd58c; }
-  .calc { font: 14px/1.6 var(--mono); background: #fbfcfc; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; white-space: pre; margin-top: 8px; }
+  .fb.ok { background: var(--ok-soft); color: var(--ok-ink); border: 1px solid var(--ok); }
+  .fb.err { background: var(--err-soft); color: var(--err-ink); border: 1px solid var(--err); }
+  .fb.info { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid var(--warn); }
+  .calc { font: 14px/1.6 var(--mono); background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; white-space: pre; margin-top: 8px; }
 
   .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px; }
-  .choice { text-align: left; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: #fff; }
+  .choice { text-align: left; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); }
   .choice:hover { border-color: var(--accent); }
+  .choice.sel { border-color: var(--accent); background: var(--accent-soft); }
   .choice.right { border-color: var(--ok); background: var(--ok-soft); }
   .choice.wrong { border-color: var(--err); background: var(--err-soft); }
-  .scenario { font-size: 16px; padding: 10px 14px; background: #f7faf9; border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; margin: 6px 0 12px; }
+  .scenario { font-size: 16px; padding: 10px 14px; background: var(--soft); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; margin: 6px 0 12px; }
 
   /* Hess */
   .hess { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; }
   .hess .rx { font-size: 15.5px; overflow-x: auto; }
   .hess .dh { font: 14px var(--mono); white-space: nowrap; }
-  .sumline { font-size: 16px; padding: 8px 12px; border-radius: 8px; border: 1px dashed var(--line); background: #fbfcfc; margin-top: 10px; overflow-x: auto; }
+  .sumline { font-size: 16px; padding: 8px 12px; border-radius: 8px; border: 1px dashed var(--line); background: var(--code-bg); margin-top: 10px; overflow-x: auto; }
   .sumline.match { border: 2px solid var(--ok); background: var(--ok-soft); }
-  .left { color: #8c1c1c; font-size: 13.5px; margin-top: 4px; }
 
   /* Diagramm */
   .chart { width: 100%; max-width: 760px; }
-  .chart svg { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 8px; touch-action: none; }
-  .chart text { font: 12px var(--sans); fill: #444; }
+  .chart svg { width: 100%; height: auto; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; touch-action: none; }
+  .chart text { font: 12px var(--sans); fill: var(--muted); }
   .readout { font: 14px var(--mono); margin-top: 6px; }
 
   .hidden { display: none !important; }
-  footer { padding: 0 20px 24px; color: var(--muted); font-size: 12.5px; max-width: 1250px; }
+  footer { padding: 0 20px 24px; color: var(--muted); font-size: 12.5px; max-width: 1250px; margin: 0 auto; }
   @media (max-width: 700px) {
-    .topbar, .modes, main { padding-left: 12px; padding-right: 12px; }
+    .topbar, .modes, main, footer { padding-left: 12px; padding-right: 12px; }
+    .levels { grid-template-columns: minmax(0, 1fr); }
     .qa { grid-template-columns: minmax(0, 1fr); }
+    details.terms dl { grid-template-columns: minmax(0, 1fr); }
     .hess { grid-template-columns: auto minmax(0, 1fr); }
     .hess .dh { grid-column: 2; }
   }
-  @media print { .topbar, .modes, .bar, footer { display: none; } body { background: #fff; } }
+  @media print { .topbar, .modes, .levels, .bar, footer { display: none; } body { background: #fff; color: #000; } }
 </style>
 </head>
 <body>
@@ -120,13 +129,16 @@
 <header class="topbar">
   <h1>ENERGETIK <small>Rechentrainer: Kalorimetrie und Satz von Hess</small></h1>
   <span class="spacer"></span>
-  <nav class="levels" id="levels" aria-label="Schwierigkeitsstufe"></nav>
+  <a class="back-home" href="../../../index.html">← Übersicht</a>
   <button id="btn-new" type="button">Neue Aufgabe</button>
 </header>
 
 <nav class="modes" id="modes" aria-label="Aufgabentypen"></nav>
 
-<main id="main"></main>
+<main>
+  <nav class="levels" id="levels" aria-label="Schwierigkeitsstufe"></nav>
+  <div id="main"></div>
+</main>
 
 <footer>
   Leistungsfach Chemie, Kapitel 1.2 und 1.3 (Buch S. 258–261 und 269–271), passend zum Schülerversuch „Bestimmung der Reaktionswärme“ und zu den Arbeitsblättern „Enthalpie – Übersicht“ und „Energetik – Übungen“.
@@ -184,6 +196,22 @@ function addScore(id) { SCORE[id] = (SCORE[id] || 0) + 1; try { localStorage.set
 let LEVEL = 'leicht'; try { LEVEL = localStorage.getItem('enTraining.level') || 'leicht'; } catch (e) {}
 let MODE = 'kalorimetrie'; try { MODE = localStorage.getItem('enTraining.mode') || 'kalorimetrie'; } catch (e) {}
 
+const LOCK_SECONDS = 10;
+let lockTimer = null;
+function unlockCheck() {
+  clearInterval(lockTimer); lockTimer = null;
+  const b = document.getElementById('check');
+  if (b) { b.disabled = false; b.textContent = 'Prüfen'; }
+}
+function lockCheck() {
+  unlockCheck();
+  const b = document.getElementById('check');
+  if (!b) return;
+  let left = LOCK_SECONDS;
+  const showT = () => { b.textContent = `Prüfen (${left} s)`; };
+  b.disabled = true; showT();
+  lockTimer = setInterval(() => { if (--left > 0) showT(); else unlockCheck(); }, 1000);
+}
 function feedback() {
   const box = el('div', { class: 'fb', role: 'status' });
   box.set = (kind, text) => { box.className = 'fb show ' + kind; box.textContent = text; };
@@ -191,42 +219,82 @@ function feedback() {
 }
 // Frage-Zeile mit Erkennung typischer Fehler
 function addQ(qa, rows, label, unit, want, alts, expl, tol = {}) {
-  const inp = el('input', { class: 'num', type: 'text', inputmode: 'decimal', 'aria-label': label.replace(/<[^>]+>/g, '') });
+  const inp = el('input', { class: 'num', type: 'text', inputmode: 'decimal', 'aria-label': label.replace(/<[^>]+>/g, ''),
+    onkeydown: e => { if (e.key === 'Enter') { const b = document.getElementById('check'); if (b && !b.disabled) b.click(); } } });
   const why = el('div', { class: 'why hidden' });
   qa.append(el('div', { html: label }), el('span', { class: 'unitbox' }, inp, unit ? el('span', { class: 'unit', html: unit }) : null), why);
   const rel = tol.rel != null ? tol.rel : 0.02, abs = tol.abs || 0;
   rows.push({ inp, why, want, rel, abs, expl, alts: (alts || []).filter(a => isFinite(a.v) && !close(a.v, want, rel, abs)) });
 }
-function checkRows(rows) {
-  let ok = 0, empty = 0;
-  for (const q of rows) {
+function checkRows(rows, reveal) {
+  let ok = 0, empty = 0, firstBad = -1, firstHint = null;
+  rows.forEach((q, idx) => {
     const v = readNum(q.inp.value);
-    if (isNaN(v)) { empty++; q.inp.className = 'num'; q.why.className = 'why hidden'; continue; }
+    if (isNaN(v)) { empty++; q.inp.className = 'num'; q.why.className = 'why hidden'; return; }
     const good = close(v, q.want, q.rel, q.abs);
     if (good) ok++;
-    q.inp.className = 'num ' + (good ? 'right' : 'wrong');
-    const a = good ? null : q.alts.find(x => close(v, x.v, q.rel, q.abs));
-    q.why.className = 'why ' + (good ? 'ok' : 'err');
-    q.why.textContent = good ? q.expl : (a ? a.why + '\n' : 'Noch nicht. ') + q.expl;
-  }
-  return { ok, empty };
+    else if (firstBad === -1) {
+      firstBad = idx;
+      const a = q.alts.find(x => close(v, x.v, q.rel, q.abs));
+      firstHint = a ? a.why : null;
+    }
+    if (reveal) {
+      q.inp.className = 'num ' + (good ? 'right' : 'wrong');
+      const a = good ? null : q.alts.find(x => close(v, x.v, q.rel, q.abs));
+      q.why.className = 'why ' + (good ? 'ok' : 'err');
+      q.why.textContent = good ? q.expl : (a ? a.why + '\n' : 'Noch nicht. ') + q.expl;
+    }
+  });
+  return { ok, empty, firstBad, firstHint };
 }
+const MODE_TIPS = {
+  kalorimetrie: 'Rechne Q(Lösung) = m · c(Wasser) · ΔT (mit m in g und c(Wasser) = 4,18 J/(g·K)), drehe für Q(Reaktion) das Vorzeichen um und teile durch die kleinere Stoffmenge n.',
+  kurve: 'Bei der Halbflächenmethode liegt die Senkrechte so, dass die Fläche zwischen Kurve und Vorperiode genauso groß ist wie die Fläche zwischen Kurve und Nachperiode.',
+  fehler: 'Überlege schrittweise: Wird ΔT (bzw. Q) größer oder kleiner als in Wirklichkeit, und ändert sich die Stoffmenge bzw. Masse im Nenner?',
+  bildung: 'Formel: ΔrH° = Σ ν · ΔfH°(Produkte) − Σ ν · ΔfH°(Edukte). Achte auf Koeffizienten ν und den Aggregatzustand von Wasser.',
+  hess: 'Dreht man eine Teilreaktion um (Faktor −1), dreht sich auch das Vorzeichen von ΔrH um. Alle Faktoren müssen am Ende exakt die Zielreaktion ergeben.'
+};
 function checkButton(card, rows, scoreId, extra) {
   const fb = feedback();
-  const b = el('button', { class: 'primary', type: 'button', onclick: () => {
+  const solveBtn = el('button', { class: 'hidden', type: 'button', onclick: () => {
+    card.failed = true;
+    rows.forEach(q => { q.inp.value = String(rnd(q.want, 4)).replace('.', ','); });
+    checkRows(rows, true);
+    if (extra && extra.solve) extra.solve();
+    clearInterval(lockTimer); lockTimer = null;
+    b.disabled = true; b.textContent = 'Prüfen'; solveBtn.classList.add('hidden');
+    fb.set('info', 'Lösung eingetragen (ohne Punkt). Schau dir die Rechenwege unter den Feldern an.');
+  } }, 'Lösung zeigen');
+  const tipBtn = el('button', { type: 'button', onclick: () => fb.set('info', MODE_TIPS[MODE] || MODE_TIPS.kalorimetrie) }, 'Tipp');
+  const b = el('button', { id: 'check', class: 'primary', type: 'button', onclick: () => {
+    if (b.disabled || card.solved) return;
+    card.querySelectorAll('.why').forEach(why => why.classList.add('hidden'));
+    card.querySelectorAll('.right, .wrong').forEach(field => field.classList.remove('right', 'wrong'));
     if (Array.from(card.querySelectorAll('input.num')).some(inp => !Number.isFinite(readNum(inp.value)))) {
-      card.querySelectorAll('.why').forEach(why => why.classList.add('hidden'));
-      card.querySelectorAll('.right, .wrong').forEach(field => field.classList.remove('right', 'wrong'));
       fb.set('info', 'Vervollständige alle Angaben und prüfe das Zahlenformat.');
       return;
     }
-    const { ok, empty } = checkRows(rows);
-    const ex = extra ? extra() : { ok: true, empty: false };
+    const { ok, empty, firstBad, firstHint } = checkRows(rows, false);
+    const ex = extra ? extra(false) : { ok: true, empty: false };
     if (empty || ex.empty) { fb.set('info', 'Fülle alle Felder aus. Dezimalzahlen mit Komma oder Punkt.'); return; }
-    if (ok === rows.length && ex.ok) { fb.set('ok', 'Alles richtig!' + (ex.msg ? ' ' + ex.msg : '')); card.classList.add('solved'); if (!card.done) { card.done = true; addScore(scoreId); } }
-    else fb.set('err', `${ok} von ${rows.length} Werten richtig.` + (ex.msg && !ex.ok ? ' ' + ex.msg : '') + ' Die Erklärungen stehen unter den Feldern.');
+    if (ok === rows.length && ex.ok) {
+      checkRows(rows, true);
+      if (extra) extra(true);
+      card.solved = true; clearInterval(lockTimer); lockTimer = null;
+      b.disabled = true; b.textContent = 'Prüfen'; solveBtn.classList.add('hidden');
+      fb.set('ok', 'Alles richtig!' + (ex.msg ? ' ' + ex.msg : ''));
+      card.classList.add('solved');
+      if (!card.done) { card.done = true; if (!card.failed) addScore(scoreId); }
+      return;
+    }
+    card.failed = true;
+    card.tries = (card.tries || 0) + 1;
+    lockCheck();
+    if (card.tries >= 2) solveBtn.classList.remove('hidden');
+    if (ex && !ex.ok && ex.msg) fb.set('err', ex.msg);
+    else fb.set('err', `Wert ${firstBad + 1} stimmt noch nicht.` + (firstHint ? ' Hinweis: ' + firstHint : ' Prüfe diesen Schritt oder nutze „Tipp“.'));
   } }, 'Prüfen');
-  return [el('div', { class: 'bar' }, b), fb];
+  return [el('div', { class: 'bar' }, b, tipBtn, solveBtn), fb];
 }
 
 // =====================================================================
@@ -326,11 +394,16 @@ const MODES = [
   { id: 'bildung', nr: 4, title: 'ΔrH aus ΔfH°' },
   { id: 'hess', nr: 5, title: 'Satz von Hess' }
 ];
+const LEVEL_CARDS = [
+  ['leicht', 'Grundrechnungen und direkte Ablesung'],
+  ['mittel', 'Verschiedene Mengen, Halbflächenmethode und Brüche'],
+  ['schwer', 'Verbrennungskalorimetrie, komplexe Reaktionen und Hess']
+];
 function renderLevels() {
   const nav = document.getElementById('levels'); nav.innerHTML = '';
-  nav.append(el('span', null, 'Stufe'));
-  for (const l of ['leicht', 'mittel', 'schwer']) nav.append(el('button', { type: 'button', class: l === LEVEL ? 'on' : '', 'aria-pressed': String(l === LEVEL),
-    onclick: () => { LEVEL = l; try { localStorage.setItem('enTraining.level', l); } catch (e) {} renderLevels(); show(); } }, l));
+  for (const [l, desc] of LEVEL_CARDS) nav.append(el('button', { type: 'button', class: l === LEVEL ? 'on' : '', 'aria-pressed': String(l === LEVEL),
+    onclick: () => { LEVEL = l; try { localStorage.setItem('enTraining.level', l); } catch (e) {} renderLevels(); show(); } },
+    el('b', null, l[0].toUpperCase() + l.slice(1)), el('small', null, desc)));
 }
 function renderModes() {
   const nav = document.getElementById('modes'); nav.innerHTML = '';
@@ -399,18 +472,18 @@ function modeKalorimetrie(card) {
     [{ v: s.temps[s.temps.length - 1] - T0, why: 'Nimm die höchste Temperatur, nicht den letzten Messwert – danach kühlt die Lösung schon wieder ab.' },
      { v: dTm + 273, why: 'Eine Temperaturdifferenz ist in K und °C gleich – nicht 273 addieren.' }],
     `ΔT = ${de(s.Tmax, 1)} °C − ${de(T0, 1)} °C = ${de(dTm, 1)} K`, { abs: 0.05, rel: 0 });
-  addQ(qa, rows, 'Masse der Lösung m', 'g', m, [{ v: Vb, why: 'Beide Lösungen nehmen Wärme auf: Masse beider Portionen addieren.' }, { v: m / 1000, why: 'Mit c<sub>W</sub> in J/(g·K) rechnet man die Masse in Gramm.' }], `m = ${Vb} g + ${Va} g = ${m} g`, { abs: 0.5 });
+  addQ(qa, rows, 'Masse der Lösung m', 'g', m, [{ v: Vb, why: 'Beide Lösungen nehmen Wärme auf: Masse beider Portionen addieren.' }, { v: m / 1000, why: 'Mit c(Wasser) in J/(g·K) rechnet man die Masse in Gramm.' }], `m = ${Vb} g + ${Va} g = ${m} g`, { abs: 0.5 });
   addQ(qa, rows, 'Q<sub>Lösung</sub>', 'kJ', QL,
-    [{ v: QL * 1000, why: 'Das ist der Wert in J. Gefragt ist kJ: durch 1000 teilen.' }, { v: QL / 1000, why: 'Masse in g einsetzen, nicht in kg.' }, { v: Vb * 4.18 * dTm / 1000, why: 'Die Masse beider Lösungen verwenden.' }, { v: -QL, why: 'Die Lösung nimmt Wärme auf: Q<sub>Lösung</sub> ist positiv.' }],
-    `Q_Lösung ≈ m · c_W · ΔT = ${m} g · 4,18 J/(g·K) · ${de(dTm, 1)} K = ${de(QL * 1000, 0)} J = ${deAuto(QL)} kJ`, { rel: 0.015, abs: 0.01 });
-  addQ(qa, rows, 'Q<sub>Reaktion</sub>', 'kJ', QR, [{ v: QL, why: 'Vorzeichen: Die Reaktion gibt die Wärme ab, die die Lösung aufnimmt: Q_Reaktion = −Q_Lösung.' }, { v: QR * 1000, why: 'In kJ angeben.' }],
-    `Q_Reaktion = −Q_Lösung = ${deAuto(QR)} kJ`, { rel: 0.015, abs: 0.01 });
+    [{ v: QL * 1000, why: 'Das ist der Wert in J. Gefragt ist kJ: durch 1000 teilen.' }, { v: QL / 1000, why: 'Masse in g einsetzen, nicht in kg.' }, { v: Vb * 4.18 * dTm / 1000, why: 'Die Masse beider Lösungen verwenden.' }, { v: -QL, why: 'Die Lösung nimmt Wärme auf: Q(Lösung) ist positiv.' }],
+    `Q(Lösung) ≈ m · c(Wasser) · ΔT = ${m} g · 4,18 J/(g·K) · ${de(dTm, 1)} K = ${de(QL * 1000, 0)} J = ${deAuto(QL)} kJ`, { rel: 0.015, abs: 0.01 });
+  addQ(qa, rows, 'Q<sub>Reaktion</sub>', 'kJ', QR, [{ v: QL, why: 'Vorzeichen: Die Reaktion gibt die Wärme ab, die die Lösung aufnimmt: Q(Reaktion) = −Q(Lösung).' }, { v: QR * 1000, why: 'In kJ angeben.' }],
+    `Q(Reaktion) = −Q(Lösung) = ${deAuto(QR)} kJ`, { rel: 0.015, abs: 0.01 });
   addQ(qa, rows, 'n(gebildetes H<sub>2</sub>O)', 'mol', n,
     [{ v: na + nb, why: 'Es reagieren immer H₃O⁺ und OH⁻ im Verhältnis 1 : 1 – nicht beide Stoffmengen addieren.' }, { v: Math.max(na, nb), why: 'Der Stoff im Überschuss reagiert nicht vollständig. Maßgeblich ist die kleinere Stoffmenge.' }, { v: n * 1000, why: 'Volumen in Liter umrechnen: n = c · V mit V in L.' }, { v: (m / 1000) * cb, why: 'n = c · V nur mit dem Volumen der jeweiligen Lösung, nicht mit dem Gesamtvolumen.' }],
     `n(OH⁻) = ${de(cb, 1)} mol/L · ${de(Vb / 1000, 3)} L = ${de(nb, 4)} mol;  n(H₃O⁺) = ${de(ca, 1)} mol/L · ${de(Va / 1000, 3)} L = ${de(na, 4)} mol\n→ es reagieren ${de(n, 4)} mol (die kleinere Stoffmenge).`, { rel: 0.001 });
   addQ(qa, rows, 'molare Neutralisationsenthalpie Δ<sub>N</sub>H', 'kJ/mol', dH,
-    [{ v: -dH, why: 'Exotherm: Δ_NH ist negativ.' }, { v: dH * 1000, why: 'Q in kJ einsetzen, dann ergibt sich kJ/mol.' }, { v: QR / (na + nb), why: 'Durch die Stoffmenge des gebildeten Wassers teilen, nicht durch die Summe.' }, { v: QR / Math.max(na, nb), why: 'Durch die tatsächlich umgesetzte (kleinere) Stoffmenge teilen.' }],
-    `Δ_NH = Q_Reaktion / n = ${deAuto(QR)} kJ / ${de(n, 4)} mol = ${de(dH, 1)} kJ/mol  (Literatur: −57 kJ/mol; Wärmeverluste machen den Betrag kleiner)`, { rel: 0.02 });
+    [{ v: -dH, why: 'Exotherm: ΔN H ist negativ.' }, { v: dH * 1000, why: 'Q in kJ einsetzen, dann ergibt sich kJ/mol.' }, { v: QR / (na + nb), why: 'Durch die Stoffmenge des gebildeten Wassers teilen, nicht durch die Summe.' }, { v: QR / Math.max(na, nb), why: 'Durch die tatsächlich umgesetzte (kleinere) Stoffmenge teilen.' }],
+    `ΔN H = Q(Reaktion) / n = ${deAuto(QR)} kJ / ${de(n, 4)} mol = ${de(dH, 1)} kJ/mol  (Literatur: −57 kJ/mol; Wärmeverluste machen den Betrag kleiner)`, { rel: 0.02 });
   card.append(el('h3', null, 'Auswertung'), qa, ...checkButton(card, rows, 'kalorimetrie'));
 }
 function verbrennung(card) {
@@ -421,9 +494,9 @@ function verbrennung(card) {
     const dT = rnd(e * mP * 1000 / (mW * 4.18), 1), T0 = rnd(RF(17, 21), 1);
     const Q = mW * 4.18 * dT / 1000, eM = Q / mP;
     card.append(el('p', { class: 'task-text', html: `Knäckebrot (m = ${de(mP, 2)} g) wird im Verbrennungskalorimeter vollständig verbrannt. Das Wasser (m = ${mW} g) erwärmt sich von ${de(T0, 1)} °C auf ${de(T0 + dT, 1)} °C (ΔT nach Kurvenauswertung). Nur das Wasser wird berücksichtigt (Hauptweg).` }));
-    addQ(qa, rows, 'Q<sub>Wasser</sub>', 'kJ', Q, [{ v: Q * 1000, why: 'In kJ angeben.' }, { v: mW / 1000 * 4.18 * dT, why: 'Masse in g einsetzen.' }], `Q_Wasser = ${mW} g · 4,18 J/(g·K) · ${de(dT, 1)} K = ${deAuto(Q)} kJ`, { rel: 0.015 });
-    addQ(qa, rows, 'Q<sub>Reaktion</sub>', 'kJ', -Q, [{ v: Q, why: 'Q_Reaktion = −Q_Wasser.' }], `Q_Reaktion = ${deAuto(-Q)} kJ`, { rel: 0.015 });
-    addQ(qa, rows, 'freigesetzte Energie pro Masse e', 'kJ/g', eM, [{ v: Q / mW, why: 'Durch die Masse der verbrannten Probe teilen, nicht durch die Wassermasse.' }, { v: eM * 1000, why: 'Q in kJ einsetzen.' }, { v: -eM, why: 'e ≈ |Q_Reaktion| / m_Probe wird als Betrag angegeben.' }], `e ≈ |Q_Reaktion| / m_Probe = ${deAuto(Q)} kJ / ${de(mP, 2)} g = ${de(eM, 1)} kJ/g`, { rel: 0.02 });
+    addQ(qa, rows, 'Q<sub>Wasser</sub>', 'kJ', Q, [{ v: Q * 1000, why: 'In kJ angeben.' }, { v: mW / 1000 * 4.18 * dT, why: 'Masse in g einsetzen.' }], `Q(Wasser) = ${mW} g · 4,18 J/(g·K) · ${de(dT, 1)} K = ${deAuto(Q)} kJ`, { rel: 0.015 });
+    addQ(qa, rows, 'Q<sub>Reaktion</sub>', 'kJ', -Q, [{ v: Q, why: 'Q(Reaktion) = −Q(Wasser).' }], `Q(Reaktion) = ${deAuto(-Q)} kJ`, { rel: 0.015 });
+    addQ(qa, rows, 'freigesetzte Energie pro Masse e', 'kJ/g', eM, [{ v: Q / mW, why: 'Durch die Masse der verbrannten Probe teilen, nicht durch die Wassermasse.' }, { v: eM * 1000, why: 'Q in kJ einsetzen.' }, { v: -eM, why: 'e ≈ |Q(Reaktion)| / m(Probe) wird als Betrag angegeben.' }], `e ≈ |Q(Reaktion)| / m(Probe) = ${deAuto(Q)} kJ / ${de(mP, 2)} g = ${de(eM, 1)} kJ/g`, { rel: 0.02 });
     card.append(el('h3', null, 'Auswertung'), qa, ...checkButton(card, rows, 'kalorimetrie', () => ({ ok: true, msg: `Zum Vergleich: Die Packung nennt rund 15 kJ/g. Physiologischer Brennwert und Verbrennungswärme sind nicht dieselbe Größe; dazu kommen unvollständige Verbrennung, heiße Abgase und Wärmeverluste.` })));
     return;
   }
@@ -432,10 +505,10 @@ function verbrennung(card) {
   const dT = rnd(-F.lit * eta * (mP / M) * 1000 / (mW * 4.18), 1);
   const Q = mW * 4.18 * dT / 1000, nB = mP / M, dHc = -Q / nB;
   card.append(el('p', { class: 'task-text', html: `Mit einem Brenner werden ${de(mP, 2)} g ${F.name} (M = ${M} g/mol) verbrannt. Damit wird eine Wasserportion (m = ${mW} g) in einer Metalldose um ΔT = ${de(dT, 1)} K erwärmt. Berechne die molare Verbrennungsenthalpie aus diesem Versuch (nur Wasser berücksichtigen).` }));
-  addQ(qa, rows, 'Q<sub>Wasser</sub>', 'kJ', Q, [{ v: Q * 1000, why: 'In kJ angeben.' }, { v: mW / 1000 * 4.18 * dT, why: 'Masse in g einsetzen.' }], `Q_Wasser = ${mW} g · 4,18 J/(g·K) · ${de(dT, 1)} K = ${deAuto(Q)} kJ`, { rel: 0.015 });
+  addQ(qa, rows, 'Q<sub>Wasser</sub>', 'kJ', Q, [{ v: Q * 1000, why: 'In kJ angeben.' }, { v: mW / 1000 * 4.18 * dT, why: 'Masse in g einsetzen.' }], `Q(Wasser) = ${mW} g · 4,18 J/(g·K) · ${de(dT, 1)} K = ${deAuto(Q)} kJ`, { rel: 0.015 });
   addQ(qa, rows, `n(${F.name})`, 'mol', nB, [{ v: mP * M, why: 'n = m / M, nicht m · M.' }, { v: mW / M, why: 'Die Masse des verbrannten Brennstoffs einsetzen, nicht die des Wassers.' }], `n = m / M = ${de(mP, 2)} g / ${M} g/mol = ${de(nB, 4)} mol`, { rel: 0.02 });
   addQ(qa, rows, 'molare Verbrennungsenthalpie Δ<sub>c</sub>H', 'kJ/mol', dHc, [{ v: -dHc, why: 'Exotherm: negatives Vorzeichen.' }, { v: dHc * 1000, why: 'Q in kJ einsetzen.' }, { v: -Q / mP, why: 'Das ist die Energie pro Gramm; für den molaren Wert durch n teilen.' }],
-    `Δ_cH = −Q_Wasser / n = −${deAuto(Q)} kJ / ${de(nB, 4)} mol = ${de(dHc, 0)} kJ/mol`, { rel: 0.025 });
+    `ΔcH = −Q(Wasser) / n = −${deAuto(Q)} kJ / ${de(nB, 4)} mol = ${de(dHc, 0)} kJ/mol`, { rel: 0.025 });
   card.append(el('h3', null, 'Auswertung'), qa, ...checkButton(card, rows, 'kalorimetrie', () => ({ ok: true, msg: `Literaturwert: ${de(F.lit)} kJ/mol (Wasser flüssig). Der Versuch erfasst nur etwa ${de(100 * eta, 0)} % – vor allem heiße Abgase und die Umgebung erwärmen sich mit.` })));
 }
 
@@ -493,17 +566,17 @@ function modeKurve(card) {
   const X = t => L + t / tmax * (W - L - Rr), Y = v => T + (ymax - v) / (ymax - ymin) * (H - T - B);
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Temperatur-Zeit-Diagramm' });
   const ystep = (ymax - ymin) > 10 ? 2 : 1;
-  for (let v = ymin; v <= ymax; v += ystep) { svg.append(svgEl('line', { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: '#e3e8e7' })); const tx = svgEl('text', { x: L - 6, y: Y(v) + 4, 'text-anchor': 'end' }); tx.textContent = de(v); svg.append(tx); }
-  for (let t = 0; t <= tmax + 1e-9; t += 1) { svg.append(svgEl('line', { y1: T, y2: H - B, x1: X(t), x2: X(t), stroke: '#e3e8e7' })); const tx = svgEl('text', { x: X(t), y: H - B + 16, 'text-anchor': 'middle' }); tx.textContent = de(t); svg.append(tx); }
+  for (let v = ymin; v <= ymax; v += ystep) { svg.append(svgEl('line', { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), stroke: 'var(--line)' })); const tx = svgEl('text', { x: L - 6, y: Y(v) + 4, 'text-anchor': 'end' }); tx.textContent = de(v); svg.append(tx); }
+  for (let t = 0; t <= tmax + 1e-9; t += 1) { svg.append(svgEl('line', { y1: T, y2: H - B, x1: X(t), x2: X(t), stroke: 'var(--line)' })); const tx = svgEl('text', { x: X(t), y: H - B + 16, 'text-anchor': 'middle' }); tx.textContent = de(t); svg.append(tx); }
   const xl = svgEl('text', { x: (L + W) / 2, y: H - 6, 'text-anchor': 'middle', style: 'font-weight:600' }); xl.textContent = 't in min'; svg.append(xl);
   const yl = svgEl('text', { x: 13, y: (T + H - B) / 2, 'text-anchor': 'middle', transform: `rotate(-90 13 ${(T + H - B) / 2})`, style: 'font-weight:600' }); yl.textContent = 'ϑ in °C'; svg.append(yl);
   const areaG = svgEl('g', {}); svg.append(areaG);
-  svg.append(svgEl('line', { x1: X(0), x2: X(tmax), y1: Y(A.lp.at(0)), y2: Y(A.lp.at(tmax)), stroke: '#1f6fd1', 'stroke-width': 1.6, 'stroke-dasharray': '6 4' }));
-  svg.append(svgEl('line', { x1: X(0), x2: X(tmax), y1: Y(A.lq.at(0)), y2: Y(A.lq.at(tmax)), stroke: '#b26a00', 'stroke-width': 1.6, 'stroke-dasharray': '6 4' }));
-  svg.append(svgEl('polyline', { points: S.times.map((t, i) => `${X(t)},${Y(S.temps[i])}`).join(' '), fill: 'none', stroke: '#0f7a6a', 'stroke-width': 2.2 }));
-  S.times.forEach((t, i) => svg.append(svgEl('circle', { cx: X(t), cy: Y(S.temps[i]), r: 3.2, fill: '#0f7a6a' })));
-  const vline = svgEl('line', { y1: T, y2: H - B, stroke: '#333', 'stroke-width': 1.5 });
-  const seg = svgEl('line', { stroke: '#c62828', 'stroke-width': 4, 'stroke-linecap': 'round' });
+  svg.append(svgEl('line', { x1: X(0), x2: X(tmax), y1: Y(A.lp.at(0)), y2: Y(A.lp.at(tmax)), stroke: '#2a78d6', 'stroke-width': 1.6, 'stroke-dasharray': '6 4' }));
+  svg.append(svgEl('line', { x1: X(0), x2: X(tmax), y1: Y(A.lq.at(0)), y2: Y(A.lq.at(tmax)), stroke: 'var(--warn)', 'stroke-width': 1.6, 'stroke-dasharray': '6 4' }));
+  svg.append(svgEl('polyline', { points: S.times.map((t, i) => `${X(t)},${Y(S.temps[i])}`).join(' '), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.2 }));
+  S.times.forEach((t, i) => svg.append(svgEl('circle', { cx: X(t), cy: Y(S.temps[i]), r: 3.2, fill: 'var(--accent)' })));
+  const vline = svgEl('line', { y1: T, y2: H - B, stroke: 'var(--ink)', 'stroke-width': 1.5 });
+  const seg = svgEl('line', { stroke: 'var(--err)', 'stroke-width': 4, 'stroke-linecap': 'round' });
   svg.append(vline, seg);
   const hover = el('div', { class: 'readout' }, ' ');
   const readout = el('div', { class: 'readout' });
@@ -522,8 +595,7 @@ function modeKurve(card) {
       if (pts1.length > 1) areaG.append(svgEl('polygon', { points: p1.join(' '), fill: 'var(--a1)' }));
       if (pts2.length > 1) areaG.append(svgEl('polygon', { points: p2.join(' '), fill: 'var(--a2)' }));
     }
-    const d = A.lq.at(tx) - A.lp.at(tx);
-    readout.innerHTML = `Senkrechte bei t = ${de(tx, 2)} min` + (LEVEL === 'mittel' ? ` · A<sub>1</sub> = ${de(A.A1(tx), 2)} · A<sub>2</sub> = ${de(A.A2(tx), 2)} (K·min)` : '') + (fixed ? '' : ` · Abstand der Geraden: ${de(d, 1)} K`);
+    readout.innerHTML = `Senkrechte bei t = ${de(tx, 2)} min` + (LEVEL === 'mittel' ? ` · A<sub>1</sub> = ${de(A.A1(tx), 2)} · A<sub>2</sub> = ${de(A.A2(tx), 2)} (K·min)` : '');
   }
   if (!fixed) {
     let drag = false;
@@ -533,7 +605,8 @@ function modeKurve(card) {
     svg.addEventListener('pointerup', () => { drag = false; });
     slider.addEventListener('input', () => { tx = Number(slider.value); draw(); });
   }
-  svg.addEventListener('mousemove', ev => { const r = svg.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H; const t = (x - L) / (W - L - Rr) * tmax, v = ymax - (y - T) / (H - T - B) * (ymax - ymin); if (t >= 0 && t <= tmax) hover.textContent = `Maus: t = ${de(t, 2)} min, ϑ = ${de(v, 2)} °C`; });
+  const updateHover = ev => { const r = svg.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H; const t = (x - L) / (W - L - Rr) * tmax, v = ymax - (y - T) / (H - T - B) * (ymax - ymin); if (t >= 0 && t <= tmax) hover.textContent = `Ablesepunkt: t = ${de(t, 2)} min, ϑ = ${de(v, 2)} °C`; };
+  svg.addEventListener('pointermove', updateHover); svg.addEventListener('pointerdown', updateHover);
   draw();
   card.append(...[el('div', { class: 'chart' }, svg), hover, fixed ? null : el('div', { class: 'bar' }, el('label', null, 'Senkrechte: '), slider), readout,
     el('div', { class: 'note', html: 'Blau gestrichelt: verlängerte Vorperiode · Orange gestrichelt: verlängerte Nachperiode · Rot: ΔT' }),
@@ -577,15 +650,40 @@ function modeFehler(card) {
   card.append(el('p', { class: 'task-text' }, 'Wie wirkt sich der folgende Fehler auf den Betrag der berechneten Enthalpie (bzw. der Energie pro Masse) aus? Entscheide zuerst, wie sich ΔT, Q oder n ändern.'),
     el('div', { class: 'scenario' }, E.t));
   const choices = el('div', { class: 'choices' });
+  let selKey = null;
+  const btns = {};
   for (const k of ['gross', 'klein', 'gleich']) {
     const b = el('button', { class: 'choice', type: 'button', onclick: () => {
-      if (card.done) return;
-      if (k === E.a) { b.classList.add('right'); fb.set('ok', 'Richtig! ' + E.why + '\nAbhilfe: ' + E.fix); card.classList.add('solved'); card.done = true; addScore('fehler'); }
-      else { b.classList.add('wrong'); b.disabled = true; fb.set('err', 'Noch nicht. Überlege: Wird ΔT (bzw. Q) größer oder kleiner? Ändert sich die Stoffmenge oder Masse, durch die geteilt wird?'); }
+      if (card.solved) return;
+      selKey = k;
+      Object.values(btns).forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel');
     } }, el('b', null, DIR_TXT[k]));
-    choices.append(b);
+    btns[k] = b; choices.append(b);
   }
-  card.append(choices, fb);
+  const solveBtn = el('button', { class: 'hidden', type: 'button', onclick: () => {
+    card.failed = true; card.solved = true;
+    Object.values(btns).forEach(x => x.classList.remove('sel', 'wrong'));
+    btns[E.a].classList.add('right');
+    clearInterval(lockTimer); lockTimer = null; checkBtn.disabled = true; checkBtn.textContent = 'Prüfen'; solveBtn.classList.add('hidden');
+    fb.set('info', 'Lösung (ohne Punkt): ' + E.why + '\nAbhilfe: ' + E.fix);
+  } }, 'Lösung zeigen');
+  const tipBtn = el('button', { type: 'button', onclick: () => fb.set('info', MODE_TIPS.fehler) }, 'Tipp');
+  const checkBtn = el('button', { id: 'check', class: 'primary', type: 'button', onclick: () => {
+    if (checkBtn.disabled || card.solved) return;
+    if (!selKey) { fb.set('info', 'Wähle zuerst eine Antwort aus.'); return; }
+    if (selKey === E.a) {
+      btns[selKey].classList.remove('sel'); btns[selKey].classList.add('right');
+      card.solved = true; clearInterval(lockTimer); lockTimer = null; checkBtn.disabled = true; solveBtn.classList.add('hidden');
+      fb.set('ok', 'Richtig! ' + E.why + '\nAbhilfe: ' + E.fix);
+      card.classList.add('solved'); if (!card.done) { card.done = true; if (!card.failed) addScore('fehler'); }
+      return;
+    }
+    card.failed = true; card.tries = (card.tries || 0) + 1;
+    lockCheck(); if (card.tries >= 2) solveBtn.classList.remove('hidden');
+    fb.set('err', 'Noch nicht. Überlege: Wird ΔT (bzw. Q) größer oder kleiner? Ändert sich die Stoffmenge oder Masse, durch die geteilt wird?');
+  } }, 'Prüfen');
+  card.append(choices, el('div', { class: 'bar' }, checkBtn, tipBtn, solveBtn), fb);
 }
 function korrektur(card) {
   const C = pick([30, 40, 50, 60, 80]), m = 100, n = 0.05, dT = rnd(RF(5.8, 6.6), 1);
@@ -593,7 +691,7 @@ function korrektur(card) {
   card.append(el('p', { class: 'task-text', html: `<b>Vertiefung (optional, nicht abiturrelevant):</b> Neutralisation mit je 50 mL (c = 1 mol/L), ΔT = ${de(dT, 1)} K. Das Kalorimeter hat die Wärmekapazität C<sub>Kal</sub> = ${C} J/K. Berechne Δ<sub>N</sub>H einmal ohne und einmal mit Kalorimeter: Q = (m · c<sub>W</sub> + C<sub>Kal</sub>) · ΔT.` }));
   const qa = el('div', { class: 'qa' }), rows = [];
   addQ(qa, rows, 'Δ<sub>N</sub>H ohne Kalorimeter', 'kJ/mol', -Q1 / n, [{ v: Q1 / n, why: 'Exotherm: negatives Vorzeichen.' }], `−${m} g · 4,18 J/(g·K) · ${de(dT, 1)} K / 0,05 mol = ${de(-Q1 / n, 1)} kJ/mol`, { rel: 0.015 });
-  addQ(qa, rows, 'Δ<sub>N</sub>H mit Kalorimeter', 'kJ/mol', -Q2 / n, [{ v: Q2 / n, why: 'Exotherm: negatives Vorzeichen.' }, { v: -(Q1 + C * dT) / n, why: 'C·ΔT ergibt J – vor dem Addieren in kJ umrechnen.' }, { v: -(Q1 + C / 1000) / n, why: 'C_Kal wird mit ΔT multipliziert.' }],
+  addQ(qa, rows, 'Δ<sub>N</sub>H mit Kalorimeter', 'kJ/mol', -Q2 / n, [{ v: Q2 / n, why: 'Exotherm: negatives Vorzeichen.' }, { v: -(Q1 + C * dT) / n, why: 'C·ΔT ergibt J – vor dem Addieren in kJ umrechnen.' }, { v: -(Q1 + C / 1000) / n, why: 'C(Kal) wird mit ΔT multipliziert.' }],
     `−(${m} g · 4,18 J/(g·K) + ${C} J/K) · ${de(dT, 1)} K / 0,05 mol = ${de(-Q2 / n, 1)} kJ/mol – der Betrag wird größer, also näher am Literaturwert.`, { rel: 0.015 });
   card.append(qa, ...checkButton(card, rows, 'fehler'));
 }
@@ -626,7 +724,7 @@ function modeBildung(card) {
   addQ(qa, rows, 'Δ<sub>r</sub>H°', 'kJ/mol', H,
     [{ v: -H, why: 'Reihenfolge: Produkte minus Edukte.' }, { v: noCoeff, why: 'Jede Bildungsenthalpie mit ihrem Koeffizienten ν aus der Reaktionsgleichung multiplizieren.' },
      { v: wSwap, why: 'Achte auf den Aggregatzustand des Wassers in der Reaktionsgleichung: H₂O(l) und H₂O(g) haben verschiedene Bildungsenthalpien.' }],
-    `Δ_rH° = Σ ν·Δ_fH°(Produkte) − Σ ν·Δ_fH°(Edukte)\n      = [${terms(1)}] − [${terms(-1)}]\n      = ${de(H)} kJ/mol`, { rel: 0, abs: 0.6 });
+    `ΔrH° = Σ ν·ΔfH°(Produkte) − Σ ν·ΔfH°(Edukte)\n      = [${terms(1)}] − [${terms(-1)}]\n      = ${de(H)} kJ/mol`, { rel: 0, abs: 0.6 });
   let ex = null;
   if (lv === 3) {
     // Wärme für eine gegebene Masse eines Edukts (wie Aufgaben 6 und 8)
@@ -636,7 +734,7 @@ function modeBildung(card) {
     const unit = Math.abs(Q) >= 1000 ? 'MJ' : 'kJ', fct = unit === 'MJ' ? 1000 : 1;
     card.append(el('p', { class: 'task-text', html: `Zusatz: Welche Wärme wird bei der Umsetzung von <b>${mass >= 1000 ? de(mass / 1000) + ' kg' : de(mass) + ' g'}</b> ${SP[s].f} frei? (M = ${SP[s].M} g/mol; Angabe als Q<sub>Reaktion</sub> mit Vorzeichen)` }));
     addQ(qa, rows, `Q<sub>Reaktion</sub>`, unit, Q / fct,
-      [{ v: H * nS / fct, why: `Δ_rH° gilt für ${frac(Math.abs(c))} mol ${SP[s].f.replace(/<[^>]+>/g, '')} (Formelumsatz) – erst durch ${frac(Math.abs(c))} teilen.` }, { v: -Q / fct, why: 'Exotherm: Q_Reaktion ist negativ.' }, { v: Q, why: `In ${unit} angeben.` }],
+      [{ v: H * nS / fct, why: `ΔrH° gilt für ${frac(Math.abs(c))} mol ${SP[s].f.replace(/<[^>]+>/g, '')} (Formelumsatz) – erst durch ${frac(Math.abs(c))} teilen.` }, { v: -Q / fct, why: 'Exotherm: Q(Reaktion) ist negativ.' }, { v: Q, why: `In ${unit} angeben.` }],
       `n = ${mass} g / ${SP[s].M} g/mol = ${de(nS, 3)} mol;  pro mol ${SP[s].f.replace(/<[^>]+>/g, '')}: ${de(H)} kJ / ${frac(Math.abs(c))} = ${de(H / Math.abs(c), 1)} kJ\nQ = ${de(nS, 3)} mol · ${de(H / Math.abs(c), 1)} kJ/mol = ${de(Q / fct, unit === 'MJ' ? 2 : 0)} ${unit}`, { rel: 0.02 });
   }
   card.append(el('h3', null, 'Deine Rechnung'), qa, ...checkButton(card, rows, 'bildung', ex));
@@ -680,30 +778,28 @@ function modeHess(card) {
   const Tk = pick(HESS.filter(t => t.lvl === lv));
   const want = dHf(Tk.target);
   card.append(el('h2', null, 'Satz von Hess'), lvlNote('hess'),
-    el('p', { class: 'task-text', html: `${Tk.name}. Gesucht ist Δ<sub>r</sub>H der Zielreaktion. Gib für jede bekannte Reaktion einen Faktor ein (z. B. <code>2</code>, <code>-1</code>, <code>1/2</code>, <code>0</code>): Ein negativer Faktor dreht die Reaktion um. Die Summe wird sofort angezeigt.` }),
+    el('p', { class: 'task-text', html: `${Tk.name}. Gesucht ist Δ<sub>r</sub>H der Zielreaktion. Gib für jede bekannte Reaktion einen Faktor ein (z. B. <code>2</code>, <code>-1</code>, <code>1/2</code>, <code>0</code>): Ein negativer Faktor dreht die Reaktion um.` }),
     el('div', { class: 'lbl-small' }, 'Zielreaktion'), el('div', { class: 'eq', html: eqHTML(Tk.target) }));
   const grid = el('div', { class: 'hess' }), fins = [];
   Tk.given.forEach((g, i) => {
-    const inp = el('input', { class: 'num small', type: 'text', inputmode: 'decimal', 'aria-label': `Faktor für Reaktion ${i + 1}` });
+    const inp = el('input', { class: 'num small', type: 'text', inputmode: 'decimal', 'aria-label': `Faktor für Reaktion ${i + 1}`,
+      onkeydown: e => { if (e.key === 'Enter') { const b = document.getElementById('check'); if (b && !b.disabled) b.click(); } } });
     fins.push(inp);
     grid.append(el('span', { class: 'unitbox' }, inp, el('span', { class: 'unit' }, '·')), el('div', { class: 'rx', html: `(${i + 1})&nbsp; ${eqHTML(g.m)}` }), el('div', { class: 'dh', html: `Δ<sub>r</sub>H = ${de(g.H)} kJ/mol` }));
   });
-  const sum = el('div', { class: 'sumline' }), left = el('div', { class: 'left' });
-  function upd() {
+  const sum = el('div', { class: 'sumline' });
+  function upd(reveal) {
     const fs = fins.map(f => { const v = readNum(f.value); return isNaN(v) ? 0 : v; });
     const m = combine(Tk.given, fs);
     const ok = sameRx(m, Tk.target);
-    sum.className = 'sumline' + (ok ? ' match' : '');
-    sum.innerHTML = `<span class="lbl-small">Summe</span><br>${Object.keys(m).length ? eqHTML(m) : '–'}` + `<br><span class="unit">Δ<sub>r</sub>H = ${fs.map((f, i) => f ? `${frac(f)} · (${de(Tk.given[i].H)})` : null).filter(Boolean).join(' + ') || '–'} kJ/mol</span>`;
-    const diff = combine([{ m }, { m: Tk.target }], [1, -1]);
-    const filled = fins.every(f => !isNaN(readNum(f.value)));
-    left.textContent = ok || !filled ? '' : 'Stimmt noch nicht mit der Zielreaktion überein. Nicht ausgeglichen: ' + Object.keys(diff).map(sp => SP[sp].f.replace(/<[^>]+>/g, '')).join(', ') + '.';
+    sum.className = 'sumline' + (reveal && ok ? ' match' : '');
+    sum.innerHTML = `<span class="lbl-small">Zwischensumme</span><br>${Object.keys(m).length ? eqHTML(m) : '–'}`;
     return { fs, ok };
   }
-  fins.forEach(f => f.addEventListener('input', upd));
-  upd();
+  fins.forEach(f => f.addEventListener('input', () => upd(false)));
+  upd(false);
   const qa = el('div', { class: 'qa' }), rows = [];
-  const solFs = (() => { // Lösung finden (für Rückmeldung): kleine Suche über Faktoren
+  const solFs = (() => {
     const opts = []; for (let k = -12; k <= 12; k++) opts.push(k / 2);
     const n = Tk.given.length; const idx = Array(n).fill(0);
     for (;;) { const fs = idx.map(i => opts[i]); if (sameRx(combine(Tk.given, fs), Tk.target)) return fs; let j = 0; while (j < n && ++idx[j] === opts.length) { idx[j] = 0; j++; } if (j === n) return null; }
@@ -711,14 +807,21 @@ function modeHess(card) {
   const altSign = solFs ? Tk.given.reduce((a, g, i) => a + Math.abs(solFs[i]) * g.H, 0) : NaN;
   addQ(qa, rows, 'Δ<sub>r</sub>H der Zielreaktion', 'kJ/mol', want,
     [{ v: -want, why: 'Vorzeichen prüfen: Beim Umdrehen einer Reaktion wechselt das Vorzeichen von ΔH.' }, { v: altSign, why: 'Eine umgedrehte Reaktion (negativer Faktor) muss mit −ΔH eingehen.' }],
-    solFs ? `Faktoren ${solFs.map(frac).join(', ')}:  Δ_rH = ${solFs.map((f, i) => `${frac(f)} · (${de(Tk.given[i].H)})`).join(' + ')} = ${de(want)} kJ/mol` : `Δ_rH = ${de(want)} kJ/mol`, { rel: 0, abs: 1 });
-  const extra = () => { const r = upd(); const filled = fins.every(f => !isNaN(readNum(f.value))); fins.forEach((f, i) => { f.className = 'num small ' + (r.ok ? 'right' : (filled && solFs && Math.abs(readNum(f.value) - solFs[i]) > 1e-9 ? 'wrong' : '')); }); return { ok: r.ok, empty: !filled, msg: r.ok ? 'Die Teilreaktionen ergeben genau die Zielreaktion.' : 'Die Faktoren ergeben noch nicht die Zielreaktion.' }; };
-  card.append(grid, sum, left, el('h3', null, 'Ergebnis'), qa, ...checkButton(card, rows, 'hess', extra));
+    solFs ? `Faktoren ${solFs.map(frac).join(', ')}:  ΔrH = ${solFs.map((f, i) => `${frac(f)} · (${de(Tk.given[i].H)})`).join(' + ')} = ${de(want)} kJ/mol` : `ΔrH = ${de(want)} kJ/mol`, { rel: 0, abs: 1 });
+  const extra = (reveal) => {
+    const r = upd(reveal);
+    const filled = fins.every(f => !isNaN(readNum(f.value)));
+    if (reveal) fins.forEach(f => { f.className = 'num small ' + (r.ok ? 'right' : ''); });
+    return { ok: r.ok, empty: !filled, msg: r.ok ? 'Die Teilreaktionen ergeben genau die Zielreaktion.' : 'Die Faktoren ergeben noch nicht die Zielreaktion. Prüfe, welche Stoffe auf der falschen Seite stehen oder sich nicht kürzen.' };
+  };
+  extra.solve = () => { if (solFs) solFs.forEach((v, i) => { fins[i].value = frac(v); }); upd(true); fins.forEach(f => { f.className = 'num small right'; }); };
+  card.append(grid, sum, el('h3', null, 'Ergebnis'), qa, ...checkButton(card, rows, 'hess', extra));
   card.__test = { solFs, want };
 }
 
 // =====================================================================
 function show() {
+  unlockCheck();
   const main = document.getElementById('main'); main.innerHTML = '';
   main.append(terms());
   const card = el('section', { class: 'card' });

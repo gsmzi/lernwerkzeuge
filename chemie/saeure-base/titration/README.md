@@ -15,4 +15,4 @@ Der Lernfortschritt wird nur im Browser gespeichert.
 
 **Einsatz:** [index.html](index.html) im Browser öffnen, keine Installation nötig.
 
-Die Auswertung beginnt nach vollständiger Eingabe. Bei der Indikatorwahl kannst du ausdrücklich „Keiner dieser Indikatoren ist geeignet“ wählen.
+Die Auswertung beginnt erst nach vollständiger Eingabe. Bei Fehlversuchen greift eine 10-Sekunden-Prüfsperre; zudem stehen „Tipp“ und ab zwei Fehlversuchen „Lösung zeigen“ bereit (nur im ersten Versuch gelöste Aufgaben zählen für den Fortschritt). Bei der Indikatorwahl kannst du ausdrücklich „Keiner dieser Indikatoren ist geeignet“ wählen.

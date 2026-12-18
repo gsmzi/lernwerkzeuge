@@ -6,78 +6,86 @@
 <meta name="author" content="M. Zimmer">
 <title>Grundlagen-Trainer Chemie</title>
 <style>
-  /* basis: fach=chemie dunkel=nein | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+  /* basis: fach=chemie dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
   :root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#0f7a6a;--accent-strong:#0a5a4e;--accent-soft:#e3f2ef;--on-accent:#ffffff;--head-bg:#0c6b5d;--head-bg-2:#0a5a4e;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+  @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+  :root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
   /* basis: ende */
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
-  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px; padding: 5px 12px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 5px 12px; }
   button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
   button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-  button.primary:hover { background: #0b6356; }
+  button.primary:hover { background: var(--accent-strong); }
 
   .topbar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 10px 20px; background: linear-gradient(180deg, var(--head-bg), var(--head-bg-2)); color: #fff; }
   .topbar h1 { margin: 0; font-size: 20px; letter-spacing: .04em; font-weight: 700; }
   .topbar h1 small { font-weight: 400; opacity: .85; letter-spacing: 0; margin-left: 6px; }
   .topbar .spacer { flex: 1; }
-  .topbar button { background: rgba(255,255,255,.95); border-color: transparent; }
-  .levels { display: flex; background: rgba(0,0,0,.18); border-radius: 8px; padding: 3px; gap: 3px; align-items: center; }
-  .levels span { font-size: 13px; padding: 0 6px 0 4px; opacity: .9; }
-  .levels button { background: transparent; color: #fff; border: none; border-radius: 6px; padding: 4px 11px; }
-  .levels button:hover { background: rgba(255,255,255,.15); }
-  .levels button.on { background: #fff; color: #0d5f53; font-weight: 600; }
+  .topbar .back-home { color: #e2f6ee; font-size: 13.5px; text-decoration: none; white-space: nowrap; }
+  .topbar .back-home:hover { text-decoration: underline; }
+  .topbar button { background: var(--panel); color: var(--ink); border-color: transparent; }
+
+  .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+  .levels button { text-align: left; border: 2px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 10px; padding: 8px 12px; min-width: 0; }
+  .levels button b { display: block; font-size: 15px; }
+  .levels button small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; font-weight: 400; }
+  .levels button.on { border-color: var(--accent); background: var(--accent-soft); }
 
   .modes { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px 0; }
   .modes button { display: flex; align-items: baseline; gap: 7px; border-radius: 8px; padding: 6px 12px; }
   .modes button .nr { font-weight: 700; color: var(--accent); }
   .modes button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-  .modes button.on .nr { color: #fff; }
+  .modes button.on .nr { color: var(--on-accent); }
   .modes .cnt { font-size: 12px; color: var(--ok); font-weight: 600; }
-  .modes button.on .cnt { color: #d9ffe3; }
+  .modes button.on .cnt { color: var(--on-accent); opacity: .9; }
 
-  main { padding: 14px 20px 30px; max-width: 1100px; }
+  main { padding: 14px 20px 30px; max-width: 1100px; margin: 0 auto; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; margin-bottom: 14px; }
   .card.solved { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok-soft); }
   .card h2 { margin: 0 0 6px; font-size: 18px; }
   .card h3 { margin: 14px 0 6px; font-size: 15px; }
   .task-text { margin: 4px 0 10px; }
   .bar { display: flex; gap: 8px 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-  .lvl { font-size: 13px; color: var(--muted); background: #f4f6f7; border-left: 3px solid #8fc2b8; padding: 4px 10px; border-radius: 0 6px 6px 0; margin: 0 0 8px; }
-  .note { font-size: 13.5px; color: var(--muted); background: #f4f6f7; border-left: 3px solid #8fc2b8; padding: 5px 10px; border-radius: 0 6px 6px 0; margin: 6px 0; }
+  .lvl { font-size: 13px; color: var(--muted); background: var(--soft); border-left: 3px solid var(--accent); padding: 4px 10px; border-radius: 0 6px 6px 0; margin: 0 0 8px; }
+  .note { font-size: 13.5px; color: var(--muted); background: var(--soft); border-left: 3px solid var(--accent); padding: 5px 10px; border-radius: 0 6px 6px 0; margin: 6px 0; }
   details.terms { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; margin-bottom: 14px; }
   details.terms summary { cursor: pointer; font-weight: 600; }
-  details.terms dl { margin: 8px 0 4px; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
-  details.terms dt { font-weight: 600; } details.terms dd { margin: 0; }
-  .eq { font-family: Cambria, "Times New Roman", serif; font-size: 20px; padding: 8px 12px; background: #f6faf9; border: 1px solid var(--line); border-radius: 8px; margin: 6px 0 10px; overflow-x: auto; }
+  details.terms dl { margin: 8px 0 4px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; }
+  details.terms dt { font-weight: 600; } details.terms dd { margin: 0; min-width: 0; }
+  .eq { font-family: Cambria, "Times New Roman", serif; font-size: 20px; padding: 8px 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; margin: 6px 0 10px; overflow-x: auto; }
   .given { font-size: 13.5px; color: var(--muted); margin: 0 0 8px; }
 
   .qa { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; max-width: 820px; }
   .qa > .why { grid-column: 1 / -1; font-size: 13.5px; margin: -4px 0 4px; white-space: pre-line; }
-  .why.ok { color: #145c2e; } .why.err { color: #8c1c1c; }
+  .why.ok { color: var(--ok-ink); } .why.err { color: var(--err-ink); }
   .unitbox { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .unit { color: var(--muted); }
-  input.num, input.txt { width: 120px; font: 15px var(--mono); padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; text-align: center; }
+  input.num, input.txt { width: 120px; font: 15px var(--mono); padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; text-align: center; background: var(--panel); color: var(--ink); max-width: 100%; }
   input.txt { width: 150px; }
   input.right, select.right { background: var(--ok-soft); border-color: var(--ok); } input.wrong, select.wrong { background: var(--err-soft); border-color: var(--err); }
-  select { font: 15px var(--sans); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line); background: #fff; max-width: 100%; }
+  select { font: 15px var(--sans); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); max-width: 100%; }
   .checks { display: flex; flex-wrap: wrap; gap: 6px 10px; }
-  .checks label { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; font-family: Cambria, "Times New Roman", serif; font-size: 17px; }
+  .checks label { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; font-family: Cambria, "Times New Roman", serif; font-size: 17px; background: var(--panel); }
   .checks label.right { background: var(--ok-soft); border-color: var(--ok); } .checks label.wrong { background: var(--err-soft); border-color: var(--err); }
   .fb { margin-top: 10px; padding: 8px 12px; border-radius: 8px; display: none; white-space: pre-line; }
   .fb.show { display: block; }
-  .fb.ok { background: var(--ok-soft); color: #145c2e; border: 1px solid #9fd8b2; }
-  .fb.err { background: var(--err-soft); color: #8c1c1c; border: 1px solid #f0b4b0; }
-  .fb.info { background: var(--warn-soft); color: #6b5100; border: 1px solid #ecd58c; }
+  .fb.ok { background: var(--ok-soft); color: var(--ok-ink); border: 1px solid var(--ok); }
+  .fb.err { background: var(--err-soft); color: var(--err-ink); border: 1px solid var(--err); }
+  .fb.info { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid var(--warn); }
   .hidden { display: none !important; }
-  footer { padding: 0 20px 24px; color: var(--muted); font-size: 12.5px; max-width: 1100px; }
+  footer { padding: 0 20px 24px; color: var(--muted); font-size: 12.5px; max-width: 1100px; margin: 0 auto; }
   @media (max-width: 700px) {
-    .topbar, .modes, main { padding-left: 12px; padding-right: 12px; }
+    .topbar, .modes, main, footer { padding-left: 12px; padding-right: 12px; }
+    .levels { grid-template-columns: minmax(0, 1fr); }
     .qa { grid-template-columns: minmax(0, 1fr); }
+    details.terms dl { grid-template-columns: minmax(0, 1fr); }
     .eq { font-size: 17px; }
   }
-  @media print { .topbar, .modes, .bar, footer { display: none; } body { background: #fff; } }
+  @media print { .topbar, .modes, .levels, .bar, footer { display: none; } body { background: #fff; color: #000; } }
 </style>
 </head>
 <body>
@@ -85,13 +93,16 @@
 <header class="topbar">
   <h1>GRUNDLAGEN <small>Ionen · Säure-Base · Stöchiometrie</small></h1>
   <span class="spacer"></span>
-  <nav class="levels" id="levels" aria-label="Schwierigkeitsstufe"></nav>
+  <a class="back-home" href="../../../index.html">← Übersicht</a>
   <button id="btn-new" type="button">Neue Aufgabe</button>
 </header>
 
 <nav class="modes" id="modes" aria-label="Aufgabentypen"></nav>
 
-<main id="main"></main>
+<main>
+  <nav class="levels" id="levels" aria-label="Schwierigkeitsstufe"></nav>
+  <div id="main"></div>
+</main>
 
 <footer>
   Leistungsfach Chemie, Wiederholung zu Beginn der Kursstufe: „Übersicht über die wichtigsten Ionen“, „Protolysen oder nicht?“, „Stöchiometrische Grundbegriffe“ und „Stöchiometrie – Übungen“.
@@ -183,6 +194,22 @@ function addScore(id) { SCORE[id] = (SCORE[id] || 0) + 1; try { localStorage.set
 let LEVEL = 'leicht'; try { LEVEL = localStorage.getItem('grTraining.level') || 'leicht'; } catch (e) {}
 let MODE = 'ionen'; try { MODE = localStorage.getItem('grTraining.mode') || 'ionen'; } catch (e) {}
 
+const LOCK_SECONDS = 10;
+let lockTimer = null;
+function unlockCheck() {
+  clearInterval(lockTimer); lockTimer = null;
+  const b = document.getElementById('check');
+  if (b) { b.disabled = false; b.textContent = 'Prüfen'; }
+}
+function lockCheck() {
+  unlockCheck();
+  const b = document.getElementById('check');
+  if (!b) return;
+  let left = LOCK_SECONDS;
+  const showT = () => { b.textContent = `Prüfen (${left} s)`; };
+  b.disabled = true; showT();
+  lockTimer = setInterval(() => { if (--left > 0) showT(); else unlockCheck(); }, 1000);
+}
 function feedback() {
   const box = el('div', { class: 'fb', role: 'status' });
   box.set = (kind, text) => { box.className = 'fb show ' + kind; box.textContent = text; };
@@ -190,63 +217,100 @@ function feedback() {
 }
 
 // ---------------------------------------------------------------------
-// Aufgaben-Bausteine: jedes Item hat check() → {ok, empty}
+// Aufgaben-Bausteine: jedes Item hat check(reveal) → {ok, empty, hint}
 // ---------------------------------------------------------------------
 function numItem(qa, label, unit, want, alts, expl, tol = {}) {
-  const inp = el('input', { class: 'num', type: 'text', inputmode: 'decimal', 'aria-label': label.replace(/<[^>]+>/g, '') });
+  const inp = el('input', { class: 'num', type: 'text', inputmode: 'decimal', 'aria-label': label.replace(/<[^>]+>/g, ''),
+    onkeydown: e => { if (e.key === 'Enter') { const b = document.getElementById('check'); if (b && !b.disabled) b.click(); } } });
   const why = el('div', { class: 'why hidden' });
   qa.append(el('div', { html: label }), el('span', { class: 'unitbox' }, inp, unit ? el('span', { class: 'unit', html: unit }) : null), why);
   const rel = tol.rel != null ? tol.rel : 0.02, abs = tol.abs || 0;
   alts = (alts || []).filter(a => a.why && isFinite(a.v) && !close(a.v, want, rel, abs));
-  return { inp, want, alts, ready: () => Number.isFinite(readNum(inp.value)), solve: () => { inp.value = String(+want.toPrecision(4)).replace('.', ','); },
-    check() {
+  return { inp, want, alts, why, expl, ready: () => Number.isFinite(readNum(inp.value)),
+    solve: () => { inp.value = String(+want.toPrecision(4)).replace('.', ','); inp.className = 'num right'; why.className = 'why ok'; why.textContent = expl; },
+    clearMark: () => { inp.className = 'num'; why.className = 'why hidden'; },
+    check(reveal) {
       const v = readNum(inp.value);
       if (isNaN(v)) { inp.className = 'num'; why.className = 'why hidden'; return { empty: true }; }
       const good = close(v, want, rel, abs);
-      inp.className = 'num ' + (good ? 'right' : 'wrong');
       const a = good ? null : alts.find(x => close(v, x.v, rel, abs));
-      why.className = 'why ' + (good ? 'ok' : 'err');
-      why.textContent = good ? expl : (a ? a.why + '\n' : 'Noch nicht. ') + expl;
-      return { ok: good };
+      if (reveal) {
+        inp.className = 'num ' + (good ? 'right' : 'wrong');
+        why.className = 'why ' + (good ? 'ok' : 'err');
+        why.textContent = good ? expl : (a ? a.why + '\n' : 'Noch nicht. ') + expl;
+      }
+      return { ok: good, hint: a ? a.why : null };
     } };
 }
 function selItem(qa, label, options, wantVal, explFn) {
-  // options: [{v, t}]
   const s = el('select', { 'aria-label': label.replace(/<[^>]+>/g, '') }, el('option', { value: '' }, 'bitte wählen …'), ...options.map(o => el('option', { value: o.v }, o.t)));
   const why = el('div', { class: 'why hidden' });
   qa.append(el('div', { html: label }), s, why);
-  return { sel: s, want: wantVal, ready: () => !!s.value, solve: () => { s.value = wantVal; },
-    check() {
+  return { sel: s, want: wantVal, why, ready: () => !!s.value,
+    solve: () => { s.value = wantVal; s.className = 'right'; const t = explFn ? explFn(wantVal, true) : ''; why.className = 'why ok' + (t ? '' : ' hidden'); why.textContent = t; },
+    clearMark: () => { s.className = ''; why.className = 'why hidden'; },
+    check(reveal) {
       if (!s.value) { s.className = ''; why.className = 'why hidden'; return { empty: true }; }
       const good = s.value === wantVal;
-      s.className = good ? 'right' : 'wrong';
-      const t = explFn ? explFn(s.value, good) : '';
-      why.className = 'why ' + (good ? 'ok' : 'err') + (t ? '' : ' hidden'); why.textContent = t;
+      if (reveal) {
+        s.className = good ? 'right' : 'wrong';
+        const t = explFn ? explFn(s.value, good) : '';
+        why.className = 'why ' + (good ? 'ok' : 'err') + (t ? '' : ' hidden'); why.textContent = t;
+      }
       return { ok: good };
     } };
 }
-function runCheck(items, fb, card, scoreId, onOk) {
+const MODE_TIPS = {
+  ionen: 'Bestimme zuerst die Ladungen von Kation und Anion. Die Summe aller Ladungen in einer Verhältnisformel muss 0 ergeben.',
+  paare: 'Ein korrespondierendes Paar unterscheidet sich um genau ein H⁺: Die Säure hat ein H und eine positive Ladung mehr als ihre korrespondierende Base.',
+  protolyse: 'Prüfe zuerst, ob sich Oxidationszahlen ändern (Redox) oder ob ein Proton H⁺ übertragen wird (Protolyse).',
+  stoich: 'Schreibe die gegebene Größe zuerst in die Stoffmenge n um (n = m / M, n = c · V oder n = V / Vm) und beachte dann das Verhältnis aus der Reaktionsgleichung.'
+};
+function runCheck(items, fb, card, scoreId, onOk, solveBtn) {
+  const section = card.querySelector('.stage2') || card;
+  section.querySelectorAll('.why').forEach(why => why.classList.add('hidden'));
+  section.querySelectorAll('.right, .wrong').forEach(field => field.classList.remove('right', 'wrong'));
   if (items.some(it => !it.ready())) {
-    const section = card.querySelector('.stage2') || card;
-    section.querySelectorAll('.why').forEach(why => why.classList.add('hidden'));
-    section.querySelectorAll('.right, .wrong').forEach(field => field.classList.remove('right', 'wrong'));
     fb.set('info', 'Vervollständige alle Angaben und prüfe das Zahlenformat.');
     return false;
   }
-  const ok = items.filter(it => it.check().ok).length;
-  if (ok === items.length) {
+  const results = items.map(it => it.check(false));
+  const firstBad = results.findIndex(r => !r.ok);
+  if (firstBad === -1) {
+    items.forEach(it => it.check(true));
     fb.set('ok', 'Alles richtig!');
-    if (scoreId) { card.classList.add('solved'); if (!card.done) { card.done = true; addScore(scoreId); } }
+    clearInterval(lockTimer); lockTimer = null;
+    const b = document.getElementById('check'); if (b) { b.disabled = true; b.textContent = 'Prüfen'; }
+    if (solveBtn) solveBtn.classList.add('hidden');
+    if (scoreId) { card.classList.add('solved'); if (!card.done) { card.done = true; if (!card.failed) addScore(scoreId); } }
     if (onOk) onOk();
     return true;
   }
-  fb.set('err', `${ok} von ${items.length} richtig. Die Erklärungen stehen bei den einzelnen Antworten.`);
+  card.failed = true;
+  card.tries = (card.tries || 0) + 1;
+  lockCheck();
+  if (solveBtn && card.tries >= 2) solveBtn.classList.remove('hidden');
+  const hint = results[firstBad].hint;
+  fb.set('err', `Eingabe ${firstBad + 1} von ${items.length} stimmt noch nicht.` + (hint ? ' Hinweis: ' + hint : ' Prüfe diesen Schritt oder nutze „Tipp“.'));
   return false;
 }
 function checkBar(card, items, scoreId) {
   const fb = feedback();
   card.__items = items;
-  return [el('div', { class: 'bar' }, el('button', { class: 'primary', type: 'button', onclick: () => runCheck(items, fb, card, scoreId) }, 'Prüfen')), fb];
+  const solveBtn = el('button', { class: 'hidden', type: 'button', onclick: () => {
+    card.failed = true;
+    items.forEach(it => { it.solve(); it.check(true); });
+    clearInterval(lockTimer); lockTimer = null;
+    const b = document.getElementById('check'); if (b) { b.disabled = true; b.textContent = 'Prüfen'; }
+    solveBtn.classList.add('hidden');
+    fb.set('info', 'Lösung eingetragen (ohne Punkt). Schau dir die Rechenwege unter den Feldern an.');
+  } }, 'Lösung zeigen');
+  const tipBtn = el('button', { type: 'button', onclick: () => fb.set('info', MODE_TIPS[MODE] || MODE_TIPS.ionen) }, 'Tipp');
+  const checkBtn = el('button', { id: 'check', class: 'primary', type: 'button', onclick: () => {
+    if (checkBtn.disabled || card.solved) return;
+    runCheck(items, fb, card, scoreId, () => { card.solved = true; }, solveBtn);
+  } }, 'Prüfen');
+  return [el('div', { class: 'bar' }, checkBtn, tipBtn, solveBtn), fb];
 }
 
 // =====================================================================
@@ -312,17 +376,23 @@ function normFormula(s) {
 function formulaItem(qa, c, a) {
   const want = saltFormula(c, a);
   const accept = [want.f, ...(a.altF || []).map(x => saltFormula(c, a, x).f)];
+  if (a.f === 'CH3COO') {
+    const catPart = c.poly && want.na > 1 ? `(${c.f})` : c.f;
+    const catCount = want.nc > 1 ? String(want.nc) : '';
+    const aniPart = want.na > 1 ? `(${a.f})${want.na}` : a.f;
+    accept.push(aniPart + catPart + catCount);
+  }
   const label = `Verhältnisformel von <b>${saltName(c, a)}</b>`;
-  const inp = el('input', { class: 'txt', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Verhältnisformel von ' + saltName(c, a) });
+  const inp = el('input', { class: 'txt', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Verhältnisformel von ' + saltName(c, a),
+    onkeydown: e => { if (e.key === 'Enter') { const b = document.getElementById('check'); if (b && !b.disabled) b.click(); } } });
   const why = el('div', { class: 'why hidden' });
   qa.append(el('div', { html: label }), inp, why);
   const expl = `Ionen: ${ionTxt(c.f, c.q, '+')} und ${ionTxt(a.f, a.q, '-')}. Ladungsausgleich: ${want.nc} · (+${c.q}) + ${want.na} · (−${a.q}) = 0  →  ${fmtU(want.f)}`;
-  return { inp, want: want.f, ready: () => !!normFormula(inp.value), solve: () => { inp.value = want.f; },
-    check() {
+  return { inp, want: want.f, ready: () => !!normFormula(inp.value), solve: () => { inp.value = want.f; inp.className = 'txt right'; why.className = 'why ok'; why.textContent = expl; },
+    check(reveal) {
       const v = normFormula(inp.value);
       if (!v) { inp.className = 'txt'; why.className = 'why hidden'; return { empty: true }; }
       const good = accept.includes(v);
-      inp.className = 'txt ' + (good ? 'right' : 'wrong');
       let hint = '';
       if (!good) {
         const pc = parseFormula(v), wc = parseFormula(want.f);
@@ -331,8 +401,11 @@ function formulaItem(qa, c, a) {
         else if (pc && Object.keys(pc).sort().join() === Object.keys(wc).sort().join()) hint = 'Die richtigen Elemente – aber das Zahlenverhältnis stimmt nicht. Die Ladungen müssen sich ausgleichen.';
         else hint = 'Prüfe, welche Ionen beteiligt sind.';
       }
-      why.className = 'why ' + (good ? 'ok' : 'err'); why.textContent = (hint ? hint + '\n' : '') + expl;
-      return { ok: good };
+      if (reveal) {
+        inp.className = 'txt ' + (good ? 'right' : 'wrong');
+        why.className = 'why ' + (good ? 'ok' : 'err'); why.textContent = (hint ? hint + '\n' : '') + expl;
+      }
+      return { ok: good, hint };
     } };
 }
 function nameItem(qa, c, a) {
@@ -359,11 +432,11 @@ const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 function oxiItems(qa) {
   const [f, n, sym, q, an] = pick(OXI);
   const cnt = parseFormula(f)[sym];
-  const it1 = numItem(qa, `Ladung des Metall-Ions in <b>${fmt(f)}</b>`, '', q, [{ v: cnt, why: 'Das ist die Anzahl der Metall-Ionen, nicht ihre Ladung.' }, { v: q * cnt, why: 'Das ist die Gesamtladung aller Metall-Ionen. Teile durch ihre Anzahl.' }],
-    `Die Anionen tragen zusammen ${q * cnt} negative Ladungen, verteilt auf ${cnt} Metall-Ion${cnt > 1 ? 'en' : ''}: Ladung +${q}.`, { rel: 0, abs: 0.01 });
+  const it1 = numItem(qa, `Oxidationszahl des Metalls in <b>${fmt(f)}</b>`, '', q, [{ v: cnt, why: 'Das ist die Anzahl der Metall-Atome, nicht die Oxidationszahl.' }, { v: q * cnt, why: 'Das ist die Summe der Oxidationszahlen aller Metall-Atome. Teile durch ihre Anzahl.' }],
+    `Die übrigen Atome bzw. Ionen tragen zusammen ${q * cnt} negative Einheiten, verteilt auf ${cnt} Metall-Atom${cnt > 1 ? 'e' : ''}: Oxidationszahl +${q}.`, { rel: 0, abs: 0.01 });
   const opts = new Set([`${n}(${ROM[q]})-${an}`]);
   for (const d of shuffle([q - 1, q + 1, cnt, q * cnt, 2, 3].filter(x => x >= 1 && x <= 7 && x !== q))) { if (opts.size >= 4) break; opts.add(`${n}(${ROM[d]})-${an}`); }
-  const it2 = selItem(qa, `Name von <b>${fmt(f)}</b>`, shuffle([...opts]).map(t => ({ v: t, t })), `${n}(${ROM[q]})-${an}`, (v, good) => good ? '' : `Richtig: ${n}(${ROM[q]})-${an} – die römische Zahl gibt die Ladung (Oxidationszahl) an.`);
+  const it2 = selItem(qa, `Name von <b>${fmt(f)}</b>`, shuffle([...opts]).map(t => ({ v: t, t })), `${n}(${ROM[q]})-${an}`, (v, good) => good ? '' : `Richtig: ${n}(${ROM[q]})-${an} – die römische Zahl gibt die Oxidationszahl an.`);
   return [it1, it2];
 }
 function modeIonen(card) {
@@ -432,11 +505,13 @@ function amphoItem(box) {
   for (const [f, amp] of sel) { const cb = el('input', { type: 'checkbox', 'aria-label': fmtU(f) }); const lab = el('label', null, cb, el('span', { html: fmt(f) })); wrap.append(lab); list.push({ cb, lab, amp, f }); }
   const why = el('div', { class: 'why hidden' });
   box.append(wrap, why);
-  return { ready: () => list.some(x => x.cb.checked), solve: () => list.forEach(x => { x.cb.checked = !!x.amp; }), check() {
-    let ok = true; for (const x of list) { const r = x.cb.checked === !!x.amp; x.lab.className = r ? 'right' : 'wrong'; if (!r) ok = false; }
-    why.className = 'why ' + (ok ? 'ok' : 'err');
-    why.textContent = 'Ampholyte können ein Proton abgeben UND aufnehmen: ' + list.filter(x => x.amp).map(x => fmtU(x.f)).join(', ') + '. ' + (list.some(x => x.f === 'OH^-') ? 'OH⁻ ist ein Ampholyt (OH⁻ → O²⁻), auch wenn es meist als Base reagiert. ' : '') + 'Ohne abgebbares H (z. B. Cl⁻, SO₄²⁻) keine Säure; H₃O⁺, HCl, H₂SO₄ und H₃PO₄ reagieren in Wasser nur als Säuren.';
-    return { ok };
+  return { ready: () => list.some(x => x.cb.checked), solve: () => { list.forEach(x => { x.cb.checked = !!x.amp; x.lab.className = x.amp ? 'right' : ''; }); }, check(reveal) {
+    let ok = true; for (const x of list) { const r = x.cb.checked === !!x.amp; if (reveal) x.lab.className = r ? 'right' : 'wrong'; if (!r) ok = false; }
+    if (reveal) {
+      why.className = 'why ' + (ok ? 'ok' : 'err');
+      why.textContent = 'Ampholyte können ein Proton abgeben UND aufnehmen: ' + list.filter(x => x.amp).map(x => fmtU(x.f)).join(', ') + '. ' + (list.some(x => x.f === 'OH^-') ? 'OH⁻ ist ein Ampholyt (OH⁻ → O²⁻), auch wenn es meist als Base reagiert. ' : '') + 'Ohne abgebbares H (z. B. Cl⁻, SO₄²⁻) keine Säure; H₃O⁺, HCl, H₂SO₄ und H₃PO₄ reagieren in Wasser nur als Säuren.';
+    }
+    return { ok, hint: 'Ein Ampholyt braucht mindestens ein abgebbares H-Atom UND ein freies Elektronenpaar zur Protonenaufnahme.' };
   } };
 }
 function modePaare(card) {
@@ -514,28 +589,33 @@ function readOz(str) {
   return a < 0 ? NaN : (m[1] === '-' ? -a : a);
 }
 function ozItem(qa, f, e, want) {
-  const inp = el('input', { class: 'num', type: 'text', 'aria-label': `Oxidationszahl von ${e} in ${fmtU(f)}` });
+  const inp = el('input', { class: 'num', type: 'text', 'aria-label': `Oxidationszahl von ${e} in ${fmtU(f)}`,
+    onkeydown: ev => { if (ev.key === 'Enter') { const b = document.getElementById('check'); if (b && !b.disabled) b.click(); } } });
   const why = el('div', { class: 'why hidden' });
   qa.append(el('div', { html: `Oxidationszahl von <b>${e}</b> in <b>${fmt(f)}</b>` }), inp, why);
   const c = parseFormula(f), ch = f.split('^')[1];
   const rule = Object.keys(c).length > 1 ? 'In Verbindungen ist die Summe der Oxidationszahlen gleich der Ladung; O meist −II, H meist +I.'
     : ch ? 'Bei Atom-Ionen entspricht die Oxidationszahl der Ionenladung.' : 'Elemente haben die Oxidationszahl 0.';
-  return { ready: () => Number.isFinite(readOz(inp.value)), solve: () => { inp.value = romOz(want); },
-    check() {
+  return { ready: () => Number.isFinite(readOz(inp.value)), solve: () => { inp.value = romOz(want); inp.className = 'num right'; why.className = 'why ok'; why.textContent = `${e}: ${romOz(want)}`; },
+    check(reveal) {
       const v = readOz(inp.value);
       if (isNaN(v)) { inp.className = 'num'; why.className = 'why hidden'; return { empty: true }; }
       const good = v === want;
-      inp.className = 'num ' + (good ? 'right' : 'wrong');
-      why.className = 'why ' + (good ? 'ok' : 'err');
-      why.textContent = good ? `${e}: ${romOz(want)}` : rule + ' Richtig: ' + romOz(want) + '.';
-      return { ok: good };
+      if (reveal) {
+        inp.className = 'num ' + (good ? 'right' : 'wrong');
+        why.className = 'why ' + (good ? 'ok' : 'err');
+        why.textContent = good ? `${e}: ${romOz(want)}` : rule + ' Richtig: ' + romOz(want) + '.';
+      }
+      return { ok: good, hint: rule };
     } };
 }
 const CATS = [['R', 'Redoxreaktion'], ['P', 'Säure-Base-Reaktion (Protolyse)'], ['A', 'andere Reaktion (z. B. Fällung, Lösen, Addition)'], ['K', 'keine Reaktion']];
 function modeProtolyse(card) {
   card.append(el('h2', null, 'Protolyse oder nicht?'));
   add(card, lvlNote('protolyse'));
-  let pool = RX; if (LEVEL === 'leicht') pool = RX.filter(r => !(r.t === 'R' && r.ne > 6));
+  let pool = RX;
+  if (LEVEL === 'leicht') pool = RX.filter(r => !(r.t === 'R' && r.ne > 6));
+  if (LEVEL === 'schwer') pool = RX.filter(r => !(r.t === 'P' && r.R.length < 2));
   const rx = pick(pool);
   const arrow = rx.eqm ? ' ⇌ ' : ' → ';
   card.append(el('p', { class: 'task-text' }, rx.d),
@@ -543,7 +623,6 @@ function modeProtolyse(card) {
   const qa1 = el('div', { class: 'qa' });
   const it1 = selItem(qa1, 'Um welche Art von Reaktion handelt es sich?', CATS.map(([v, t]) => ({ v, t })), rx.t, (v, good) => {
     if (rx.t === 'P') return good ? 'Ein Proton (H⁺) wird übertragen.' : 'Die Oxidationszahlen ändern sich nicht, aber ein Teilchen gibt ein Proton (H⁺) an ein anderes ab.';
-    // ab mittel werden die Oxidationszahlen im zweiten Teil selbst bestimmt
     if (rx.t === 'R') return LEVEL === 'leicht' ? (good ? 'Elektronen werden übertragen: ' : 'Die Oxidationszahlen ändern sich – Elektronenübergang: ') + rx.on + '.'
       : good ? 'Elektronen werden übertragen.' : 'Es handelt sich um eine Redoxreaktion – das zeigen die Oxidationszahlen, die du gleich bestimmst.';
     return rx.why;
@@ -559,14 +638,14 @@ function modeProtolyse(card) {
     items2.push(selItem(qa2, 'Säure (Protonendonator) der Hinreaktion', lp, String(rx.s), (v, g) => g ? `${S} gibt ein Proton ab.` : `${S} gibt das Proton ab – ${fmtU(rx.L[+v][1])} nimmt es auf.`));
     items2.push(selItem(qa2, 'Base (Protonenakzeptor) der Hinreaktion', lp, String(rx.b), (v, g) => g ? `${B} nimmt das Proton auf.` : `${B} nimmt das Proton auf.`));
     if (LEVEL === 'schwer') {
-      items2.push(selItem(qa2, `korrespondierende Base zur Säure ${S}`, rp, String(rx.ps), (v, g) => `Säure-Base-Paar ${S} / ${fmtU(rx.R[rx.ps][1])}`));
-      items2.push(selItem(qa2, `korrespondierende Säure zur Base ${B}`, rp, String(rx.pb), (v, g) => `Säure-Base-Paar ${fmtU(rx.R[rx.pb][1])} / ${B}`));
+      items2.push(selItem(qa2, 'korrespondierende Base zur Säure der Hinreaktion', rp, String(rx.ps), () => `Säure-Base-Paar ${S} / ${fmtU(rx.R[rx.ps][1])}`));
+      items2.push(selItem(qa2, 'korrespondierende Säure zur Base der Hinreaktion', rp, String(rx.pb), () => `Säure-Base-Paar ${fmtU(rx.R[rx.pb][1])} / ${B}`));
     }
   } else if (LEVEL !== 'leicht' && rx.t === 'R') {
-    qa2.append(el('div', { class: 'why' },'Bestimme die Oxidationszahlen (Eingabe z. B. +II, −I oder 0):'));
-    // schwer: auch unveränderte Atome (dz) abfragen, in der Reihenfolge der Gleichung
+    qa2.append(el('div', { class: 'why' }, 'Bestimme die Oxidationszahlen (Eingabe z. B. +II, −I oder 0):'));
     const pos = f => { const i = rx.L.findIndex(x => x[1] === f); return i >= 0 ? i : 100 + rx.R.findIndex(x => x[1] === f); };
-    const ozList = LEVEL === 'schwer' && rx.dz ? [...rx.oz, ...rx.dz].sort((a, b) => pos(a[0]) - pos(b[0])) : rx.oz;
+    const extraDz = rx.dz ? (LEVEL === 'schwer' ? rx.dz : rx.dz.slice(0, 2)) : [];
+    const ozList = extraDz.length ? [...rx.oz, ...extraDz].sort((a, b) => pos(a[0]) - pos(b[0])) : rx.oz;
     for (const [f, e, z] of ozList) items2.push(ozItem(qa2, f, e, z));
     items2.push(selItem(qa2, 'Welches Teilchen wird oxidiert (gibt Elektronen ab)?', lp, String(rx.ox), () => rx.on));
     items2.push(selItem(qa2, 'Welches Teilchen wird reduziert (nimmt Elektronen auf)?', lp, String(rx.red), () => rx.on));
@@ -575,25 +654,50 @@ function modeProtolyse(card) {
   stage2.append(el('h3', null, rx.t === 'P' ? 'Protonenübergang' : 'Elektronenübergang'), qa2);
   const fb = feedback();
   card.__items = [it1, ...items2]; card.__rx = rx;
-  const btn = el('button', { class: 'primary', type: 'button', onclick: () => {
+  const solveBtn = el('button', { class: 'hidden', type: 'button', onclick: () => {
+    card.failed = true;
     if (stage2.classList.contains('hidden')) {
-      const r = it1.check();
-      if (r.empty) { fb.set('info', 'Wähle eine Reaktionsart.'); return; }
+      it1.solve(); it1.check(true);
       if (items2.length) {
-        stage2.classList.remove('hidden');
-        it1.sel.disabled = true; it1.sel.value = rx.t; it1.sel.className = 'right';
-        fb.set(r.ok ? 'ok' : 'err', r.ok ? 'Richtig erkannt. Jetzt der zweite Teil.' : 'Die richtige Reaktionsart ist eingetragen – jetzt der zweite Teil.');
-        card.firstOk = r.ok;
+        stage2.classList.remove('hidden'); it1.sel.disabled = true; solveBtn.classList.add('hidden');
+        card.tries = 0; fb.set('info', 'Reaktionsart eingetragen (ohne Punkt). Bearbeite jetzt den zweiten Teil.');
+        unlockCheck(); return;
+      }
+      clearInterval(lockTimer); lockTimer = null; btn.disabled = true; solveBtn.classList.add('hidden');
+      fb.set('info', 'Lösung angezeigt (ohne Punkt).'); return;
+    }
+    items2.forEach(it => { it.solve(); it.check(true); });
+    clearInterval(lockTimer); lockTimer = null; btn.disabled = true; solveBtn.classList.add('hidden');
+    fb.set('info', 'Lösung eingetragen (ohne Punkt).');
+  } }, 'Lösung zeigen');
+  const tipBtn = el('button', { type: 'button', onclick: () => fb.set('info', MODE_TIPS.protolyse) }, 'Tipp');
+  const btn = el('button', { id: 'check', class: 'primary', type: 'button', onclick: () => {
+    if (btn.disabled || card.solved) return;
+    if (stage2.classList.contains('hidden')) {
+      if (!it1.ready()) { fb.set('info', 'Wähle eine Reaktionsart.'); return; }
+      const r = it1.check(false);
+      if (r.ok) {
+        it1.check(true);
+        if (items2.length) {
+          stage2.classList.remove('hidden');
+          it1.sel.disabled = true;
+          card.tries = 0; solveBtn.classList.add('hidden'); unlockCheck();
+          fb.set('ok', 'Richtig erkannt. Jetzt der zweite Teil.');
+          return;
+        }
+        card.solved = true; clearInterval(lockTimer); lockTimer = null; btn.disabled = true; solveBtn.classList.add('hidden');
+        fb.set('ok', 'Alles richtig!');
+        card.classList.add('solved'); if (!card.done) { card.done = true; if (!card.failed) addScore('protolyse'); }
         return;
       }
-      if (r.ok) { fb.set('ok', 'Richtig!'); card.classList.add('solved'); if (!card.done) { card.done = true; addScore('protolyse'); } }
-      else { it1.sel.disabled = true; fb.set('err', 'Noch nicht – die Erklärung steht oben. Weiter mit „Neue Aufgabe“.'); }
+      card.failed = true; card.tries = (card.tries || 0) + 1;
+      lockCheck(); if (card.tries >= 2) solveBtn.classList.remove('hidden');
+      fb.set('err', 'Das stimmt noch nicht. Prüfe, ob ein Proton (H⁺) oder Elektronen übertragen werden.');
       return;
     }
-    const ok = runCheck(items2, fb, card, null);
-    if (ok) { if (card.firstOk) { fb.set('ok', 'Alles richtig!'); card.classList.add('solved'); if (!card.done) { card.done = true; addScore('protolyse'); } } else fb.set('info', 'Der zweite Teil stimmt. Die Reaktionsart war zunächst falsch – nimm eine neue Aufgabe.'); }
+    runCheck(items2, fb, card, 'protolyse', () => { card.solved = true; }, solveBtn);
   } }, 'Prüfen');
-  card.append(stage2, el('div', { class: 'bar' }, btn), fb);
+  card.append(stage2, el('div', { class: 'bar' }, btn, tipBtn, solveBtn), fb);
 }
 
 // =====================================================================
@@ -766,7 +870,7 @@ function stoichSchwer(card, qa, items) {
     const mTh = mE / ME * kp / ke * MP; const y = pick([0.62, 0.7, 0.75, 0.8, 0.85, 0.9, 0.94]); const mReal = rnd(mTh * y, 1);
     const text = `${rx.d} Aus ${de(mE)} g ${nm(rx, E)} (${fmt(E)}) erhält man ${de(mReal, 1)} g ${nm(rx, P)} (${fmt(P)}). Berechne die Ausbeute.`;
     card.append(el('div', { class: 'eq', html: side(rx.L) + ' → ' + side(rx.R) }));
-    items.push(numItem(qa, `theoretische Masse m(${fmt(P)})`, 'g', mTh, [{ v: mE / ME * MP, why: `Stoffmengenverhältnis ${kp} : ${ke} beachten.` }, { v: mE / ME * ke / kp * MP, why: 'Verhältnis umgedreht.' }], `n(${fmtU(E)}) = ${sig(mE / ME, 3)} mol;  n(${fmtU(P)}) = · ${kp}/${ke} = ${sig(mE / ME * kp / ke, 3)} mol;  m = ${sig(mTh, 4)} g`, { rel: 0.02 }));
+    items.push(numItem(qa, `theoretische Masse m(${fmt(P)})`, 'g', mTh, [{ v: mE / ME * MP, why: `Stoffmengenverhältnis ${kp} : ${ke} beachten.` }, { v: mE / ME * ke / kp * MP, why: 'Verhältnis umgedreht.' }], `n(${fmtU(E)}) = ${sig(mE / ME, 3)} mol;  n(${fmtU(P)}) = ${sig(mE / ME, 3)} mol · ${kp}/${ke} = ${sig(mE / ME * kp / ke, 3)} mol;  m = ${sig(mTh, 4)} g`, { rel: 0.02 }));
     items.push(numItem(qa, 'Ausbeute', '%', mReal / mTh * 100, [{ v: mTh / mReal * 100, why: 'Ausbeute = tatsächliche Masse / theoretische Masse · 100 %.' }, { v: mReal / mE * 100, why: 'Mit der theoretischen Produktmasse vergleichen, nicht mit der Eduktmasse.' }], `Ausbeute = ${de(mReal, 1)} g / ${sig(mTh, 4)} g · 100 % = ${de(mReal / mTh * 100, 1)} %`, { rel: 0.02, abs: 0.6 }));
     return { text, fs: [E, P], eqFirst: true };
   }
@@ -808,11 +912,16 @@ const MODES = [
   { id: 'protolyse', nr: 3, title: 'Protolyse oder nicht?' },
   { id: 'stoich', nr: 4, title: 'Stöchiometrie' }
 ];
+const LEVEL_CARDS = [
+  ['leicht', 'Grundlagen und kleine Schritte'],
+  ['mittel', 'Mehratomige Ionen und mehrstufige Aufgaben'],
+  ['schwer', 'Nebengruppen, Ampholyte und komplexe Stöchiometrie']
+];
 function renderLevels() {
   const nav = document.getElementById('levels'); nav.innerHTML = '';
-  nav.append(el('span', null, 'Stufe'));
-  for (const l of ['leicht', 'mittel', 'schwer']) nav.append(el('button', { type: 'button', class: l === LEVEL ? 'on' : '', 'aria-pressed': String(l === LEVEL),
-    onclick: () => { LEVEL = l; try { localStorage.setItem('grTraining.level', l); } catch (e) {} renderLevels(); show(); } }, l));
+  for (const [l, desc] of LEVEL_CARDS) nav.append(el('button', { type: 'button', class: l === LEVEL ? 'on' : '', 'aria-pressed': String(l === LEVEL),
+    onclick: () => { LEVEL = l; try { localStorage.setItem('grTraining.level', l); } catch (e) {} renderLevels(); show(); } },
+    el('b', null, l[0].toUpperCase() + l.slice(1)), el('small', null, desc)));
 }
 function renderModes() {
   const nav = document.getElementById('modes'); nav.innerHTML = '';
@@ -837,6 +946,7 @@ function terms() {
       el('dt', null, 'Ionen'), el('dd', null, 'Metalle bilden Kationen, Nichtmetalle Anionen; Ladung meist nach der Oktettregel. Endungen: -id (einatomige Anionen), -at (Sauerstoffsäure, höchste Oxidationsstufe), -it (niedrigere).')));
 }
 function show() {
+  unlockCheck();
   const main = document.getElementById('main'); main.innerHTML = '';
   main.append(terms());
   const card = el('section', { class: 'card' });

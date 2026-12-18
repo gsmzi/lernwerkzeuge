@@ -6,38 +6,44 @@
 <meta name="author" content="M. Zimmer">
 <title>Titrations-Simulator</title>
 <style>
-  /* basis: fach=chemie dunkel=nein | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+  /* basis: fach=chemie dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
   :root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#0f7a6a;--accent-strong:#0a5a4e;--accent-soft:#e3f2ef;--on-accent:#ffffff;--head-bg:#0c6b5d;--head-bg-2:#0a5a4e;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+  @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+  :root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
   /* basis: ende */
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
-  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px; padding: 5px 12px; }
-  button:hover { border-color: var(--accent); }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 5px 12px; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
   button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-  button.primary:hover { background: #0b6356; }
-  button.toggle.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
-  button:disabled { opacity: .55; cursor: default; }
+  button.primary:hover:not(:disabled) { background: var(--accent-strong); }
+  button.toggle.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); font-weight: 600; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
 
   .topbar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 10px 20px; background: linear-gradient(180deg, var(--head-bg), var(--head-bg-2)); color: #fff; }
   .topbar h1 { margin: 0; font-size: 20px; letter-spacing: .04em; font-weight: 700; }
   .topbar h1 small { font-weight: 400; opacity: .85; letter-spacing: 0; margin-left: 6px; }
   .topbar .spacer { flex: 1; }
-  .topbar button { background: rgba(255,255,255,.95); border-color: transparent; }
-  .levels { display: flex; background: rgba(0,0,0,.18); border-radius: 8px; padding: 3px; gap: 3px; align-items: center; }
-  .levels span { font-size: 13px; padding: 0 6px 0 4px; opacity: .9; }
-  .levels button { background: transparent; color: #fff; border: none; border-radius: 6px; padding: 4px 11px; }
-  .levels button:hover { background: rgba(255,255,255,.15); }
-  .levels button.on { background: #fff; color: #0d5f53; font-weight: 600; }
+  .topbar .back { color: rgba(255,255,255,.92); text-decoration: none; font-size: 13.5px; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.28); }
+  .topbar .back:hover { background: rgba(255,255,255,.14); }
+  .topbar button { background: var(--panel); color: var(--ink); border-color: var(--line); }
+
+  .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px 20px 0; max-width: 1250px; }
+  .levels button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  .levels button:hover { border-color: var(--accent); background: var(--soft); }
+  .levels button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .levels button strong { font-size: 14.5px; }
+  .levels button small { font-size: 12.5px; opacity: .85; line-height: 1.3; }
 
   .modes { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px 0; }
   .modes button { display: flex; align-items: baseline; gap: 7px; border-radius: 8px; padding: 6px 12px; }
   .modes button .nr { font-weight: 700; color: var(--accent); }
   .modes button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-  .modes button.on .nr { color: #fff; }
+  .modes button.on .nr { color: var(--on-accent); }
   .modes .cnt { font-size: 12px; color: var(--ok); font-weight: 600; }
-  .modes button.on .cnt { color: #d9ffe3; }
+  .modes button.on .cnt { color: var(--on-accent); opacity: .9; }
 
   main { padding: 14px 20px 30px; max-width: 1250px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; margin-bottom: 14px; }
@@ -49,19 +55,20 @@
   .grow { flex: 1 1 480px; }
   .task-text { margin: 4px 0 10px; }
   .bar { display: flex; gap: 8px 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-  .note { font-size: 13.5px; color: var(--muted); background: #f4f6f7; border-left: 3px solid #8fc2b8; padding: 5px 10px; border-radius: 0 6px 6px 0; margin: 6px 0; }
-  .lvl { font-size: 13px; color: var(--muted); background: #f4f6f7; border-left: 3px solid #8fc2b8; padding: 4px 10px; border-radius: 0 6px 6px 0; margin: 0 0 8px; }
+  .bar .danger-sep { margin-left: auto; }
+  .note { font-size: 13.5px; color: var(--muted); background: var(--soft); border-left: 3px solid var(--accent); padding: 5px 10px; border-radius: 0 6px 6px 0; margin: 6px 0; }
+  .lvl { font-size: 13px; color: var(--muted); background: var(--soft); border-left: 3px solid var(--accent); padding: 4px 10px; border-radius: 0 6px 6px 0; margin: 0 0 8px; }
   .lbl-small { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
   details.terms { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; margin-bottom: 14px; }
   details.terms summary { cursor: pointer; font-weight: 600; }
-  details.terms dl { margin: 8px 0 4px; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
+  details.terms dl { margin: 8px 0 4px; display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 4px 14px; }
   details.terms dt { font-weight: 600; } details.terms dd { margin: 0; }
   .formula { font-family: Cambria, "Times New Roman", serif; font-size: 17px; font-weight: 600; }
   .scroll { overflow-x: auto; max-width: 100%; }
 
   .chart { width: 100%; max-width: 760px; }
-  .chart svg { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 8px; touch-action: pan-y; }
-  .chart text { font: 12px var(--sans); fill: #444; }
+  .chart svg { width: 100%; height: auto; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; touch-action: pan-y; }
+  .chart text { font: 12px var(--sans); fill: var(--ink); }
   .chart svg.small text { font-size: 17px; }
   .readout { font: 14px var(--mono); min-height: 20px; margin-top: 4px; }
   .mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
@@ -74,48 +81,51 @@
   .species { font-size: 13.5px; }
   .species b { font-weight: 600; }
   label.inline { display: inline-flex; align-items: center; gap: 6px; }
-  select { font: 15px var(--sans); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line); background: #fff; max-width: 100%; }
+  select { font: 15px var(--sans); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); max-width: 100%; }
   select.right { background: var(--ok-soft); border-color: var(--ok); } select.wrong { background: var(--err-soft); border-color: var(--err); }
   input[type=range] { width: min(100%, 360px); accent-color: var(--accent); }
 
   .qa { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; max-width: 780px; }
   .qa .why { grid-column: 1 / -1; font-size: 13.5px; margin: -4px 0 4px; white-space: pre-line; }
-  .qa .why.ok { color: #145c2e; } .qa .why.err { color: #8c1c1c; }
+  .qa .why.ok { color: var(--ok); } .qa .why.err { color: var(--err); }
   .unitbox { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .unit { color: var(--muted); }
-  input.num { width: 110px; font: 15px var(--mono); padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; text-align: center; }
+  input.num { width: 110px; font: 15px var(--mono); padding: 3px 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 5px; text-align: center; }
   input.num.right { background: var(--ok-soft); border-color: var(--ok); } input.num.wrong { background: var(--err-soft); border-color: var(--err); }
   .indlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 6px 12px; }
   .indlist label { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
   .indlist label.right { background: var(--ok-soft); border-color: var(--ok); } .indlist label.wrong { background: var(--err-soft); border-color: var(--err); }
   .indlist .why { display: block; font-size: 12.5px; margin-top: 2px; }
-  .sw { display: inline-block; width: 12px; height: 12px; border: 1px solid #888; border-radius: 2px; vertical-align: -1px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--muted); border-radius: 2px; vertical-align: -1px; }
 
   .fb { margin-top: 10px; padding: 8px 12px; border-radius: 8px; display: none; white-space: pre-line; }
   .fb.show { display: block; }
-  .fb.ok { background: var(--ok-soft); color: #145c2e; border: 1px solid #9fd8b2; }
-  .fb.err { background: var(--err-soft); color: #8c1c1c; border: 1px solid #f0b4b0; }
-  .fb.info { background: var(--warn-soft); color: #6b5100; border: 1px solid #ecd58c; }
+  .fb.ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); }
+  .fb.err { background: var(--err-soft); color: var(--err); border: 1px solid var(--err); }
+  .fb.info { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
 
   .hidden { display: none !important; }
   footer { padding: 0 20px 24px; color: var(--muted); font-size: 12.5px; max-width: 1250px; }
   @media (max-width: 700px) {
-    .topbar, .modes, main { padding-left: 12px; padding-right: 12px; }
+    .topbar, .modes, .levels, main { padding-left: 12px; padding-right: 12px; }
+    .levels { grid-template-columns: minmax(0, 1fr); }
+    details.terms dl { grid-template-columns: minmax(0, 1fr); }
     .qa { grid-template-columns: minmax(0, 1fr); }
   }
-  @media print { .topbar, .modes, .bar, footer { display: none; } body { background: #fff; } }
+  @media print { .topbar, .modes, .levels, .bar, footer { display: none; } body { background: #fff; color: #000; } }
 </style>
 </head>
 <body>
 
 <header class="topbar">
+  <a class="back" href="../../../index.html">← Übersicht</a>
   <h1>SÄURE-BASE <small>Titrations-Simulator</small></h1>
   <span class="spacer"></span>
-  <nav class="levels" id="levels" aria-label="Schwierigkeitsstufe"></nav>
   <button id="btn-new" type="button">Neue Aufgabe</button>
 </header>
 
 <nav class="modes" id="modes" aria-label="Aufgabentypen"></nav>
+<nav class="levels" id="levels" aria-label="Schwierigkeitsstufe"></nav>
 
 <main id="main"></main>
 
@@ -179,24 +189,56 @@ function addQ(qa, rows, label, unit, want, alts, expl, tol = {}) {
   const rel = tol.rel != null ? tol.rel : 0.02, abs = tol.abs || 0;
   rows.push({ inp, why, want, rel, abs, expl, alts: (alts || []).filter(a => isFinite(a.v) && !close(a.v, want, rel, abs)) });
 }
-function checkRows(rows) {
+function checkRows(rows, reveal = false) {
   let ok = 0, empty = 0;
   for (const q of rows) {
     const v = readNum(q.inp.value);
     if (isNaN(v)) { empty++; q.inp.className = 'num'; q.why.className = 'why hidden'; continue; }
     const good = close(v, q.want, q.rel, q.abs);
     if (good) ok++;
-    q.inp.className = 'num ' + (good ? 'right' : 'wrong');
-    const a = good ? null : q.alts.find(x => close(v, x.v, q.rel, q.abs));
-    q.why.className = 'why ' + (good ? 'ok' : 'err');
-    q.why.textContent = good ? q.expl : (a ? a.why + '\n' : 'Noch nicht. ') + q.expl;
+    if (reveal) {
+      q.inp.className = 'num ' + (good ? 'right' : 'wrong');
+      const a = good ? null : q.alts.find(x => close(v, x.v, q.rel, q.abs));
+      q.why.className = 'why ' + (good ? 'ok' : 'err');
+      q.why.textContent = good ? q.expl : (a ? a.why + '\n' : 'Richtiger Wert: ' + de(q.want, Math.abs(q.want) < 0.1 ? 4 : 2) + '. ') + q.expl;
+    } else {
+      q.inp.className = 'num';
+      q.why.className = 'why hidden';
+    }
   }
   return { ok, empty };
 }
-function checkButton(card, rows, scoreId, extra) {
+let lockTimer = null, lockLeft = 0, lockedBtn = null;
+function unlockCheck() {
+  if (lockTimer) { clearInterval(lockTimer); lockTimer = null; }
+  lockLeft = 0;
+  if (lockedBtn) { lockedBtn.disabled = false; lockedBtn.textContent = 'Prüfen'; lockedBtn = null; }
+}
+function lockCheck(btn, fb, baseMsg) {
+  unlockCheck();
+  lockedBtn = btn; lockLeft = 10;
+  const upd = () => {
+    if (!lockedBtn) return;
+    lockedBtn.disabled = true;
+    lockedBtn.textContent = `Prüfen (${lockLeft} s)`;
+    fb.set('err', `${baseMsg} Warte ${lockLeft} s, bevor du erneut prüfst.`);
+  };
+  upd();
+  lockTimer = setInterval(() => {
+    lockLeft--;
+    if (lockLeft <= 0) {
+      const b = lockedBtn; unlockCheck();
+      if (b && !b.closest('.card')?.done) fb.set('err', `${baseMsg} Du kannst jetzt erneut prüfen.`);
+    } else upd();
+  }, 1000);
+}
+function checkButton(card, rows, scoreId, extra, opts = {}) {
   card.__rows = rows;
   const fb = feedback();
-  const b = el('button', { class: 'primary', type: 'button', onclick: () => {
+  let b, tipBtn, solBtn;
+  const tipText = typeof opts.tip === 'string' ? opts.tip : null;
+  const runCheck = () => {
+    if (b.disabled || card.done) return;
     if (Array.from(card.querySelectorAll('input.num')).some(inp => !Number.isFinite(readNum(inp.value))) ||
         Array.from(card.querySelectorAll('select')).some(sel => !sel.value) ||
         (card.querySelector('.indlist') && !card.querySelector('.indlist input:checked'))) {
@@ -205,14 +247,56 @@ function checkButton(card, rows, scoreId, extra) {
       fb.set('info', 'Vervollständige alle Angaben und prüfe das Zahlenformat.');
       return;
     }
-    const { ok, empty } = checkRows(rows);
-    const ex = extra ? extra() : { ok: true, empty: false, n: 0, good: 0 };
-    if (empty || ex.empty) { fb.set('info', 'Fülle alle Felder aus. Dezimalzahlen mit Komma oder Punkt.'); return; }
+    const ex = extra ? extra(false) : { ok: true, empty: false, n: 0, good: 0 };
+    if (ex.empty) {
+      card.querySelectorAll('.why').forEach(why => why.classList.add('hidden'));
+      card.querySelectorAll('.right, .wrong').forEach(field => field.classList.remove('right', 'wrong'));
+      fb.set('info', 'Vervollständige alle Angaben und prüfe das Zahlenformat.');
+      return;
+    }
+    const { ok } = checkRows(rows, false);
     const total = rows.length + (ex.n || 0), good = ok + (ex.good || 0);
-    if (ok === rows.length && ex.ok) { fb.set('ok', 'Alles richtig!' + (ex.msg ? ' ' + ex.msg : '')); card.classList.add('solved'); if (!card.done) { card.done = true; addScore(scoreId); } }
-    else fb.set('err', `${good} von ${total} richtig. Die Erklärungen stehen bei den einzelnen Antworten.`);
-  } }, 'Prüfen');
-  return [el('div', { class: 'bar' }, b), fb];
+    if (ok === rows.length && ex.ok) {
+      checkRows(rows, true);
+      if (extra) extra(true);
+      fb.set('ok', 'Alles richtig!' + (ex.msg ? ' ' + ex.msg : ''));
+      card.classList.add('solved');
+      b.disabled = true;
+      if (solBtn) solBtn.disabled = true;
+      if (tipBtn) tipBtn.disabled = true;
+      if (!card.done) { card.done = true; if (!card.hadWrong) addScore(scoreId); }
+    } else {
+      card.hadWrong = true;
+      card.fails = (card.fails || 0) + 1;
+      if (solBtn && card.fails >= 2) solBtn.classList.remove('hidden');
+      lockCheck(b, fb, `${good} von ${total} richtig. Prüfe deine Werte und Ansätze.`);
+    }
+  };
+  b = el('button', { class: 'primary', type: 'button', onclick: runCheck }, 'Prüfen');
+  const bar = el('div', { class: 'bar' }, b);
+  if (tipText) {
+    tipBtn = el('button', { type: 'button', onclick: () => fb.set('info', 'Tipp: ' + tipText) }, 'Tipp');
+    bar.append(tipBtn);
+  }
+  solBtn = el('button', { type: 'button', class: 'hidden', onclick: () => {
+    unlockCheck();
+    card.hadWrong = true;
+    card.done = true;
+    checkRows(rows, true);
+    if (extra) extra(true);
+    b.disabled = true;
+    solBtn.disabled = true;
+    if (tipBtn) tipBtn.disabled = true;
+    fb.set('info', opts.solMsg || 'Musterlösung und Erklärungen eingeblendet (Aufgabe zählt nicht als erster Versuch).');
+  } }, 'Lösung zeigen');
+  bar.append(solBtn);
+  card.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter' && ev.target.matches('input')) {
+      ev.preventDefault();
+      runCheck();
+    }
+  });
+  return [bar, fb];
 }
 
 // =====================================================================
@@ -243,7 +327,7 @@ const AN = {
 };
 const plain = s => s.replace(/<[^>]+>/g, '');
 // Säuren der Tabelle für die Bestimmung aus dem HÄP
-const PKS_TABLE = [['HF', 'Flusssäure', 3.20], ['HNO2', 'Salpetrige Säure', 3.25], ['HCOOH', 'Ameisensäure', 3.75], ['CH3COOH', 'Essigsäure', 4.75], ['Al', '[Al(H₂O)₆]³⁺', 4.97], ['H2CO3', 'Kohlensäure', 6.35], ['H2S', 'Schwefelwasserstoff', 7.05], ['HCN', 'Blausäure', 9.21], ['NH4', 'Ammonium-Ion (→ Ammoniak)', 9.25]];
+const PKS_TABLE = [['HF', 'Flusssäure', 3.20], ['HCOOH', 'Ameisensäure', 3.75], ['CH3COOH', 'Essigsäure', 4.75], ['Al', '[Al(H₂O)₆]³⁺', 4.97], ['H2CO3', 'Kohlensäure', 6.35], ['H2S', 'Schwefelwasserstoff', 7.05], ['HCN', 'Blausäure', 9.21], ['NH4', 'Ammonium-Ion (→ Ammoniak)', 9.25]];
 
 // Indikatoren nach IQB-Formelsammlung (Thymolblau mit zwei Umschlägen)
 const COL = { rot: '#d32f2f', gelb: '#f2cf1d', gelborange: '#f39a1e', blau: '#1e5bd8', farblos: '#f4f8fb', purpur: '#a3127a', hellgelb: '#f6eeaa', rotbraun: '#8a3a1a' };
@@ -346,9 +430,9 @@ function makeChart(o) {
   const X = x => L + x / o.xmax * (W - L - Rr), Y = y => T + (o.ymax - y) / (o.ymax - o.ymin) * (H - T - B);
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.aria || 'Titrationskurve', class: o.small ? 'small' : '' });
   const ys = niceStep((o.ymax - o.ymin) / (o.small ? 5 : 7)), xs = niceStep(o.xmax / (o.small ? 5 : 10));
-  for (let y = Math.ceil(o.ymin / ys) * ys; y <= o.ymax + 1e-9; y += ys) { svg.append(svgEl('line', { x1: L, x2: W - Rr, y1: Y(y), y2: Y(y), stroke: '#e3e8e7' })); const tx = svgEl('text', { x: L - 6, y: Y(y) + 4, 'text-anchor': 'end' }); tx.textContent = de(y, Number.isInteger(ys) ? 0 : 1); svg.append(tx); }
-  for (let x = 0; x <= o.xmax + 1e-9; x += xs) { svg.append(svgEl('line', { x1: X(x), x2: X(x), y1: T, y2: H - B, stroke: '#e3e8e7' })); const tx = svgEl('text', { x: X(x), y: H - B + (o.small ? 19 : 15), 'text-anchor': 'middle' }); tx.textContent = de(x, Number.isInteger(xs) ? 0 : 1); svg.append(tx); }
-  svg.append(svgEl('line', { x1: L, x2: L, y1: T, y2: H - B, stroke: '#333' }), svgEl('line', { x1: L, x2: W - Rr, y1: H - B, y2: H - B, stroke: '#333' }));
+  for (let y = Math.ceil(o.ymin / ys) * ys; y <= o.ymax + 1e-9; y += ys) { svg.append(svgEl('line', { x1: L, x2: W - Rr, y1: Y(y), y2: Y(y), stroke: 'var(--line)' })); const tx = svgEl('text', { x: L - 6, y: Y(y) + 4, 'text-anchor': 'end' }); tx.textContent = de(y, Number.isInteger(ys) ? 0 : 1); svg.append(tx); }
+  for (let x = 0; x <= o.xmax + 1e-9; x += xs) { svg.append(svgEl('line', { x1: X(x), x2: X(x), y1: T, y2: H - B, stroke: 'var(--line)' })); const tx = svgEl('text', { x: X(x), y: H - B + (o.small ? 19 : 15), 'text-anchor': 'middle' }); tx.textContent = de(x, Number.isInteger(xs) ? 0 : 1); svg.append(tx); }
+  svg.append(svgEl('line', { x1: L, x2: L, y1: T, y2: H - B, stroke: 'var(--ink)' }), svgEl('line', { x1: L, x2: W - Rr, y1: H - B, y2: H - B, stroke: 'var(--ink)' }));
   const xl = svgEl('text', { x: (L + W) / 2, y: H - (o.small ? 2 : 6), 'text-anchor': 'middle', style: 'font-weight:600' }); xl.textContent = o.xlabel || 'V(Maßlösung) in mL'; svg.append(xl);
   const yl = svgEl('text', { x: 12, y: (T + H - B) / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${(T + H - B) / 2})`, style: 'font-weight:600' }); yl.textContent = o.ylabel || 'pH'; svg.append(yl);
   for (const s of o.series) {
@@ -356,11 +440,11 @@ function makeChart(o) {
     if (s.dots) s.pts.forEach(([x, y]) => svg.append(svgEl('circle', { cx: X(x), cy: Y(y), r: 3.4, fill: s.color })));
   }
   for (const m of o.marks || []) {
-    svg.append(svgEl('circle', { cx: X(m.x), cy: Y(m.y), r: 5, fill: '#fff', stroke: m.color || '#c62828', 'stroke-width': 2.2 }));
-    const tx = svgEl('text', { x: X(m.x) + 7, y: Y(m.y) - 7, style: `fill:${m.color || '#c62828'};font-weight:600` }); tx.textContent = m.label; svg.append(tx);
+    svg.append(svgEl('circle', { cx: X(m.x), cy: Y(m.y), r: 5, fill: 'var(--panel)', stroke: m.color || 'var(--err)', 'stroke-width': 2.2 }));
+    const tx = svgEl('text', { x: X(m.x) + 7, y: Y(m.y) - 7, style: `fill:${m.color || 'var(--err)'};font-weight:600` }); tx.textContent = m.label; svg.append(tx);
   }
-  const cur = svgEl('line', { y1: T, y2: H - B, stroke: '#333', 'stroke-dasharray': '3 3', visibility: 'hidden' });
-  const dot = svgEl('circle', { r: 4.5, fill: '#c62828', visibility: 'hidden' });
+  const cur = svgEl('line', { y1: T, y2: H - B, stroke: 'var(--ink)', 'stroke-dasharray': '3 3', visibility: 'hidden' });
+  const dot = svgEl('circle', { r: 4.5, fill: 'var(--err)', visibility: 'hidden' });
   svg.append(cur, dot);
   svg.X = X; svg.Y = Y;
   if (o.onMove) {
@@ -382,7 +466,7 @@ function readableCurve(t, Vmax, opts = {}) {
   const yv = pts.map(p => p[1]);
   const ymax = opts.cond ? Math.ceil(Math.max(...yv) * 1.1) : 14, ymin = 0;
   const out = el('div', { class: 'readout' }, opts.small ? ' ' : 'Fahre über die Kurve oder tippe sie an, um Werte abzulesen.');
-  const svg = makeChart({ xmax: Vmax, ymin, ymax, small: opts.small, ylabel: opts.cond ? 'Leitfähigkeit in mS/cm' : 'pH', series: [{ pts, color: opts.color || '#0f7a6a' }], marks: opts.marks,
+  const svg = makeChart({ xmax: Vmax, ymin, ymax, small: opts.small, ylabel: opts.cond ? 'Leitfähigkeit in mS/cm' : 'pH', series: [{ pts, color: opts.color || 'var(--accent)' }], marks: opts.marks,
     onMove: V => { const y = fn(V); out.textContent = `V = ${de(V, 2)} mL   ${opts.cond ? 'Leitfähigkeit = ' + de(y, 2) + ' mS/cm' : 'pH = ' + de(y, 2)}`; return { y }; } });
   return el('div', { class: 'col' }, el('div', { class: 'chart' }, svg), out);
 }
@@ -403,11 +487,19 @@ const MODES = [
   { id: 'zuordnen', nr: 3, title: 'Kurven zuordnen' },
   { id: 'ph', nr: 4, title: 'pH berechnen' }
 ];
+const LEVEL_CARDS = [
+  ['leicht', 'Stufe 1 · Leicht', 'Starke Säuren/Basen, deutliche Unterschiede'],
+  ['mittel', 'Stufe 2 · Mittel', 'Schwache Säuren/Basen, pKS und HÄP'],
+  ['schwer', 'Stufe 3 · Schwer', 'Mehrprotonige Säuren, Puffer, Leitfähigkeit']
+];
 function renderLevels() {
   const nav = document.getElementById('levels'); nav.innerHTML = '';
-  nav.append(el('span', null, 'Stufe'));
-  for (const l of ['leicht', 'mittel', 'schwer']) nav.append(el('button', { type: 'button', class: l === LEVEL ? 'on' : '', 'aria-pressed': String(l === LEVEL),
-    onclick: () => { LEVEL = l; try { localStorage.setItem('tiTraining.level', l); } catch (e) {} renderLevels(); show(); } }, l));
+  nav.classList.toggle('hidden', MODE === 'labor');
+  for (const [id, title, sub] of LEVEL_CARDS) {
+    nav.append(el('button', { type: 'button', class: id === LEVEL ? 'on' : '', 'aria-pressed': String(id === LEVEL),
+      onclick: () => { LEVEL = id; try { localStorage.setItem('tiTraining.level', id); } catch (e) {} renderLevels(); show(); } },
+      el('strong', null, title), el('small', null, sub)));
+  }
 }
 function renderModes() {
   const nav = document.getElementById('modes'); nav.innerHTML = '';
@@ -438,11 +530,11 @@ const C_OPTS = [0.01, 0.05, 0.1, 0.2, 0.3, 0.5, 1], V_OPTS = [10, 20, 25, 50, 10
 function flaskSVG(color, level) {
   const s = svgEl('svg', { viewBox: '0 0 120 150', 'aria-label': 'Erlenmeyerkolben' });
   // Bürette
-  s.append(svgEl('rect', { x: 54, y: 0, width: 12, height: 38, fill: '#e8f1f4', stroke: '#5b6475' }), svgEl('rect', { x: 58, y: 38, width: 4, height: 14, fill: '#5b6475' }));
+  s.append(svgEl('rect', { x: 54, y: 0, width: 12, height: 38, fill: 'var(--soft)', stroke: 'var(--muted)' }), svgEl('rect', { x: 58, y: 38, width: 4, height: 14, fill: 'var(--muted)' }));
   const clip = svgEl('clipPath', { id: 'fclip' }); clip.append(svgEl('path', { d: 'M48 58 L48 86 L14 140 L106 140 L72 86 L72 58 Z' })); s.append(clip);
   const yTop = 140 - Math.min(70, 30 + level * 40);
   s.append(svgEl('rect', { x: 0, y: yTop, width: 120, height: 150, fill: color, 'clip-path': 'url(#fclip)' }));
-  s.append(svgEl('path', { d: 'M48 58 L48 86 L14 140 L106 140 L72 86 L72 58', fill: 'none', stroke: '#333', 'stroke-width': 2.2 }));
+  s.append(svgEl('path', { d: 'M48 58 L48 86 L14 140 L106 140 L72 86 L72 58', fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2.2 }));
   return s;
 }
 function modeLabor(card) {
@@ -470,13 +562,13 @@ function modeLabor(card) {
     const fn = LAB.cond ? t.kAt : t.pHAt;
     const cur = t.pHAt(LAB.V);
     const series = [];
-    if (LAB.full) series.push({ pts: sampleCurve(t, Vmax, fn), color: '#9fb6b1', width: 1.8, dash: '5 4' });
-    series.push({ pts: LAB.pts.map(([V]) => [V, fn(V)]), color: '#0f7a6a', dots: true });
+    if (LAB.full) series.push({ pts: sampleCurve(t, Vmax, fn), color: 'var(--muted)', width: 1.8, dash: '5 4' });
+    series.push({ pts: LAB.pts.map(([V]) => [V, fn(V)]), color: 'var(--accent)', dots: true });
     let ymax = 14; if (LAB.cond) ymax = Math.ceil(Math.max(...sampleCurve(t, Vmax, t.kAt, 80).map(p => p[1])) * 1.1);
     const marks = [];
     if (LAB.marks) {
       t.eqs.forEach((e, i) => { if (e <= Vmax) marks.push({ x: e, y: fn(e), label: t.eqs.length > 1 ? `ÄP${i + 1}` : 'ÄP' }); });
-      if (!t.A.strong) { const prev = [0, ...t.eqs]; t.eqs.forEach((e, i) => { const h = (prev[i] + e) / 2; if (!(AN[LAB.an].sys === 'H2CO3' && false)) marks.push({ x: h, y: fn(h), label: t.eqs.length > 1 ? `HÄP${i + 1}` : 'HÄP', color: '#1f6fd1' }); }); }
+      if (!t.A.strong) { const prev = [0, ...t.eqs]; t.eqs.forEach((e, i) => { const h = (prev[i] + e) / 2; marks.push({ x: h, y: fn(h), label: t.eqs.length > 1 ? `HÄP${i + 1}` : 'HÄP', color: '#3b82f6' }); }); }
     }
     const read = el('div', { class: 'readout' }, ' ');
     const svg = makeChart({ xmax: Vmax, ymin: 0, ymax, ylabel: LAB.cond ? 'Leitfähigkeit in mS/cm' : 'pH', series, marks,
@@ -487,17 +579,20 @@ function modeLabor(card) {
       el('div', { class: 'big' }, 'pH ' + de(cur, 2)), el('div', { class: 'mono' }, 'V = ' + de(LAB.V, 2) + ' mL'),
       LAB.cond ? el('div', { class: 'mono' }, de(t.kAt(LAB.V), 2) + ' mS/cm') : null);
     info.innerHTML = '';
+    const hintNote = LAB.marks
+      ? `Äquivalenzpunkt${t.eqs.length > 1 ? 'e' : ''} bei ${t.eqs.map(e => de(e, 2) + ' mL').join(' und ')} – markiert.` + (t.A.visible && t.A.visible < t.A.eq ? ' Der 3. Äquivalenzpunkt der Phosphorsäure ist nicht sichtbar (pKS 12,32 zu nah am pH der Maßlösung).' : '')
+      : 'Äquivalenzpunkt noch verdeckt – titriere schrittweise oder aktiviere „ÄP/HÄP markieren“.';
     add(info, el('div', { class: 'species', html: '<b>Teilchen jetzt:</b> ' + (speciesText(t, LAB.V) || 'nur Ionen der starken Säure bzw. Base, Wasser') }),
-      el('div', { class: 'note', html: `Äquivalenzpunkt${t.eqs.length > 1 ? 'e' : ''} bei ${t.eqs.map(e => de(e, 2) + ' mL').join(' und ')} – ` + (LAB.marks ? 'markiert.' : 'findest du ihn?') + (t.A.visible && t.A.visible < t.A.eq ? ' Der 3. Äquivalenzpunkt der Phosphorsäure ist nicht sichtbar (pKS 12,32 zu nah am pH der Maßlösung).' : '') }));
+      el('div', { class: 'note', html: hintNote }));
     controls.innerHTML = '';
-    const step = d => () => { LAB.V = Math.min(Vmax, rnd(LAB.V + d, 3)); LAB.pts.push([LAB.V, cur]); LAB.pts = LAB.pts.filter((p, i, a) => a.findIndex(q => Math.abs(q[0] - p[0]) < 1e-9) === i); render(); };
+    const step = d => () => { LAB.V = Math.min(Vmax, rnd(LAB.V + d, 3)); LAB.pts.push([LAB.V, t.pHAt(LAB.V)]); LAB.pts = LAB.pts.filter((p, i, a) => a.findIndex(q => Math.abs(q[0] - p[0]) < 1e-9) === i); render(); };
     if (!LAB.pts.length) LAB.pts.push([0, t.pHAt(0)]);
     add(controls, el('span', { class: 'lbl-small' }, 'Zugeben:'),
       ...[0.1, 0.5, 1, 2, 5].map(d => el('button', { type: 'button', onclick: step(d) }, '+' + de(d, d < 1 ? 1 : 0) + ' mL')),
-      el('button', { type: 'button', onclick: reset }, 'Neu beginnen'),
       el('button', { type: 'button', class: 'toggle' + (LAB.full ? ' on' : ''), 'aria-pressed': String(LAB.full), onclick: () => { LAB.full = !LAB.full; render(); } }, 'ganze Kurve'),
       el('button', { type: 'button', class: 'toggle' + (LAB.marks ? ' on' : ''), 'aria-pressed': String(LAB.marks), onclick: () => { LAB.marks = !LAB.marks; render(); } }, 'ÄP/HÄP markieren'),
-      el('button', { type: 'button', class: 'toggle' + (LAB.cond ? ' on' : ''), 'aria-pressed': String(LAB.cond), onclick: () => { LAB.cond = !LAB.cond; render(); } }, 'Leitfähigkeit'));
+      el('button', { type: 'button', class: 'toggle' + (LAB.cond ? ' on' : ''), 'aria-pressed': String(LAB.cond), onclick: () => { LAB.cond = !LAB.cond; render(); } }, 'Leitfähigkeit'),
+      el('button', { type: 'button', class: 'danger-sep', onclick: () => { if (LAB.V === 0 || confirm('Titrationsmessung wirklich zurücksetzen?')) reset(); } }, 'Neu beginnen'));
   }
   build();
   add(card, cfgBar, controls, el('div', { class: 'row' }, left, el('div', { class: 'col' }, right, info)));
@@ -527,13 +622,18 @@ function indicatorQuestion(t, k = 0) {
   box.append(el('label', null, none, 'Keiner dieser Indikatoren ist geeignet.'));
   none.onchange = () => { if (none.checked) items.forEach(it => { it.cb.checked = false; }); };
   items.forEach(it => { it.cb.onchange = () => { if (it.cb.checked) none.checked = false; }; });
-  const check = () => {
+  const check = (reveal = false) => {
     let good = 0;
     for (const it of items) {
       const right = it.cb.checked === it.o.ok; if (right) good++;
-      it.lab.className = right ? 'right' : 'wrong';
-      it.why.className = 'why';
-      it.why.textContent = it.o.ok ? `geeignet: Umschlag bei pH ≈ ${de(it.o.m, 1)} liegt im Sprung (${de(it.o.a, 1)}–${de(it.o.b, 1)}).` : `nicht geeignet: Umschlag bei pH ≈ ${de(it.o.m, 1)} liegt ${it.o.m < it.o.a ? 'vor' : 'nach'} dem Sprung (${de(it.o.a, 1)}–${de(it.o.b, 1)}) – Titrationsfehler über 1 %.`;
+      if (reveal) {
+        it.lab.className = right ? 'right' : 'wrong';
+        it.why.className = 'why';
+        it.why.textContent = it.o.ok ? `geeignet: Umschlag bei pH ≈ ${de(it.o.m, 1)} liegt im Sprung (${de(it.o.a, 1)}–${de(it.o.b, 1)}).` : `nicht geeignet: Umschlag bei pH ≈ ${de(it.o.m, 1)} liegt ${it.o.m < it.o.a ? 'vor' : 'nach'} dem Sprung (${de(it.o.a, 1)}–${de(it.o.b, 1)}) – Titrationsfehler über 1 %.`;
+      } else {
+        it.lab.className = '';
+        it.why.className = 'why hidden';
+      }
     }
     return { ok: good === items.length, good, n: items.length, empty: false };
   };
@@ -562,7 +662,6 @@ function modeKurve(card) {
   const qa = el('div', { class: 'qa' }), rows = [];
   const e1 = t.eqs[0];
   addQ(qa, rows, 'Volumen am (1.) Äquivalenzpunkt V<sub>ÄP</sub>', 'mL', e1, [{ v: e1 / 2, why: 'Das ist der Halbäquivalenzpunkt. Der Äquivalenzpunkt liegt in der Mitte des steilen Sprungs.' }], `Wendepunkt in der Mitte des Sprungs bei V ≈ ${de(e1, 1)} mL`, { rel: 0.04, abs: 0.3 });
-  const nPer = an === 'Na2CO3' ? 1 : 1; // 1. ÄP: einprotonig betrachtet (H3PO4 → H2PO4−, CO3²− → HCO3−)
   addQ(qa, rows, `Konzentration c<sub>0</sub>(${t.A.f})`, 'mol/L', c0,
     [{ v: ct * e1 / 1000 / V0, why: 'Volumina in derselben Einheit einsetzen (oder beide in L).' }, { v: ct * V0 / e1, why: 'Umgekehrt: c₀ = c(Maßlösung) · V_ÄP / V₀.' }, { v: ct * e1 / (V0 + e1), why: 'Durch das vorgelegte Volumen V₀ teilen, nicht durch das Gesamtvolumen.' }],
     `c₀ · V₀ = c(Maßlösung) · V_ÄP${t.eqs.length > 1 ? ' (1. ÄP: erstes Proton bzw. erste Stufe)' : ''}  →  c₀ = ${cTxt(ct)} mol/L · ${de(e1, 2)} mL / ${V0} mL = ${de(c0, 3)} mol/L`, { rel: 0.05 });
@@ -582,12 +681,17 @@ function modeKurve(card) {
     const wantKey = { CH3COOH: 'CH3COOH', HCOOH: 'HCOOH', HF: 'HF', NH3: 'NH4' }[an];
     const ind = indicatorQuestion(t);
     card.append(el('h3', null, 'Auswertung'), qa, el('h3', null, 'Welche Indikatoren sind geeignet? (mehrere möglich)'), ind.box,
-      ...checkButton(card, rows, 'kurve', () => {
-        const r = ind.check();
+      ...checkButton(card, rows, 'kurve', (reveal) => {
+        const r = ind.check(reveal);
         const s1 = sel.value === wantKey, s2 = sel2.value === (pHE < 6.9 ? 'a' : pHE > 7.1 ? 'b' : 'n');
-        if (sel.value) sel.className = s1 ? 'right' : 'wrong'; if (sel2.value) sel2.className = s2 ? 'right' : 'wrong';
+        if (reveal) {
+          sel.className = s1 ? 'right' : 'wrong';
+          sel2.className = s2 ? 'right' : 'wrong';
+        } else {
+          sel.className = ''; sel2.className = '';
+        }
         return { ok: r.ok && s1 && s2, good: r.good + s1 + s2, n: r.n + 2, empty: !sel.value || !sel2.value, msg: `${t.A.kind === 'acid' ? 'Am ÄP liegt die korrespondierende Base vor – die Lösung reagiert alkalisch' : 'Am ÄP liegen Ammonium-Ionen vor – die Lösung reagiert sauer'} (pH ≈ ${de(pHE, 1)}).` };
-      }));
+      }, { tip: 'Am Halbäquivalenzpunkt gilt pH = pK_S. Für den Indikator muss die Umschlagmitte im steilen Sprung liegen.' }));
     card.__test = { e1, c0, pHhalf: t.pHAt(half), key: wantKey, pHE, suit: suitableIndicators(t).filter(x => x.ok).map(x => x.I.name) };
     return;
   } else {
@@ -601,15 +705,16 @@ function modeKurve(card) {
       ...(an === 'H3PO4' ? ['H₃PO₄', 'H₂PO₄⁻', 'HPO₄²⁻', 'PO₄³⁻'] : ['CO₃²⁻', 'HCO₃⁻', 'H₂CO₃']).map(s => el('option', { value: s }, s)));
     qa.append(el('div', null, 'Welches Teilchen liegt am 1. Äquivalenzpunkt hauptsächlich vor?'), spSel);
     const wantSp = an === 'H3PO4' ? 'H₂PO₄⁻' : 'HCO₃⁻';
-    card.append(el('h3', null, 'Auswertung'), qa, ...checkButton(card, rows, 'kurve', () => {
-      const ok = spSel.value === wantSp; if (spSel.value) spSel.className = ok ? 'right' : 'wrong';
+    card.append(el('h3', null, 'Auswertung'), qa, ...checkButton(card, rows, 'kurve', (reveal) => {
+      const ok = spSel.value === wantSp;
+      spSel.className = reveal ? (ok ? 'right' : 'wrong') : '';
       return { ok, good: +ok, n: 1, empty: !spSel.value, msg: an === 'H3PO4' ? 'Der 3. Äquivalenzpunkt ist nicht sichtbar: HPO₄²⁻ (pKS 12,32) ist eine zu schwache Säure.' : 'Am 2. Äquivalenzpunkt liegt Kohlensäure (CO₂ + H₂O) vor – die Lösung ist sauer.' };
-    }));
+    }, { tip: 'Am 1. Äquivalenzpunkt wurde genau ein Proton übertragen (H₃PO₄ → H₂PO₄⁻ bzw. CO₃²⁻ → HCO₃⁻).' }));
     card.__test = { e1, e2, c0, pk: t.pHAt(hp), sp: wantSp };
     return;
   }
   const ind = indicatorQuestion(t);
-  card.append(el('h3', null, 'Auswertung'), qa, el('h3', null, 'Welche Indikatoren sind geeignet? (mehrere möglich)'), ind.box, ...checkButton(card, rows, 'kurve', () => ind.check()));
+  card.append(el('h3', null, 'Auswertung'), qa, el('h3', null, 'Welche Indikatoren sind geeignet? (mehrere möglich)'), ind.box, ...checkButton(card, rows, 'kurve', (reveal) => ind.check(reveal), { tip: 'Bestimme V_ÄP am Wendepunkt, rechne n₀ = n(Maßlösung) am ÄP und prüfe, welche Umschlagsbereiche im Sprung liegen.' }));
   card.__test = { e1, c0, pH0, suit: suitableIndicators(t).filter(x => x.ok).map(x => x.I.name) };
 }
 function kurveLeitfaehigkeit(card, mixed) {
@@ -636,11 +741,15 @@ function kurveLeitfaehigkeit(card, mixed) {
     const s = el('select', { 'aria-label': 'Verlauf vor dem Äquivalenzpunkt' }, el('option', { value: '' }, 'Vor dem ÄP …'), el('option', { value: 'sinkt' }, 'sinkt die Leitfähigkeit'), el('option', { value: 'steigt' }, 'steigt die Leitfähigkeit'));
     qa.append(el('div', null, 'Verlauf vor dem Äquivalenzpunkt'), s);
     const want = t.A.strong ? 'sinkt' : 'steigt';
-    card.append(el('h3', null, 'Auswertung'), qa, ...checkButton(card, rows, 'kurve', () => { const ok = s.value === want; if (s.value) s.className = ok ? 'right' : 'wrong'; return { ok, good: +ok, n: 1, empty: !s.value, msg: t.A.strong ? 'H₃O⁺ (sehr gut leitend) wird durch Na⁺ ersetzt.' : 'Essigsäure ist kaum protolysiert; es entstehen Na⁺- und Acetat-Ionen, die Ionenkonzentration steigt.' }; }));
+    card.append(el('h3', null, 'Auswertung'), qa, ...checkButton(card, rows, 'kurve', (reveal) => {
+      const ok = s.value === want;
+      s.className = reveal ? (ok ? 'right' : 'wrong') : '';
+      return { ok, good: +ok, n: 1, empty: !s.value, msg: t.A.strong ? 'H₃O⁺ (sehr gut leitend) wird durch Na⁺ ersetzt.' : 'Essigsäure ist kaum protolysiert; es entstehen Na⁺- und Acetat-Ionen, die Ionenkonzentration steigt.' };
+    }, { tip: 'Vergleiche die Äquivalentleitfähigkeit von H₃O⁺ und Na⁺ sowie wie stark die vorgelegte Säure zu Beginn protolysiert ist.' }));
     card.__test = { e1: e, c0, trend: want };
     return;
   }
-  card.append(el('h3', null, 'Auswertung'), qa, ...checkButton(card, rows, 'kurve'));
+  card.append(el('h3', null, 'Auswertung'), qa, ...checkButton(card, rows, 'kurve', null, { tip: 'Der 1. Knick gehört zur starken Säure (HCl), das Volumen zwischen 1. und 2. Knick zur Essigsäure.' }));
 }
 
 // ---------------------------------------------------------------------
@@ -659,6 +768,8 @@ function modeZuordnen(card) {
     const kinds = new Set(chosen.map(([a]) => a));
     if (LEVEL === 'leicht' && kinds.size < 4) continue;
     if (LEVEL !== 'leicht' && kinds.size === 4 && Math.random() < 0.7) continue;
+    const eqs = chosen.map(([a, c]) => (AN[a].visible || AN[a].eq) * c);
+    if (Math.max(...eqs) / Math.min(...eqs) > 5) continue;
     break;
   }
   const items = chosen.map(([an, c0]) => {
@@ -677,29 +788,30 @@ function modeZuordnen(card) {
     sels.push(s);
     grid.append(el('div', { class: 'col' }, el('b', null, 'Kurve ' + String.fromCharCode(65 + k)), readableCurve(it.t, VmaxN, { small: true }), s, el('div', { class: 'why hidden', style: 'font-size:13px' })));
   });
-  card.append(grid);
-  const fb = feedback();
-  card.append(el('div', { class: 'bar' }, el('button', { class: 'primary', type: 'button', onclick: () => {
-    if (sels.some(s => !s.value)) { fb.set('info', 'Wähle für jede Kurve eine Titration.'); return; }
+  card.append(grid, ...checkButton(card, [], 'zuordnen', (reveal) => {
     let ok = 0;
     sels.forEach((s, k) => {
       const right = Number(s.value) === k; if (right) ok++;
-      s.className = right ? 'right' : 'wrong';
       const it = items[k], t = it.t, why = s.parentElement.querySelector('.why');
-      const hp = t.A.strong ? '' : ` · pH am HÄP ${de(t.pHAt(t.eqs[0] / 2), 1)}`;
-      why.className = 'why'; why.style.color = right ? '#145c2e' : '#8c1c1c';
-      why.textContent = `${right ? 'Richtig' : 'Richtig wäre: ' + it.label}. Anfangs-pH ${de(t.pHAt(0), 1)} · ÄP bei ${de(t.eqs[0], 1)} mL (pH ${de(t.pHAt(t.eqs[0]), 1)})${hp}.`;
+      if (reveal) {
+        s.className = right ? 'right' : 'wrong';
+        const hp = t.A.strong ? '' : ` · pH am HÄP ${de(t.pHAt(t.eqs[0] / 2), 1)}`;
+        why.className = 'why ' + (right ? 'ok' : 'err');
+        why.textContent = `${right ? 'Richtig' : 'Richtig wäre: ' + it.label}. Anfangs-pH ${de(t.pHAt(0), 1)} · ÄP bei ${de(t.eqs[0], 1)} mL (pH ${de(t.pHAt(t.eqs[0]), 1)})${hp}.`;
+      } else {
+        s.className = '';
+        why.className = 'why hidden';
+      }
     });
-    if (ok === 4) { fb.set('ok', 'Alle Kurven richtig zugeordnet!'); card.classList.add('solved'); if (!card.done) { card.done = true; addScore('zuordnen'); } }
-    else fb.set('err', `${ok} von 4 richtig. Tipp: Das Volumen am ÄP verrät c₀ (c₀ · 100 mL = c(Maßlösung) · V_ÄP), der Anfangs-pH und der HÄP verraten, ob die Säure/Base stark oder schwach ist.`);
-  } }, 'Prüfen')), fb);
+    return { ok: ok === 4, good: ok, n: 4, empty: sels.some(s => !s.value), msg: 'Alle Kurven richtig zugeordnet!' };
+  }, { tip: 'Das Volumen am ÄP verrät c₀ (c₀ · 100 mL = c(Maßlösung) · V_ÄP). Anfangs-pH und pH am HÄP verraten Säure-/Basestärke.' }));
   card.__test = { n: items.length };
 }
 
 // ---------------------------------------------------------------------
 // 4 pH berechnen
 // ---------------------------------------------------------------------
-const WEAK = [['CH3COOH', 'Essigsäure', 4.75, 'acid'], ['HCOOH', 'Ameisensäure', 3.75, 'acid'], ['HF', 'Flusssäure', 3.20, 'acid'], ['HCN', 'Blausäure', 9.21, 'acid'], ['NH3', 'Ammoniak', 9.25, 'base'], ['CH3COO', 'Natriumacetat', 4.75, 'base'], ['HCO3', 'Natriumhydrogencarbonat (als Base)', 6.35, 'base'], ['CO3', 'Natriumcarbonat', 10.33, 'base']];
+const WEAK = [['CH3COOH', 'Essigsäure', 4.75, 'acid'], ['HCOOH', 'Ameisensäure', 3.75, 'acid'], ['HF', 'Flusssäure', 3.20, 'acid'], ['HCN', 'Blausäure', 9.21, 'acid'], ['NH3', 'Ammoniak', 9.25, 'base'], ['CH3COO', 'Natriumacetat', 4.75, 'base'], ['F', 'Natriumfluorid', 3.20, 'base'], ['CO3', 'Natriumcarbonat', 10.33, 'base']];
 function modePH(card) {
   card.append(el('h2', null, 'pH-Wert berechnen'));
   add(card, lvlNote('ph'));
@@ -759,18 +871,23 @@ function modePH(card) {
       addQ(qa, rows, 'pH am ÄP', '', pH, [{ v: 7, why: 'Am ÄP liegt die korrespondierende Base vor – die Lösung reagiert alkalisch.' }, { v: 14 - 0.5 * (pKb - lg(c0)), why: 'Mit der verdünnten Konzentration rechnen.' }, { v: 0.5 * (pKb - lg(cB)), why: 'Das ist der pOH.' }],
         `pKB = ${de(pKb, 2)};  pOH = ½ (pKB − lg c) = ${de(0.5 * (pKb - lg(cB)), 2)};  pH = 14 − pOH = ${de(pH, 2)}`, { rel: 0, abs: 0.05 });
     } else {
-      const [k, name, pKs] = pick([['CH3COOH', 'Essigsäure', 4.75], ['HCOOH', 'Ameisensäure', 3.75], ['HF', 'Flusssäure', 3.20]]);
-      const pH = rnd(RF(2.3, 3.4), 2), c0 = 10 ** (pKs - 2 * pH);
+      const [k, name, pKs, loPH, hiPH] = pick([['CH3COOH', 'Essigsäure', 4.75, 2.40, 2.72], ['H2S', 'Schwefelwasserstoff', 7.05, 3.55, 4.15], ['HCN', 'Blausäure', 9.21, 4.65, 5.20]]);
+      const pH = rnd(RF(loPH, hiPH), 2), c0 = 10 ** (pKs - 2 * pH);
       text = `Eine ${name}-Lösung (pKS = ${de(pKs, 2)}) hat den pH-Wert ${de(pH, 2)}. Berechne die Anfangskonzentration c₀ (Näherung für unvollständige Protolyse).`;
       addQ(qa, rows, 'c<sub>0</sub>', 'mol/L', c0, [{ v: 10 ** -pH, why: 'Das ist c(H₃O⁺), nicht c₀. Aus pH = ½ (pKS − lg c₀) folgt lg c₀ = pKS − 2 pH.' }, { v: 10 ** (pKs - pH), why: 'lg c₀ = pKS − 2 · pH (Faktor 2).' }],
         `lg c₀ = pKS − 2 · pH = ${de(pKs, 2)} − ${de(2 * pH, 2)} = ${de(pKs - 2 * pH, 2)};  c₀ = ${de(c0, 4)} mol/L`, { rel: 0.03 });
     }
   }
-  card.append(el('p', { class: 'task-text' }, text), qa, ...checkButton(card, rows, 'ph'));
+  const phTip = LEVEL === 'leicht' ? 'Starke Säuren/Basen protolysieren vollständig: pH = −lg c(H₃O⁺), bei Basen zuerst pOH = −lg c(OH⁻).'
+    : LEVEL === 'mittel' ? 'Schwache Säure: pH = ½·(pKS − lg c₀). Schwache Base: erst pKB = 14 − pKS, dann pOH = ½·(pKB − lg c₀).'
+    : 'Puffer: pH = pKS + lg(n(Base)/n(Säure)). ÄP: Anion als schwache Base im Gesamtvolumen V₀ + V_ÄP.';
+  card.append(el('p', { class: 'task-text' }, text), qa, ...checkButton(card, rows, 'ph', null, { tip: phTip }));
 }
 
 // =====================================================================
 function show() {
+  unlockCheck();
+  renderLevels();
   const main = document.getElementById('main'); main.innerHTML = '';
   main.append(terms());
   const card = el('section', { class: 'card' });
