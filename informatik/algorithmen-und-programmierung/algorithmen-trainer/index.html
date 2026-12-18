@@ -61,6 +61,8 @@
   .topbar h1 { margin: 0; font-size: 19px; letter-spacing: .03em; font-weight: 700; }
   .topbar h1 small { font-weight: 400; opacity: .9; letter-spacing: 0; margin-left: 6px; font-size: 14.5px; }
   .topbar .spacer { flex: 1; }
+  .topbar .back { color: #fff; text-decoration: none; font-size: 13.5px; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.32); }
+  .topbar .back:hover { background: rgba(255,255,255,.16); }
   .topbar button { background: rgba(255,255,255,.94); color: #162235; border-color: transparent; padding: 5px 11px; font-size: 14px; }
   .topbar button.toggle.on { background: #fff; color: #0f4584; box-shadow: inset 0 0 0 2px #ffd24c; font-weight: 600; }
 
@@ -210,8 +212,8 @@
 
   @media (max-width: 720px) {
     .topbar, .modes, main, footer { padding-left: 12px; padding-right: 12px; }
-    .ls-row { grid-template-columns: 1fr; }
-    details.terms dl { grid-template-columns: 1fr; gap: 2px; }
+    .ls-row { grid-template-columns: minmax(0, 1fr); }
+    details.terms dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     details.terms dd { margin-bottom: 6px; }
     .igrid-cell { width: 34px; height: 34px; }
     .igrid-top span { width: 34px; }
@@ -224,6 +226,7 @@
 <body>
 
 <header class="topbar">
+  <a class="back" href="../../../index.html">← Übersicht</a>
   <h1>ALGORITHMEN-TRAINER <small>IMP 9 · Klassenarbeitsübung (Blatt 1–9)</small></h1>
   <span class="spacer"></span>
   <button id="btn-predict" class="toggle" type="button" title="Bei Code → Bild erst die Anzahl der Formen vorhersagen – wie auf Papier">Erst vorhersagen</button>
@@ -1367,7 +1370,6 @@ function c2bKaffeehaus() {
     `  kaffeehaus();`,
     `}`,
   ].join('\n');
-  const rev = arr.slice().reverse();
   const inv = arr.map(v => 36 - v);
   return {
     code: mk('versatz[j]', 2),

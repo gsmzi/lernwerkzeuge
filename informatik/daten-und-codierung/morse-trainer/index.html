@@ -11,6 +11,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 header{padding:18px 16px 8px;max-width:1120px;margin:0 auto}
+header .hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header .back{color:var(--accent-strong);text-decoration:none;font-size:.9rem;border:1px solid var(--line);background:var(--panel);padding:3px 9px;border-radius:7px}
+header .back:hover{border-color:var(--accent)}
 header h1{margin:0;font-size:1.45rem}
 header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
 main{max-width:1120px;margin:0 auto;padding:0 16px 40px}
@@ -72,7 +75,7 @@ input[type=text]{font:inherit;font-size:1.2rem;padding:7px 10px;border:1px solid
 #tree .node text{fill:var(--ink);font-weight:700;font-family:var(--mono);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 #tree .node.on circle,#tree .node.on rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3.5}
 #tree .node.end circle{fill:var(--accent);stroke:var(--accent)}
-#tree .node.end text{fill:#fff}
+#tree .node.end text{fill:var(--on-accent)}
 #tree .node.mark circle{stroke:var(--warn);stroke-width:4;fill:var(--warn-soft)}
 #tree .node.blank circle{stroke-dasharray:4 3;stroke:var(--accent)}
 #tree .node.placed circle{fill:var(--accent-soft);stroke:var(--accent)}
@@ -99,7 +102,7 @@ dl{margin:6px 0}dt{font-weight:600}dd{margin:0 0 8px 0;color:var(--muted)}
 </style></head>
 <body>
 <header>
-  <h1>Morse-Trainer</h1>
+  <div class="hrow"><a class="back" href="../../../index.html">← Übersicht</a><h1>Morse-Trainer</h1></div>
   <p>Lerne, den Morse-Baum zu lesen: Im Baum geht es bei jedem <b>Punkt</b> <span class="dd">nach links</span> und bei jedem <b>Strich</b> <span class="ds">nach rechts</span>.</p>
 </header>
 <main>
@@ -194,7 +197,7 @@ function save() { try { localStorage.setItem('morse-trainer', JSON.stringify(sto
 /* ---------- Prüfsperre ---------- */
 const LOCK_SECONDS = 10;
 let lockTimer = null;
-function unlockCheck() { clearInterval(lockTimer); const b = $('#check'); b.disabled = false; b.textContent = 'Prüfen'; }
+function unlockCheck() { clearInterval(lockTimer); lockTimer = null; const b = $('#check'); b.disabled = false; b.textContent = 'Prüfen'; }
 function lockCheck() {
   unlockCheck();
   const b = $('#check'); let left = LOCK_SECONDS;
@@ -425,7 +428,7 @@ function treeClick(code) {
     if (task.solved || !task.blanks.includes(TREE[code])) return;
     if (task.placed[code]) { delete task.placed[code]; }
     else if (task.sel) { task.placed[code] = task.sel; task.sel = null; }
-    else { fb('tip', 'Klicke zuerst unten einen Buchstaben an.'); return; }
+    else { fb('tip', 'Wähle zuerst eine Kachel aus der Buchstabenliste.'); return; }
     if ($('#fb').classList.contains('tip')) clearFb();
     drawTiles(); renderTree();
   } else if (store.mode === 'dec' || store.mode === 'sig' || (store.mode === 'kn' && (task.kind === 'pause' || task.kind === 'err'))) {
@@ -648,6 +651,7 @@ window.addEventListener('resize', () => { const n = narrow(); if (n !== wasNarro
 
 /* ---------- Knöpfe ---------- */
 function check() {
+  if ($('#check').disabled || lockTimer) return;
   if (task.solved) { fb('ok', 'Diese Aufgabe hast du schon gelöst. Weiter mit „Neue Aufgabe“.'); return; }
   ({enc: checkEnc, dec: checkText, sig: checkText, tree: checkTree, kn: checkKn})[store.mode]();
 }

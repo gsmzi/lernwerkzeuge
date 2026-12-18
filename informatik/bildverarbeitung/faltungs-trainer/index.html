@@ -6,42 +6,60 @@
 <meta name="author" content="M. Zimmer">
 <title>Faltungs-Trainer</title>
 <style>
-  /* basis: dunkel=nein | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+  /* basis: dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
   :root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#2f5bd0;--accent-strong:#2147a8;--accent-soft:#e9eefc;--on-accent:#ffffff;--head-bg:#2f5bd0;--head-bg-2:#2147a8;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+  @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#8fa8ff;--accent-strong:#b8c8ff;--accent-soft:#232c4a;--on-accent:#10141f;--head-bg:#2b3f86;--head-bg-2:#1c2a5c;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+  :root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#8fa8ff;--accent-strong:#b8c8ff;--accent-soft:#232c4a;--on-accent:#10141f;--head-bg:#2b3f86;--head-bg-2:#1c2a5c;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
   /* basis: ende */
   :root {
-    --hl: #ffd34d; --hl-soft: #fff3c4;
+    --hl: #ffd34d; --hl-soft: #fff3c4; --edge: #eceff3; --field: #ffffff; --gridline: #9aa3b2; --fbg: #f7f3ff;
+    --c-kw: #1a892b; --c-t: #c45d00; --c-f: #1565c0; --c-cm: #6b7280;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      --hl: #8a6d10; --hl-soft: #4a3f1c; --edge: #2c333f; --field: #232a36; --gridline: #566174; --fbg: #2a2540;
+      --c-kw: #7cd992; --c-t: #ffb454; --c-f: #82aaff; --c-cm: #8b94a5;
+    }
+  }
+  :root:where([data-theme="dark"]) {
+    --hl: #8a6d10; --hl-soft: #4a3f1c; --edge: #2c333f; --field: #232a36; --gridline: #566174; --fbg: #2a2540;
+    --c-kw: #7cd992; --c-t: #ffb454; --c-f: #82aaff; --c-cm: #8b94a5;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
-  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px; padding: 5px 12px; }
-  button:hover { border-color: var(--accent); }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 5px 12px; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
   button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-  button.primary:hover { background: #185fb5; }
-  button:disabled { opacity: .55; cursor: default; }
+  button.primary:hover:not(:disabled) { background: var(--accent-strong); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
   code, .mono { font-family: var(--mono); }
-  p code, li code, .fb code, .task-text code, dd code { background: #f2f4f8; padding: 0 4px; border-radius: 3px; }
+  p code, li code, .fb code, .task-text code, dd code { background: var(--soft); padding: 0 4px; border-radius: 3px; }
 
   .topbar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 10px 20px; background: linear-gradient(180deg, var(--head-bg), var(--head-bg-2)); color: #fff; }
   .topbar h1 { margin: 0; font-size: 20px; letter-spacing: .04em; font-weight: 700; }
   .topbar h1 small { font-weight: 400; opacity: .85; letter-spacing: 0; margin-left: 6px; }
   .topbar .spacer { flex: 1; }
-  .topbar button { background: rgba(255,255,255,.95); border-color: transparent; }
-  .levels { display: flex; background: rgba(0,0,0,.18); border-radius: 8px; padding: 3px; gap: 3px; align-items: center; }
-  .levels span { font-size: 13px; padding: 0 6px 0 4px; opacity: .9; }
-  .levels button { background: transparent; color: #fff; border: none; border-radius: 6px; padding: 4px 11px; }
-  .levels button:hover { background: rgba(255,255,255,.15); }
-  .levels button.on { background: #fff; color: #12457f; font-weight: 600; }
+  .topbar .back { color: #fff; text-decoration: none; font-size: 13.5px; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.32); }
+  .topbar .back:hover { background: rgba(255,255,255,.16); }
+  .topbar button { background: var(--panel); color: var(--ink); border-color: var(--line); }
+
+  .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px 20px 0; max-width: 1250px; }
+  .levels button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  .levels button:hover { border-color: var(--accent); background: var(--soft); }
+  .levels button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .levels button strong { font-size: 14.5px; }
+  .levels button small { font-size: 12.5px; opacity: .85; line-height: 1.3; }
 
   .modes { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px 0; }
   .modes button { display: flex; align-items: baseline; gap: 7px; border-radius: 8px; padding: 6px 12px; }
   .modes button .nr { font-weight: 700; color: var(--accent); }
   .modes button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-  .modes button.on .nr { color: #fff; }
+  .modes button.on .nr { color: var(--on-accent); }
   .modes .cnt { font-size: 12px; color: var(--ok); font-weight: 600; }
-  .modes button.on .cnt { color: #d9ffe3; }
+  .modes button.on .cnt { color: var(--on-accent); opacity: .9; }
 
   main { padding: 14px 20px 30px; max-width: 1250px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; margin-bottom: 14px; }
@@ -53,11 +71,11 @@
   .col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .task-text { margin: 4px 0 10px; }
   .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-  .note { font-size: 13.5px; color: var(--muted); background: #f4f6f9; border-left: 3px solid #9fb6d8; padding: 5px 10px; border-radius: 0 6px 6px 0; margin: 6px 0; }
-  .lvl { font-size: 13px; color: var(--muted); background: #f4f6f9; border-left: 3px solid #9fb6d8; padding: 4px 10px; border-radius: 0 6px 6px 0; margin: 0 0 8px; }
+  .note { font-size: 13.5px; color: var(--muted); background: var(--soft); border-left: 3px solid var(--accent); padding: 5px 10px; border-radius: 0 6px 6px 0; margin: 6px 0; }
+  .lvl { font-size: 13px; color: var(--muted); background: var(--soft); border-left: 3px solid var(--accent); padding: 4px 10px; border-radius: 0 6px 6px 0; margin: 0 0 8px; }
   details.terms { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; margin-bottom: 14px; }
   details.terms summary { cursor: pointer; font-weight: 600; }
-  details.terms dl { margin: 8px 0 4px; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
+  details.terms dl { margin: 8px 0 4px; display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 4px 14px; }
   details.terms dt { font-weight: 600; } details.terms dd { margin: 0; }
   .lbl-small { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 
@@ -65,31 +83,31 @@
   .scroll { overflow-x: auto; max-width: 100%; }
   table.grid { align-self: flex-start; border-collapse: collapse; font-family: var(--mono); font-size: 15px; }
   table.grid th { font: 600 12px var(--sans); color: var(--muted); padding: 2px 6px; }
-  table.grid td { border: 1px solid #9aa3b2; width: 42px; height: 36px; text-align: center; padding: 0; background: #fff; }
-  table.grid td.edge { background: #eceff3; color: var(--muted); }
+  table.grid td { border: 1px solid var(--gridline); width: 42px; height: 36px; text-align: center; padding: 0; background: var(--field); }
+  table.grid td.edge { background: var(--edge); color: var(--muted); }
   table.grid td.nb { background: var(--hl-soft); }
   table.grid td.ctr { background: var(--hl); font-weight: 700; }
   table.grid td.ask { background: var(--accent-soft); }
-  table.grid td input { width: 100%; height: 100%; border: none; background: transparent; font: 15px var(--mono); text-align: center; padding: 0; }
+  table.grid td input { width: 100%; height: 100%; border: none; background: transparent; color: var(--ink); font: 15px var(--mono); text-align: center; padding: 0; }
   table.grid td.right { background: var(--ok-soft); } table.grid td.wrong { background: var(--err-soft); }
   table.grid.big td { width: 52px; }
-  table.filter td { background: #f7f3ff; border-color: #9d8bd0; width: 48px; }
-  table.filter td.zero { color: #9aa3b2; }
-  table.filter td.neg { color: #b3261e; font-weight: 600; }
+  table.filter td { background: var(--fbg); border-color: var(--accent); width: 48px; }
+  table.filter td.zero { color: var(--muted); }
+  table.filter td.neg { color: var(--err); font-weight: 600; }
   table.filter td input { color: inherit; }
   .fsum { font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .gray { display: inline-block; width: 12px; height: 12px; border: 1px solid #888; vertical-align: -1px; margin-right: 3px; }
+  .gray { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--muted); vertical-align: -1px; margin-right: 3px; }
 
   /* Bilder */
   .pic { display: flex; flex-direction: column; gap: 4px; }
-  .pic canvas { image-rendering: pixelated; border: 1.5px solid #222; background: #fff; width: 256px; max-width: 100%; height: auto; }
+  .pic canvas { image-rendering: pixelated; border: 1.5px solid var(--line); background: var(--field); width: 256px; max-width: 100%; height: auto; }
   .pic .cap { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
   .hover { font: 12.5px var(--mono); color: var(--accent); min-height: 18px; }
 
   /* Auswahl */
   .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
-  .choice { text-align: left; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: #fff; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
-  .choice:hover { border-color: var(--accent); }
+  .choice { text-align: left; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--field); color: var(--ink); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .choice:hover:not(:disabled) { border-color: var(--accent); }
   .choice.right { border-color: var(--ok); background: var(--ok-soft); }
   .choice.wrong { border-color: var(--err); background: var(--err-soft); }
   .choice .why { font-size: 13px; }
@@ -97,45 +115,48 @@
   /* Feedback */
   .fb { margin-top: 10px; padding: 8px 12px; border-radius: 8px; display: none; white-space: pre-line; }
   .fb.show { display: block; }
-  .fb.ok { background: var(--ok-soft); color: #145c2e; border: 1px solid #9fd8b2; }
-  .fb.err { background: var(--err-soft); color: #8c1c1c; border: 1px solid #f0b4b0; }
-  .fb.info { background: var(--warn-soft); color: #6b5100; border: 1px solid #ecd58c; }
-  .calc { font: 14px/1.6 var(--mono); background: #fbfcfe; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; white-space: pre; margin-top: 8px; }
+  .fb.ok { background: var(--ok-soft); color: var(--ok-ink); border: 1px solid var(--ok); }
+  .fb.err { background: var(--err-soft); color: var(--err-ink); border: 1px solid var(--err); }
+  .fb.info { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid var(--warn); }
+  .calc { font: 14px/1.6 var(--mono); background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; white-space: pre; margin-top: 8px; }
 
-  input.num { width: 84px; font: 15px var(--mono); padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; text-align: center; }
+  input.num { width: 84px; font: 15px var(--mono); padding: 3px 6px; border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 5px; text-align: center; }
   input.num.right { background: var(--ok-soft); border-color: var(--ok); } input.num.wrong { background: var(--err-soft); border-color: var(--err); }
-  select { font: 15px var(--sans); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line); background: #fff; }
+  select { font: 15px var(--sans); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
   .qa { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; max-width: 720px; }
   .qa .q { min-width: 0; }
   .qa .why { grid-column: 1 / -1; font-size: 13.5px; margin: -4px 0 4px; }
-  .qa .why.ok { color: #145c2e; } .qa .why.err { color: #8c1c1c; }
+  .qa .why.ok { color: var(--ok-ink); } .qa .why.err { color: var(--err-ink); }
 
-  pre.code { margin: 0; font-family: var(--mono); font-size: 14px; line-height: 1.45; background: #fbfcfe; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; }
-  .k { color: #1fae35; } .t { color: #f07800; } .f { color: #1a7fe8; } .cm { color: #8a93a3; }
+  pre.code { margin: 0; font-family: var(--mono); font-size: 14px; line-height: 1.45; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; }
+  .k { color: var(--c-kw); } .t { color: var(--c-t); } .f { color: var(--c-f); } .cm { color: var(--c-cm); }
 
   .hidden { display: none !important; }
   footer { padding: 0 20px 24px; color: var(--muted); font-size: 12.5px; max-width: 1250px; }
   @media (max-width: 700px) {
-    .topbar, .modes, main { padding-left: 12px; padding-right: 12px; }
+    .topbar, .modes, .levels, main { padding-left: 12px; padding-right: 12px; }
+    .levels { grid-template-columns: minmax(0, 1fr); }
+    details.terms dl { grid-template-columns: minmax(0, 1fr); }
     table.grid td { width: 36px; height: 32px; } table.grid.big td { width: 44px; }
     .qa { grid-template-columns: minmax(0, 1fr); }
   }
   @media print {
-    .topbar, .modes, .bar, footer { display: none; }
-    body { background: #fff; }
+    .topbar, .modes, .levels, .bar, footer { display: none; }
+    body { background: #fff; color: #000; }
   }
 </style>
 </head>
 <body>
 
 <header class="topbar">
+  <a class="back" href="../../../index.html">← Übersicht</a>
   <h1>ALGORITHMEN <small>Training: Faltung (Mehrpixeloperationen)</small></h1>
   <span class="spacer"></span>
-  <nav class="levels" id="levels" aria-label="Schwierigkeitsstufe"></nav>
   <button id="btn-new" type="button">Neue Aufgabe</button>
 </header>
 
 <nav class="modes" id="modes" aria-label="Aufgabentypen"></nav>
+<nav class="levels" id="levels" aria-label="Schwierigkeitsstufe"></nav>
 
 <main id="main"></main>
 
@@ -433,11 +454,40 @@ const MODES = [
   { id: 'code', nr: 6, title: 'Methode faltung verstehen' }
 ];
 
+const LEVEL_CARDS = [
+  ['leicht', 'Stufe 1 · Leicht', 'Einfache 3×3-Filter, ohne Begrenzung'],
+  ['mittel', 'Stufe 2 · Mittel', 'Sobel-, Relief-, Gauss-Filter'],
+  ['schwer', 'Stufe 3 · Schwer', 'Mit 0…255-Begrenzung, (int) und Bildvergleich']
+];
 function renderLevels() {
   const nav = document.getElementById('levels'); nav.innerHTML = '';
-  nav.append(el('span', null, 'Stufe'));
-  for (const l of ['leicht', 'mittel', 'schwer']) nav.append(el('button', { type: 'button', class: l === LEVEL ? 'on' : '', 'aria-pressed': String(l === LEVEL),
-    onclick: () => { LEVEL = l; try { localStorage.setItem('faltTraining.level', l); } catch (e) {} renderLevels(); show(); } }, l));
+  nav.classList.toggle('hidden', MODE === 'labor');
+  for (const [id, title, sub] of LEVEL_CARDS) nav.append(el('button', { type: 'button', class: id === LEVEL ? 'on' : '', 'aria-pressed': String(id === LEVEL),
+    onclick: () => { LEVEL = id; try { localStorage.setItem('faltTraining.level', id); } catch (e) {} renderLevels(); show(); } },
+    el('strong', null, title), el('small', null, sub)));
+}
+let lockTimer = null, lockedBtn = null;
+function unlockCheck() {
+  if (lockTimer) { clearInterval(lockTimer); lockTimer = null; }
+  if (lockedBtn) { lockedBtn.disabled = false; lockedBtn.textContent = 'Prüfen'; lockedBtn = null; }
+}
+function lockCheck(btn, fb, msg) {
+  unlockCheck();
+  lockedBtn = btn; let left = 10;
+  const upd = () => {
+    if (!lockedBtn) return;
+    lockedBtn.disabled = true;
+    lockedBtn.textContent = `Prüfen (${left} s)`;
+    fb.set('err', `${msg}\nWarte ${left} s vor dem nächsten Versuch.`);
+  };
+  upd();
+  lockTimer = setInterval(() => {
+    left--;
+    if (left <= 0) {
+      const b = lockedBtn; unlockCheck();
+      if (b && !b.closest('.card')?.done) fb.set('err', `${msg}\nDu kannst jetzt erneut prüfen.`);
+    } else upd();
+  }, 1000);
 }
 function renderModes() {
   const nav = document.getElementById('modes'); nav.innerHTML = '';
@@ -531,18 +581,34 @@ function modePixel(card) {
     if (clamp(raw) !== raw) alts.push({ v: raw, why: 'Richtig gerechnet – aber in der Methode faltung wird das Ergebnis noch auf den Bereich 0…255 begrenzt.', partial: true });
     if (!Number.isInteger(clamp(raw))) alts.push({ v: Math.round(clamp(raw)), why: '(int) rundet nicht, sondern schneidet die Nachkommastellen ab.', partial: true });
   }
-  const check = el('button', { class: 'primary', type: 'button', onclick: () => {
+  let check, tipBtn, solBtn;
+  const runCheck = () => {
+    if (check.disabled || card.done) return;
     const v = readNum(inp.value);
     if (isNaN(v)) { fb.set('info', 'Trage eine Zahl ein.'); return; }
-    calc.textContent = calcText(G, F, x, y, { clampInt: LEVEL === 'schwer' }); calc.classList.remove('hidden');
-    if (near(v, want)) { inp.className = 'num right'; fb.set('ok', 'Richtig! So sieht der Rechenweg aus:'); card.classList.add('solved'); if (!card.done) { card.done = true; addScore('pixel'); } return; }
-    inp.className = 'num wrong';
+    if (near(v, want)) {
+      calc.textContent = calcText(G, F, x, y, { clampInt: LEVEL === 'schwer' }); calc.classList.remove('hidden');
+      inp.className = 'num right'; fb.set('ok', 'Richtig! So sieht der Rechenweg aus:');
+      card.classList.add('solved'); check.disabled = true; if (solBtn) solBtn.disabled = true; if (tipBtn) tipBtn.disabled = true;
+      if (!card.done) { card.done = true; if (!card.hadWrong) addScore('pixel'); }
+      return;
+    }
+    card.hadWrong = true; card.fails = (card.fails || 0) + 1;
+    if (card.fails >= 2) solBtn.classList.remove('hidden');
     const a = alts.find(q => q.partial ? Math.abs(q.v - v) < 0.01 : near(q.v, v));
-    fb.set('err', (a ? a.why : 'Noch nicht richtig. Vergleiche Schritt für Schritt mit dem Rechenweg.') + '\nRichtig wäre ' + fmt(want) + '.');
-  } }, 'Prüfen');
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') check.click(); });
+    lockCheck(check, fb, a ? a.why : 'Noch nicht richtig. Multipliziere jeden Matrixeintrag mit dem zugehörigen Pixelwert.');
+  };
+  check = el('button', { class: 'primary', type: 'button', onclick: runCheck }, 'Prüfen');
+  tipBtn = el('button', { type: 'button', onclick: () => fb.set('info', 'Tipp: Die Mitte der Filtermatrix liegt auf (' + x + '|' + y + '). Negative Einträge werden abgezogen.') }, 'Tipp');
+  solBtn = el('button', { type: 'button', class: 'hidden', onclick: () => {
+    unlockCheck(); card.hadWrong = true; card.done = true;
+    inp.className = 'num wrong'; calc.textContent = calcText(G, F, x, y, { clampInt: LEVEL === 'schwer' }); calc.classList.remove('hidden');
+    check.disabled = true; solBtn.disabled = true; tipBtn.disabled = true;
+    fb.set('info', 'Lösung: ' + fmt(want) + ' (zählt nicht als erster Versuch).');
+  } }, 'Lösung zeigen');
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); runCheck(); } });
   card.append(el('div', { class: 'row' }, el('div', { class: 'col' }, el('span', { class: 'lbl-small' }, 'Intensitäten des Originalbildes'), pt), filterTable(F)),
-    el('div', { class: 'bar' }, el('label', { html: `I<sub>neu</sub>(${x}|${y}) = ` }, inp), check), fb, calc);
+    el('div', { class: 'bar' }, el('label', { html: `I<sub>neu</sub>(${x}|${y}) = ` }, inp), check, tipBtn, solBtn), fb, calc);
 }
 
 // ---------------------------------------------------------------------
@@ -560,25 +626,49 @@ function modePatch(card) {
   const mark = (x, y) => { for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) lt.cells[yy][xx].className = (xx === x && yy === y) ? 'ctr' : (x != null && Math.abs(xx - x) <= 1 && Math.abs(yy - y) <= 1) ? 'nb' : ''; };
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const inp = rt.cells[y][x].inp; inp.addEventListener('focus', () => mark(x, y)); }
   const fb = feedback(); const calc = el('div', { class: 'calc hidden' });
-  const check = el('button', { class: 'primary', type: 'button', onclick: () => {
-    let wrong = 0, empty = 0, firstWrong = null;
+  let check, tipBtn, solBtn;
+  const runCheck = () => {
+    if (check.disabled || card.done) return;
+    let empty = 0;
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
-      const td = rt.cells[y][x], v = readNum(td.inp.value);
-      td.classList.remove('right', 'wrong');
-      if (isNaN(v)) { empty++; continue; }
-      if (near(v, res[y][x])) td.classList.add('right'); else { td.classList.add('wrong'); wrong++; if (!firstWrong) firstWrong = [x, y]; }
+      rt.cells[y][x].classList.remove('right', 'wrong');
+      if (isNaN(readNum(rt.cells[y][x].inp.value))) empty++;
     }
     if (empty) { fb.set('info', `Es fehlen noch ${empty} Werte.`); return; }
-    if (!wrong) { fb.set('ok', 'Alle 9 Werte stimmen!'); calc.classList.add('hidden'); card.classList.add('solved'); if (!card.done) { card.done = true; addScore('patch'); } return; }
-    const [x, y] = firstWrong;
-    fb.set('err', `${wrong} ${wrong === 1 ? 'Wert ist' : 'Werte sind'} noch falsch (rot). Rechenweg für das erste falsche Pixel (${x}|${y}):`);
-    calc.textContent = calcText(G, F, x, y, { clampInt: LEVEL === 'schwer' }); calc.classList.remove('hidden'); mark(x, y);
-  } }, 'Prüfen');
+    let wrong = 0;
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      if (!near(readNum(rt.cells[y][x].inp.value), res[y][x])) wrong++;
+    }
+    if (!wrong) {
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) rt.cells[y][x].classList.add('right');
+      fb.set('ok', 'Alle 9 Werte stimmen!'); calc.classList.add('hidden');
+      card.classList.add('solved'); check.disabled = true; solBtn.disabled = true; tipBtn.disabled = true;
+      if (!card.done) { card.done = true; if (!card.hadWrong) addScore('patch'); }
+      return;
+    }
+    card.hadWrong = true; card.fails = (card.fails || 0) + 1;
+    if (card.fails >= 2) solBtn.classList.remove('hidden');
+    lockCheck(check, fb, `${wrong} ${wrong === 1 ? 'Wert stimmt' : 'Werte stimmen'} noch nicht. Prüfe deine Rechnungen Schritt für Schritt.`);
+  };
+  check = el('button', { class: 'primary', type: 'button', onclick: runCheck }, 'Prüfen');
+  tipBtn = el('button', { type: 'button', onclick: () => fb.set('info', 'Tipp: Klicke in ein Eingabefeld, dann leuchtet links der zugehörige 3×3-Ausschnitt im Original auf.') }, 'Tipp');
+  solBtn = el('button', { type: 'button', class: 'hidden', onclick: () => {
+    unlockCheck(); card.hadWrong = true; card.done = true;
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const td = rt.cells[y][x], v = readNum(td.inp.value);
+      td.classList.add(near(v, res[y][x]) ? 'right' : 'wrong');
+      if (!near(v, res[y][x])) td.inp.value = fmt(res[y][x]);
+    }
+    calc.textContent = calcText(G, F, 2, 2, { clampInt: LEVEL === 'schwer' }); calc.classList.remove('hidden'); mark(2, 2);
+    check.disabled = true; solBtn.disabled = true; tipBtn.disabled = true;
+    fb.set('info', 'Musterlösung für alle inneren Pixel eingetragen (Rechenweg beispielhaft für (2|2), zählt nicht als erster Versuch).');
+  } }, 'Lösung zeigen');
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); runCheck(); } });
   card.append(el('div', { class: 'row' },
     el('div', { class: 'col' }, el('span', { class: 'lbl-small' }, 'Original'), left),
     filterTable(F),
     el('div', { class: 'col' }, el('span', { class: 'lbl-small' }, 'Neues Bild'), right)),
-    el('div', { class: 'bar' }, check), fb, calc);
+    el('div', { class: 'bar' }, check, tipBtn, solBtn), fb, calc);
 }
 
 // ---------------------------------------------------------------------
@@ -593,6 +683,28 @@ function modeErkennen(card) {
   const imgKind = ['blur', 'gauss', 'sharpen', 'ident'].includes(key) ? 'text' : pick(['haus', 'schach', 'text']);
   const fb = feedback();
   card.append(el('h2', null, 'Filter erkennen'), lvlNote());
+  const btns = [];
+  let solBtn, tipBtn;
+  const lockChoiceBtns = msg => {
+    unlockCheck();
+    let left = 10;
+    const upd = () => {
+      btns.forEach(btn => { btn.disabled = true; });
+      fb.set('err', `${msg}\nNächster Versuch in ${left} s.`);
+    };
+    upd();
+    lockTimer = setInterval(() => {
+      left--;
+      if (left <= 0) {
+        clearInterval(lockTimer); lockTimer = null;
+        if (!card.done) { btns.forEach(btn => { btn.disabled = false; btn.classList.remove('wrong'); }); fb.set('err', `${msg}\nDu kannst jetzt wieder wählen.`); }
+      } else upd();
+    }, 1000);
+  };
+  const showPreviewOrReveal = () => {
+    unlockCheck(); card.done = true; btns.forEach(btn => { btn.disabled = true; });
+    if (tipBtn) tipBtn.disabled = true; if (solBtn) solBtn.disabled = true;
+  };
   if (LEVEL !== 'schwer') {
     // Matrix gegeben → Wirkung wählen
     card.append(el('p', { class: 'task-text' }, 'Welche Wirkung hat diese Filtermatrix? Überlege zuerst mit der Summe der Einträge und den Vorzeichen, dann wähle.'));
@@ -601,20 +713,31 @@ function modeErkennen(card) {
     const choices = el('div', { class: 'choices' });
     for (const k of optsKeys) {
       const b = el('button', { class: 'choice', type: 'button', onclick: () => {
-        if (card.done) return;
+        if (card.done || b.disabled) return;
         if (k === key) {
           b.classList.add('right'); b.append(el('span', { class: 'why' }, F.eff));
-          fb.set('ok', 'Richtig! Unten siehst du die Wirkung an einem Bild.'); card.classList.add('solved'); card.done = true; addScore('erkennen');
+          fb.set('ok', 'Richtig! Unten siehst du die Wirkung an einem Bild.'); card.classList.add('solved');
+          showPreviewOrReveal();
+          if (!card.hadWrong) addScore('erkennen');
           const img = getImage(imgKind); preview.append(drawPic(img, 'Original'), drawPic(convRGB(img, F.m), 'Mit diesem Filter')); preview.classList.remove('hidden');
         } else {
-          b.classList.add('wrong'); b.disabled = true;
-          b.append(el('span', { class: 'why' }, 'Diese Wirkung hätte z. B. eine andere Matrix: ' + FILTERS[k].eff));
-          fb.set('err', 'Noch nicht. Tipp: Summe ' + fmt(Math.round(fsum(F.m) * 1e9) / 1e9) + (fsum(F.m) === 0 ? ' – was passiert dann mit einfarbigen Flächen?' : near(fsum(F.m), 1) ? ' – Flächen bleiben gleich hell. Was passiert an Kanten?' : ' – wird das Bild heller oder dunkler?'));
+          card.hadWrong = true; card.fails = (card.fails || 0) + 1;
+          if (card.fails >= 2) solBtn.classList.remove('hidden');
+          b.classList.add('wrong');
+          lockChoiceBtns('Noch nicht. Tipp: Summe ' + fmt(Math.round(fsum(F.m) * 1e9) / 1e9) + (fsum(F.m) === 0 ? ' – was passiert dann mit einfarbigen Flächen?' : near(fsum(F.m), 1) ? ' – Flächen bleiben gleich hell. Was passiert an Kanten?' : ' – wird das Bild heller oder dunkler?'));
         }
       } }, el('b', null, SHORT[k]));
-      choices.append(b);
+      btns.push(b); choices.append(b);
     }
-    card.append(el('div', { class: 'row' }, filterTable(F)), el('h3', null, 'Wirkung'), choices, fb, preview);
+    tipBtn = el('button', { type: 'button', onclick: () => fb.set('info', 'Tipp: Summe der Einträge = ' + fmt(Math.round(fsum(F.m) * 1e9) / 1e9) + '. Bei Summe 0 werden Flächen schwarz; bei positiven und negativen Nachbareinträgen entstehen Kantenfilter oder Schärfung.') }, 'Tipp');
+    solBtn = el('button', { type: 'button', class: 'hidden', onclick: () => {
+      card.hadWrong = true;
+      btns.forEach((btn, idx) => { if (optsKeys[idx] === key) { btn.classList.add('right'); btn.append(el('span', { class: 'why' }, F.eff)); } });
+      showPreviewOrReveal();
+      const img = getImage(imgKind); preview.append(drawPic(img, 'Original'), drawPic(convRGB(img, F.m), 'Mit diesem Filter')); preview.classList.remove('hidden');
+      fb.set('info', 'Lösung: ' + SHORT[key] + ' (zählt nicht als erster Versuch).');
+    } }, 'Lösung zeigen');
+    card.append(el('div', { class: 'row' }, filterTable(F)), el('h3', null, 'Wirkung'), choices, el('div', { class: 'bar' }, tipBtn, solBtn), fb, preview);
   } else {
     // Bilder gegeben → Matrix wählen
     card.append(el('p', { class: 'task-text' }, 'Links das Original, rechts nach der Faltung. Welche Filtermatrix wurde verwendet?'));
@@ -625,13 +748,29 @@ function modeErkennen(card) {
     const choices = el('div', { class: 'choices' });
     for (const k of optsKeys) {
       const b = el('button', { class: 'choice', type: 'button', 'aria-label': 'Matrix ' + (optsKeys.indexOf(k) + 1), onclick: () => {
-        if (card.done) return;
-        if (k === key) { b.classList.add('right'); b.append(el('span', { class: 'why' }, F.name + ': ' + F.eff)); fb.set('ok', 'Richtig!'); card.classList.add('solved'); card.done = true; addScore('erkennen'); }
-        else { b.classList.add('wrong'); b.disabled = true; b.append(el('span', { class: 'why' }, 'Das wäre: ' + FILTERS[k].name + '. ' + FILTERS[k].eff)); fb.set('err', 'Noch nicht – vergleiche einfarbige Flächen und Kanten im Ergebnis.'); }
+        if (card.done || b.disabled) return;
+        if (k === key) {
+          b.classList.add('right'); b.append(el('span', { class: 'why' }, F.name + ': ' + F.eff));
+          fb.set('ok', 'Richtig!'); card.classList.add('solved');
+          showPreviewOrReveal();
+          if (!card.hadWrong) addScore('erkennen');
+        } else {
+          card.hadWrong = true; card.fails = (card.fails || 0) + 1;
+          if (card.fails >= 2) solBtn.classList.remove('hidden');
+          b.classList.add('wrong');
+          lockChoiceBtns('Noch nicht – vergleiche einfarbige Flächen und waagerechte/senkrechte Kanten im Ergebnis.');
+        }
       } }, filterTable(FILTERS[k], 'Matrix ' + (optsKeys.indexOf(k) + 1)));
-      choices.append(b);
+      btns.push(b); choices.append(b);
     }
-    card.append(el('h3', null, 'Welche Matrix?'), choices, fb);
+    tipBtn = el('button', { type: 'button', onclick: () => fb.set('info', 'Tipp: Prüfe zuerst, ob einfarbige Flächen schwarz bleiben (Summe 0) oder ihre Helligkeit behalten (Summe 1).') }, 'Tipp');
+    solBtn = el('button', { type: 'button', class: 'hidden', onclick: () => {
+      card.hadWrong = true;
+      btns.forEach((btn, idx) => { if (optsKeys[idx] === key) { btn.classList.add('right'); btn.append(el('span', { class: 'why' }, F.name + ': ' + F.eff)); } });
+      showPreviewOrReveal();
+      fb.set('info', 'Lösung: Matrix ' + (optsKeys.indexOf(key) + 1) + ' (' + F.name + ', zählt nicht als erster Versuch).');
+    } }, 'Lösung zeigen');
+    card.append(el('h3', null, 'Welche Matrix?'), choices, el('div', { class: 'bar' }, tipBtn, solBtn), fb);
   }
 }
 
@@ -652,17 +791,37 @@ function modeSumme(card) {
     ...[['heller', 'heller'], ['gleich', 'gleich hell'], ['dunkler', 'dunkler'], ['schwarz', 'schwarz']].map(([k, t]) => el('option', { value: k }, t)));
   const wantEff = want === 0 ? 'schwarz' : want === v ? 'gleich' : want > v ? 'heller' : 'dunkler';
   const fb = feedback();
-  const check = el('button', { class: 'primary', type: 'button', onclick: () => {
+  const expl = `Alle 9 Pixel haben ${v}. Also ist die Summe der Produkte ${v} · (Summe der Einträge) = ${v} · ${fmt(s)} = ${fmt(Math.round(v * s * 1e6) / 1e6)}` + (clamp(v * s) !== v * s ? `, begrenzt auf ${fmt(clamp(v * s))}` : '') + (!Number.isInteger(clamp(v * s)) ? `, (int) → ${want}` : '') + '.';
+  let check, tipBtn, solBtn;
+  const runCheck = () => {
+    if (check.disabled || card.done) return;
+    inp.className = 'num'; sel.style.borderColor = '';
     const a = readNum(inp.value);
     if (isNaN(a) || !sel.value) { fb.set('info', 'Trage die Intensität ein und wähle die Wirkung.'); return; }
     const okV = near(a, want), okE = sel.value === wantEff;
-    inp.className = 'num ' + (okV ? 'right' : 'wrong'); sel.style.borderColor = okE ? 'var(--ok)' : 'var(--err)';
-    const expl = `Alle 9 Pixel haben ${v}. Also ist die Summe der Produkte ${v} · (Summe der Einträge) = ${v} · ${fmt(s)} = ${fmt(Math.round(v * s * 1e6) / 1e6)}` + (clamp(v * s) !== v * s ? `, begrenzt auf ${fmt(clamp(v * s))}` : '') + (!Number.isInteger(clamp(v * s)) ? `, (int) → ${want}` : '') + '.';
-    if (okV && okE) { fb.set('ok', 'Richtig! ' + expl); card.classList.add('solved'); if (!card.done) { card.done = true; addScore('summe'); } }
-    else fb.set('err', (okV ? 'Die Zahl stimmt, die Wirkung nicht. ' : '') + 'Tipp: Bei einem einfarbigen Bild musst du nicht jedes Produkt einzeln rechnen. ' + expl);
-  } }, 'Prüfen');
+    if (okV && okE) {
+      inp.className = 'num right'; sel.style.borderColor = 'var(--ok)';
+      fb.set('ok', 'Richtig! ' + expl); card.classList.add('solved');
+      check.disabled = true; solBtn.disabled = true; tipBtn.disabled = true;
+      if (!card.done) { card.done = true; if (!card.hadWrong) addScore('summe'); }
+      return;
+    }
+    card.hadWrong = true; card.fails = (card.fails || 0) + 1;
+    if (card.fails >= 2) solBtn.classList.remove('hidden');
+    lockCheck(check, fb, 'Noch nicht ganz. Bei einem einfarbigen Bild genügt: Intensität · (Summe aller Matrixeinträge).');
+  };
+  check = el('button', { class: 'primary', type: 'button', onclick: runCheck }, 'Prüfen');
+  tipBtn = el('button', { type: 'button', onclick: () => fb.set('info', 'Tipp: Multipliziere die gegebene Intensität mit der Summe der Matrixeinträge und begrenze auf 0…255.') }, 'Tipp');
+  solBtn = el('button', { type: 'button', class: 'hidden', onclick: () => {
+    unlockCheck(); card.hadWrong = true; card.done = true;
+    inp.value = String(want); sel.value = wantEff;
+    inp.className = 'num right'; sel.style.borderColor = 'var(--ok)';
+    check.disabled = true; solBtn.disabled = true; tipBtn.disabled = true;
+    fb.set('info', 'Lösung: ' + want + ' (' + wantEff + '). ' + expl + ' (Zählt nicht als erster Versuch.)');
+  } }, 'Lösung zeigen');
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); runCheck(); } });
   card.append(el('div', { class: 'row' }, filterTable(F)),
-    el('div', { class: 'bar' }, el('label', null, 'neue Intensität: ', inp), sel, check), fb);
+    el('div', { class: 'bar' }, el('label', null, 'neue Intensität: ', inp), sel, check, tipBtn, solBtn), fb);
 }
 
 // ---------------------------------------------------------------------
@@ -721,23 +880,48 @@ function modeCode(card) {
     qa.append(el('div', { class: 'q', html: it.q }), inp, why); rows.push({ it, inp, why });
   }
   const fb = feedback();
-  const check = el('button', { class: 'primary', type: 'button', onclick: () => {
-    let ok = 0;
-    for (const r of rows) {
-      const v = readNum(r.inp.value);
-      if (isNaN(v)) { r.inp.className = 'num'; r.why.className = 'why hidden'; continue; }
-      const good = near(v, r.it.a); if (good) ok++;
-      r.inp.className = 'num ' + (good ? 'right' : 'wrong');
-      r.why.className = 'why ' + (good ? 'ok' : 'err'); r.why.textContent = (good ? '' : 'Noch nicht. ') + r.it.why;
+  let check, tipBtn, solBtn;
+  const runCheck = () => {
+    if (check.disabled || card.done) return;
+    for (const r of rows) { r.inp.className = 'num'; r.why.className = 'why hidden'; }
+    if (rows.some(r => isNaN(readNum(r.inp.value)))) {
+      fb.set('info', 'Bitte fülle zuerst alle Felder mit ganzen Zahlen aus.');
+      return;
     }
-    if (ok === rows.length) { fb.set('ok', 'Alles richtig!'); card.classList.add('solved'); if (!card.done) { card.done = true; addScore('code'); } }
-    else fb.set('info', `${ok} von ${rows.length} richtig.` + (LEVEL === 'schwer' ? '\nHinweis: In diesem Code gehört i zur x-Richtung (pixelAlt[xx+i]…). Schreibt man die Matrix in Java als {{…},{…},{…}}, ist filter[0] daher die linke Spalte, nicht die obere Zeile – bei Kantenfiltern macht das einen Unterschied.' : ''));
-  } }, 'Prüfen');
-  card.append(el('h3', null, 'Fragen'), qa, el('div', { class: 'bar' }, check), fb);
+    let ok = 0;
+    for (const r of rows) if (near(readNum(r.inp.value), r.it.a)) ok++;
+    if (ok === rows.length) {
+      for (const r of rows) { r.inp.className = 'num right'; r.why.className = 'why ok'; r.why.textContent = r.it.why; }
+      fb.set('ok', 'Alles richtig!'); card.classList.add('solved');
+      check.disabled = true; solBtn.disabled = true; tipBtn.disabled = true;
+      if (!card.done) { card.done = true; if (!card.hadWrong) addScore('code'); }
+      return;
+    }
+    card.hadWrong = true; card.fails = (card.fails || 0) + 1;
+    if (card.fails >= 2) solBtn.classList.remove('hidden');
+    lockCheck(check, fb, `${ok} von ${rows.length} richtig.` + (LEVEL === 'schwer' ? '\nHinweis: In diesem Code gehört i zur x-Richtung (pixelAlt[xx+i]…).' : ''));
+  };
+  check = el('button', { class: 'primary', type: 'button', onclick: runCheck }, 'Prüfen');
+  tipBtn = el('button', { type: 'button', onclick: () => fb.set('info', 'Tipp: halb = laenge / 2 (ganzzahlig), xx = x − halb ist der Startindex des 3×3-Fensters links oben.') }, 'Tipp');
+  solBtn = el('button', { type: 'button', class: 'hidden', onclick: () => {
+    unlockCheck(); card.hadWrong = true; card.done = true;
+    for (const r of rows) {
+      const v = readNum(r.inp.value), good = near(v, r.it.a);
+      r.inp.className = 'num ' + (good ? 'right' : 'wrong');
+      r.why.className = 'why ' + (good ? 'ok' : 'err');
+      r.why.textContent = 'Lösung: ' + r.it.a + '. ' + r.it.why;
+    }
+    check.disabled = true; solBtn.disabled = true; tipBtn.disabled = true;
+    fb.set('info', 'Musterlösungen und Erklärungen eingeblendet (zählt nicht als erster Versuch).');
+  } }, 'Lösung zeigen');
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); runCheck(); } });
+  card.append(el('h3', null, 'Fragen'), qa, el('div', { class: 'bar' }, check, tipBtn, solBtn), fb);
 }
 
 // =====================================================================
 function show() {
+  unlockCheck();
+  renderLevels();
   const main = document.getElementById('main'); main.innerHTML = '';
   main.append(terms());
   const card = el('section', { class: 'card' });

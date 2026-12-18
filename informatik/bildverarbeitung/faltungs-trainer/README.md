@@ -17,6 +17,6 @@ Passend zur Unterrichtseinheit *Digitale Bildbearbeitung* in IMP, Klasse 10, Bl�
 
 Konventionen wie auf den Blättern: Die obere Zeile der Matrix gehört zu den Pixeln darüber, Randpixel bleiben unverändert. Hinweis für die Lehrkraft: Im Puzzle-Code gehört `i` in `filter[i][j]` zur x-Richtung; eine in Java zeilenweise notierte Matrix wird dort also gespiegelt an der Diagonale angewendet. Bei symmetrischen Filtern ändert das nichts, bei Kantenfiltern tauschen „waagerecht“ und „senkrecht“. Stufe schwer von Typ 6 weist darauf hin.
 
-Die Beispielbilder werden im Browser gezeichnet, es gibt keine externen Dateien. Der Lernfortschritt wird nur im Browser gespeichert.
+Die Beispielbilder werden im Browser gezeichnet, es gibt keine externen Dateien. Der Lernfortschritt (nur im ersten Versuch gelöste Aufgaben) wird lokal gespeichert; bei Fehlversuchen greift eine 10-Sekunden-Prüfsperre, und neben Tipps steht ab dem zweiten Fehlversuch „Lösung zeigen“ bereit.
 
 **Einsatz:** [index.html](index.html) im Browser öffnen, keine Installation nötig.

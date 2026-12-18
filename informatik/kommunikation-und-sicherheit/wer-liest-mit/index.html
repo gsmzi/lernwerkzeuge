@@ -7,17 +7,17 @@
 <style>
 :root{
   --bg:#F7F5EF; --card:#FFFFFF; --ink:#1E2A3A; --soft:#4A5568; --line:#C9D3DF;
-  --blue:#2B6CB0; --orange:#B34A18; --green:#2F7D4F; --grey:#6B7280; --tint:#E6EDF3; --warm:#FCEFE3;
+  --blue:#2B6CB0; --on-blue:#FFFFFF; --orange:#B34A18; --green:#2F7D4F; --grey:#6B7280; --tint:#E6EDF3; --warm:#FCEFE3;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#141B26; --card:#1E2A3A; --ink:#EEF2F6; --soft:#C3CCD8; --line:#3A4A60;
-    --blue:#7FB0E6; --orange:#F2A66B; --green:#79C59A; --grey:#9AA6B2; --tint:#22314A; --warm:#3A2A20; color-scheme:dark;
+    --blue:#7FB0E6; --on-blue:#0F172A; --orange:#F2A66B; --green:#79C59A; --grey:#9AA6B2; --tint:#22314A; --warm:#3A2A20; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#141B26; --card:#1E2A3A; --ink:#EEF2F6; --soft:#C3CCD8; --line:#3A4A60;
-  --blue:#7FB0E6; --orange:#F2A66B; --green:#79C59A; --grey:#9AA6B2; --tint:#22314A; --warm:#3A2A20; color-scheme:dark;
+  --blue:#7FB0E6; --on-blue:#0F172A; --orange:#F2A66B; --green:#79C59A; --grey:#9AA6B2; --tint:#22314A; --warm:#3A2A20; color-scheme:dark;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Calibri,Arial,sans-serif;line-height:1.45}
@@ -31,9 +31,9 @@ h1{font-family:Georgia,"Cambria",serif;font-size:clamp(24px,4vw,36px);margin:0 0
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 label{font-weight:600}
 input[type=text]{flex:1 1 260px;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.btn{border:none;border-radius:8px;padding:10px 16px;font-size:16px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff}
+.btn{border:none;border-radius:8px;padding:10px 16px;font-size:16px;font-weight:700;cursor:pointer;background:var(--blue);color:var(--on-blue)}
 .btn.secondary{background:transparent;color:var(--blue);border:2px solid var(--blue)}
-.btn:disabled{opacity:.5;cursor:default}
+.btn:disabled,.quiz .opts button:disabled{opacity:.55;cursor:not-allowed}
 .stagewrap{overflow-x:auto}
 .stage{position:relative;min-width:680px;height:370px}
 .track{position:absolute;left:12.5%;right:12.5%;top:132px;height:8px;border-radius:4px;background:var(--line)}
@@ -55,8 +55,8 @@ input[type=text]{flex:1 1 260px;font-size:16px;padding:9px 12px;border:1px solid
 .msg{position:absolute;top:86px;left:12.5%;transform:translateX(-50%);transition:left 1.2s ease-in-out;z-index:3;pointer-events:none}
 .msg .card{display:flex;align-items:center;gap:6px;background:var(--warm);border:2px solid var(--orange);border-radius:10px;padding:5px 8px;font-size:13px;font-weight:700;white-space:nowrap;color:var(--ink)}
 .status{margin-top:4px;min-height:24px;font-weight:600;color:var(--blue)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
 th{background:var(--tint)}
@@ -70,12 +70,17 @@ th{background:var(--tint)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:22px;height:8px;border-radius:4px;display:inline-block}
 footer{font-size:13px;color:var(--soft);margin-top:24px}
-.themebtn{float:right;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:14px}
+.topbar-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.backlink{color:var(--blue);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;font-size:14px}
+.themebtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:14px}
 </style>
 </head>
 <body>
 <main>
-<button class="themebtn" id="themeBtn" aria-label="Hell- oder Dunkelmodus umschalten">Hell/Dunkel</button>
+<div class="topbar-nav">
+  <a class="backlink" href="../../../index.html">← Übersicht</a>
+  <button class="themebtn" id="themeBtn" aria-label="Hell- oder Dunkelmodus umschalten">Hell/Dunkel</button>
+</div>
 <h1>Wer liest mit?</h1>
 <p class="lead">Anna schickt Ben über einen Messenger eine Nachricht. Unterwegs sitzt jemand im gleichen Café-WLAN, und die Nachricht läuft über den Server der Messenger-Firma. Wer kann den Inhalt lesen?</p>
 
@@ -146,9 +151,10 @@ footer{font-size:13px;color:var(--soft);margin-top:24px}
 <section class="panel quiz" aria-label="Quiz">
   <h2 style="margin:0;font-size:20px">Teste dich</h2>
   <div id="quiz"></div>
+  <p id="quizScore" style="font-weight:700;margin:12px 0 0" aria-live="polite"></p>
 </section>
 
-<p class="panel" style="margin-top:8px">Schon fertig? Weiter mit dem <a href="../metadaten-detektiv/" style="color:var(--blue);font-weight:700">Metadaten-Detektiv</a>: Was weiß der Server trotz Ende-zu-Ende-Verschlüsselung?</p>
+<p class="panel" style="margin-top:8px">Schon fertig? Weiter mit dem <a href="../metadaten-detektiv/index.html" style="color:var(--blue);font-weight:700">Metadaten-Detektiv</a>: Was weiß der Server trotz Ende-zu-Ende-Verschlüsselung?</p>
 <footer>Vereinfachtes Modell für Klasse 7: Der Geheimtext wird hier mit einer Verschiebung wie beim Caesar-Verfahren angedeutet; echte Verfahren sind viel sicherer. Wie Anna und Ben ihren gemeinsamen Schlüssel bekommen, ist ausgeblendet. Viele Messenger kombinieren Ende-zu-Ende- und Transportverschlüsselung. · M. Zimmer · IuM 7 · 2026</footer>
 </main>
 
@@ -273,21 +279,58 @@ footer{font-size:13px;color:var(--soft);margin-top:24px}
     {q:'Welche Aussage stimmt?', o:['Ende-zu-Ende macht völlig anonym.','Auch bei Ende-zu-Ende bleiben Metadaten sichtbar.','Transportverschlüsselung schützt vor der Firma, die den Server betreibt.'], a:1,
      f:['Nein: Wer mit wem und wann kommuniziert, kann trotzdem sichtbar sein.','Richtig: Metadaten wie Absender, Empfänger und Uhrzeit sind weiter erkennbar.','Nein: Bei Transportverschlüsselung liest der Server den Klartext.']}
   ];
-  var qz = $('quiz');
+  var qz = $('quiz'), qscore = $('quizScore');
+  var solvedMap = {};
+  try { solvedMap = JSON.parse(localStorage.getItem('wlm-quiz') || '{}'); } catch(e) { solvedMap = {}; }
+  function updateQScore(){
+    var done = 0, first = 0;
+    Q.forEach(function(_, qi){ if (solvedMap[qi]) { done++; if (solvedMap[qi] === 'first') first++; } });
+    qscore.textContent = done ? (done + ' von ' + Q.length + ' Fragen gelöst (' + first + ' im ersten Versuch).') : '';
+  }
   Q.forEach(function(item, qi){
     var d = document.createElement('div');
     d.innerHTML = '<p class="q">'+(qi+1)+'. '+item.q+'</p><div class="opts"></div><p class="fb" aria-live="polite"></p>';
-    var opts = d.querySelector('.opts'), fb = d.querySelector('.fb');
-    item.o.forEach(function(t, oi){
-      var b = document.createElement('button'); b.type='button'; b.textContent = t;
+    var opts = d.querySelector('.opts'), fb = d.querySelector('.fb'), lockT = null;
+    var order = item.o.map(function(_, idx){ return idx; });
+    for (var i = order.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+    }
+    order.forEach(function(oi){
+      var b = document.createElement('button'); b.type='button'; b.textContent = item.o[oi];
+      if (solvedMap[qi] && oi === item.a) b.classList.add('right');
       b.addEventListener('click', function(){
+        if (b.disabled || solvedMap[qi]) return;
         opts.querySelectorAll('button').forEach(function(x){x.classList.remove('right','wrong');});
-        b.classList.add(oi===item.a ? 'right' : 'wrong'); fb.textContent = item.f[oi];
+        if (oi === item.a) {
+          b.classList.add('right'); fb.textContent = item.f[oi];
+          if (!d.hadWrong) solvedMap[qi] = 'first'; else solvedMap[qi] = 'later';
+          try { localStorage.setItem('wlm-quiz', JSON.stringify(solvedMap)); } catch(e) {}
+          opts.querySelectorAll('button').forEach(function(x){ x.disabled = true; });
+          updateQScore();
+        } else {
+          d.hadWrong = true;
+          b.classList.add('wrong');
+          var left = 10, allBtns = opts.querySelectorAll('button');
+          allBtns.forEach(function(x){ x.disabled = true; });
+          fb.textContent = item.f[oi] + ' (Warte ' + left + ' s vor dem nächsten Versuch.)';
+          clearInterval(lockT);
+          lockT = setInterval(function(){
+            left--;
+            if (left > 0) fb.textContent = item.f[oi] + ' (Warte ' + left + ' s vor dem nächsten Versuch.)';
+            else {
+              clearInterval(lockT);
+              allBtns.forEach(function(x){ x.disabled = false; x.classList.remove('wrong'); });
+              fb.textContent = item.f[oi] + ' Du kannst es jetzt erneut versuchen.';
+            }
+          }, 1000);
+        }
       });
       opts.appendChild(b);
     });
+    if (solvedMap[qi]) { opts.querySelectorAll('button').forEach(function(x){ x.disabled = true; }); fb.textContent = item.f[item.a]; }
     qz.appendChild(d);
   });
+  updateQScore();
 
   // Theme toggle (nur für diese Sitzung)
   $('themeBtn').addEventListener('click', function(){

@@ -33,7 +33,7 @@
   button:hover { border-color: var(--accent); }
   button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-  button.primary:hover { background: #185fb5; }
+  button.primary:hover:not(:disabled) { background: var(--accent-strong); }
   button:disabled { opacity: .55; cursor: not-allowed; }
   .choice:disabled { cursor: not-allowed; }
   code, .mono { font-family: var(--mono); }
@@ -43,7 +43,9 @@
   .topbar h1 { margin: 0; font-size: 20px; letter-spacing: .04em; font-weight: 700; }
   .topbar h1 small { font-weight: 400; opacity: .85; letter-spacing: 0; margin-left: 6px; }
   .topbar .spacer { flex: 1; }
-  .topbar button { background: rgba(255,255,255,.95); border-color: transparent; color: #1d2330; }
+  .topbar .back { color: #fff; text-decoration: none; font-size: 13.5px; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.32); }
+  .topbar .back:hover { background: rgba(255,255,255,.16); }
+  .topbar button { background: var(--panel); border-color: var(--line); color: var(--ink); }
   .topbar .prog { font-size: 13px; opacity: .95; }
   .teacher-flag { background: #ffd34d; color: #3b2d00; font-size: 12.5px; font-weight: 700; border-radius: 6px; padding: 2px 8px; }
 
@@ -67,7 +69,7 @@
   .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
   .col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-  .note { font-size: 14px; color: var(--muted); background: var(--soft); border-left: 3px solid #9fb6d8; padding: 6px 10px; border-radius: 0 6px 6px 0; margin: 8px 0; }
+  .note { font-size: 14px; color: var(--muted); background: var(--soft); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 0 6px 6px 0; margin: 8px 0; }
   .lbl-small { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
   .lbl-small sub { text-transform: none; letter-spacing: 0; }
   .merke { background: var(--merke); border: 1px solid var(--merke-line); border-left-width: 5px; border-radius: 8px; padding: 8px 14px; margin: 12px 0 4px; }
@@ -85,7 +87,7 @@
   table.grid td.nb { background: var(--hl-soft); }
   table.grid td.ctr { background: var(--hl); font-weight: 700; }
   table.grid td.ask { background: var(--accent-soft); }
-  table.grid td.new { background: #e9f7ee; }
+  table.grid td.new { background: var(--ok-soft); }
   table.grid td.diff { background: var(--err-soft); color: var(--err); font-weight: 700; }
   table.grid td.negv { color: var(--err); font-weight: 600; }
   table.grid td.big { font-weight: 700; }
@@ -100,7 +102,7 @@
 
   /* Bilder */
   .pic { display: flex; flex-direction: column; gap: 4px; }
-  .pic canvas { image-rendering: pixelated; border: 1.5px solid #222; background: var(--field); width: var(--pic); max-width: 100%; height: auto; }
+  .pic canvas { image-rendering: pixelated; border: 1.5px solid var(--line); background: var(--field); width: var(--pic); max-width: 100%; height: auto; }
   .pic .cap { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
   .hover { font: 12.5px var(--mono); color: var(--accent); min-height: 18px; }
 
@@ -117,9 +119,9 @@
 
   .fb { margin-top: 10px; padding: 8px 12px; border-radius: 8px; display: none; white-space: pre-line; }
   .fb.show { display: block; }
-  .fb.ok { background: var(--ok-soft); color: var(--ok-ink); border: 1px solid #9fd8b2; }
-  .fb.err { background: var(--err-soft); color: var(--err-ink); border: 1px solid #f0b4b0; }
-  .fb.info { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid #ecd58c; }
+  .fb.ok { background: var(--ok-soft); color: var(--ok-ink); border: 1px solid var(--ok); }
+  .fb.err { background: var(--err-soft); color: var(--err-ink); border: 1px solid var(--err); }
+  .fb.info { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid var(--warn); }
   .calc { font: 14px/1.6 var(--mono); background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; white-space: pre; margin-top: 8px; }
   input.num { width: 84px; font: 15px var(--mono); padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; text-align: center; }
   input.num.right, select.right { background: var(--ok-soft); border-color: var(--ok); } input.num.wrong, select.wrong { background: var(--err-soft); border-color: var(--err); }
@@ -178,6 +180,7 @@
 <body>
 
 <header class="topbar">
+  <a class="back" href="../../../index.html">← Übersicht</a>
   <h1>ALGORITHMEN <small>Lerngang: Faltung (Mehrpixeloperationen)</small></h1>
   <span id="teacher-flag" class="teacher-flag hidden">Lehrkraft-Modus · nichts wird gespeichert</span>
   <span class="spacer"></span>
@@ -190,7 +193,7 @@
 <main id="main"></main>
 
 <footer>
-  Lerngang zu I01_alg (IMP 10). Zum Weiterüben: <a href="https://gsmzi.github.io/lernwerkzeuge/informatik/bildverarbeitung/faltungs-trainer/">Faltungs-Trainer</a>.
+  Lerngang zu I01_alg (IMP 10). Zum Weiterüben: <a href="../faltungs-trainer/index.html">Faltungs-Trainer</a>.
   Der Fortschritt wird in diesem Browser gespeichert – auf Schulrechnern am Ende der Stunde den Code notieren. · M. Zimmer ·
   <button id="btn-teacher" type="button">Lehrkraft-Modus</button>
 </footer>
@@ -218,20 +221,47 @@ const clamp = v => Math.max(0, Math.min(255, v));
 const toInt = v => Math.trunc(v);
 const near = (a, b) => Math.abs(a - b) < 1e-6;
 // nach einer falschen Antwort ist „Prüfen“ 10 Sekunden gesperrt
-let LOCK_SECONDS = 10;
-function lockBtn(b) {
-  if (b._lt) clearInterval(b._lt);
-  const label = b._label || (b._label = b.textContent); let left = LOCK_SECONDS;
-  const show = () => { b.textContent = `${label} (${left} s)`; };
-  b.disabled = true; show();
-  b._lt = setInterval(() => { if (--left > 0) show(); else { clearInterval(b._lt); b._lt = null; b.disabled = false; b.textContent = label; } }, 1000);
+let LOCK_SECONDS = 10, lockUntil = 0;
+const activeIntervals = new Set();
+function trackInterval(id) { activeIntervals.add(id); return id; }
+function clearTimers() { for (const id of activeIntervals) clearInterval(id); activeIntervals.clear(); }
+function lockBtn(b, secs = LOCK_SECONDS) {
+  if (b._lt) { clearInterval(b._lt); activeIntervals.delete(b._lt); }
+  const label = b._label || (b._label = b.textContent);
+  if (secs === LOCK_SECONDS) lockUntil = Date.now() + secs * 1000;
+  const upd = () => {
+    const left = Math.max(0, Math.ceil((lockUntil - Date.now()) / 1000));
+    if (left > 0) { b.disabled = true; b.textContent = `${label} (${left} s)`; }
+    else { clearInterval(b._lt); activeIntervals.delete(b._lt); b._lt = null; b.disabled = false; b.textContent = label; }
+  };
+  upd();
+  if (lockUntil > Date.now()) b._lt = trackInterval(setInterval(upd, 300));
 }
 // bei Auswahlaufgaben: nach einem Fehlversuch sind die übrigen Antworten 10 Sekunden gesperrt
 function lockChoices(btns, fb, text) {
   const open = btns.filter(b => !b.classList.contains('wrong') && !b.classList.contains('right'));
-  let left = LOCK_SECONDS; open.forEach(b => { b.disabled = true; });
-  const show = () => fb.set('err', `${text}\nNächster Versuch in ${left} s.`); show();
-  const t = setInterval(() => { if (--left > 0) show(); else { clearInterval(t); open.forEach(b => { b.disabled = false; }); fb.set('err', text); } }, 1000);
+  lockUntil = Date.now() + LOCK_SECONDS * 1000;
+  let tid = null;
+  const upd = () => {
+    const left = Math.max(0, Math.ceil((lockUntil - Date.now()) / 1000));
+    if (left > 0) { open.forEach(b => { b.disabled = true; }); fb.set('err', `${text}\nNächster Versuch in ${left} s.`); }
+    else { clearInterval(tid); activeIntervals.delete(tid); open.forEach(b => { b.disabled = false; }); fb.set('err', text); }
+  };
+  upd();
+  if (lockUntil > Date.now()) tid = trackInterval(setInterval(upd, 300));
+}
+function applyPendingLock(container) {
+  const rem = Math.ceil((lockUntil - Date.now()) / 1000);
+  if (rem <= 0) return;
+  container.querySelectorAll('.card:not(.solved) button.primary').forEach(b => { if (!b.disabled) lockBtn(b, rem); });
+  container.querySelectorAll('.card .choices').forEach(ch => {
+    const open = [...ch.querySelectorAll('button.choice')].filter(b => !b.classList.contains('wrong') && !b.classList.contains('right') && !b.disabled);
+    if (!open.length) return;
+    open.forEach(b => { b.disabled = true; });
+    const t = trackInterval(setInterval(() => {
+      if (Date.now() >= lockUntil) { clearInterval(t); activeIntervals.delete(t); open.forEach(b => { b.disabled = false; }); }
+    }, 300));
+  });
 }
 function fmt(v, dec) {
   if (dec != null) v = Math.round(v * 10 ** dec) / 10 ** dec;
@@ -640,9 +670,11 @@ function renderNav() {
 }
 function refresh() { renderNav(); MERKE_BOXES.forEach(b => b.upd()); }
 function go(i) {
+  clearTimers();
   ST.cur = i; save(); MERKE_BOXES = [];
   const main = document.getElementById('main'); main.innerHTML = '';
   STATIONS[i].render(main);
+  applyPendingLock(main);
   if (i > 0 && i < STATIONS.length - 1) main.append(el('div', { class: 'next no-print' },
     el('button', { type: 'button', onclick: () => go(i - 1) }, '← Station ' + (i - 1 || 'Start')),
     el('button', { type: 'button', class: 'primary', onclick: () => go(i + 1) }, 'Weiter zu Station ' + (i + 1) + ' →')));
@@ -1176,7 +1208,7 @@ function renderS8(main) {
   const score = el('div', { class: 'fb' });
   const updScore = () => { const done = STATIONS[8].tasks.filter(t => st(t) > 0).length, first = STATIONS[8].tasks.filter(t => st(t) === 2).length; if (done === 6) { score.className = 'fb show ok'; score.textContent = `Geschafft: ${first} von 6 beim ersten Versuch richtig.`; } };
   MERKE_BOXES.push({ upd: updScore }); updScore();
-  c.append(score, el('div', { class: 'note', html: 'Mehr Übungen mit zufälligen Aufgaben gibt es im <a href="https://gsmzi.github.io/lernwerkzeuge/informatik/bildverarbeitung/faltungs-trainer/">Faltungs-Trainer</a>.' }));
+  c.append(score, el('div', { class: 'note', html: 'Mehr Übungen mit zufälligen Aufgaben gibt es im <a href="../faltungs-trainer/index.html">Faltungs-Trainer</a>.' }));
   main.append(c);
 }
 

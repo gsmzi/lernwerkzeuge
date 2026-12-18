@@ -9,21 +9,21 @@
 :root{
   --bg:#F7F5EF; --card:#FFFFFF; --ink:#1E2A3A; --soft:#4A5568; --line:#C9D3DF;
   --blue:#2B6CB0; --orange:#B34A18; --green:#2F7D4F; --grey:#6B7280; --tint:#E6EDF3; --warm:#FCEFE3;
-  --heat0:#EEF1F5; --heat1:#BFD3EA; --heat2:#7FA9D6; --heat3:#2B6CB0; --night:#A98FD0;
+  --heat0:#EEF1F5; --heat1:#BFD3EA; --heat2:#7FA9D6; --heat3:#2B6CB0; --on-heat2:#1E2A3A; --on-heat3:#FFFFFF; --night:#A98FD0;
   --n-anna:#B34A18; --n-ben:#2B6CB0; --n-cem:#2F7D4F; --n-dila:#8A4FB3; --n-praxis:#6B7280;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#141B26; --card:#1E2A3A; --ink:#EEF2F6; --soft:#C3CCD8; --line:#3A4A60;
     --blue:#7FB0E6; --orange:#F2A66B; --green:#79C59A; --grey:#9AA6B2; --tint:#22314A; --warm:#3A2A20;
-    --heat0:#1A2433; --heat1:#25456E; --heat2:#3C6EA8; --heat3:#7FB0E6; --night:#8A6FC0;
+    --heat0:#1A2433; --heat1:#25456E; --heat2:#3C6EA8; --heat3:#7FB0E6; --on-heat2:#EEF2F6; --on-heat3:#0F172A; --night:#8A6FC0;
     --n-anna:#F2A66B; --n-ben:#7FB0E6; --n-cem:#79C59A; --n-dila:#C49BE6; --n-praxis:#9AA6B2; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#141B26; --card:#1E2A3A; --ink:#EEF2F6; --soft:#C3CCD8; --line:#3A4A60;
   --blue:#7FB0E6; --orange:#F2A66B; --green:#79C59A; --grey:#9AA6B2; --tint:#22314A; --warm:#3A2A20;
-  --heat0:#1A2433; --heat1:#25456E; --heat2:#3C6EA8; --heat3:#7FB0E6; --night:#8A6FC0;
+  --heat0:#1A2433; --heat1:#25456E; --heat2:#3C6EA8; --heat3:#7FB0E6; --on-heat2:#EEF2F6; --on-heat3:#0F172A; --night:#8A6FC0;
   --n-anna:#F2A66B; --n-ben:#7FB0E6; --n-cem:#79C59A; --n-dila:#C49BE6; --n-praxis:#9AA6B2; color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -58,7 +58,7 @@ svg text{fill:var(--ink);font-family:"Segoe UI",Calibri,Arial,sans-serif}
 .heat .d{font-weight:700;align-self:center}
 .heat .c{height:26px;border-radius:4px;background:var(--heat0);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink)}
 .heat .c.n{outline:2px solid var(--night);outline-offset:-2px}
-.heat .c.l1{background:var(--heat1)}.heat .c.l2{background:var(--heat2);color:#fff}.heat .c.l3{background:var(--heat3);color:#fff}
+.heat .c.l1{background:var(--heat1)}.heat .c.l2{background:var(--heat2);color:var(--on-heat2)}.heat .c.l3{background:var(--heat3);color:var(--on-heat3)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--soft);margin-top:8px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:18px;height:12px;border-radius:3px;display:inline-block}
@@ -73,14 +73,20 @@ svg text{fill:var(--ink);font-family:"Segoe UI",Calibri,Arial,sans-serif}
 .merke{background:var(--warm);border:2px solid var(--orange);border-radius:12px;padding:14px 16px;margin-top:16px}
 .merke h3{margin:0 0 6px;font-size:17px}
 textarea{width:100%;min-height:110px;font-size:15px;font-family:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.themebtn{float:right;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:14px}
+.quiz .opts button:disabled{opacity:.55;cursor:not-allowed}
+.topbar-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.backlink{color:var(--blue);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;font-size:14px}
+.themebtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:14px}
 footer{font-size:13px;color:var(--soft);margin-top:24px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<button class="themebtn" id="themeBtn" aria-label="Hell- oder Dunkelmodus umschalten">Hell/Dunkel</button>
+<div class="topbar-nav">
+  <a class="backlink" href="../../../index.html">← Übersicht</a>
+  <button class="themebtn" id="themeBtn" aria-label="Hell- oder Dunkelmodus umschalten">Hell/Dunkel</button>
+</div>
 <h1>Metadaten-Detektiv</h1>
 <p class="lead">Anna, Ben, Cem und Dila nutzen einen Messenger mit <b>Ende-zu-Ende-Verschlüsselung</b>. Der Server der Messenger-Firma kann keine einzige Nachricht lesen. Trotzdem speichert er eine Woche lang, <b>wer wann wem was für eine Nachricht</b> schickt. Du bist jetzt der Server. Was weißt du über die vier?</p>
 
@@ -155,7 +161,7 @@ footer{font-size:13px;color:var(--soft);margin-top:24px}
   <textarea id="notes" aria-label="Detektiv-Notizen" placeholder="z. B. Ben und Cem … weil …"></textarea>
 </section>
 
-<footer>Gehört zur Simulation <a href="../wer-liest-mit/" style="color:var(--blue)">Wer liest mit?</a> · IuM Klasse 7 · 3.2.4.1 Einfache kryptographische Verfahren, Teilkompetenz (2) · Alle Personen und Daten sind erfunden. · M. Zimmer, 2026 · CC BY-SA 4.0</footer>
+<footer>Gehört zur Simulation <a href="../wer-liest-mit/index.html" style="color:var(--blue)">Wer liest mit?</a> · IuM Klasse 7 · 3.2.4.1 Einfache kryptographische Verfahren, Teilkompetenz (2) · Alle Personen und Daten sind erfunden. · M. Zimmer, 2026 · CC BY-SA 4.0</footer>
 </main>
 
 <script>
@@ -339,7 +345,17 @@ footer{font-size:13px;color:var(--soft);margin-top:24px}
     {q:"Haben sich Anna und Cem wieder vertragen?",o:["Ja, ganz sicher.","Wahrscheinlich ja, ab Samstagabend.","Nein, sie schreiben sich nie wieder.","Das Protokoll sagt dazu gar nichts."],r:1,
      fb:"Samstag 19:20 Uhr schreibt Cem Anna zum ersten Mal seit Mittwoch, Anna antwortet nach zwei Minuten, am Sonntag geht es weiter. Aber: „ganz sicher“ ist zu viel. Metadaten liefern Hinweise, keine Beweise."}
   ];
-  var answered={},correct=0;
+  var answered={},correct=0,lockTimers={};
+  try{
+    var savedQuiz=JSON.parse(localStorage.getItem("md-quiz")||"{}");
+    if(savedQuiz&&savedQuiz.answered) answered=savedQuiz.answered;
+    if(savedQuiz&&typeof savedQuiz.correct==="number") correct=savedQuiz.correct;
+  }catch(e){}
+  function updateQuizScore(){
+    var done=Object.keys(answered).filter(function(k){return answered[k]===true;}).length;
+    $("score").textContent=done+" von "+Q.length+" Fällen gelöst"+(done===Q.length?" – "+correct+" davon im ersten Versuch.":".");
+    if(done===Q.length)$("merke").hidden=false;
+  }
   var qhtml="";
   Q.forEach(function(item,qi){
     qhtml+='<div class="q">'+(qi+1)+'. '+item.q+'</div><div class="opts" data-q="'+qi+'">';
@@ -352,23 +368,46 @@ footer{font-size:13px;color:var(--soft);margin-top:24px}
     qhtml+='</div><div class="fb" id="fb'+qi+'"></div>';
   });
   $("quiz").innerHTML=qhtml;
+  Q.forEach(function(item,qi){
+    if(answered[qi]===true){
+      var box=$("quiz").querySelector('.opts[data-q="'+qi+'"]');
+      if(box){
+        box.querySelectorAll('button').forEach(function(b){ b.disabled=true; if(+b.dataset.o===item.r) b.classList.add('right'); });
+      }
+      $("fb"+qi).innerHTML="<b>Richtig.</b> "+item.fb;
+    }
+  });
+  updateQuizScore();
   $("quiz").addEventListener("click",function(ev){
-    var btn=ev.target.closest("button[data-o]");if(!btn)return;
+    var btn=ev.target.closest("button[data-o]");if(!btn||btn.disabled)return;
     var box=btn.parentElement,qi=+box.dataset.q,oi=+btn.dataset.o,item=Q[qi];
     if(answered[qi]===true)return;
     if(oi===item.r){
       btn.classList.add("right");
       if(answered[qi]===undefined)correct++;
       answered[qi]=true;
+      box.querySelectorAll("button").forEach(function(b){ b.disabled=true; });
+      try{localStorage.setItem("md-quiz",JSON.stringify({answered:answered,correct:correct}));}catch(e){}
       $("fb"+qi).innerHTML="<b>Richtig.</b> "+item.fb;
     }else{
       btn.classList.add("wrong");
       if(answered[qi]===undefined)answered[qi]=false;
-      $("fb"+qi).innerHTML="<b>Noch nicht.</b> Schau dir die Spuren noch einmal an und versuche es erneut.";
+      try{localStorage.setItem("md-quiz",JSON.stringify({answered:answered,correct:correct}));}catch(e){}
+      var left=10,allBtns=box.querySelectorAll("button");
+      allBtns.forEach(function(b){ b.disabled=true; });
+      $("fb"+qi).innerHTML="<b>Noch nicht.</b> Schau dir die Spuren noch einmal an. (Nächster Versuch in "+left+" s.)";
+      clearInterval(lockTimers[qi]);
+      lockTimers[qi]=setInterval(function(){
+        left--;
+        if(left>0) $("fb"+qi).innerHTML="<b>Noch nicht.</b> Schau dir die Spuren noch einmal an. (Nächster Versuch in "+left+" s.)";
+        else{
+          clearInterval(lockTimers[qi]);
+          allBtns.forEach(function(b){ b.disabled=false; b.classList.remove("wrong"); });
+          $("fb"+qi).innerHTML="<b>Noch nicht.</b> Schau dir die Spuren noch einmal an und versuche es erneut.";
+        }
+      },1000);
     }
-    var done=Object.keys(answered).filter(function(k){return answered[k]===true;}).length;
-    $("score").textContent=done+" von "+Q.length+" Fällen gelöst"+(done===Q.length?" – "+correct+" davon im ersten Versuch.":".");
-    if(done===Q.length)$("merke").hidden=false;
+    updateQuizScore();
   });
 
   try{var n=localStorage.getItem("md-notes");if(n)$("notes").value=n;}catch(e){}

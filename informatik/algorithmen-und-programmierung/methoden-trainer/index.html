@@ -48,6 +48,8 @@
   .topbar h1 { margin: 0; font-size: 19px; letter-spacing: .03em; font-weight: 700; }
   .topbar h1 small { font-weight: 400; opacity: .9; letter-spacing: 0; margin-left: 6px; font-size: 14.5px; }
   .topbar .spacer { flex: 1; }
+  .topbar .back { color: #fff; text-decoration: none; font-size: 13.5px; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.32); }
+  .topbar .back:hover { background: rgba(255,255,255,.16); }
   .topbar button { background: rgba(255,255,255,.94); color: #162235; border-color: transparent; padding: 5px 11px; font-size: 14px; }
 
   .modes { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 20px 0; max-width: 1240px; margin: 0 auto; }
@@ -334,7 +336,7 @@
     #level-detail { display: block; margin: 6px 0 0; font-size: 13px; }
     .ls-here { position: static; order: 1; }
     .level-strip { padding: 8px; }
-    details.terms dl, .legend { grid-template-columns: 1fr; gap: 2px; }
+    details.terms dl, .legend { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     details.terms dd, .legend dd { margin-bottom: 6px; }
     .codebox { font-size: 13px; max-height: 46vh; }
     .ctrl .pos { margin-left: 0; width: 100%; }
@@ -354,6 +356,7 @@
 <body>
 
 <header class="topbar">
+  <a class="back" href="../../../index.html">← Übersicht</a>
   <h1>METHODEN-TRAINER <small>IMP 9 · Übergabeparameter &amp; Rückgabewerte</small></h1>
   <span class="spacer"></span>
   <button id="cr-badge" type="button" hidden title="Namen für die Lehreransicht ändern"></button>

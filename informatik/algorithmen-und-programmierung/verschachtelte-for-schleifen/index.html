@@ -61,6 +61,8 @@
   .topbar h1 { margin: 0; font-size: 19px; letter-spacing: .02em; font-weight: 700; }
   .topbar h1 small { font-weight: 400; opacity: .9; letter-spacing: 0; margin-left: 6px; font-size: 14px; }
   .topbar .spacer { flex: 1; }
+  .topbar .back { color: #fff; text-decoration: none; font-size: 13.5px; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.32); }
+  .topbar .back:hover { background: rgba(255,255,255,.16); }
   .head-prog { font-size: 13.5px; font-weight: 600; background: rgba(255,255,255,.16); padding: 4px 10px; border-radius: 999px; }
   .topbar button { background: rgba(255,255,255,.94); color: #162235; border-color: transparent; padding: 5px 11px; font-size: 14px; min-height: 34px; }
   .topbar button.toggle.on { background: #fff; color: #0f4584; box-shadow: inset 0 0 0 2px #ffd24c; font-weight: 600; }
@@ -223,8 +225,8 @@
 
   @media (max-width: 720px) {
     .topbar, .modes, main, footer { padding-left: 12px; padding-right: 12px; }
-    .ls-row { grid-template-columns: 1fr; }
-    details.terms dl { grid-template-columns: 1fr; gap: 2px; }
+    .ls-row { grid-template-columns: minmax(0, 1fr); }
+    details.terms dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     details.terms dd { margin-bottom: 6px; }
     pre.code, .skel, .cline { font-size: 12.8px; }
     table.vals th { white-space: normal; font-size: 12.5px; }
@@ -235,6 +237,7 @@
 <body>
 
 <header class="topbar">
+  <a class="back" href="../../../index.html">← Übersicht</a>
   <h1>VERSCHACHTELTE FOR-SCHLEIFEN <small>IMP 9 · Training bis AB 7</small></h1>
   <span class="spacer"></span>
   <span class="head-prog" id="head-prog">0 selbst gelöst</span>
@@ -688,6 +691,7 @@ function samePicture(a, b) {
 //  Canvas-Darstellung
 // =====================================================================
 function paintCanvas(canvas, res, opts = {}) {
+  canvas.__paint = () => paintCanvas(canvas, res, opts);
   const { maxW = 360, maxH = 260, highlightLast = false, labels = null } = opts;
   const W = res.W, H = res.H;
   const scale = Math.min(maxW / W, maxH / H, 2.2);
@@ -1028,7 +1032,7 @@ function buildCount(lv) {
       { id: 'c0', label: `Durchläufe der äußeren Schleife (${sp.outer.v})`, val: res.outerIter, help: `Prüfe Startwert, Bedingung und Schrittweite von ${sp.outer.v} in der äußeren Schleife.` },
       { id: 'c1', label: 'Gezeichnete Formen im 1. äußeren Durchlauf', val: firstRow, help: `Setze den Startwert von ${sp.outer.v} ein und bestimme alle Durchläufe der inneren Schleife (${sp.inner.v}).` },
       { id: 'c2', label: 'Gezeichnete Formen im letzten äußeren Durchlauf', val: lastRow, help: `Bestimme den letzten gültigen Wert von ${sp.outer.v} und zähle damit die inneren Durchläufe.` },
-      { id: 'c3', label: 'Gezeichnete Formen insgesamt', val: total, help: `Addiere die Anzahlen aller äußeren Durchläufe (${counts.join(' + ')}).` },
+      { id: 'c3', label: 'Gezeichnete Formen insgesamt', val: total, help: `Addiere die Anzahlen aller äußeren Durchläufe (${sp.outer.v} von Start bis Ende).` },
     ],
     tips: [
       `Die äußere Schleife (${sp.outer.v}) legt fest, wie oft die innere Schleife (${sp.inner.v}) jeweils komplett von vorn startet.`,
@@ -1059,7 +1063,7 @@ function buildOrder(lv) {
         ltr,
         val: idx + 1,
         op: res.ops[idx],
-        help: `Bei Punkt ${ltr} wird die ${idx + 1}. Form gezeichnet (${sp.outer.v} = ${res.ops[idx].oVal}, ${sp.inner.v} = ${res.ops[idx].iVal}).`,
+        help: `Verfolge für Punkt ${ltr} beide Schleifen ab dem Startwert Schritt für Schritt in Zeichenrichtung.`,
       };
     });
     return {
@@ -1124,7 +1128,7 @@ function buildTrace(lv) {
         label: c.label,
         val,
         ask,
-        help: `Aufruf ${opIdx + 1}, Spalte „${c.label}“: Setze ${sp.outer.v} = ${o.oVal} und ${sp.inner.v} = ${o.iVal} ein.`,
+        help: `Aufruf ${opIdx + 1}, Spalte „${c.label}“: Verfolge die Schleifenwerte bis zu diesem Aufruf und berechne damit ${c.label}.`,
       };
     });
     return { callNo: opIdx + 1, cells };
@@ -2156,12 +2160,12 @@ function checkTask() {
   if (APP.solved) return;
 
   if (m.id === 'count' || m.id === 'order' && t.variant === 'numbers') {
+    t.fields.forEach(f => $('#' + f.id).classList.remove('bad'));
     const empty = t.fields.some(f => $('#' + f.id).value.trim() === '');
     if (empty) return fb('info', 'Trage zuerst alle Felder ein – dann wird geprüft.');
     for (const f of t.fields) {
       const inp = $('#' + f.id);
       const raw = inp.value.trim();
-      inp.classList.remove('bad');
       if (!/^\d+$/.test(raw) || Number(raw) !== f.val) {
         inp.classList.add('bad');
         inp.focus();
@@ -2182,13 +2186,13 @@ function checkTask() {
 
   if (m.id === 'trace') {
     const askCells = t.rows.flatMap(r => r.cells.filter(c => c.ask));
+    askCells.forEach(c => $('#' + c.id).classList.remove('bad'));
     if (askCells.some(c => $('#' + c.id).value.trim() === '')) {
       return fb('info', 'Ergänze zuerst alle leeren Felder in der Tabelle.');
     }
     for (const c of askCells) {
       const inp = $('#' + c.id);
       const raw = inp.value.trim();
-      inp.classList.remove('bad');
       if (!/^-?\d+$/.test(raw) || Number(raw) !== c.val) {
         inp.classList.add('bad');
         inp.focus();
@@ -2298,9 +2302,8 @@ $('#show-walk').addEventListener('click', () => {
 $('#btn-grid').addEventListener('click', () => {
   APP.gridOn = !APP.gridOn;
   saveState();
-  renderTop();
-  renderTask();
-  if (!$('#walk').hidden && APP.solved) renderWalk();
+  $('#btn-grid').classList.toggle('on', APP.gridOn);
+  document.querySelectorAll('canvas').forEach(c => { if (c.__paint) c.__paint(); });
 });
 $('#btn-theme').addEventListener('click', () => {
   const dark = APP.theme === 'dark' || (!APP.theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -2309,6 +2312,7 @@ $('#btn-theme').addEventListener('click', () => {
   applyTheme();
 });
 $('#reset-progress').addEventListener('click', () => {
+  if (!confirm('Lernstand in diesem Browser wirklich vollständig zurücksetzen?')) return;
   APP.stats = { solved: 0, byMode: {} };
   saveState();
   renderTop();
