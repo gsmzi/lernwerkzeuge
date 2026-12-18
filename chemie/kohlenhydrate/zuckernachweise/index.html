@@ -5,9 +5,9 @@
 :root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#5cc9b5;--accent-strong:#8fe0d0;--accent-soft:#1a3430;--on-accent:#10141f;--head-bg:#155e53;--head-bg-2:#0d3d36;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
 /* basis: ende */
 :root{--kupfer-blau:#5295ce;--kupferoxid:#b55730;--silber-loesung:#c8d6db;--silber:#acb4b8;--testfeld-hell:#e1d7ac;--testfeld-gruen:#739756;--seliwanow-hell:#e6cebc;--kirschrot:#a5374e;--iod-braun:#a77234;--iod-blau:#293b85}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 var(--sans)}main{max-width:980px;margin:auto;padding:clamp(14px,4vw,48px)}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.04;letter-spacing:-.04em;margin:.2em 0}h2,h3{line-height:1.2}small,figcaption{color:var(--muted)}section{margin:1rem 0;padding:clamp(14px,3vw,26px);background:var(--panel);border:1px solid var(--line);border-radius:1rem}button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.45rem .7rem;max-width:100%}button{cursor:pointer}button:disabled{opacity:.55}.primary{background:var(--accent);color:var(--on-accent)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}label{display:inline-grid;gap:.2rem;max-width:100%;min-width:0}select{min-width:0}input[type=range]{width:100%;accent-color:var(--accent)}figure{margin:0;background:var(--code-bg);border-radius:.6rem;padding:1rem}svg{display:block;width:100%;max-height:270px;color:var(--ink)}.note,output{display:block;background:var(--accent-soft);border-left:4px solid var(--accent);padding:.7rem 1rem;margin:.75rem 0}progress{accent-color:var(--accent);width:100%}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent)}[hidden]{display:none!important}.big{font-size:1.4rem;font-weight:650}
-</style></head><body><main><small>Leistungsfach Chemie · Kohlenhydrate</small><h1>Zuckerlabor: unbekannte Probe</h1><p>Wähle Nachweise, vergleiche Originalprobe und Hydrolysat und begründe die Identifikation anhand deiner Befunde.</p>
-<section><h2>Welche Probe liegt vor?</h2><p>Die Probe enthält einen Stoff aus der Auswahlliste. Jeder Versuch verwendet eine frische Teilprobe. Sammle Befunde, bis genau ein Kandidat übrig bleibt.</p><div class="row"><label>Teilprobe<select id="prep"><option>Originalprobe</option><option>Nach vollständiger Hydrolyse und Neutralisation</option></select></label><label>Nachweis<select id="test"></select></label><button id="run">Versuch auswerten</button></div><figure><figcaption>Versuchsprotokoll</figcaption><div id="tube"></div><ol id="log"></ol><p id="empty">Noch keine Beobachtung.</p></figure><label>Meine Probe ist …<select id="answer"></select></label><div class="row"><button id="check" class="primary">Prüfen</button><button id="new">Neue Aufgabe</button></div><p id="feedback" aria-live="polite"></p></section>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 var(--sans)}main{max-width:980px;margin:auto;padding:clamp(14px,4vw,48px)}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.04;letter-spacing:-.04em;margin:.2em 0}h2,h3{line-height:1.2}small,figcaption{color:var(--muted)}.topbar{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.25rem}.back{display:inline-flex;align-items:center;gap:.3rem;font-size:.9rem;color:var(--accent-strong);text-decoration:none;border:1px solid var(--line);background:var(--panel);padding:.28rem .65rem;border-radius:.5rem}.back:hover{border-color:var(--accent)}section{margin:1rem 0;padding:clamp(14px,3vw,26px);background:var(--panel);border:1px solid var(--line);border-radius:1rem}button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.45rem .7rem;max-width:100%}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}label{display:inline-grid;gap:.2rem;max-width:100%;min-width:0}select{min-width:0}input[type=range]{width:100%;accent-color:var(--accent)}figure{margin:0;background:var(--code-bg);border-radius:.6rem;padding:1rem}svg{display:block;width:100%;max-height:270px;color:var(--ink)}.note,output{display:block;background:var(--accent-soft);border-left:4px solid var(--accent);padding:.7rem 1rem;margin:.75rem 0}progress{accent-color:var(--accent);width:100%}.fb{padding:.55rem .85rem;border-radius:.55rem;margin-top:.65rem}.fb:empty{display:none}.fb.ok{background:var(--ok-soft);color:var(--ok-ink);border:1px solid var(--ok)}.fb.err{background:var(--err-soft);color:var(--err-ink);border:1px solid var(--err)}.fb.info{background:var(--warn-soft);color:var(--warn-ink);border:1px solid var(--warn)}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent)}[hidden]{display:none!important}.big{font-size:1.4rem;font-weight:650}
+</style></head><body><main><div class="topbar"><a class="back" href="../../../index.html">← Übersicht</a><small>Leistungsfach Chemie · Kohlenhydrate</small><small id="score" style="margin-left:auto"></small></div><h1>Zuckerlabor: unbekannte Probe</h1><p>Wähle Nachweise, vergleiche Originalprobe und Hydrolysat und begründe die Identifikation anhand deiner Befunde.</p>
+<section><h2>Welche Probe liegt vor?</h2><p>Die Probe enthält einen Stoff aus der Auswahlliste. Jeder Versuch verwendet eine frische Teilprobe. Sammle Befunde, bis genau ein Kandidat übrig bleibt.</p><div class="row"><label>Teilprobe<select id="prep"><option>Originalprobe</option><option>Nach vollständiger Hydrolyse und Neutralisation</option></select></label><label>Nachweis<select id="test"></select></label><button id="run">Versuch auswerten</button></div><figure><figcaption>Versuchsprotokoll</figcaption><div id="tube"></div><ol id="log"></ol><p id="empty">Noch keine Beobachtung.</p></figure><label>Meine Probe ist …<select id="answer"></select></label><div class="row"><button id="check" class="primary">Prüfen</button><button id="hint" type="button">Tipp</button><button id="solve" type="button" hidden>Lösung zeigen</button><button id="new">Neue Aufgabe</button></div><p id="feedback" class="fb" aria-live="polite"></p></section>
 <section><h2>Befunde verstehen</h2><details><summary>Was zeigen die Nachweise?</summary><p>Fehling und Tollens zeigen reduzierende Stoffe an. Der GOD-Test reagiert auf freie D-Glucose. Ein rascher kirschroter Seliwanow-Befund spricht für eine Ketohexose oder einen Stoff, der sie in der sauren Probe freisetzt. Iod-Kaliumiodid bildet mit der Amylose der Stärke einen tiefblauen Komplex.</p></details><details><summary>Vertiefung · Warum reagiert Fructose mit Fehling?</summary><p>Im alkalischen Milieu können sich Fructose und Aldosen über ein gemeinsames Endiol ineinander umwandeln. Verfolge die Veränderung an C1 und C2.</p><label>Umlagerung<input id="step" type="range" min="0" max="2" value="0"></label><button id="animate">Abspielen</button><output id="formula"></output><small>R steht für den unveränderten Rest ab C3. Die neu entstehenden Aldosen können das Nachweisreagenz reduzieren.</small></details></section></main><script>
 const $=s=>document.querySelector(s);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -16,14 +16,24 @@ const choices=(items,blank=false)=>(blank?'<option value="">Wählen …</option>
 const draw=(body,label,view='0 0 360 180')=>'<svg role="img" aria-label="'+label+'" viewBox="'+view+'">'+body+'</svg>';
 const line=(x,y,u,v,color='currentColor',w=2,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
 const textAt=(x,y,t,size=14)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="currentColor" font-size="'+size+'">'+t+'</text>';
-let lockTimer,locked=false,solved=false;
-function resetCheck(){clearInterval(lockTimer);locked=false;solved=false;$('#answer').disabled=false;$('#check').disabled=false;$('#check').textContent='Prüfen';$('#feedback').textContent=''}
+const SCORE_KEY='zuckernachweise.score';
+let score=0;try{score=Number(localStorage.getItem(SCORE_KEY))||0}catch(e){score=0}
+function renderScore(){$('#score').textContent=score?'Gelöst (1. Versuch): '+score:''}
+renderScore();
+let lockTimer,locked=false,solved=false,hadWrong=false,fails=0;
+function showFb(kind,msg){const f=$('#feedback');f.className='fb'+(kind?' '+kind:'');f.textContent=msg}
+function resetCheck(){clearInterval(lockTimer);locked=false;solved=false;hadWrong=false;fails=0;$('#answer').disabled=false;$('#check').disabled=false;$('#check').textContent='Prüfen';$('#solve').hidden=true;$('#solve').disabled=false;showFb('','')}
 function grade(complete,correct,good,hint){
  if(locked||solved)return;
- const b=$('#check'),f=$('#feedback');
- if(!complete){f.textContent='Ergänze zuerst alle Angaben und Beobachtungen.';return}
- f.textContent=correct?good:hint;b.disabled=true;
- if(correct){solved=true;$('#answer').disabled=true;return}
+ const b=$('#check');
+ if(!complete){showFb('info','Wähle eine Probe aus und führe mindestens einen Nachweis durch.');return}
+ if(correct){
+  showFb('ok',good);b.disabled=true;solved=true;$('#answer').disabled=true;$('#solve').disabled=true;
+  if(!hadWrong){score++;try{localStorage.setItem(SCORE_KEY,String(score))}catch(e){}renderScore()}
+  return;
+ }
+ hadWrong=true;fails++;if(fails>=2)$('#solve').hidden=false;
+ showFb('err',hint);b.disabled=true;
  locked=true;let left=10;b.textContent='Prüfen (10 s)';
  lockTimer=setInterval(()=>{left--;b.textContent=left?'Prüfen ('+left+' s)':'Prüfen';if(!left){clearInterval(lockTimer);locked=false;b.disabled=false}},1000);
 }
@@ -48,17 +58,20 @@ function tube(t,value){
 $('#run').onclick=()=>{
  if(solved)return;
  const prep=$('#prep').selectedIndex,t=$('#test').selectedIndex;
- if(observations.some(o=>o.prep===prep&&o.t===t)){$('#feedback').textContent='Dieser Befund steht schon im Protokoll.';return}
- const value=code(secret,prep,t);$('#tube').innerHTML=tube(t,value);observations.push({prep,t,value});const li=document.createElement('li');li.textContent=(prep?'Hydrolysat':'Originalprobe')+' · '+tests[t]+' — '+findings[t][value];$('#log').append(li);$('#empty').hidden=true;$('#feedback').textContent='';
+ if(observations.some(o=>o.prep===prep&&o.t===t)){showFb('info','Dieser Befund steht schon im Protokoll.');return}
+ const value=code(secret,prep,t);$('#tube').innerHTML=tube(t,value);observations.push({prep,t,value});const li=document.createElement('li');li.textContent=(prep?'Hydrolysat':'Originalprobe')+' · '+tests[t]+' — '+findings[t][value];$('#log').append(li);$('#empty').hidden=true;showFb('','');
 };
 $('#check').onclick=()=>{
  if(locked||solved)return;
  const ans=$('#answer').value;
  if(!ans||!observations.length){grade(false);return}
  const possible=samples.filter((s,i)=>observations.every(o=>code(i,o.prep,o.t)===o.value));
- if(possible.includes(ans)&&possible.length>1){$('#feedback').textContent='Mehrere Kandidaten passen zu diesen Beobachtungen. Wähle einen weiteren Versuch.';return}
- grade(true,ans===samples[secret],'Richtig. Nur die Probe „'+samples[secret]+'“ passt zu allen protokollierten Befunden.','Mindestens ein Befund passt nicht zur gewählten Probe. Vergleiche die erwarteten Ergebnisse.');
+ if(possible.length>1){showFb('info','Mit deinen bisherigen Befunden sind noch '+possible.length+' Kandidaten möglich – führe erst einen weiteren Nachweis durch.');return}
+ const eff=observations.length<=2?' (sehr gezielt in '+observations.length+' Versuchen)':' (in '+observations.length+' Versuchen)';
+ grade(true,ans===samples[secret],'Richtig'+eff+': Nur „'+samples[secret]+'“ passt zu allen protokollierten Befunden.','Mindestens ein Befund passt nicht zur gewählten Probe. Vergleiche die erwarteten Ergebnisse.');
 };
+$('#hint').onclick=()=>showFb('info','Tipp: Prüfe zuerst mit Fehling oder Iod-Stärke die Originalprobe, und nutze dann gezielt GOD-Test, Seliwanow oder das Hydrolysat.');
+$('#solve').onclick=()=>{clearInterval(lockTimer);locked=false;solved=true;hadWrong=true;$('#answer').value=samples[secret];$('#answer').disabled=true;$('#check').disabled=true;$('#check').textContent='Prüfen';$('#solve').disabled=true;showFb('info','Lösung: „'+samples[secret]+'“ (zählt nicht als erster Versuch).');};
 $('#new').onclick=reset;reset();
 const stages=['Fructose · HOCH₂–C(=O)–R','1,2-Endiol · HO–CH=C(OH)–R','Glucose oder Mannose · O=CH–CH(OH)–R'];
 let movie;
