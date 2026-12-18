@@ -5,16 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mehrbit-Addierer (Ripple-Carry-Addierer)</title>
   <style>
-    /* basis: dunkel=nein | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+    /* basis: dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
     :root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#2f5bd0;--accent-strong:#2147a8;--accent-soft:#e9eefc;--on-accent:#ffffff;--head-bg:#2f5bd0;--head-bg-2:#2147a8;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+    @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#8fa8ff;--accent-strong:#b8c8ff;--accent-soft:#232c4a;--on-accent:#10141f;--head-bg:#2b3f86;--head-bg-2:#1c2a5c;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+    :root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#8fa8ff;--accent-strong:#b8c8ff;--accent-soft:#232c4a;--on-accent:#10141f;--head-bg:#2b3f86;--head-bg-2:#1c2a5c;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
     /* basis: ende */
     :root {
-      color-scheme: light;
+      color-scheme: light dark;
       --bit-0: #ecf0f4;
       --bit-1: #d7edff;
+      --bit-1-bdr: #8fc8f3;
+      --bit-1-ink: #053b66;
       --carry: #f5b84b;
-      --sum: #9fd6b3;
+      --sum: #eff9f2;
+      --sum-bdr: #a9d8b8;
+      --stage-grad-1: #ffffff;
+      --stage-grad-2: #f4f7fb;
+      --info-bg: #f1f8ff;
+      --info-bdr: #b9d8f1;
+      --sign-bdr: #7aa9d6;
       --shadow: 0 16px 38px rgba(31, 42, 55, 0.12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bit-0: #242b36;
+        --bit-1: #173452;
+        --bit-1-bdr: #3b7db8;
+        --bit-1-ink: #bfe2ff;
+        --sum: #173425;
+        --sum-bdr: #2d7a53;
+        --stage-grad-1: #202632;
+        --stage-grad-2: #181c23;
+        --info-bg: #17273b;
+        --info-bdr: #2c4e75;
+        --sign-bdr: #4d80b8;
+        --shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+      }
     }
 
     * {
@@ -24,12 +51,9 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background:
-        linear-gradient(180deg, rgba(255,255,255,0.72), rgba(246,247,249,0.94)),
-        repeating-linear-gradient(90deg, transparent 0 38px, rgba(18,103,177,0.05) 39px 40px),
-        repeating-linear-gradient(0deg, transparent 0 38px, rgba(18,103,177,0.04) 39px 40px);
+      background: var(--bg);
       color: var(--ink);
-      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      font-family: var(--sans);
       letter-spacing: 0;
     }
 
@@ -42,13 +66,15 @@
       cursor: pointer;
     }
 
-    button:disabled {
+    button:disabled,
+    input:disabled {
       cursor: not-allowed;
-      opacity: 0.5;
+      opacity: 0.52;
     }
 
     button:focus-visible,
-    input:focus-visible {
+    input:focus-visible,
+    a:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -68,9 +94,34 @@
       border-bottom: 1px solid var(--line);
     }
 
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      margin-bottom: 6px;
+    }
+
+    a.back {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    a.back:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     h1 {
-      margin: 0 0 5px;
-      font-size: clamp(1.55rem, 2.6vw, 2.25rem);
+      margin: 0;
+      font-size: clamp(1.45rem, 2.5vw, 2.15rem);
       line-height: 1.08;
     }
 
@@ -101,7 +152,7 @@
     }
 
     .panel {
-      background: rgba(255,255,255,0.94);
+      background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 8px;
       box-shadow: var(--shadow);
@@ -176,26 +227,38 @@
 
     .segmented button.active,
     .ghost:hover:not(:disabled) {
-      background: #fff;
+      background: var(--panel);
       border-color: var(--line);
       box-shadow: 0 3px 10px rgba(20, 33, 48, 0.08);
     }
 
     .segmented button.active {
-      color: var(--accent-strong);
+      color: var(--accent);
+    }
+
+    .ghost.primary {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
+    }
+
+    .ghost.primary:hover:not(:disabled) {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: var(--on-accent);
     }
 
     .signed-extra {
       margin-top: 12px;
       padding: 12px;
-      border: 1px solid #b9d8f1;
+      border: 1px solid var(--info-bdr);
       border-radius: 8px;
-      background: #f1f8ff;
+      background: var(--info-bg);
     }
 
     .signed-extra h3 {
       margin-bottom: 6px;
-      color: var(--accent-strong);
+      color: var(--accent);
     }
 
     .field-group {
@@ -225,7 +288,7 @@
       border-radius: 7px;
       padding: 8px 10px;
       color: var(--ink);
-      background: #fff;
+      background: var(--code-bg);
     }
 
     input[type="range"] {
@@ -235,7 +298,7 @@
 
     .bits {
       display: grid;
-      grid-template-columns: repeat(var(--bit-count), minmax(32px, 1fr));
+      grid-template-columns: repeat(var(--bit-count), minmax(0, 1fr));
       gap: 6px;
     }
 
@@ -254,17 +317,17 @@
 
     .bit-button[data-on="1"] {
       background: var(--bit-1);
-      border-color: #8fc8f3;
-      color: #053b66;
+      border-color: var(--bit-1-bdr);
+      color: var(--bit-1-ink);
     }
 
-    .bit-button:hover {
+    .bit-button:hover:not(:disabled) {
       transform: translateY(-1px);
     }
 
     .bit-index {
       display: grid;
-      grid-template-columns: repeat(var(--bit-count), minmax(32px, 1fr));
+      grid-template-columns: repeat(var(--bit-count), minmax(0, 1fr));
       gap: 6px;
       color: var(--muted);
       font-size: 0.72rem;
@@ -300,7 +363,7 @@
 
     .prediction-bits {
       display: grid;
-      grid-template-columns: repeat(var(--bit-count), minmax(34px, 42px));
+      grid-template-columns: repeat(var(--bit-count), minmax(0, 42px));
       gap: 6px;
     }
 
@@ -311,17 +374,19 @@
       background: var(--bit-0);
       color: var(--ink);
       font-weight: 850;
+      min-width: 0;
     }
 
     .prediction-bits button[data-on="1"] {
       background: var(--bit-1);
-      border-color: #8fc8f3;
-      color: #053b66;
+      border-color: var(--bit-1-bdr);
+      color: var(--bit-1-ink);
     }
 
     .task-feedback {
       min-height: 24px;
-      font-weight: 750;
+      font-weight: 700;
+      white-space: pre-line;
     }
 
     .task-feedback.good {
@@ -330,6 +395,35 @@
 
     .task-feedback.bad {
       color: var(--err);
+    }
+
+    .task-feedback.info {
+      color: var(--warn-ink);
+    }
+
+    .score-bar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .score-bar .score-count {
+      color: var(--ok);
+      font-weight: 800;
+    }
+
+    .task-guard-note {
+      margin-top: 12px;
+      padding: 8px 10px;
+      border: 1px solid var(--warn);
+      border-radius: 7px;
+      background: var(--warn-soft);
+      color: var(--warn-ink);
+      font-size: 0.84rem;
     }
 
     .metric {
@@ -360,12 +454,23 @@
 
     .overflow-box {
       border-left: 5px solid var(--ok);
-      background: #eef8f2;
+      background: var(--ok-soft);
+      color: var(--ok-ink);
+    }
+
+    .overflow-box .label {
+      color: var(--ok-ink);
+      opacity: 0.85;
     }
 
     .overflow-box.warn {
       border-left-color: var(--err);
-      background: #fff0ef;
+      background: var(--err-soft);
+      color: var(--err-ink);
+    }
+
+    .overflow-box.warn .label {
+      color: var(--err-ink);
     }
 
     .equation {
@@ -500,8 +605,8 @@
     }
 
     .stage.sign-stage {
-      border-color: #7aa9d6;
-      box-shadow: inset 0 0 0 2px rgba(18, 103, 177, 0.12);
+      border-color: var(--sign-bdr);
+      box-shadow: inset 0 0 0 2px rgba(47, 91, 208, 0.16);
     }
 
     .stage.highlight,
@@ -540,9 +645,10 @@
       display: grid;
       place-items: center;
       min-height: 68px;
-      border: 2px solid #768395;
+      border: 2px solid var(--muted);
       border-radius: 8px;
-      background: linear-gradient(180deg, #ffffff, #f4f7fb);
+      background: linear-gradient(180deg, var(--stage-grad-1), var(--stage-grad-2));
+      color: var(--ink);
       font-weight: 900;
     }
 
@@ -558,7 +664,8 @@
 
     .signal {
       border: 1px solid var(--line);
-      background: #fff;
+      background: var(--code-bg);
+      color: var(--ink);
       border-radius: 7px;
       min-height: 42px;
       padding: 7px;
@@ -588,6 +695,7 @@
     .carry {
       background: var(--carry-bg, #fff7e6);
       border-color: var(--carry-border, #edca81);
+      color: #17202a;
       box-shadow: inset 0 0 0 2px rgba(255,255,255,0.42);
     }
 
@@ -603,8 +711,8 @@
     }
 
     .sum {
-      background: #eff9f2;
-      border-color: #a9d8b8;
+      background: var(--sum);
+      border-color: var(--sum-bdr);
     }
 
     .rule-grid {
@@ -617,13 +725,13 @@
       border: 1px solid var(--line);
       border-radius: 8px;
       padding: 14px;
-      background: #fff;
+      background: var(--panel);
       display: grid;
       gap: 8px;
     }
 
     .rule strong {
-      color: var(--accent-strong);
+      color: var(--accent);
     }
 
     .badge {
@@ -635,16 +743,16 @@
       padding: 5px 10px;
       font-weight: 800;
       font-size: 0.8rem;
-      background: #eef8f2;
-      color: var(--ok);
-      border: 1px solid #b8dec6;
+      background: var(--ok-soft);
+      color: var(--ok-ink);
+      border: 1px solid var(--ok);
       white-space: nowrap;
     }
 
     .badge.bad {
-      background: #fff0ef;
-      color: var(--err);
-      border-color: #f4b8b2;
+      background: var(--err-soft);
+      color: var(--err-ink);
+      border-color: var(--err);
     }
 
     .truth {
@@ -710,7 +818,13 @@
 
       .result-grid,
       .rule-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .bits,
+      .bit-index,
+      .prediction-bits {
+        gap: 4px;
       }
 
       .equation-line {
@@ -735,7 +849,10 @@
   <div class="app">
     <header class="topbar">
       <div>
-        <h1>Mehrbit-Addierer (Ripple-Carry-Addierer)</h1>
+        <div class="top-row">
+          <a class="back" href="../../../index.html">← Übersicht</a>
+          <h1>Mehrbit-Addierer (Ripple-Carry-Addierer)</h1>
+        </div>
         <p class="subtitle">
           <span>Stelle zwei Zahlen ein und beobachte: Bit 0 nutzt einen Halbaddierer aus a<sub>0</sub> und b<sub>0</sub>; die weiteren Bits nutzen Volladdierer aus a<sub>x</sub>, b<sub>x</sub> und ü<sub>x-1</sub>.</span>
           <span>Was hat es mit dem Überlauf auf sich?</span>
@@ -787,6 +904,9 @@
             <div class="bit-index" id="bBitIndex"></div>
             <div class="bits" id="bBits" aria-label="Bits von B"></div>
           </div>
+        </div>
+        <div class="task-guard-note" id="taskGuardNote" hidden>
+          Während eine Aufgabe läuft, sind die Eingaben für A und B gesperrt.
         </div>
       </aside>
 
@@ -889,9 +1009,14 @@
               </div>
             </div>
             <div class="task-controls">
-              <button type="button" class="ghost" id="newTaskBtn">Aufgabe stellen</button>
-              <button type="button" class="ghost" id="checkTaskBtn" disabled>Prüfen</button>
+              <button type="button" class="ghost" id="newTaskBtn">Neue Aufgabe</button>
+              <button type="button" class="ghost primary" id="checkTaskBtn" disabled>Prüfen</button>
+              <button type="button" class="ghost" id="hintBtn" hidden>Tipp</button>
+              <button type="button" class="ghost" id="solutionBtn" hidden>Lösung zeigen</button>
             </div>
+          </div>
+          <div class="score-bar" id="scoreBar" hidden>
+            Richtig im Erstversuch: <span class="score-count" id="scoreCount">0</span> / <span id="scoreTotal">0</span>
           </div>
         </section>
 
@@ -900,6 +1025,15 @@
   </div>
 
   <script>
+    const SCORE_KEY = "mehrbit.score.v1";
+    let savedScore = { correct: 0, total: 0 };
+    if (typeof localStorage !== "undefined") {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SCORE_KEY) || "{}");
+        if (Number.isInteger(raw.correct) && Number.isInteger(raw.total)) savedScore = raw;
+      } catch (e) { /* ohne Speicher */ }
+    }
+
     const state = {
       width: 4,
       mode: "unsigned",
@@ -910,9 +1044,17 @@
       task: {
         enabled: false,
         active: false,
+        solved: false,
         guess: [],
         overflowGuess: null,
-        feedback: ""
+        feedback: "",
+        feedbackKind: "",
+        hintShown: false,
+        fails: 0,
+        usedSolution: false,
+        counted: false,
+        correct: savedScore.correct,
+        total: savedScore.total
       }
     };
 
@@ -972,12 +1114,37 @@
       taskFeedback: document.getElementById("taskFeedback"),
       newTaskBtn: document.getElementById("newTaskBtn"),
       checkTaskBtn: document.getElementById("checkTaskBtn"),
+      hintBtn: document.getElementById("hintBtn"),
+      solutionBtn: document.getElementById("solutionBtn"),
+      scoreBar: document.getElementById("scoreBar"),
+      scoreCount: document.getElementById("scoreCount"),
+      scoreTotal: document.getElementById("scoreTotal"),
+      taskGuardNote: document.getElementById("taskGuardNote"),
       playBtn: document.getElementById("playBtn"),
       animationStatus: document.getElementById("animationStatus"),
       randomBtn: document.getElementById("randomBtn")
     };
 
     let animInterval = null;
+    let lockInterval = null;
+    let lockRemaining = 0;
+    let lockBaseMsg = "";
+
+    function saveScore() {
+      if (typeof localStorage === "undefined") return;
+      try {
+        localStorage.setItem(SCORE_KEY, JSON.stringify({ correct: state.task.correct, total: state.task.total }));
+      } catch (e) { /* ohne Speicher */ }
+    }
+
+    function clearTaskLock() {
+      if (lockInterval !== null) {
+        clearInterval(lockInterval);
+        lockInterval = null;
+      }
+      lockRemaining = 0;
+      lockBaseMsg = "";
+    }
 
     function stopAnimation() {
       if (animInterval !== null) clearInterval(animInterval);
@@ -987,7 +1154,9 @@
 
     function resetCalculation() {
       stopAnimation();
+      clearTaskLock();
       state.task.feedback = "";
+      state.task.feedbackKind = "";
       els.animationStatus.textContent = "Die Animation rechnet von Bit 0 (rechts) nach links.";
     }
 
@@ -1058,7 +1227,7 @@
     }
 
     function answersHidden() {
-      return state.task.enabled && state.task.active && !state.task.feedback;
+      return state.task.enabled && state.task.active && !state.task.solved;
     }
 
     function setCssBitCount() {
@@ -1067,15 +1236,18 @@
     }
 
     function setBit(valueName, bit) {
+      if (answersHidden()) return;
       resetCalculation();
       state[valueName] = state[valueName] ^ (1 << bit);
       state.task.feedback = "";
+      state.task.feedbackKind = "";
       render();
     }
 
     function renderBitControls(container, indexContainer, valueName) {
       container.innerHTML = "";
       indexContainer.innerHTML = "";
+      const locked = answersHidden();
       for (let bit = state.width - 1; bit >= 0; bit -= 1) {
         const index = document.createElement("span");
         index.textContent = bit === state.width - 1 ? `Bit ${bit}` : bit;
@@ -1086,6 +1258,7 @@
         button.className = "bit-button";
         button.dataset.on = String((state[valueName] >> bit) & 1);
         button.textContent = button.dataset.on;
+        button.disabled = locked;
         button.title = `Bit ${bit} umschalten`;
         button.addEventListener("click", () => setBit(valueName, bit));
         container.appendChild(button);
@@ -1167,7 +1340,10 @@
       els.taskToggleBtn.textContent = state.task.enabled ? "Aufgabenmodus deaktivieren" : "Aufgabenmodus aktivieren";
       els.taskToggleBtn.classList.toggle("active", state.task.enabled);
       els.taskAnswer.hidden = !state.task.enabled || !state.task.active;
-      els.checkTaskBtn.disabled = !state.task.enabled || !state.task.active || state.task.overflowGuess === null;
+      els.checkTaskBtn.disabled = !state.task.enabled || !state.task.active || state.task.solved || lockInterval !== null;
+      els.checkTaskBtn.textContent = lockInterval !== null ? `Prüfen (${lockRemaining} s)` : "Prüfen";
+      els.hintBtn.hidden = !state.task.enabled || !state.task.active || state.task.solved || state.task.hintShown;
+      els.solutionBtn.hidden = !state.task.enabled || !state.task.active || state.task.solved || state.task.fails < 2;
       els.taskOverflowLabel.textContent = `${overflowName}?`;
       els.taskPrompt.textContent = state.task.enabled && state.task.active
         ? `Aufgabe: ${displayValue(state.a)} ${opText} ${displayValue(state.b)} (${state.width} Bit, ${state.mode === "signed" ? "mit Vorzeichen" : "ohne Vorzeichen"})`
@@ -1181,10 +1357,15 @@
           button.dataset.taskBit = bit;
           button.dataset.on = String(state.task.guess[bit] ?? 0);
           button.textContent = button.dataset.on;
+          button.disabled = state.task.solved;
           button.title = `Ergebnisbit ${bit} umschalten`;
           button.addEventListener("click", () => {
+            if (state.task.solved) return;
             state.task.guess[bit] = state.task.guess[bit] ? 0 : 1;
-            state.task.feedback = "";
+            if (lockInterval === null) {
+              state.task.feedback = "";
+              state.task.feedbackKind = "";
+            }
             render();
           });
           els.predictionBits.appendChild(button);
@@ -1193,10 +1374,17 @@
 
       for (const button of els.taskOverflowButtons) {
         button.classList.toggle("active", button.dataset.taskOverflow === state.task.overflowGuess);
+        button.disabled = state.task.solved;
       }
 
-      els.taskFeedback.classList.remove("good", "bad");
-      if (state.task.feedback) {
+      els.scoreBar.hidden = state.task.total === 0;
+      els.scoreCount.textContent = String(state.task.correct);
+      els.scoreTotal.textContent = String(state.task.total);
+
+      els.taskFeedback.classList.remove("good", "bad", "info");
+      if (state.task.feedbackKind) {
+        els.taskFeedback.classList.add(state.task.feedbackKind);
+      } else if (state.task.feedback) {
         const isGood = state.task.feedback.startsWith("Richtig");
         els.taskFeedback.classList.add(isGood ? "good" : "bad");
       }
@@ -1224,6 +1412,14 @@
         button.classList.toggle("active", button.dataset.op === state.op);
       }
 
+      const taskLocked = answersHidden();
+      els.taskGuardNote.hidden = !taskLocked;
+      els.aNumber.disabled = taskLocked;
+      els.bNumber.disabled = taskLocked;
+      els.aRange.disabled = taskLocked;
+      els.bRange.disabled = taskLocked;
+      els.randomBtn.disabled = taskLocked;
+
       updateInputs("a", els.aNumber, els.aRange, els.aBitsLabel);
       updateInputs("b", els.bNumber, els.bRange, els.bBitsLabel);
       renderBitControls(els.aBits, els.aBitIndex, "a");
@@ -1233,9 +1429,9 @@
       if (taskHidden) stopAnimation();
       const wasDisabled = els.playBtn.disabled;
       els.playBtn.disabled = taskHidden;
-      els.playBtn.title = taskHidden ? "Prüfe zuerst deine Antwort, um die Animation freizuschalten." : "Rechnung schrittweise animieren";
+      els.playBtn.title = taskHidden ? "Löse zuerst die Aufgabe, um die Animation freizuschalten." : "Rechnung schrittweise animieren";
       if (taskHidden) {
-        els.animationStatus.textContent = "Die Animation ist im Aufgabenmodus gesperrt, solange die Antwort ungeprüft ist. Klicke auf „Prüfen“, um sie freizuschalten.";
+        els.animationStatus.textContent = "Die Animation ist im Aufgabenmodus gesperrt, solange die Aufgabe ungelöst ist.";
       } else if (wasDisabled) {
         els.animationStatus.textContent = "Die Animation rechnet von Bit 0 (rechts) nach links.";
       }
@@ -1350,34 +1546,55 @@ ${inputCarry}
       state.width = width;
       state.a &= mask();
       state.b &= mask();
+      if (state.task.enabled && state.task.active) {
+        startTask();
+        return;
+      }
       state.task.guess = Array(state.width).fill(0);
       state.task.feedback = "";
+      state.task.feedbackKind = "";
       render();
     }
 
     function setMode(mode) {
       resetCalculation();
       state.mode = mode;
+      if (state.task.enabled && state.task.active) {
+        startTask();
+        return;
+      }
       state.task.overflowGuess = null;
       state.task.feedback = "";
+      state.task.feedbackKind = "";
       render();
     }
 
     function setOp(op) {
       resetCalculation();
       state.op = op;
+      if (state.task.enabled && state.task.active) {
+        startTask();
+        return;
+      }
       state.task.overflowGuess = null;
       state.task.feedback = "";
+      state.task.feedbackKind = "";
       render();
     }
 
     function setTaskEnabled(enabled) {
       resetCalculation();
       state.task.enabled = enabled;
+      if (enabled) {
+        startTask();
+        return;
+      }
       state.task.active = false;
+      state.task.solved = false;
       state.task.guess = Array(state.width).fill(0);
       state.task.overflowGuess = null;
       state.task.feedback = "";
+      state.task.feedbackKind = "";
       state.animStep = null;
       render();
     }
@@ -1389,9 +1606,15 @@ ${inputCarry}
       state.b = Math.floor(Math.random() * (mask() + 1));
       state.animStep = null;
       state.task.active = true;
+      state.task.solved = false;
+      state.task.fails = 0;
+      state.task.hintShown = false;
+      state.task.usedSolution = false;
+      state.task.counted = false;
       state.task.guess = Array(state.width).fill(0);
       state.task.overflowGuess = null;
       state.task.feedback = "";
+      state.task.feedbackKind = "";
       render();
     }
 
@@ -1399,19 +1622,71 @@ ${inputCarry}
       return state.task.guess.reduce((value, bit, index) => value | ((bit ? 1 : 0) << index), 0);
     }
 
+    function startTaskLock(msg) {
+      clearTaskLock();
+      lockBaseMsg = msg;
+      lockRemaining = 10;
+      const paint = () => {
+        state.task.feedback = `${lockBaseMsg}\nNächster Versuch in ${lockRemaining} s …`;
+        state.task.feedbackKind = "bad";
+        renderTask();
+      };
+      lockInterval = setInterval(() => {
+        lockRemaining--;
+        if (lockRemaining <= 0) {
+          clearTaskLock();
+          state.task.feedback = "Du kannst es jetzt noch einmal versuchen.";
+          state.task.feedbackKind = "info";
+          renderTask();
+        } else {
+          paint();
+        }
+      }, 1000);
+      paint();
+    }
+
     function checkTask() {
+      if (!state.task.enabled || !state.task.active || state.task.solved || lockInterval !== null) return;
+      if (state.task.overflowGuess === null) {
+        state.task.feedback = "Wähle zuerst aus, ob ein Überlauf bzw. Borrow entsteht (Ja oder Nein).";
+        state.task.feedbackKind = "info";
+        renderTask();
+        return;
+      }
+
+      const firstAttempt = !state.task.counted;
+      state.task.counted = true;
+      if (firstAttempt) {
+        state.task.total += 1;
+        saveScore();
+      }
+
       const { resultRaw, activeOverflow } = computeState();
       const guessedResult = guessToRaw();
       const guessedOverflow = state.task.overflowGuess === "yes";
       const bitsOk = guessedResult === resultRaw;
       const overflowOk = guessedOverflow === activeOverflow;
-      const expectedBits = toBits(resultRaw);
-      const expectedOverflow = activeOverflow ? "ja" : "nein";
 
-      state.task.feedback = bitsOk && overflowOk
-        ? "Richtig: Ergebnisbits und Überlauf/Borrow passen."
-        : `Noch nicht: Erwartet werden ${expectedBits} und ${expectedOverflow}.`;
-      render();
+      if (bitsOk && overflowOk) {
+        clearTaskLock();
+        state.task.solved = true;
+        if (firstAttempt && !state.task.usedSolution) {
+          state.task.correct += 1;
+          saveScore();
+        }
+        state.task.feedback = "Richtig: Ergebnisbits und Überlauf/Borrow passen.";
+        state.task.feedbackKind = "good";
+        render();
+      } else {
+        state.task.fails += 1;
+        let msg = "Noch nicht richtig: Ergebnisbits und Überlauf/Borrow stimmen noch nicht. Rechne Bit für Bit von rechts (Bit 0) nach links.";
+        if (bitsOk && !overflowOk) {
+          msg = "Die Ergebnisbits passen bereits – prüfe noch einmal die Frage nach Überlauf/Borrow.";
+        } else if (!bitsOk && overflowOk) {
+          msg = "Überlauf/Borrow passt, aber bei den Ergebnisbits stimmt noch etwas nicht. Prüfe die Überträge von rechts nach links.";
+        }
+        startTaskLock(msg);
+      }
     }
 
     els.widthButtons.forEach(button => {
@@ -1427,38 +1702,48 @@ ${inputCarry}
     });
 
     els.aNumber.addEventListener("input", event => {
+      if (answersHidden()) return;
       resetCalculation();
       state.a = fromDisplayed(event.target.value);
       state.task.feedback = "";
+      state.task.feedbackKind = "";
       render();
     });
 
     els.bNumber.addEventListener("input", event => {
+      if (answersHidden()) return;
       resetCalculation();
       state.b = fromDisplayed(event.target.value);
       state.task.feedback = "";
+      state.task.feedbackKind = "";
       render();
     });
 
     els.aRange.addEventListener("input", event => {
+      if (answersHidden()) return;
       resetCalculation();
       state.a = fromDisplayed(event.target.value);
       state.task.feedback = "";
+      state.task.feedbackKind = "";
       render();
     });
 
     els.bRange.addEventListener("input", event => {
+      if (answersHidden()) return;
       resetCalculation();
       state.b = fromDisplayed(event.target.value);
       state.task.feedback = "";
+      state.task.feedbackKind = "";
       render();
     });
 
     els.randomBtn.addEventListener("click", () => {
+      if (answersHidden()) return;
       resetCalculation();
       state.a = Math.floor(Math.random() * (mask() + 1));
       state.b = Math.floor(Math.random() * (mask() + 1));
       state.task.feedback = "";
+      state.task.feedbackKind = "";
       render();
     });
 
@@ -1466,10 +1751,46 @@ ${inputCarry}
     els.checkTaskBtn.addEventListener("click", checkTask);
     els.taskToggleBtn.addEventListener("click", () => setTaskEnabled(!state.task.enabled));
 
+    els.hintBtn.addEventListener("click", () => {
+      state.task.hintShown = true;
+      if (state.op === "sub" && state.mode === "unsigned") {
+        state.task.feedback = "Tipp: Subtraktion A - B wird als A + (invertiertes B) + 1 gerechnet. Ein Borrow entsteht bei ohne Vorzeichen, wenn das höchste Carry-out 0 ist.";
+      } else if (state.mode === "signed") {
+        state.task.feedback = "Tipp: Im Zweierkomplement gibt es genau dann einen Überlauf, wenn ü_(x-1) (Carry-in ins höchste Bit) ≠ ü_x (Carry-out).";
+      } else {
+        state.task.feedback = "Tipp: Addiere von rechts nach links (Startübertrag 0). Bei ohne Vorzeichen entsteht ein Überlauf, wenn aus dem höchsten Bit ü_x = 1 herausfällt.";
+      }
+      state.task.feedbackKind = "info";
+      renderTask();
+    });
+
+    els.solutionBtn.addEventListener("click", () => {
+      clearTaskLock();
+      const { resultRaw, activeOverflow } = computeState();
+      state.task.usedSolution = true;
+      state.task.solved = true;
+      if (!state.task.counted) {
+        state.task.counted = true;
+        state.task.total += 1;
+        saveScore();
+      }
+      for (let bit = 0; bit < state.width; bit += 1) {
+        state.task.guess[bit] = (resultRaw >> bit) & 1;
+      }
+      state.task.overflowGuess = activeOverflow ? "yes" : "no";
+      state.task.feedback = `Lösung: ${toBits(resultRaw)}, Überlauf/Borrow: ${activeOverflow ? "ja" : "nein"}.`;
+      state.task.feedbackKind = "info";
+      render();
+    });
+
     els.taskOverflowButtons.forEach(button => {
       button.addEventListener("click", () => {
+        if (state.task.solved) return;
         state.task.overflowGuess = button.dataset.taskOverflow;
-        state.task.feedback = "";
+        if (lockInterval === null) {
+          state.task.feedback = "";
+          state.task.feedbackKind = "";
+        }
         render();
       });
     });

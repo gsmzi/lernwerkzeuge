@@ -6,23 +6,49 @@
   <title>Flipflop-Visualisierung – Interaktives Lernportal</title>
   <meta name="description" content="Interaktives Lernwerkzeug zum Verständnis verschiedener Flipflop-Arten: RS, Gated RS, D-Latch, JK und T. Mit interaktivem Taktgeber und Quizmodus.">
   <style>
-    /* basis: dunkel=nein | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+    /* basis: dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
     :root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#2f5bd0;--accent-strong:#2147a8;--accent-soft:#e9eefc;--on-accent:#ffffff;--head-bg:#2f5bd0;--head-bg-2:#2147a8;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+    @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#8fa8ff;--accent-strong:#b8c8ff;--accent-soft:#232c4a;--on-accent:#10141f;--head-bg:#2b3f86;--head-bg-2:#1c2a5c;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+    :root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#8fa8ff;--accent-strong:#b8c8ff;--accent-soft:#232c4a;--on-accent:#10141f;--head-bg:#2b3f86;--head-bg-2:#1c2a5c;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
     /* basis: ende */
     :root {
-      color-scheme: light;
+      color-scheme: light dark;
       --bit-0: #ecf0f4;
       --bit-1: #d7edff;
       --shadow: 0 16px 38px rgba(31, 42, 55, 0.12);
-      /* LogicSim colors matching the user screenshot */
-      --wire-low: #000000;
-      --wire-high: #ff0000;
-      --wire-invalid: #ff0000;
-      --wire-high-glow: rgba(255, 0, 0, 0.4);
-      --wire-invalid-glow: rgba(255, 0, 0, 0.4);
+      /* LogicSim colors */
+      --wire-low: #1e293b;
+      --wire-high: #ef4444;
+      --wire-invalid: #ef4444;
+      --wire-high-glow: rgba(239, 68, 68, 0.4);
+      --wire-invalid-glow: rgba(239, 68, 68, 0.4);
       --led-off: #cbd5e1;
       --led-q-on: #22c55e;
       --led-p-on: #ef4444;
+      --circuit-bg: #ffffff;
+      --gate-fill: #f8fafc;
+      --gate-hi: #fff3f3;
+      --info-bg: #f1f8ff;
+      --info-bdr: #b9d8f1;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bit-0: #242b36;
+        --bit-1: #173452;
+        --shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+        --wire-low: #94a3b8;
+        --wire-high: #ff5c5c;
+        --wire-invalid: #ff5c5c;
+        --wire-high-glow: rgba(255, 92, 92, 0.45);
+        --wire-invalid-glow: rgba(255, 92, 92, 0.45);
+        --led-off: #3c4654;
+        --circuit-bg: #121720;
+        --gate-fill: #1f2734;
+        --gate-hi: #2b2130;
+        --info-bg: #17273b;
+        --info-bdr: #2c4e75;
+      }
     }
 
     * {
@@ -32,12 +58,9 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background:
-        linear-gradient(180deg, rgba(255,255,255,0.72), rgba(246,247,249,0.94)),
-        repeating-linear-gradient(90deg, transparent 0 38px, rgba(18,103,177,0.05) 39px 40px),
-        repeating-linear-gradient(0deg, transparent 0 38px, rgba(18,103,177,0.04) 39px 40px);
+      background: var(--bg);
       color: var(--ink);
-      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      font-family: var(--sans);
       letter-spacing: 0;
     }
 
@@ -50,8 +73,15 @@
       cursor: pointer;
     }
 
+    button:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
     button:focus-visible,
-    input:focus-visible {
+    input:focus-visible,
+    a:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -71,9 +101,34 @@
       border-bottom: 1px solid var(--line);
     }
 
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      margin-bottom: 6px;
+    }
+
+    a.back {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    a.back:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     h1 {
-      margin: 0 0 5px;
-      font-size: clamp(1.55rem, 2.6vw, 2.25rem);
+      margin: 0;
+      font-size: clamp(1.45rem, 2.5vw, 2.15rem);
       line-height: 1.08;
     }
 
@@ -104,7 +159,7 @@
     }
 
     .panel {
-      background: rgba(255,255,255,0.94);
+      background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 8px;
       box-shadow: var(--shadow);
@@ -179,14 +234,26 @@
     }
 
     .segmented button.active,
-    .ghost:hover {
-      background: #fff;
+    .ghost:hover:not(:disabled) {
+      background: var(--panel);
       border-color: var(--line);
       box-shadow: 0 3px 10px rgba(20, 33, 48, 0.08);
     }
 
     .segmented button.active {
-      color: var(--accent-strong);
+      color: var(--accent);
+    }
+
+    .ghost.primary {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
+    }
+
+    .ghost.primary:hover:not(:disabled) {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: var(--on-accent);
     }
 
     /* Flipflop Controls Styling */
@@ -217,7 +284,7 @@
     .toggle-btn {
       width: 60px;
       height: 34px;
-      background-color: #cbd5e1;
+      background-color: var(--led-off);
       border-radius: 99px;
       position: relative;
       border: none;
@@ -271,7 +338,7 @@
 
     .led-card {
       border: 1px solid var(--line);
-      background: #fff;
+      background: var(--code-bg);
       border-radius: 8px;
       padding: 12px;
       text-align: center;
@@ -317,8 +384,8 @@
     .btn-reset {
       width: 100%;
       min-height: 42px;
-      background: var(--ink);
-      color: #fff;
+      background: var(--accent);
+      color: var(--on-accent);
       border: none;
       border-radius: 8px;
       font-weight: 700;
@@ -326,39 +393,76 @@
       transition: background 120ms ease;
     }
 
-    .btn-reset:hover {
-      background: #2c3e50;
+    .btn-reset:hover:not(:disabled) {
+      background: var(--accent-strong);
     }
 
     .info-box {
       margin-top: 16px;
       padding: 12px;
-      border: 1px solid #b9d8f1;
+      border: 1px solid var(--info-bdr);
       border-radius: 8px;
-      background: #f1f8ff;
+      background: var(--info-bg);
     }
 
     .info-box h3 {
       margin-bottom: 6px;
-      color: var(--accent-strong);
+      color: var(--accent);
     }
 
     .info-box.warn {
-      border-color: #f5b84b;
-      background: #fff9ed;
+      border-color: var(--warn);
+      background: var(--warn-soft);
     }
 
     .info-box.warn h3 {
-      color: var(--warn);
+      color: var(--warn-ink);
     }
 
     .info-box.error {
-      border-color: #f4b8b2;
-      background: #fff0ef;
+      border-color: var(--err);
+      background: var(--err-soft);
     }
 
     .info-box.error h3 {
-      color: var(--err);
+      color: var(--err-ink);
+    }
+
+    .task-guard-note {
+      margin-top: 12px;
+      padding: 8px 10px;
+      border: 1px solid var(--warn);
+      border-radius: 8px;
+      background: var(--warn-soft);
+      color: var(--warn-ink);
+      font-size: 0.85rem;
+    }
+
+    .didactic-card {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 4px;
+    }
+
+    .score-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .score-bar .score-count {
+      color: var(--ok);
+      font-weight: 800;
     }
 
     /* SVG Gate view */
@@ -366,7 +470,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      background: #fff;
+      background: var(--circuit-bg);
       border: 1px solid var(--line);
       border-radius: 8px;
       padding: 16px;
@@ -380,14 +484,14 @@
     }
 
     .gate-body {
-      fill: #f8fafc;
-      stroke: #000000;
+      fill: var(--gate-fill);
+      stroke: var(--wire-low);
       stroke-width: 2;
       transition: fill 200ms ease, stroke 200ms ease;
     }
 
     .gate-body.highlight-gate {
-      fill: #fff3f3;
+      fill: var(--gate-hi);
       stroke: var(--accent);
       stroke-width: 2.5;
     }
@@ -395,7 +499,7 @@
     .gate-text {
       font-family: inherit;
       font-weight: 800;
-      fill: #000000;
+      fill: var(--ink);
       text-anchor: middle;
       pointer-events: none;
     }
@@ -511,6 +615,7 @@
       border: 1px solid var(--line);
       border-radius: 5px;
       font-weight: 700;
+      background: var(--code-bg);
       color: var(--ink);
     }
 
@@ -520,14 +625,14 @@
 
     .input-val-box.correct {
       border-color: var(--ok);
-      background-color: #eef8f2;
-      color: var(--ok);
+      background-color: var(--ok-soft);
+      color: var(--ok-ink);
     }
 
     .input-val-box.incorrect {
       border-color: var(--err);
-      background-color: #fff0ef;
-      color: var(--err);
+      background-color: var(--err-soft);
+      color: var(--err-ink);
     }
 
     .badge {
@@ -539,28 +644,28 @@
       padding: 5px 12px;
       font-weight: 800;
       font-size: 0.8rem;
-      background: #eef8f2;
-      color: var(--ok);
-      border: 1px solid #b8dec6;
-      white-space: nowrap;
+      background: var(--ok-soft);
+      color: var(--ok-ink);
+      border: 1px solid var(--ok);
+      white-space: normal;
     }
 
     .badge.bad {
-      background: #fff0ef;
-      color: var(--err);
-      border-color: #f4b8b2;
+      background: var(--err-soft);
+      color: var(--err-ink);
+      border-color: var(--err);
     }
 
     .badge.warn {
-      background: #fff9ed;
-      color: var(--warn);
-      border-color: #f5b84b;
+      background: var(--warn-soft);
+      color: var(--warn-ink);
+      border-color: var(--warn);
     }
 
     @media (max-width: 960px) {
       .topbar,
       .shell {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .toolbar {
@@ -584,13 +689,19 @@
       .section-title > .segmented { flex: 1 1 260px; }
       #ffTypeSelector { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important; }
     }
+    @media (max-width: 620px) {
+      .app { padding: 12px; }
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <header class="topbar">
       <div>
-        <h1>Flipflop-Visualisierung – Interaktives Lernportal</h1>
+        <div class="top-row">
+          <a class="back" href="../../../index.html">← Übersicht</a>
+          <h1>Flipflop-Visualisierung – Interaktives Lernportal</h1>
+        </div>
         <p class="subtitle">
           <span>Ein Flipflop ist ein grundlegendes elektronisches Bauteil zur Speicherung von Information.</span>
           <span>Wähle oben den Typen aus und erforsche die Funktionsweise, die Gatter-Schaltungen und Signalverläufe.</span>
@@ -704,15 +815,18 @@
           <h3 id="infoTitle">Zustand: Speichern</h3>
           <p id="infoText">Beide Eingänge sind 0. Das Flipflop behält seinen aktuellen Zustand bei.</p>
         </div>
+        <div class="task-guard-note" id="quizGuardNote" hidden>
+          Im Aufgabenmodus sind Schalter und Live-Simulation gesperrt, bis die Tabelle gelöst ist.
+        </div>
       </aside>
 
       <!-- Main Visualizations -->
       <main class="main">
         <!-- Circuit Diagram -->
-        <section class="panel section">
+        <section class="panel section" id="circuitSection">
           <div class="section-title">
             <h2>Gatter-Schaltung</h2>
-            <span class="hint">Leitungsfarben: <span style="font-weight:700;"><span style="color:#ff0000;" aria-hidden="true">■</span> Rot = 1</span>, <span style="font-weight:700;"><span style="color:#000000;" aria-hidden="true">■</span> Schwarz = 0</span>.</span>
+            <span class="hint">Leitungsfarben: <span style="font-weight:700;"><span style="color:var(--wire-high);" aria-hidden="true">■</span> Rot = 1</span>, <span style="font-weight:700;"><span style="color:var(--wire-low);" aria-hidden="true">■</span> Dunkel/Grau = 0</span>.</span>
           </div>
           <div class="circuit-container">
             <svg class="circuit-svg" viewBox="0 0 600 350" xmlns="http://www.w3.org/2000/svg" id="circuitSvg">
@@ -943,7 +1057,7 @@
         </section>
 
         <!-- Waveform (Timing Diagram) -->
-        <section class="panel section">
+        <section class="panel section" id="waveSection">
           <div class="section-title">
             <h2>Signal-Verlauf (Timing Diagramm)</h2>
             <button type="button" class="ghost" id="btnClearWave">Verlauf leeren</button>
@@ -986,7 +1100,14 @@
 
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; flex-wrap: wrap; gap: 10px;">
             <div id="quizFeedback" class="badge" hidden>Richtig ausgefüllt!</div>
-            <button type="button" class="ghost" id="btnCheckQuiz" hidden disabled>Eingaben prüfen</button>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="ghost primary" id="btnCheckQuiz" hidden disabled>Eingaben prüfen</button>
+              <button type="button" class="ghost" id="btnQuizHint" hidden>Tipp</button>
+              <button type="button" class="ghost" id="btnQuizSolution" hidden>Lösung zeigen</button>
+            </div>
+          </div>
+          <div class="score-bar" id="quizScoreBar" hidden>
+            Gelöste Tabellen im Erstversuch: <span class="score-count" id="quizScoreCount">0</span> / <span id="quizScoreTotal">0</span>
           </div>
         </section>
 
@@ -1056,6 +1177,15 @@
         { label: "5 (Verboten)", CLK: 1, S: 1, R: 1, expectedQ: 0, expectedP: 0 },
         { label: "6 (Sperren)", CLK: 0, S: 1, R: 1, expectedQ: 0, expectedP: 0 }
       ],
+      gatedNandSteps: [
+        { label: "0 (Start)", CLK: 0, S: 1, R: 1, expectedQ: 0, expectedP: 1 },
+        { label: "1 (Freigabe)", CLK: 1, S: 0, R: 1, expectedQ: 1, expectedP: 0 },
+        { label: "2 (Sperren)", CLK: 0, S: 1, R: 0, expectedQ: 1, expectedP: 0 },
+        { label: "3 (Freigabe)", CLK: 1, S: 1, R: 0, expectedQ: 0, expectedP: 1 },
+        { label: "4", CLK: 1, S: 1, R: 1, expectedQ: 0, expectedP: 1 },
+        { label: "5 (Verboten)", CLK: 1, S: 0, R: 0, expectedQ: 1, expectedP: 1 },
+        { label: "6 (Sperren)", CLK: 0, S: 0, R: 0, expectedQ: 1, expectedP: 1 }
+      ],
       dLatchSteps: [
         { label: "0 (Start)", CLK: 0, D: 0, expectedQ: 0, expectedP: 1 },
         { label: "1 (Freigabe)", CLK: 1, D: 1, expectedQ: 1, expectedP: 0 },
@@ -1081,7 +1211,11 @@
         { label: "4 (Flanke)", CLK: 1, T: 0, expectedQ: 0, expectedP: 1 },
         { label: "5", CLK: 0, T: 1, expectedQ: 0, expectedP: 1 }
       ],
-      quizUserAnswers: []
+      quizUserAnswers: [],
+      quizSolved: false,
+      quizFails: 0,
+      quizCounted: false,
+      quizUsedSolution: false
     };
 
     // DOM Elements
@@ -1150,6 +1284,9 @@
       btnClearWave: document.getElementById("btnClearWave"),
       
       // Truth Table & Quiz
+      circuitSection: document.getElementById("circuitSection"),
+      waveSection: document.getElementById("waveSection"),
+      quizGuardNote: document.getElementById("quizGuardNote"),
       tableTitle: document.getElementById("tableTitle"),
       tableModeHint: document.getElementById("tableModeHint"),
       truthTable: document.getElementById("truthTable"),
@@ -1157,9 +1294,33 @@
       tableBody: document.getElementById("tableBody"),
       quizFeedback: document.getElementById("quizFeedback"),
       btnCheckQuiz: document.getElementById("btnCheckQuiz"),
+      btnQuizHint: document.getElementById("btnQuizHint"),
+      btnQuizSolution: document.getElementById("btnQuizSolution"),
+      quizScoreBar: document.getElementById("quizScoreBar"),
+      quizScoreCount: document.getElementById("quizScoreCount"),
+      quizScoreTotal: document.getElementById("quizScoreTotal"),
       
       didacticText: document.getElementById("didacticText")
     };
+
+    const SCORE_KEY = "rsff.score.v1";
+    let quizScore = { correct: 0, total: 0 };
+    try {
+      const raw = JSON.parse(localStorage.getItem(SCORE_KEY) || "{}");
+      if (Number.isInteger(raw.correct) && Number.isInteger(raw.total)) quizScore = raw;
+    } catch (e) { /* ohne Speicher */ }
+    function saveQuizScore() {
+      try { localStorage.setItem(SCORE_KEY, JSON.stringify(quizScore)); } catch (e) { /* ohne Speicher */ }
+    }
+    let quizLockTimer = null;
+    let quizLockRem = 0;
+    function clearQuizLock() {
+      if (quizLockTimer) { clearInterval(quizLockTimer); quizLockTimer = null; }
+      quizLockRem = 0;
+    }
+    function isQuizLocked() {
+      return state.isQuizMode && !state.quizSolved;
+    }
 
     // Calculate flipflop outputs
     function evaluateFlipflopLogic(currentQ, currentP, oldCLK, clkEdge = false) {
@@ -1252,8 +1413,8 @@
       els.norNandContainer.style.display = (type === "RS" || type === "GatedRS") ? "flex" : "none";
       
       // Reset logic states
-      state.R = (type === "RS") ? (state.isNOR ? 0 : 1) : 0;
-      state.S = (type === "RS") ? (state.isNOR ? 0 : 1) : 0;
+      state.R = (type === "RS" || type === "GatedRS") ? (state.isNOR ? 0 : 1) : 0;
+      state.S = (type === "RS" || type === "GatedRS") ? (state.isNOR ? 0 : 1) : 0;
       state.D = 0;
       state.J = 0;
       state.K = 0;
@@ -1264,6 +1425,13 @@
       state.isUnstable = false;
       state.activeStepIndex = -1;
       state.history = [];
+      clearQuizLock();
+      state.quizSolved = false;
+      state.quizFails = 0;
+      state.quizCounted = false;
+      state.quizUsedSolution = false;
+      els.quizFeedback.hidden = true;
+      els.btnQuizSolution.hidden = true;
       
       // Show/Hide sidebar switches
       els.cardS.style.display = (type === "RS" || type === "GatedRS") ? "flex" : "none";
@@ -1300,31 +1468,33 @@
         els.didacticText.innerHTML = `
           <p>Ein RS-Flipflop besteht aus zwei kreuzgekoppelten NOR- oder NAND-Gattern. Die Rückkopplung sorgt für das Speicherverhalten.</p>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 8px;">
-            <div class="switch-card" style="align-items: flex-start; text-align: left; background: #fff;">
-              <span style="color: var(--accent);">💾 Speicherverhalten (R=0, S=0)</span>
-              <p class="small" style="margin: 4px 0 0;">Das Flipflop behält den letzten Zustand bei. Es hat zwei stabile Zustände: Q=1 (gesetzt) oder Q=0 (gelöscht).</p>
+            <div class="didactic-card">
+              <span style="color: var(--accent); font-weight: 700;">💾 Speicherverhalten</span>
+              <p class="small" style="margin: 0;">Im Ruhezustand (NOR: R=0, S=0; NAND: R=1, S=1) behält das Flipflop den letzten Zustand bei: Q=1 (gesetzt) oder Q=0 (gelöscht).</p>
             </div>
-            <div class="switch-card" style="align-items: flex-start; text-align: left; background: #fff;">
-              <span style="color: var(--err);">⚠️ Verbotener Zustand (R=1, S=1)</span>
-              <p class="small" style="margin: 4px 0 0;">Zwingt beide Ausgänge auf 0 (NOR) oder 1 (NAND). Dann ist Q̅ nicht mehr die Negation von Q – deshalb ist dieser Zustand „verboten“.</p>
+            <div class="didactic-card">
+              <span style="color: var(--err); font-weight: 700;">⚠️ Verbotener Zustand</span>
+              <p class="small" style="margin: 0;">Zwingt beide Ausgänge auf denselben Pegel (NOR: S=1, R=1 → Q=Q̅=0; NAND: S=0, R=0 → Q=Q̅=1). Dann ist Q̅ nicht mehr die Negation von Q.</p>
             </div>
           </div>
         `;
       } 
       else if (state.ffType === "GatedRS") {
         els.tableTitle.textContent = "Arbeitsblatt-Tabelle: Taktgesteuertes RS-Flipflop";
-        els.modeDesc.textContent = "Das Flipflop übernimmt Setz- und Rücksetzbefehle nur, wenn der Freigabeeingang C (Clock/CLK) auf 1 steht.";
+        els.modeDesc.textContent = state.isNOR
+          ? "Das Flipflop übernimmt Setz- und Rücksetzbefehle nur, wenn der Freigabeeingang C (Clock/CLK) auf 1 steht."
+          : "Bei NAND-Logik mit aktivem C=1 sind Setzen und Rücksetzen aktiv-low (0); bei C=0 bleibt der Zustand gesperrt.";
         
         els.didacticText.innerHTML = `
-          <p>Das taktgesteuerte RS-Flipflop (Gated RS Latch) schaltet dem Latch zwei Steuer-Gatter (AND) vor. Der Taktgeber (C) blockiert oder erlaubt die Zustandsänderung.</p>
+          <p>Das taktgesteuerte RS-Flipflop (Gated RS Latch) schaltet dem Latch zwei Steuer-Gatter vor. Der Taktgeber (C) blockiert oder erlaubt die Zustandsänderung.</p>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 8px;">
-            <div class="switch-card" style="align-items: flex-start; text-align: left; background: #fff;">
-              <span style="color: var(--accent);">🔒 Gesperrt (C=0)</span>
-              <p class="small" style="margin: 4px 0 0;">Die Steuergatter blockieren jegliche Änderung der Eingänge S und R. Das Flipflop verbleibt im Zustand "Speichern".</p>
+            <div class="didactic-card">
+              <span style="color: var(--accent); font-weight: 700;">🔒 Gesperrt (C=0)</span>
+              <p class="small" style="margin: 0;">Die Steuergatter blockieren jegliche Änderung der Eingänge S und R. Das Flipflop verbleibt im Zustand "Speichern".</p>
             </div>
-            <div class="switch-card" style="align-items: flex-start; text-align: left; background: #fff;">
-              <span style="color: var(--ok);">🔓 Freigegeben (C=1)</span>
-              <p class="small" style="margin: 4px 0 0;">Die Eingänge S und R werden direkt durchgereicht. Das Verhalten entspricht nun dem einfachen RS-Flipflop.</p>
+            <div class="didactic-card">
+              <span style="color: var(--ok); font-weight: 700;">🔓 Freigegeben (C=1)</span>
+              <p class="small" style="margin: 0;">Die Eingänge S und R werden direkt durchgereicht. Das Verhalten entspricht nun dem einfachen RS-Flipflop.</p>
             </div>
           </div>
         `;
@@ -1336,13 +1506,13 @@
         els.didacticText.innerHTML = `
           <p>Das D-Latch (Data Latch) besitzt nur einen Dateneingang D. Durch einen internen Inverter wird der Reset-Pfad komplementär zum Set-Pfad verdrahtet (S = D, R = D̅).</p>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 8px;">
-            <div class="switch-card" style="align-items: flex-start; text-align: left; background: #fff;">
-              <span style="color: var(--ok);">🛡️ Kein verbotener Zustand</span>
-              <p class="small" style="margin: 4px 0 0;">Da die internen Eingänge S und R niemals gleichzeitig 1 sein können, ist ein verbotener Zustand physikalisch ausgeschlossen.</p>
+            <div class="didactic-card">
+              <span style="color: var(--ok); font-weight: 700;">🛡️ Kein verbotener Zustand</span>
+              <p class="small" style="margin: 0;">Da die internen Eingänge S und R niemals gleichzeitig 1 sein können, ist ein verbotener Zustand physikalisch ausgeschlossen.</p>
             </div>
-            <div class="switch-card" style="align-items: flex-start; text-align: left; background: #fff;">
-              <span style="color: var(--accent);">🔍 Transparenz (C=1)</span>
-              <p class="small" style="margin: 4px 0 0;">Solange C=1 ist, ist das Latch transparent: Jede Änderung an D spiegelt sich direkt im Ausgang Q wider.</p>
+            <div class="didactic-card">
+              <span style="color: var(--accent); font-weight: 700;">🔍 Transparenz (C=1)</span>
+              <p class="small" style="margin: 0;">Solange C=1 ist, ist das Latch transparent: Jede Änderung an D spiegelt sich direkt im Ausgang Q wider.</p>
             </div>
           </div>
         `;
@@ -1354,13 +1524,13 @@
         els.didacticText.innerHTML = `
           <p>Das JK-Flipflop löst den verbotenen Zustand des RS-Flipflops auf. Bei J=1 und K=1 toggelt (wechselt) der Zustand bei jeder steigenden Taktflanke.</p>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 8px;">
-            <div class="switch-card" style="align-items: flex-start; text-align: left; background: #fff;">
-              <span style="color: var(--warn);">🔀 Toggle-Modus (J=1, K=1)</span>
-              <p class="small" style="margin: 4px 0 0;">Der Ausgang Q invertiert sich bei jeder steigenden Taktflanke. Das wird z.B. für Frequenzteiler oder Binärzähler genutzt.</p>
+            <div class="didactic-card">
+              <span style="color: var(--warn); font-weight: 700;">🔀 Toggle-Modus (J=1, K=1)</span>
+              <p class="small" style="margin: 0;">Der Ausgang Q invertiert sich bei jeder steigenden Taktflanke. Das wird z.B. für Frequenzteiler oder Binärzähler genutzt.</p>
             </div>
-            <div class="switch-card" style="align-items: flex-start; text-align: left; background: #fff;">
-              <span style="color: var(--accent);">📈 Flankensteuerung</span>
-              <p class="small" style="margin: 4px 0 0;">Die Logik reagiert exakt im Moment des Übergangs von C=0 zu C=1 (steigende Flanke). Statische Pegel werden ignoriert.</p>
+            <div class="didactic-card">
+              <span style="color: var(--accent); font-weight: 700;">📈 Flankensteuerung</span>
+              <p class="small" style="margin: 0;">Die Logik reagiert exakt im Moment des Übergangs von C=0 zu C=1 (steigende Flanke). Statische Pegel werden ignoriert.</p>
             </div>
           </div>
         `;
@@ -1372,13 +1542,13 @@
         els.didacticText.innerHTML = `
           <p>Das T-Flipflop besitzt einen Steuereingang T. Es ist ein vereinfachtes JK-Flipflop, bei dem J und K miteinander verbunden sind (J = T, K = T).</p>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 8px;">
-            <div class="switch-card" style="align-items: flex-start; text-align: left; background: #fff;">
-              <span style="color: var(--accent);">💾 Speichern (T=0)</span>
-              <p class="small" style="margin: 4px 0 0;">Selbst wenn Taktflanken eintreffen, ändert sich der Ausgang nicht. Der Speicher bleibt unverändert.</p>
+            <div class="didactic-card">
+              <span style="color: var(--accent); font-weight: 700;">💾 Speichern (T=0)</span>
+              <p class="small" style="margin: 0;">Selbst wenn Taktflanken eintreffen, ändert sich der Ausgang nicht. Der Speicher bleibt unverändert.</p>
             </div>
-            <div class="switch-card" style="align-items: flex-start; text-align: left; background: #fff;">
-              <span style="color: var(--warn);">🔄 Togglen (T=1)</span>
-              <p class="small" style="margin: 4px 0 0;">Der Ausgang wechselt bei jeder ankommenden steigenden Taktflanke seinen Zustand (Frequenzhalbierung).</p>
+            <div class="didactic-card">
+              <span style="color: var(--warn); font-weight: 700;">🔄 Togglen (T=1)</span>
+              <p class="small" style="margin: 0;">Der Ausgang wechselt bei jeder ankommenden steigenden Taktflanke seinen Zustand (Frequenzhalbierung).</p>
             </div>
           </div>
         `;
@@ -1402,27 +1572,43 @@
           : "Das Flipflop übernimmt Setz- und Rücksetzbefehle nur, wenn der Freigabeeingang C auf 1 steht.";
       } else {
         norLabels.forEach(el => el.textContent = "&");
-        // NAND has inverted inputs or bubbles depending on style. Keep bubble but label as &
-        norLabels.forEach(el => el.textContent = "&");
+        norBubbles.forEach(el => el.style.display = "block");
         els.modeDesc.textContent = (state.ffType === "RS")
           ? "Ein NAND-RS-Flipflop reagiert auf negative Signale (0) zum Setzen und Rücksetzen (aktiv-low)."
-          : "Das Flipflop reagiert auf negative Signale (0) zum Setzen und Rücksetzen, wenn C=1.";
+          : "Bei NAND-Logik mit aktivem C=1 sind Setzen und Rücksetzen aktiv-low (0); bei C=0 bleibt der Zustand gesperrt.";
       }
       
+      clearQuizLock();
+      state.quizSolved = false;
+      state.quizFails = 0;
+      state.quizCounted = false;
+      state.quizUsedSolution = false;
+      els.quizFeedback.hidden = true;
+      els.btnQuizSolution.hidden = true;
       resetSimulation();
       buildTable();
     }
 
     function setAppMode(isQuiz) {
       state.isQuizMode = isQuiz;
+      clearQuizLock();
+      state.quizSolved = false;
+      state.quizFails = 0;
+      state.quizCounted = false;
+      state.quizUsedSolution = false;
+      if (isQuiz) stopAutoClock();
+
       els.btnModeSim.classList.toggle("active", !isQuiz);
       els.btnModeQuiz.classList.toggle("active", isQuiz);
       
       els.tableModeHint.textContent = isQuiz 
-        ? "Aufgabenmodus aktiv: Fülle die leeren Q- und Q̅-Felder in der Tabelle aus und klicke auf 'Eingaben prüfen'."
+        ? "Aufgabenmodus aktiv: Fülle alle Q- und Q̅-Felder (0 oder 1) aus und klicke auf „Eingaben prüfen“."
         : "Simulation aktiv: Klicke auf eine Tabellenzeile, um das Flipflop in diesen Zustand zu versetzen.";
       
       els.btnCheckQuiz.hidden = !isQuiz;
+      els.btnCheckQuiz.textContent = "Eingaben prüfen";
+      els.btnQuizHint.hidden = !isQuiz;
+      els.btnQuizSolution.hidden = true;
       els.quizFeedback.hidden = true;
       
       buildTable();
@@ -1430,8 +1616,9 @@
     }
 
     function resetSimulation() {
-      state.R = (state.ffType === "RS") ? (state.isNOR ? 0 : 1) : 0;
-      state.S = (state.ffType === "RS") ? (state.isNOR ? 0 : 1) : 0;
+      if (isQuizLocked()) return;
+      state.R = (state.ffType === "RS" || state.ffType === "GatedRS") ? (state.isNOR ? 0 : 1) : 0;
+      state.S = (state.ffType === "RS" || state.ffType === "GatedRS") ? (state.isNOR ? 0 : 1) : 0;
       state.D = 0;
       state.J = 0;
       state.K = 0;
@@ -1481,6 +1668,7 @@
     }
 
     function toggleInput(inputName) {
+      if (isQuizLocked()) return;
       let clkEdge = false;
       const oldCLK = state.CLK;
       
@@ -1586,16 +1774,49 @@
       state.activeStepIndex = index;
     }
 
+    function currentSteps() {
+      if (state.ffType === "RS") return state.isNOR ? state.norSteps : state.nandSteps;
+      if (state.ffType === "GatedRS") return state.isNOR ? state.gatedRsSteps : state.gatedNandSteps;
+      if (state.ffType === "DLatch") return state.dLatchSteps;
+      if (state.ffType === "JK") return state.jkSteps;
+      if (state.ffType === "T") return state.tSteps;
+      return [];
+    }
+
+    function computeStepOutputs(steps) {
+      const saved = { R: state.R, S: state.S, D: state.D, J: state.J, K: state.K, T: state.T, CLK: state.CLK };
+      let curQ = 0, curP = 1;
+      const results = [];
+      try {
+        steps.forEach((step) => {
+          if (state.ffType === "RS") {
+            state.R = step.R; state.S = step.S;
+            const ev = evaluateFlipflopLogic(curQ, curP, 0, false); curQ = ev.Q; curP = ev.P;
+          } else if (state.ffType === "GatedRS") {
+            state.CLK = step.CLK; state.S = step.S; state.R = step.R;
+            const ev = evaluateFlipflopLogic(curQ, curP, 0, false); curQ = ev.Q; curP = ev.P;
+          } else if (state.ffType === "DLatch") {
+            state.CLK = step.CLK; state.D = step.D;
+            const ev = evaluateFlipflopLogic(curQ, curP, 0, false); curQ = ev.Q; curP = ev.P;
+          } else if (state.ffType === "JK" || state.ffType === "T") {
+            if (state.ffType === "JK") { state.J = step.J; state.K = step.K; }
+            else { state.T = step.T; }
+            if (step.CLK === 1) {
+              const ev = evaluateFlipflopLogic(curQ, curP, 0, true); curQ = ev.Q; curP = ev.P;
+            }
+          }
+          results.push({ Q: curQ, P: curP });
+        });
+      } finally {
+        Object.assign(state, saved);
+      }
+      return results;
+    }
+
     function selectStep(index) {
       if (state.isQuizMode) return;
       
-      let steps = [];
-      if (state.ffType === "RS") steps = state.isNOR ? state.norSteps : state.nandSteps;
-      else if (state.ffType === "GatedRS") steps = state.gatedRsSteps;
-      else if (state.ffType === "DLatch") steps = state.dLatchSteps;
-      else if (state.ffType === "JK") steps = state.jkSteps;
-      else if (state.ffType === "T") steps = state.tSteps;
-      
+      const steps = currentSteps();
       const step = steps[index];
       if (!step) return;
       
@@ -1688,12 +1909,7 @@
       els.tableHeader.appendChild(trHead);
       
       // Steps data
-      let steps = [];
-      if (state.ffType === "RS") steps = state.isNOR ? state.norSteps : state.nandSteps;
-      else if (state.ffType === "GatedRS") steps = state.gatedRsSteps;
-      else if (state.ffType === "DLatch") steps = state.dLatchSteps;
-      else if (state.ffType === "JK") steps = state.jkSteps;
-      else if (state.ffType === "T") steps = state.tSteps;
+      const steps = currentSteps();
       
       steps.forEach((step, idx) => {
         state.quizUserAnswers.push({ Q: "", P: "" });
@@ -1726,16 +1942,31 @@
           const tdT = document.createElement("td"); tdT.textContent = step.T; tr.appendChild(tdT);
         }
         
+        const makeQuizInput = (field) => {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.inputMode = "numeric";
+          input.className = "input-val-box";
+          input.maxLength = 1;
+          input.setAttribute("aria-label", `Schritt ${step.label} ${field === "P" ? "Q nicht" : "Q"}`);
+          input.addEventListener("input", (e) => {
+            state.quizUserAnswers[idx][field] = e.target.value.trim();
+            input.classList.remove("correct", "incorrect");
+            validateQuizButtonState();
+          });
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (!els.btnCheckQuiz.disabled && !quizLockTimer) els.btnCheckQuiz.click();
+            }
+          });
+          return input;
+        };
+
         // Outputs (Q, P)
         const tdQ = document.createElement("td");
         if (state.isQuizMode) {
-          const input = document.createElement("input");
-          input.type = "text"; input.className = "input-val-box"; input.maxLength = 1;
-          input.addEventListener("input", (e) => {
-            state.quizUserAnswers[idx].Q = e.target.value.trim();
-            validateQuizButtonState();
-          });
-          tdQ.appendChild(input);
+          tdQ.appendChild(makeQuizInput("Q"));
         } else {
           tdQ.textContent = "?"; tdQ.id = `table-q-${idx}`;
         }
@@ -1743,13 +1974,7 @@
         
         const tdP = document.createElement("td");
         if (state.isQuizMode) {
-          const input = document.createElement("input");
-          input.type = "text"; input.className = "input-val-box"; input.maxLength = 1;
-          input.addEventListener("input", (e) => {
-            state.quizUserAnswers[idx].P = e.target.value.trim();
-            validateQuizButtonState();
-          });
-          tdP.appendChild(input);
+          tdP.appendChild(makeQuizInput("P"));
         } else {
           tdP.textContent = "?"; tdP.id = `table-p-${idx}`;
         }
@@ -1759,136 +1984,147 @@
       });
       
       updateTableValues();
+      validateQuizButtonState();
     }
 
     function updateTableValues() {
       if (state.isQuizMode) return;
       
-      let steps = [];
-      if (state.ffType === "RS") steps = state.isNOR ? state.norSteps : state.nandSteps;
-      else if (state.ffType === "GatedRS") steps = state.gatedRsSteps;
-      else if (state.ffType === "DLatch") steps = state.dLatchSteps;
-      else if (state.ffType === "JK") steps = state.jkSteps;
-      else if (state.ffType === "T") steps = state.tSteps;
-      
-      let curQ = 0;
-      let curP = 1;
-      
-      steps.forEach((step, idx) => {
-        const oldCLK = 0;
-        let isRising = false;
-        
-        // Emulate input setup and execution
-        if (state.ffType === "RS") {
-          state.R = step.R; state.S = step.S;
-          const ev = evaluateFlipflopLogic(curQ, curP, 0, false);
-          curQ = ev.Q; curP = ev.P;
-        } 
-        else if (state.ffType === "GatedRS") {
-          state.CLK = step.CLK; state.S = step.S; state.R = step.R;
-          const ev = evaluateFlipflopLogic(curQ, curP, 0, false);
-          curQ = ev.Q; curP = ev.P;
-        } 
-        else if (state.ffType === "DLatch") {
-          state.CLK = step.CLK; state.D = step.D;
-          const ev = evaluateFlipflopLogic(curQ, curP, 0, false);
-          curQ = ev.Q; curP = ev.P;
-        } 
-        else if (state.ffType === "JK" || state.ffType === "T") {
-          if (state.ffType === "JK") {
-            state.J = step.J; state.K = step.K;
-          } else {
-            state.T = step.T;
-          }
-          if (step.CLK === 1) {
-            const ev = evaluateFlipflopLogic(curQ, curP, 0, true);
-            curQ = ev.Q; curP = ev.P;
-          }
-        }
-        
+      const results = computeStepOutputs(currentSteps());
+      results.forEach((ev, idx) => {
         const qCell = document.getElementById(`table-q-${idx}`);
         const pCell = document.getElementById(`table-p-${idx}`);
-        if (qCell) qCell.textContent = curQ;
-        if (pCell) pCell.textContent = curP;
+        if (qCell) qCell.textContent = ev.Q;
+        if (pCell) pCell.textContent = ev.P;
       });
       
-      // Restore actual simulator states
       checkTableStepMatch();
     }
 
     function validateQuizButtonState() {
-      const allFilled = state.quizUserAnswers.every(ans => ans.Q !== "" && ans.P !== "");
-      els.btnCheckQuiz.disabled = !allFilled;
-      els.btnCheckQuiz.classList.toggle("active", allFilled);
+      const allFilled = state.quizUserAnswers.length > 0 && state.quizUserAnswers.every(ans => ans.Q !== "" && ans.P !== "");
+      els.btnCheckQuiz.disabled = !state.isQuizMode || state.quizSolved || quizLockTimer !== null || !allFilled;
+      els.btnCheckQuiz.classList.toggle("active", !els.btnCheckQuiz.disabled);
+    }
+
+    function startQuizLock(msg) {
+      clearQuizLock();
+      quizLockRem = 10;
+      const paint = () => {
+        els.quizFeedback.hidden = false;
+        els.quizFeedback.className = "badge bad";
+        els.quizFeedback.textContent = `${msg} (Nächster Versuch in ${quizLockRem} s)`;
+        els.btnCheckQuiz.textContent = `Prüfen (${quizLockRem} s)`;
+        validateQuizButtonState();
+      };
+      quizLockTimer = setInterval(() => {
+        quizLockRem--;
+        if (quizLockRem <= 0) {
+          clearQuizLock();
+          els.btnCheckQuiz.textContent = "Eingaben prüfen";
+          els.quizFeedback.className = "badge warn";
+          els.quizFeedback.textContent = "Du kannst deine Eingaben jetzt erneut prüfen.";
+          validateQuizButtonState();
+        } else {
+          paint();
+        }
+      }, 1000);
+      paint();
+    }
+
+    function quizHintMessage() {
+      if (state.ffType === "RS") {
+        return state.isNOR
+          ? "Überprüfe Setzen (S=1), Rücksetzen (R=1), Speichern (0/0) und den verbotenen Zustand (1/1 -> 0/0)."
+          : "Beim NAND-RS (aktiv-low) setzen und rücksetzen die 0-Signale; bei 1/1 wird gespeichert, bei 0/0 sind beide Ausgänge 1.";
+      }
+      if (state.ffType === "GatedRS") {
+        return state.isNOR
+          ? "Achte auf das Freigabesignal C (Clock): Bei C=0 bleiben Q und Q̅ unverändert; nur bei C=1 wirken S und R."
+          : "Bei C=0 bleiben Q und Q̅ gesperrt; bei C=1 wirken S und R aktiv-low (NAND).";
+      }
+      if (state.ffType === "DLatch") {
+        return "Bei C=1 übernimmt das D-Latch Q = D (und Q̅ = nicht D); bei C=0 bleibt der letzte Zustand gespeichert.";
+      }
+      return "Beachte: Flankengesteuerte Flipflops (JK/T) ändern ihren Zustand nur bei steigender Taktflanke (📈 1).";
     }
 
     function checkQuizAnswers() {
-      let steps = [];
-      if (state.ffType === "RS") steps = state.isNOR ? state.norSteps : state.nandSteps;
-      else if (state.ffType === "GatedRS") steps = state.gatedRsSteps;
-      else if (state.ffType === "DLatch") steps = state.dLatchSteps;
-      else if (state.ffType === "JK") steps = state.jkSteps;
-      else if (state.ffType === "T") steps = state.tSteps;
+      if (!state.isQuizMode || state.quizSolved || quizLockTimer) return;
 
-      let curQ = 0;
-      let curP = 1;
-      let allCorrect = true;
       const rows = els.tableBody.querySelectorAll("tr");
-      
-      steps.forEach((step, idx) => {
-        if (state.ffType === "RS") {
-          state.R = step.R; state.S = step.S;
-          const ev = evaluateFlipflopLogic(curQ, curP, 0, false); curQ = ev.Q; curP = ev.P;
-        } 
-        else if (state.ffType === "GatedRS") {
-          state.CLK = step.CLK; state.S = step.S; state.R = step.R;
-          const ev = evaluateFlipflopLogic(curQ, curP, 0, false); curQ = ev.Q; curP = ev.P;
-        } 
-        else if (state.ffType === "DLatch") {
-          state.CLK = step.CLK; state.D = step.D;
-          const ev = evaluateFlipflopLogic(curQ, curP, 0, false); curQ = ev.Q; curP = ev.P;
-        } 
-        else if (state.ffType === "JK" || state.ffType === "T") {
-          if (state.ffType === "JK") {
-            state.J = step.J; state.K = step.K;
-          } else {
-            state.T = step.T;
-          }
-          if (step.CLK === 1) {
-            const ev = evaluateFlipflopLogic(curQ, curP, 0, true); curQ = ev.Q; curP = ev.P;
-          }
-        }
-        
+      rows.forEach(row => {
+        row.querySelectorAll("input").forEach(inp => inp.classList.remove("correct", "incorrect"));
+      });
+
+      const incomplete = state.quizUserAnswers.some(ans => (ans.Q !== "0" && ans.Q !== "1") || (ans.P !== "0" && ans.P !== "1"));
+      if (incomplete) {
+        els.quizFeedback.hidden = false;
+        els.quizFeedback.className = "badge warn";
+        els.quizFeedback.textContent = "Fülle zuerst alle Q- und Q̅-Felder mit 0 oder 1 aus.";
+        return;
+      }
+
+      if (!state.quizCounted) {
+        state.quizCounted = true;
+        quizScore.total += 1;
+        saveQuizScore();
+      }
+
+      const expected = computeStepOutputs(currentSteps());
+      let correctCells = 0;
+      const totalCells = expected.length * 2;
+
+      expected.forEach((ev, idx) => {
         const userQ = parseInt(state.quizUserAnswers[idx].Q, 10);
         const userP = parseInt(state.quizUserAnswers[idx].P, 10);
-        
-        const inputs = rows[idx].querySelectorAll("input");
-        const inputQ = inputs[0];
-        const inputP = inputs[1];
-        
-        const isQCorrect = userQ === curQ;
-        const isPCorrect = userP === curP;
-        
-        inputQ.classList.toggle("correct", isQCorrect);
-        inputQ.classList.toggle("incorrect", !isQCorrect);
-        inputQ.classList.toggle("correct", isPCorrect);
-        inputQ.classList.toggle("incorrect", !isPCorrect);
-        
-        if (!isQCorrect || !isPCorrect) allCorrect = false;
+        if (userQ === ev.Q) correctCells++;
+        if (userP === ev.P) correctCells++;
       });
-      
-      els.quizFeedback.hidden = false;
-      if (allCorrect) {
+
+      if (correctCells === totalCells) {
+        clearQuizLock();
+        state.quizSolved = true;
+        if (state.quizFails === 0 && !state.quizUsedSolution) {
+          quizScore.correct += 1;
+          saveQuizScore();
+        }
+        rows.forEach(row => {
+          row.querySelectorAll("input").forEach(inp => inp.classList.add("correct"));
+        });
+        els.btnCheckQuiz.textContent = "Eingaben prüfen";
+        els.quizFeedback.hidden = false;
         els.quizFeedback.className = "badge";
         els.quizFeedback.textContent = "✓ Hervorragend! Alle Einträge sind korrekt.";
+        render();
       } else {
-        els.quizFeedback.className = "badge bad";
-        els.quizFeedback.textContent = "✗ Einige Werte sind noch falsch. Überprüfe die Taktsteuerung!";
+        state.quizFails += 1;
+        if (state.quizFails >= 2) els.btnQuizSolution.hidden = false;
+        startQuizLock(`✗ ${correctCells} von ${totalCells} Feldern passen. ${quizHintMessage()}`);
       }
     }
 
     // SVG and UI rendering
     function render() {
+      const quizLocked = isQuizLocked();
+      els.circuitSection.hidden = quizLocked;
+      els.waveSection.hidden = quizLocked;
+      els.quizGuardNote.hidden = !quizLocked;
+      els.btnReset.disabled = quizLocked;
+      els.switchS.disabled = quizLocked;
+      els.switchR.disabled = quizLocked;
+      els.switchD.disabled = quizLocked;
+      els.switchJ.disabled = quizLocked;
+      els.switchK.disabled = quizLocked;
+      els.switchT.disabled = quizLocked;
+      els.switchCLK.disabled = quizLocked;
+      els.btnPulseCLK.disabled = quizLocked;
+      els.btnAutoClock.disabled = quizLocked;
+
+      els.quizScoreBar.hidden = !state.isQuizMode || quizScore.total === 0;
+      els.quizScoreCount.textContent = String(quizScore.correct);
+      els.quizScoreTotal.textContent = String(quizScore.total);
+
       // Toggle switches active states
       els.switchS.classList.toggle("active", state.S === 1);
       els.switchR.classList.toggle("active", state.R === 1);
@@ -1898,27 +2134,27 @@
       els.switchT.classList.toggle("active", state.T === 1);
       els.switchCLK.classList.toggle("active", state.CLK === 1);
       
-      els.valS.textContent = `${state.S} (${state.S ? "Ein" : "Aus"})`;
-      els.valR.textContent = `${state.R} (${state.R ? "Ein" : "Aus"})`;
-      els.valD.textContent = `${state.D} (${state.D ? "Ein" : "Aus"})`;
-      els.valJ.textContent = `${state.J} (${state.J ? "Ein" : "Aus"})`;
-      els.valK.textContent = `${state.K} (${state.K ? "Ein" : "Aus"})`;
-      els.valT.textContent = `${state.T} (${state.T ? "Ein" : "Aus"})`;
-      els.valCLK.textContent = `${state.CLK} (${state.CLK ? "High" : "Low"})`;
+      els.valS.textContent = quizLocked ? "?" : `${state.S} (${state.S ? "Ein" : "Aus"})`;
+      els.valR.textContent = quizLocked ? "?" : `${state.R} (${state.R ? "Ein" : "Aus"})`;
+      els.valD.textContent = quizLocked ? "?" : `${state.D} (${state.D ? "Ein" : "Aus"})`;
+      els.valJ.textContent = quizLocked ? "?" : `${state.J} (${state.J ? "Ein" : "Aus"})`;
+      els.valK.textContent = quizLocked ? "?" : `${state.K} (${state.K ? "Ein" : "Aus"})`;
+      els.valT.textContent = quizLocked ? "?" : `${state.T} (${state.T ? "Ein" : "Aus"})`;
+      els.valCLK.textContent = quizLocked ? "?" : `${state.CLK} (${state.CLK ? "High" : "Low"})`;
       
       // LEDs
-      els.ledQ.classList.toggle("on", state.Q === 1 && !state.isUnstable);
-      els.ledP.classList.toggle("on", state.P === 1 && !state.isUnstable);
-      els.ledQ.classList.toggle("blink", state.isUnstable);
-      els.ledP.classList.toggle("blink", state.isUnstable);
+      els.ledQ.classList.toggle("on", !quizLocked && state.Q === 1 && !state.isUnstable);
+      els.ledP.classList.toggle("on", !quizLocked && state.P === 1 && !state.isUnstable);
+      els.ledQ.classList.toggle("blink", !quizLocked && state.isUnstable);
+      els.ledP.classList.toggle("blink", !quizLocked && state.isUnstable);
       
-      els.valQ.textContent = state.isUnstable ? "Instabil (⚡)" : `${state.Q} (${state.Q ? "Ein" : "Aus"})`;
-      els.valP.textContent = state.isUnstable ? "Instabil (⚡)" : `${state.P} (${state.P ? "Ein" : "Aus"})`;
+      els.valQ.textContent = quizLocked ? "?" : (state.isUnstable ? "Instabil (⚡)" : `${state.Q} (${state.Q ? "Ein" : "Aus"})`);
+      els.valP.textContent = quizLocked ? "?" : (state.isUnstable ? "Instabil (⚡)" : `${state.P} (${state.P ? "Ein" : "Aus"})`);
       
       // Table active row highlight
       const rows = els.tableBody.querySelectorAll("tr");
       rows.forEach((row, idx) => {
-        row.classList.toggle("active-step", idx === state.activeStepIndex);
+        row.classList.toggle("active-step", !state.isQuizMode && idx === state.activeStepIndex);
       });
       
       // Wires in SVG
@@ -1926,6 +2162,7 @@
       
       // Update Info box text
       updateInfoTexts();
+      validateQuizButtonState();
     }
 
     function updateSVGWireStates() {
@@ -2100,6 +2337,12 @@
 
     function updateInfoTexts() {
       els.infoBox.className = "info-box";
+      if (isQuizLocked()) {
+        els.stateTag.textContent = "Quiz aktiv";
+        els.infoTitle.textContent = "Aufgabenmodus";
+        els.infoText.textContent = "Fülle zuerst alle Werte in der Arbeitsblatt-Tabelle aus.";
+        return;
+      }
       
       if (state.isUnstable) {
         els.infoBox.classList.add("error");
@@ -2147,11 +2390,11 @@
         if (state.CLK === 0) {
           els.stateTag.textContent = "Sperren"; els.infoTitle.textContent = "Gesperrt (C=0)";
           els.infoText.textContent = "CLK ist 0. Keine Eingangsänderung wird übernommen. Der Zustand wird sicher gehalten.";
-        } else {
+        } else if (state.isNOR) {
           if (state.S === 1 && state.R === 1) {
             els.infoBox.classList.add("error"); els.stateTag.textContent = "Verboten";
             els.infoTitle.textContent = "Verboten (CLK=1, S=1, R=1)";
-            els.infoText.textContent = "Verbotener Zustand an den Ausgängen des NOR-Gatters.";
+            els.infoText.textContent = "Verbotener Zustand: Beide Ausgänge werden auf 0 gezwungen (NOR-Gatter).";
           } else if (state.S === 1) {
             els.stateTag.textContent = "Setzen"; els.infoTitle.textContent = "Setzen freigegeben (CLK=1, S=1, R=0)";
             els.infoText.textContent = "Ausgang Q wird auf 1 gesetzt.";
@@ -2161,6 +2404,21 @@
           } else {
             els.stateTag.textContent = "Speichern"; els.infoTitle.textContent = "Speichern freigegeben (CLK=1, S=0, R=0)";
             els.infoText.textContent = "Takt offen, aber keine Signale aktiv.";
+          }
+        } else {
+          if (state.S === 0 && state.R === 0) {
+            els.infoBox.classList.add("error"); els.stateTag.textContent = "Verboten";
+            els.infoTitle.textContent = "Verboten (CLK=1, S=0, R=0)";
+            els.infoText.textContent = "Verbotener Zustand: Beide Ausgänge werden auf 1 gezwungen (NAND-Gatter, aktiv-low).";
+          } else if (state.S === 0) {
+            els.stateTag.textContent = "Setzen"; els.infoTitle.textContent = "Setzen freigegeben (CLK=1, S=0, R=1)";
+            els.infoText.textContent = "Ausgang Q wird auf 1 gesetzt (aktiv-low).";
+          } else if (state.R === 0) {
+            els.stateTag.textContent = "Rücksetzen"; els.infoTitle.textContent = "Rücksetzen freigegeben (CLK=1, S=1, R=0)";
+            els.infoText.textContent = "Ausgang Q wird auf 0 zurückgesetzt (aktiv-low).";
+          } else {
+            els.stateTag.textContent = "Speichern"; els.infoTitle.textContent = "Speichern freigegeben (CLK=1, S=1, R=1)";
+            els.infoText.textContent = "Takt offen, beide Eingänge im Ruhezustand 1.";
           }
         }
       } 
@@ -2359,6 +2617,35 @@
     });
 
     els.btnCheckQuiz.addEventListener("click", checkQuizAnswers);
+    els.btnQuizHint.addEventListener("click", () => {
+      els.quizFeedback.hidden = false;
+      els.quizFeedback.className = "badge warn";
+      els.quizFeedback.textContent = "Tipp: " + quizHintMessage();
+    });
+    els.btnQuizSolution.addEventListener("click", () => {
+      clearQuizLock();
+      state.quizUsedSolution = true;
+      state.quizSolved = true;
+      if (!state.quizCounted) {
+        state.quizCounted = true;
+        quizScore.total += 1;
+        saveQuizScore();
+      }
+      const expected = computeStepOutputs(currentSteps());
+      const rows = els.tableBody.querySelectorAll("tr");
+      expected.forEach((ev, idx) => {
+        state.quizUserAnswers[idx] = { Q: String(ev.Q), P: String(ev.P) };
+        const inputs = rows[idx].querySelectorAll("input");
+        if (inputs[0]) { inputs[0].value = String(ev.Q); inputs[0].classList.remove("incorrect"); inputs[0].classList.add("correct"); }
+        if (inputs[1]) { inputs[1].value = String(ev.P); inputs[1].classList.remove("incorrect"); inputs[1].classList.add("correct"); }
+      });
+      els.btnCheckQuiz.textContent = "Eingaben prüfen";
+      els.btnQuizSolution.hidden = true;
+      els.quizFeedback.hidden = false;
+      els.quizFeedback.className = "badge warn";
+      els.quizFeedback.textContent = "Musterlösung in der Tabelle eingetragen.";
+      render();
+    });
 
     // Initial setup
     setGateMode(true);

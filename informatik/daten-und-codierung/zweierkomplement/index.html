@@ -6,21 +6,46 @@
   <title>Zweierkomplement – Interaktive Visualisierung</title>
   <meta name="description" content="Interaktives Lernwerkzeug zum Verständnis des Zweierkomplements: Schritt-für-Schritt-Negation, Zahlenkreis, Probe und Übungsaufgaben.">
   <style>
-    /* basis: dunkel=nein | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+    /* basis: dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
     :root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#2f5bd0;--accent-strong:#2147a8;--accent-soft:#e9eefc;--on-accent:#ffffff;--head-bg:#2f5bd0;--head-bg-2:#2147a8;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+    @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#8fa8ff;--accent-strong:#b8c8ff;--accent-soft:#232c4a;--on-accent:#10141f;--head-bg:#2b3f86;--head-bg-2:#1c2a5c;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+    :root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#8fa8ff;--accent-strong:#b8c8ff;--accent-soft:#232c4a;--on-accent:#10141f;--head-bg:#2b3f86;--head-bg-2:#1c2a5c;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
     /* basis: ende */
     :root {
-      color-scheme: light;
+      color-scheme: light dark;
       --bit-0: #ecf0f4;
       --bit-1: #d7edff;
+      --bit-1-bdr: #8fc8f3;
+      --bit-1-ink: #053b66;
       --pos-light: #e0f0ff;
       --pos: #2b8fd9;
       --pos-strong: #0b5fa3;
+      --pos-bdr: #a8d3f0;
       --neg-light: #fde8e8;
       --neg: #d64545;
       --neg-strong: #a32020;
+      --neg-bdr: #f4b8b2;
       --zero-bg: #f0f2f5;
       --shadow: 0 16px 38px rgba(31, 42, 55, 0.12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bit-0: #242b36;
+        --bit-1: #173452;
+        --bit-1-bdr: #3b7db8;
+        --bit-1-ink: #bfe2ff;
+        --pos-light: #162b40;
+        --pos: #61b2f2;
+        --pos-strong: #93ceff;
+        --pos-bdr: #2c5b84;
+        --neg-light: #351b1e;
+        --neg: #f07878;
+        --neg-strong: #ffb3b3;
+        --neg-bdr: #7b363c;
+        --zero-bg: #222730;
+        --shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+      }
     }
 
     * { box-sizing: border-box; }
@@ -28,17 +53,15 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background:
-        linear-gradient(180deg, rgba(255,255,255,0.72), rgba(246,247,249,0.94)),
-        repeating-linear-gradient(90deg, transparent 0 38px, rgba(18,103,177,0.05) 39px 40px),
-        repeating-linear-gradient(0deg, transparent 0 38px, rgba(18,103,177,0.04) 39px 40px);
+      background: var(--bg);
       color: var(--ink);
-      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      font-family: var(--sans);
     }
 
     button, input { font: inherit; }
     button { cursor: pointer; }
-    button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     .app { width: min(1920px, 100%); margin: 0 auto; padding: 24px; }
 
@@ -51,8 +74,23 @@
       border-bottom: 1px solid var(--line);
     }
 
-    h1 { margin: 0 0 5px; font-size: clamp(1.55rem, 2.6vw, 2.25rem); line-height: 1.08; }
-    .subtitle { max-width: 980px; margin: 0; color: var(--muted); font-size: 0.98rem; line-height: 1.45; }
+    .top-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 6px; }
+    a.back {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    a.back:hover { border-color: var(--accent); color: var(--accent); }
+
+    h1 { margin: 0; font-size: clamp(1.45rem, 2.5vw, 2.15rem); line-height: 1.08; }
+    .subtitle { max-width: 980px; margin: 0; color: var(--muted); font-size: 0.96rem; line-height: 1.45; }
     .subtitle span { display: block; }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
@@ -65,7 +103,7 @@
     }
 
     .panel {
-      background: rgba(255,255,255,0.94);
+      background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 8px;
       box-shadow: var(--shadow);
@@ -108,13 +146,15 @@
       line-height: 1.1;
     }
 
-    .segmented button.active, .ghost:hover {
-      background: #fff;
+    .segmented button.active, .ghost:hover:not(:disabled) {
+      background: var(--panel);
       border-color: var(--line);
       box-shadow: 0 3px 10px rgba(20, 33, 48, 0.08);
     }
 
-    .segmented button.active { color: var(--accent-strong); }
+    .segmented button.active { color: var(--accent); }
+    .ghost.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    .ghost.primary:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--on-accent); }
 
     .field-group { display: grid; gap: 14px; margin-top: 16px; }
     .number-row { display: grid; gap: 8px; }
@@ -135,14 +175,15 @@
       border-radius: 7px;
       padding: 8px 10px;
       color: var(--ink);
-      background: #fff;
+      background: var(--code-bg);
     }
+    input[type="number"]:disabled { opacity: 0.55; cursor: not-allowed; }
 
     input[type="range"] { width: 100%; accent-color: var(--accent); }
 
     .bits {
       display: grid;
-      grid-template-columns: repeat(var(--bit-count), minmax(32px, 1fr));
+      grid-template-columns: repeat(var(--bit-count), minmax(0, 1fr));
       gap: 6px;
     }
 
@@ -159,12 +200,12 @@
       transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
     }
 
-    .bit-button[data-on="1"] { background: var(--bit-1); border-color: #8fc8f3; color: #053b66; }
-    .bit-button:hover { transform: translateY(-1px); }
+    .bit-button[data-on="1"] { background: var(--bit-1); border-color: var(--bit-1-bdr); color: var(--bit-1-ink); }
+    .bit-button:hover:not(:disabled) { transform: translateY(-1px); }
 
     .bit-index {
       display: grid;
-      grid-template-columns: repeat(var(--bit-count), minmax(32px, 1fr));
+      grid-template-columns: repeat(var(--bit-count), minmax(0, 1fr));
       gap: 6px;
       color: var(--muted);
       font-size: 0.72rem;
@@ -291,19 +332,22 @@
       font-weight: 850;
       font-size: 1.1rem;
       border: 2px solid var(--line);
-      background: #fff;
+      background: var(--code-bg);
+      color: var(--ink);
       transition: all 0.3s ease;
     }
 
     .step-bit.flipped {
-      background: #fff3cd;
-      border-color: #d4a017;
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: var(--warn-ink);
       animation: flipBit 0.4s ease;
     }
 
     .step-bit.carry-active {
-      background: #d1ecf1;
-      border-color: #0c7aa0;
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--ink);
     }
 
     .step-bit.sign-bit {
@@ -379,8 +423,8 @@
       font-size: 0.92rem;
     }
 
-    .proof-result.success { background: #eef8f2; color: var(--ok); border: 1px solid #b8dec6; }
-    .proof-result.special { background: #fff8e6; color: var(--warn); border: 1px solid #e8c96a; }
+    .proof-result.success { background: var(--ok-soft); color: var(--ok-ink); border: 1px solid var(--ok); }
+    .proof-result.special { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid var(--warn); }
 
     /* --- Number circle --- */
     .circle-container {
@@ -460,7 +504,7 @@
 
     .prediction-bits {
       display: grid;
-      grid-template-columns: repeat(var(--bit-count), minmax(34px, 42px));
+      grid-template-columns: repeat(var(--bit-count), minmax(0, 42px));
       gap: 6px;
     }
 
@@ -471,13 +515,17 @@
       background: var(--bit-0);
       color: var(--ink);
       font-weight: 850;
+      min-width: 0;
     }
 
-    .prediction-bits button[data-on="1"] { background: var(--bit-1); border-color: #8fc8f3; color: #053b66; }
+    .prediction-bits button[data-on="1"] { background: var(--bit-1); border-color: var(--bit-1-bdr); color: var(--bit-1-ink); }
 
-    .task-feedback { min-height: 24px; font-weight: 750; }
+    .task-feedback { min-height: 24px; font-weight: 700; white-space: pre-line; }
     .task-feedback.good { color: var(--ok); }
     .task-feedback.bad { color: var(--err); }
+    .task-feedback.info { color: var(--warn-ink); }
+    .task-decimal-input { max-width: 220px; margin-top: 6px; }
+    .task-guard-note { margin-top: 10px; font-size: 0.85rem; color: var(--warn-ink); background: var(--warn-soft); border: 1px solid var(--warn); border-radius: 7px; padding: 8px 10px; }
 
     .badge {
       display: inline-flex;
@@ -491,8 +539,8 @@
       white-space: nowrap;
     }
 
-    .badge.pos { background: var(--pos-light); color: var(--pos-strong); border: 1px solid #a8d3f0; }
-    .badge.neg { background: var(--neg-light); color: var(--neg-strong); border: 1px solid #f4b8b2; }
+    .badge.pos { background: var(--pos-light); color: var(--pos-strong); border: 1px solid var(--pos-bdr); }
+    .badge.neg { background: var(--neg-light); color: var(--neg-strong); border: 1px solid var(--neg-bdr); }
     .badge.zero { background: var(--zero-bg); color: var(--muted); border: 1px solid var(--line); }
 
     .score-bar {
@@ -509,23 +557,23 @@
 
     /* --- Info box --- */
     .info-box {
-      border: 1px solid #b9d8f1;
+      border: 1px solid var(--pos-bdr);
       border-radius: 8px;
-      background: #f1f8ff;
+      background: var(--pos-light);
       padding: 12px 14px;
       margin-top: 10px;
     }
 
-    .info-box h3 { color: var(--accent-strong); margin-bottom: 6px; font-size: 0.92rem; }
+    .info-box h3 { color: var(--pos-strong); margin-bottom: 6px; font-size: 0.92rem; }
     .info-box p { margin: 0 0 4px; font-size: 0.86rem; line-height: 1.45; color: var(--ink); }
     .info-box ul { margin: 4px 0 0; padding-left: 18px; font-size: 0.86rem; line-height: 1.5; }
 
     .edge-case-box {
-      border-color: #e8c96a;
-      background: #fffbe6;
+      border-color: var(--warn);
+      background: var(--warn-soft);
     }
 
-    .edge-case-box h3 { color: var(--warn); }
+    .edge-case-box h3 { color: var(--warn-ink); }
 
     /* --- Responsive --- */
     @media (min-width: 1600px) {
@@ -535,19 +583,21 @@
     }
 
     @media (max-width: 960px) {
-      .topbar, .shell { grid-template-columns: 1fr; }
+      .topbar, .shell { grid-template-columns: minmax(0, 1fr); }
+      .shell > *, .panel, .main > * { min-width: 0; }
       .toolbar { justify-content: stretch; }
       .toolbar > * { flex: 1 1 180px; }
       .controls { position: static; }
-      .interp-grid { grid-template-columns: 1fr 1fr; }
-      .steps-flow { grid-template-columns: 1fr; gap: 10px; }
+      .interp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .steps-flow { grid-template-columns: minmax(0, 1fr); gap: 10px; }
       .step-arrow { transform: rotate(90deg); justify-self: center; }
     }
 
     @media (max-width: 620px) {
       .app { padding: 12px; }
-      .interp-grid { grid-template-columns: 1fr; }
+      .interp-grid { grid-template-columns: minmax(0, 1fr); }
       .step-bit { width: 34px; height: 34px; font-size: 0.95rem; }
+      .bits, .bit-index, .prediction-bits { gap: 4px; }
     }
   </style>
 </head>
@@ -555,7 +605,10 @@
   <div class="app">
     <header class="topbar">
       <div>
-        <h1>Zweierkomplement – Interaktive Visualisierung</h1>
+        <div class="top-row">
+          <a class="back" href="../../../index.html">← Übersicht</a>
+          <h1>Zweierkomplement – Interaktive Visualisierung</h1>
+        </div>
         <p class="subtitle">
           <span>Wie werden negative Zahlen im Computer dargestellt? Stelle eine Zahl ein und beobachte die drei Schritte der Negation: Bits invertieren, dann eins addieren.</span>
           <span>Der Zahlenkreis zeigt, warum das Zweierkomplement funktioniert und wo die Grenzen des Wertebereichs liegen.</span>
@@ -590,11 +643,14 @@
           <h3>Vorzeichenbit</h3>
           <p>Das linkeste Bit (MSB) bestimmt das Vorzeichen: <strong>0</strong> = positiv, <strong>1</strong> = negativ. Der Rest kodiert den Betrag – aber nicht direkt, sondern im Zweierkomplement.</p>
         </div>
+        <div class="task-guard-note" id="explorerGuardNote" hidden>
+          Während eine Aufgabe läuft, sind Eingabe und Lösungshilfen gesperrt, bis die Aufgabe gelöst ist.
+        </div>
       </aside>
 
       <main class="main">
         <!-- Interpretation -->
-        <section class="panel section">
+        <section class="panel section" data-explorer-section>
           <div class="section-title">
             <h2>Darstellung &amp; Interpretation</h2>
             <span class="badge pos" id="signBadge">positiv</span>
@@ -603,7 +659,7 @@
         </section>
 
         <!-- Step-by-step negation -->
-        <section class="panel section">
+        <section class="panel section" data-explorer-section>
           <div class="section-title">
             <h2>Negation: Schritt für Schritt</h2>
             <div style="display: flex; gap: 8px;">
@@ -616,7 +672,7 @@
         </section>
 
         <!-- Proof -->
-        <section class="panel section">
+        <section class="panel section" data-explorer-section>
           <div class="section-title">
             <h2>Probe: Zahl + Gegenzahl = 0</h2>
           </div>
@@ -626,7 +682,7 @@
         </section>
 
         <!-- Number circle -->
-        <section class="panel section">
+        <section class="panel section" data-explorer-section>
           <div class="section-title">
             <h2>Zahlenkreis</h2>
           </div>
@@ -636,7 +692,7 @@
         </section>
 
         <!-- Value table -->
-        <section class="panel section">
+        <section class="panel section" data-explorer-section>
           <div class="section-title">
             <h2>Wertetabelle</h2>
             <button type="button" class="ghost" id="tableToggle">Tabelle einblenden</button>
@@ -645,27 +701,32 @@
         </section>
 
         <!-- Task mode -->
-        <section class="panel section">
+        <section class="panel section" id="taskSection">
           <div class="section-title">
             <h2>Aufgabenmodus</h2>
             <button type="button" class="ghost" id="taskToggleBtn">Aufgabenmodus aktivieren</button>
           </div>
           <div id="taskPanel" hidden>
-            <p class="hint" id="taskPrompt">Starte eine Aufgabe über den Button rechts.</p>
+            <p class="hint" id="taskPrompt">Starte eine Aufgabe über den Button unten.</p>
             <div class="task-answer" id="taskAnswer" hidden>
-              <div>
+              <div id="binaryAnswerWrap">
                 <label>Dein Ergebnis in Binär (Zweierkomplement)</label>
                 <div class="prediction-bits" id="predictionBits" aria-label="Vorhergesagte Ergebnisbits"></div>
+              </div>
+              <div id="decimalAnswerWrap" hidden>
+                <label for="taskDecimalInput">Dein Ergebnis als Dezimalzahl (signed)</label>
+                <input class="task-decimal-input" id="taskDecimalInput" type="number" inputmode="numeric" placeholder="z. B. -5">
               </div>
               <div class="task-feedback" id="taskFeedback"></div>
             </div>
             <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
-              <button type="button" class="ghost" id="newTaskBtn">Aufgabe stellen</button>
-              <button type="button" class="ghost" id="checkTaskBtn" disabled>Prüfen</button>
+              <button type="button" class="ghost" id="newTaskBtn">Neue Aufgabe</button>
+              <button type="button" class="ghost primary" id="checkTaskBtn" disabled>Prüfen</button>
               <button type="button" class="ghost" id="hintBtn" hidden>Tipp anzeigen</button>
+              <button type="button" class="ghost" id="solutionBtn" hidden>Lösung zeigen</button>
             </div>
             <div class="score-bar" id="scoreBar" hidden>
-              Richtig: <span class="score-count" id="scoreCount">0</span> / <span id="scoreTotal">0</span>
+              Richtig im Erstversuch: <span class="score-count" id="scoreCount">0</span> / <span id="scoreTotal">0</span>
             </div>
           </div>
         </section>
@@ -675,6 +736,13 @@
 
   <script>
     /* ====== STATE ====== */
+    const SCORE_KEY = "zk.score.v1";
+    let savedScore = { correct: 0, total: 0 };
+    try {
+      const raw = JSON.parse(localStorage.getItem(SCORE_KEY) || "{}");
+      if (Number.isInteger(raw.correct) && Number.isInteger(raw.total)) savedScore = raw;
+    } catch (e) { /* ohne Speicher */ }
+
     const state = {
       width: 4,
       value: 6,       // raw unsigned bits
@@ -683,20 +751,27 @@
       task: {
         enabled: false,
         active: false,
+        solved: false,
         mode: null,        // 'toComplement' | 'toDecimal'
         targetSigned: 0,
         guess: [],
+        decimalInput: "",
         feedback: "",
+        feedbackKind: "",  // 'good' | 'bad' | 'info' | ''
         hintShown: false,
+        fails: 0,
+        usedSolution: false,
         counted: false,
-        correct: 0,
-        total: 0
+        correct: savedScore.correct,
+        total: savedScore.total
       }
     };
 
     /* ====== ELEMENT REFS ====== */
     const els = {
       widthBtns: Array.from(document.querySelectorAll("[data-width]")),
+      explorerSections: Array.from(document.querySelectorAll("[data-explorer-section]")),
+      explorerGuardNote: document.getElementById("explorerGuardNote"),
       numInput: document.getElementById("numInput"),
       numRange: document.getElementById("numRange"),
       bitButtons: document.getElementById("bitButtons"),
@@ -720,11 +795,15 @@
       taskPanel: document.getElementById("taskPanel"),
       taskPrompt: document.getElementById("taskPrompt"),
       taskAnswer: document.getElementById("taskAnswer"),
+      binaryAnswerWrap: document.getElementById("binaryAnswerWrap"),
+      decimalAnswerWrap: document.getElementById("decimalAnswerWrap"),
       predictionBits: document.getElementById("predictionBits"),
+      taskDecimalInput: document.getElementById("taskDecimalInput"),
       taskFeedback: document.getElementById("taskFeedback"),
       newTaskBtn: document.getElementById("newTaskBtn"),
       checkTaskBtn: document.getElementById("checkTaskBtn"),
       hintBtn: document.getElementById("hintBtn"),
+      solutionBtn: document.getElementById("solutionBtn"),
       scoreBar: document.getElementById("scoreBar"),
       scoreCount: document.getElementById("scoreCount"),
       scoreTotal: document.getElementById("scoreTotal")
@@ -762,17 +841,27 @@
     }
 
     /* ====== RENDER: INPUT CONTROLS ====== */
+    function isExplorerLocked() {
+      return state.task.enabled && state.task.active && !state.task.solved;
+    }
+
     function renderInputs() {
       const lo = -signLimit();
       const hi = signLimit() - 1;
       const sv = toSigned(state.value);
+      const locked = isExplorerLocked();
+      els.explorerGuardNote.hidden = !locked;
+      els.explorerSections.forEach(sec => { sec.hidden = locked; });
+
       els.numInput.min = lo;
       els.numInput.max = hi;
       els.numInput.value = sv;
+      els.numInput.disabled = locked;
       els.numRange.min = lo;
       els.numRange.max = hi;
       els.numRange.value = sv;
-      els.bitsLabel.textContent = toBits(state.value);
+      els.numRange.disabled = locked;
+      els.bitsLabel.textContent = locked ? "••••" : toBits(state.value);
       els.rangeTag.textContent = `${lo} bis ${hi}`;
 
       els.bitIndex.innerHTML = "";
@@ -787,9 +876,11 @@
         btn.className = "bit-button";
         const on = (state.value >> bit) & 1;
         btn.dataset.on = on;
-        btn.textContent = on;
+        btn.textContent = locked ? "•" : on;
+        btn.disabled = locked;
         btn.title = `Bit ${bit} umschalten`;
         btn.addEventListener("click", () => {
+          if (isExplorerLocked()) return;
           state.value ^= (1 << bit);
           state.value &= mask();
           clearTaskFeedback();
@@ -1112,15 +1203,63 @@
     }
 
     /* ====== RENDER: TASK MODE ====== */
+    let lockTimer = null;
+    let lockBaseMsg = "";
+    let lockRemaining = 0;
+
+    function clearTaskLock() {
+      if (lockTimer) {
+        clearInterval(lockTimer);
+        lockTimer = null;
+      }
+      lockRemaining = 0;
+      lockBaseMsg = "";
+    }
+
+    function saveScore() {
+      try {
+        localStorage.setItem(SCORE_KEY, JSON.stringify({ correct: state.task.correct, total: state.task.total }));
+      } catch (e) { /* ohne Speicher */ }
+    }
+
+    function startNewTask() {
+      clearTaskLock();
+      const lo = -signLimit();
+      const hi = signLimit() - 1;
+      state.task.mode = Math.random() < 0.5 ? "toComplement" : "toDecimal";
+      // Avoid 0 and min (too trivial / edge case)
+      let target;
+      do {
+        target = Math.floor(Math.random() * (hi - lo + 1)) + lo;
+      } while (target === 0 || target === lo);
+      state.task.targetSigned = target;
+      state.task.active = true;
+      state.task.solved = false;
+      state.task.counted = false;
+      state.task.fails = 0;
+      state.task.usedSolution = false;
+      state.task.guess = Array(state.width).fill(0);
+      state.task.decimalInput = "";
+      state.task.feedback = "";
+      state.task.feedbackKind = "";
+      state.task.hintShown = false;
+      els.taskDecimalInput.value = "";
+      render();
+    }
+
     function renderTask() {
       els.taskPanel.hidden = !state.task.enabled;
-      els.taskToggleBtn.textContent = state.task.enabled ? "Aufgabenmodus deaktivieren" : "Aufgabenmodus aktivieren";
+      els.taskToggleBtn.textContent = state.task.enabled ? "Aufgabenmodus beenden" : "Aufgabenmodus aktivieren";
 
       if (!state.task.enabled) return;
 
       els.taskAnswer.hidden = !state.task.active;
-      els.checkTaskBtn.disabled = !state.task.active;
-      els.hintBtn.hidden = !state.task.active || state.task.hintShown || !!state.task.feedback;
+      els.binaryAnswerWrap.hidden = !state.task.active || state.task.mode !== "toComplement";
+      els.decimalAnswerWrap.hidden = !state.task.active || state.task.mode !== "toDecimal";
+      els.checkTaskBtn.disabled = !state.task.active || state.task.solved || !!lockTimer;
+      els.checkTaskBtn.textContent = lockTimer ? `Prüfen (${lockRemaining} s)` : "Prüfen";
+      els.hintBtn.hidden = !state.task.active || state.task.solved || state.task.hintShown;
+      els.solutionBtn.hidden = !state.task.active || state.task.solved || state.task.fails < 2;
 
       if (state.task.active) {
         if (state.task.mode === "toComplement") {
@@ -1128,10 +1267,10 @@
           els.taskPrompt.innerHTML = `<span class="task-prompt-text">Aufgabe: Stelle die Zahl <strong>${sv >= 0 ? "+" : ""}${sv}</strong> im ${state.width}-Bit-Zweierkomplement dar.</span><br><span class="hint">Setze die Bits so, dass sie den Wert ${sv} im Zweierkomplement kodieren.</span>`;
         } else {
           const bits = toBits(toUnsigned(state.task.targetSigned));
-          els.taskPrompt.innerHTML = `<span class="task-prompt-text">Aufgabe: Welche Dezimalzahl (signed) stellt <strong>${bits}</strong> im Zweierkomplement dar?</span><br><span class="hint">Lese die Binärzahl als Zweierkomplement ab und gib den Dezimalwert ein.</span>`;
+          els.taskPrompt.innerHTML = `<span class="task-prompt-text">Aufgabe: Welche Dezimalzahl (signed) stellt <strong>${bits}</strong> im ${state.width}-Bit-Zweierkomplement dar?</span><br><span class="hint">Berechne den Dezimalwert der Binärzahl und gib ihn unten ein.</span>`;
         }
       } else {
-        els.taskPrompt.textContent = "Starte eine Aufgabe über den Button.";
+        els.taskPrompt.textContent = "Starte eine Aufgabe über den Button unten.";
       }
 
       // Prediction bits
@@ -1143,10 +1282,15 @@
           const on = state.task.guess[bit] ?? 0;
           btn.dataset.on = on;
           btn.textContent = on;
+          btn.disabled = state.task.solved;
           btn.title = `Bit ${bit} umschalten`;
           btn.addEventListener("click", () => {
+            if (state.task.solved) return;
             state.task.guess[bit] = state.task.guess[bit] ? 0 : 1;
-            state.task.feedback = "";
+            if (!lockTimer) {
+              state.task.feedback = "";
+              state.task.feedbackKind = "";
+            }
             render();
           });
           els.predictionBits.appendChild(btn);
@@ -1160,7 +1304,9 @@
 
       // Feedback
       els.taskFeedback.className = "task-feedback";
-      if (state.task.feedback) {
+      if (state.task.feedbackKind) {
+        els.taskFeedback.classList.add(state.task.feedbackKind);
+      } else if (state.task.feedback) {
         els.taskFeedback.classList.add(state.task.feedback.startsWith("Richtig") ? "good" : "bad");
       }
       els.taskFeedback.textContent = state.task.feedback;
@@ -1187,22 +1333,31 @@
     /* ====== EVENT HANDLERS ====== */
     els.widthBtns.forEach(btn => {
       btn.addEventListener("click", () => {
-        state.width = Number(btn.dataset.width);
+        const nextWidth = Number(btn.dataset.width);
+        if (nextWidth === state.width) return;
+        state.width = nextWidth;
         state.value &= mask();
+        state.animStep = null;
+        if (state.task.enabled && state.task.active) {
+          startNewTask();
+          return;
+        }
         state.task.guess = Array(state.width).fill(0);
         state.task.feedback = "";
-        state.animStep = null;
+        state.task.feedbackKind = "";
         render();
       });
     });
 
     els.numInput.addEventListener("input", e => {
+      if (isExplorerLocked()) return;
       state.value = fromSigned(e.target.value);
       clearTaskFeedback();
       render();
     });
 
     els.numRange.addEventListener("input", e => {
+      if (isExplorerLocked()) return;
       state.value = fromSigned(e.target.value);
       clearTaskFeedback();
       render();
@@ -1245,57 +1400,111 @@
     });
 
     /* --- Task mode --- */
+    function startLock(baseMsg) {
+      clearTaskLock();
+      lockBaseMsg = baseMsg;
+      lockRemaining = 10;
+      const paint = () => {
+        state.task.feedback = `${lockBaseMsg}\nNächster Versuch in ${lockRemaining} s …`;
+        state.task.feedbackKind = "bad";
+        renderTask();
+      };
+      lockTimer = setInterval(() => {
+        lockRemaining--;
+        if (lockRemaining <= 0) {
+          clearTaskLock();
+          state.task.feedback = "Du kannst es jetzt noch einmal versuchen.";
+          state.task.feedbackKind = "info";
+          renderTask();
+        } else {
+          paint();
+        }
+      }, 1000);
+      paint();
+    }
+
     els.taskToggleBtn.addEventListener("click", () => {
       state.task.enabled = !state.task.enabled;
-      state.task.active = false;
-      state.task.feedback = "";
-      state.task.guess = Array(state.width).fill(0);
-      render();
+      clearTaskLock();
+      if (state.task.enabled) {
+        startNewTask();
+      } else {
+        state.task.active = false;
+        state.task.solved = false;
+        state.task.feedback = "";
+        state.task.feedbackKind = "";
+        state.task.guess = Array(state.width).fill(0);
+        render();
+      }
     });
 
-    els.newTaskBtn.addEventListener("click", () => {
-      const lo = -signLimit();
-      const hi = signLimit() - 1;
-      // Random task type
-      state.task.mode = Math.random() < 0.5 ? "toComplement" : "toDecimal";
-      // Avoid 0 and min (too trivial / edge case)
-      let target;
-      do {
-        target = Math.floor(Math.random() * (hi - lo + 1)) + lo;
-      } while (target === 0);
-      state.task.targetSigned = target;
-      state.task.active = true;
-      state.task.counted = false;
-      state.task.guess = Array(state.width).fill(0);
-      state.task.feedback = "";
-      state.task.hintShown = false;
-      render();
+    els.newTaskBtn.addEventListener("click", startNewTask);
+
+    els.taskDecimalInput.addEventListener("input", e => {
+      state.task.decimalInput = e.target.value;
+    });
+
+    els.taskDecimalInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (!els.checkTaskBtn.disabled && !lockTimer) els.checkTaskBtn.click();
+      }
     });
 
     els.checkTaskBtn.addEventListener("click", () => {
+      if (!state.task.active || state.task.solved || lockTimer) return;
+
+      if (state.task.mode === "toDecimal") {
+        const rawText = els.taskDecimalInput.value.trim();
+        if (rawText === "" || isNaN(Number(rawText)) || !/^-?\d+$/.test(rawText)) {
+          state.task.feedback = "Gib zuerst eine ganze Dezimalzahl ein (z. B. -5 oder 6).";
+          state.task.feedbackKind = "info";
+          renderTask();
+          return;
+        }
+        const firstAttempt = !state.task.counted;
+        state.task.counted = true;
+        if (firstAttempt) { state.task.total++; saveScore(); }
+
+        const val = parseInt(rawText, 10);
+        if (val === state.task.targetSigned) {
+          if (firstAttempt && !state.task.usedSolution) { state.task.correct++; saveScore(); }
+          state.task.solved = true;
+          state.value = toUnsigned(state.task.targetSigned);
+          state.task.feedback = `Richtig! ${toBits(state.value)} = ${state.task.targetSigned} (signed).`;
+          state.task.feedbackKind = "good";
+          render();
+        } else {
+          state.task.fails++;
+          const signHint = ((toUnsigned(state.task.targetSigned) >> (state.width - 1)) & 1) === 1
+            ? "Achte auf das linkeste Bit (MSB = 1 → negativ)."
+            : "Achte auf das linkeste Bit (MSB = 0 → nicht negativ).";
+          startLock(`Noch nicht richtig. ${signHint}`);
+        }
+        return;
+      }
+
       const firstAttempt = !state.task.counted;
       state.task.counted = true;
-      if (firstAttempt) state.task.total++;
-      if (state.task.mode === "toComplement") {
-        const expected = toUnsigned(state.task.targetSigned);
-        const guessed = state.task.guess.reduce((acc, b, i) => acc | (b << i), 0);
-        if (guessed === expected) {
-          if (firstAttempt) state.task.correct++;
-          state.task.feedback = `Richtig! ${state.task.targetSigned} = ${toBits(expected)} im Zweierkomplement.`;
-        } else {
-          state.task.feedback = `Noch nicht richtig. Erwartet: ${toBits(expected)}.`;
-        }
+      if (firstAttempt) { state.task.total++; saveScore(); }
+
+      const expected = toUnsigned(state.task.targetSigned);
+      const guessed = state.task.guess.reduce((acc, b, i) => acc | (b << i), 0);
+      if (guessed === expected) {
+        if (firstAttempt && !state.task.usedSolution) { state.task.correct++; saveScore(); }
+        state.task.solved = true;
+        state.value = expected;
+        state.task.feedback = `Richtig! ${state.task.targetSigned} = ${toBits(expected)} im Zweierkomplement.`;
+        state.task.feedbackKind = "good";
+        render();
       } else {
-        // toDecimal – check the number input against target
-        const current = toSigned(state.value);
-        if (current === state.task.targetSigned) {
-          if (firstAttempt) state.task.correct++;
-          state.task.feedback = `Richtig! ${toBits(toUnsigned(state.task.targetSigned))} = ${state.task.targetSigned} (signed).`;
-        } else {
-          state.task.feedback = `Noch nicht richtig. ${toBits(toUnsigned(state.task.targetSigned))} entspricht ${state.task.targetSigned} (signed).`;
-        }
+        state.task.fails++;
+        const sv = state.task.targetSigned;
+        const msg = sv < 0
+          ? `Noch nicht richtig. Für negative Zahlen zuerst +${Math.abs(sv)} binär aufschreiben, dann alle Bits invertieren und 1 addieren.`
+          : `Noch nicht richtig. Positive Zahlen (mit MSB = 0) werden direkt binär dargestellt.`;
+        startLock(msg);
       }
-      render();
     });
 
     els.hintBtn.addEventListener("click", () => {
@@ -1303,7 +1512,7 @@
       if (state.task.mode === "toComplement") {
         const sv = state.task.targetSigned;
         if (sv > 0) {
-          state.task.feedback = `Tipp: Positive Zahlen werden direkt binär dargestellt. Wandle ${sv} in Binär um.`;
+          state.task.feedback = `Tipp: Positive Zahlen werden direkt binär dargestellt. Wandle ${sv} mit ${state.width} Bit in Binär um.`;
         } else {
           state.task.feedback = `Tipp: Stelle zuerst ${Math.abs(sv)} binär dar, invertiere alle Bits, dann addiere 1.`;
         }
@@ -1316,11 +1525,37 @@
           state.task.feedback = `Tipp: Das MSB ist 1 – die Zahl ist negativ. Invertiere alle Bits, addiere 1, und setze ein Minus davor.`;
         }
       }
+      state.task.feedbackKind = "info";
+      renderTask();
+    });
+
+    els.solutionBtn.addEventListener("click", () => {
+      clearTaskLock();
+      state.task.usedSolution = true;
+      state.task.solved = true;
+      if (!state.task.counted) {
+        state.task.counted = true;
+        state.task.total++;
+        saveScore();
+      }
+      const raw = toUnsigned(state.task.targetSigned);
+      state.value = raw;
+      if (state.task.mode === "toComplement") {
+        for (let i = 0; i < state.width; i++) state.task.guess[i] = (raw >> i) & 1;
+        state.task.feedback = `Lösung: ${state.task.targetSigned} = ${toBits(raw)} im Zweierkomplement.`;
+      } else {
+        els.taskDecimalInput.value = String(state.task.targetSigned);
+        state.task.decimalInput = String(state.task.targetSigned);
+        state.task.feedback = `Lösung: ${toBits(raw)} entspricht ${state.task.targetSigned} (signed).`;
+      }
+      state.task.feedbackKind = "info";
       render();
     });
 
     function clearTaskFeedback() {
+      if (lockTimer || state.task.solved) return;
       state.task.feedback = "";
+      state.task.feedbackKind = "";
     }
 
     /* ====== INIT ====== */

@@ -44,4 +44,4 @@ Ganz oben in den `<style>`-Block des Tools zwei Zeilen setzen und das Skript lau
 
 Das Skript schreibt alles zwischen den beiden Zeilen neu. Dort also nichts von Hand ändern. Eigene `:root`-Regeln des Tools folgen danach.
 
-Noch nicht angebunden sind Tools mit eigener Farbwelt: TGA-Lernlabor, Zählschleife-Übungen, Metadaten-Detektiv, Wer liest mit? und der Internet-Simulator. Das Skript listet sie bei jedem Lauf auf.
+Noch nicht angebunden sind Tools mit eigener Farbwelt: TGA-Lernlabor, Metadaten-Detektiv, Wer liest mit? und der Internet-Simulator. Das Skript listet sie bei jedem Lauf auf.

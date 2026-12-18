@@ -4,36 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zählschleife – Übungen</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/processing.js/1.6.6/processing.min.js"></script>
 <style>
-  :root { --blau:#1f5fa8; --hell:#eef3fa; --rand:#c9d6e8; --text:#1d2533; --fehler:#b3261e; }
+  /* basis: dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+  :root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#2f5bd0;--accent-strong:#2147a8;--accent-soft:#e9eefc;--on-accent:#ffffff;--head-bg:#2f5bd0;--head-bg-2:#2147a8;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+  @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#8fa8ff;--accent-strong:#b8c8ff;--accent-soft:#232c4a;--on-accent:#10141f;--head-bg:#2b3f86;--head-bg-2:#1c2a5c;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+  :root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#8fa8ff;--accent-strong:#b8c8ff;--accent-soft:#232c4a;--on-accent:#10141f;--head-bg:#2b3f86;--head-bg-2:#1c2a5c;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
+  /* basis: ende */
   * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, "Segoe UI", sans-serif; color:var(--text); background:#f6f8fb; }
-  header { background:linear-gradient(90deg,#174f8f,#2f7fd0); color:#fff; padding:10px 16px; display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; }
+  body { margin:0; font-family: var(--sans); color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(90deg,var(--head-bg),var(--head-bg-2)); color:#fff; padding:10px 16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header .back { color:#fff; text-decoration:none; font-size:.9rem; border:1px solid rgba(255,255,255,.32); padding:3px 9px; border-radius:6px; }
+  header .back:hover { background:rgba(255,255,255,.16); }
   header b { letter-spacing:.12em; font-size:1.1rem; }
   main { display:grid; grid-template-columns: 300px minmax(0,1fr); gap:12px; padding:12px; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
-  .karte { background:#fff; border:1px solid var(--rand); border-radius:8px; padding:12px; }
+  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+  .karte { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; min-width:0; }
   h2 { font-size:1rem; margin:0 0 8px; }
-  .aufgabe { border-left:3px solid var(--rand); padding:6px 8px; margin:6px 0; font-size:.9rem; line-height:1.35; }
-  .aufgabe code { background:var(--hell); padding:0 3px; border-radius:3px; }
-  .erinnerung pre { background:var(--hell); padding:6px 8px; border-radius:6px; margin:6px 0; font-size:.85rem; }
+  .aufgabe { border-left:3px solid var(--accent); padding:6px 8px; margin:6px 0; font-size:.9rem; line-height:1.35; }
+  .aufgabe code { background:var(--soft); padding:0 4px; border-radius:3px; font-family:var(--mono); }
+  .erinnerung pre { background:var(--code-bg); border:1px solid var(--line); padding:6px 8px; border-radius:6px; margin:6px 0; font-size:.85rem; overflow-x:auto; font-family:var(--mono); }
   .arbeit { display:flex; flex-direction:column; gap:12px; min-width:0; }
   .leiste { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
-  button { font:inherit; border:1px solid var(--blau); background:#fff; color:var(--blau); border-radius:6px; padding:6px 12px; cursor:pointer; }
-  button.haupt { background:var(--blau); color:#fff; }
-  button:hover { filter:brightness(.95); }
-  textarea { width:100%; height:420px; font-family: Consolas, "Courier New", monospace; font-size:14px; line-height:1.45;
-             border:1px solid var(--rand); border-radius:6px; padding:8px; tab-size:2; resize:vertical; white-space:pre; }
-  #meldung { font-size:.9rem; min-height:1.3em; }
-  #meldung.fehler { color:var(--fehler); }
-  .leinwand { overflow:auto; background:#e4e8ee; border-radius:6px; padding:8px; }
-  canvas { display:block; background:#ccc; box-shadow:0 1px 4px rgba(0,0,0,.25); }
-  .hinweis { font-size:.8rem; color:#5a6578; }
+  button { font:inherit; border:1px solid var(--accent); background:var(--panel); color:var(--accent-strong); border-radius:6px; padding:6px 12px; cursor:pointer; }
+  button.haupt { background:var(--accent); color:var(--on-accent); font-weight:600; }
+  button:hover { background:var(--soft); }
+  button.haupt:hover { background:var(--accent-strong); }
+  textarea { width:100%; height:420px; font-family: var(--mono); font-size:14px; line-height:1.45;
+             background:var(--code-bg); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:8px; tab-size:2; resize:vertical; white-space:pre; }
+  #meldung { font-size:.9rem; min-height:1.3em; margin-top:6px; }
+  #meldung.fehler { color:var(--err); font-weight:600; }
+  .leinwand { overflow:auto; background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:8px; }
+  canvas { display:block; background:#ccc; box-shadow:0 1px 4px rgba(0,0,0,.25); max-width:100%; height:auto; }
+  .hinweis { font-size:.85rem; color:var(--muted); }
 </style>
 </head>
 <body>
-<header><b>ALGORITHMEN</b><span>Zählschleifen in Java – weitere Übungen</span></header>
+<header><a class="back" href="../../../index.html">← Übersicht</a><b>ALGORITHMEN</b><span>Zählschleifen in Java – weitere Übungen</span></header>
 <main>
   <aside class="karte">
     <div class="erinnerung">
@@ -58,9 +64,9 @@
     <div class="karte">
       <div class="leiste">
         <button class="haupt" id="start">▶ Ausführen</button>
-        <button id="zurueck">Vorlage wiederherstellen</button>
         <button id="loesung">Musterlösung ansehen</button>
         <span class="hinweis">Strg+Enter führt aus · dein Code wird im Browser gespeichert</span>
+        <button id="zurueck" style="margin-left:auto">Vorlage wiederherstellen</button>
       </div>
       <textarea id="code" spellcheck="false"></textarea>
       <div id="meldung"></div>
@@ -200,17 +206,337 @@ void seifenblasen() {
 }
 `;
 
-// Processing.js kennt circle() und square() aus Processing 3.5 noch nicht.
-const ERGAENZUNG = `
-void circle(float x, float y, float d) { ellipse(x, y, d, d); }
-void square(float x, float y, float s) { rect(x, y, s, s); }
-`;
+// Eingebetteter Offline-Interpreter für Processing (Java-Teilmenge)
+function tokenizeProc(src) {
+  const toks = []; let p = 0, line = 1;
+  while (p < src.length) {
+    const c = src[p];
+    if (c === '\n') { line++; p++; continue; }
+    if (/\s/.test(c)) { p++; continue; }
+    if (src.startsWith('//', p)) { while (p < src.length && src[p] !== '\n') p++; continue; }
+    if (src.startsWith('/*', p)) { const e = src.indexOf('*/', p + 2); const end = e < 0 ? src.length : e + 2; line += (src.slice(p, end).match(/\n/g) || []).length; p = end; continue; }
+    let m;
+    if ((m = /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/.exec(src.slice(p)))) {
+      let h = m[1]; if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      toks.push({ t: 'col', v: [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)], s: m[0], line });
+      p += m[0].length; continue;
+    }
+    if ((m = /^\d+(?:\.\d+)?[fFdD]?/.exec(src.slice(p)))) { toks.push({ t: 'num', v: parseFloat(m[0]), isInt: !m[0].includes('.'), s: m[0], line }); p += m[0].length; continue; }
+    if ((m = /^[A-Za-z_]\w*/.exec(src.slice(p)))) { toks.push({ t: 'id', v: m[0], s: m[0], line }); p += m[0].length; continue; }
+    const two = src.slice(p, p + 2);
+    if (['++', '--', '+=', '-=', '*=', '/=', '<=', '>=', '==', '!=', '&&', '||'].includes(two)) { toks.push({ t: 'sym', v: two, s: two, line }); p += 2; continue; }
+    if ('(){};,+-*/%<>=!'.includes(c)) { toks.push({ t: 'sym', v: c, s: c, line }); p++; continue; }
+    throw new Error(`Zeile ${line}: Unzulässiges Zeichen „${c}“.`);
+  }
+  toks.push({ t: 'eof', v: null, s: 'Programmende', line });
+  return toks;
+}
+
+function parseProc(src) {
+  const T = tokenizeProc(src); let p = 0;
+  const peek = (o = 0) => T[Math.min(p + o, T.length - 1)];
+  const isSym = (v, o = 0) => peek(o).t === 'sym' && peek(o).v === v;
+  const isId = (v, o = 0) => peek(o).t === 'id' && peek(o).v === v;
+  const TYPES = new Set(['int', 'float', 'double', 'boolean', 'color']);
+  const err = (msg, tok) => { tok = tok || peek(); throw new Error(`Zeile ${tok.line}: ${msg}`); };
+  const expectSym = (v, hint) => {
+    if (!isSym(v)) {
+      const t = peek();
+      if (v === ';') err(`Fehlendes Semikolon „;“ vor „${t.s}“.`, T[p - 1] && T[p - 1].line < t.line ? T[p - 1] : t);
+      err(`Erwartet wird „${v}“, gefunden wurde „${t.s}“.${hint ? ' ' + hint : ''}`);
+    }
+    return T[p++];
+  };
+  const expectId = () => { if (peek().t !== 'id') err(`Erwartet wird ein Bezeichner statt „${peek().s}“.`); return T[p++]; };
+
+  const expr = () => orE();
+  const bin = (next, ops) => () => { let l = next(); while (peek().t === 'sym' && ops.includes(peek().v)) { const op = T[p++]; l = { k: 'bin', op: op.v, l, r: next(), line: op.line }; } return l; };
+  function unary() {
+    if (isSym('-')) { const t = T[p++]; return { k: 'neg', e: unary(), line: t.line }; }
+    if (isSym('+')) { p++; return unary(); }
+    if (isSym('!')) { const t = T[p++]; return { k: 'not', e: unary(), line: t.line }; }
+    if (isSym('++') || isSym('--')) { const op = T[p++].v; const id = expectId(); return { k: 'upd', name: id.v, op: op === '++' ? '+=' : '-=', pre: true, line: id.line }; }
+    return primary();
+  }
+  function primary() {
+    const t = peek();
+    if (t.t === 'num') { p++; return { k: 'num', v: t.v, isInt: t.isInt }; }
+    if (t.t === 'col') { p++; return { k: 'col', rgb: t.v }; }
+    if (t.t === 'id') {
+      p++;
+      if (t.v === 'true' || t.v === 'false') return { k: 'bool', v: t.v === 'true' };
+      if (isSym('(')) {
+        p++; const args = [];
+        if (!isSym(')')) { args.push(expr()); while (isSym(',')) { p++; args.push(expr()); } }
+        expectSym(')');
+        return { k: 'call', name: t.v, args, line: t.line };
+      }
+      if (isSym('++') || isSym('--')) { const op = T[p++].v; return { k: 'upd', name: t.v, op: op === '++' ? '+=' : '-=', pre: false, line: t.line }; }
+      return { k: 'var', name: t.v, line: t.line };
+    }
+    if (isSym('(')) {
+      if (TYPES.has(peek(1).v) && isSym(')', 2)) { p++; const ct = T[p++].v; p++; return { k: 'cast', type: ct, e: unary(), line: t.line }; }
+      p++; const e = expr(); expectSym(')'); return e;
+    }
+    err(`Unerwartetes Token „${t.s}“.`);
+  }
+  const mulE = bin(unary, ['*', '/', '%']);
+  const addE = bin(mulE, ['+', '-']);
+  const cmpE = bin(addE, ['<', '<=', '>', '>=', '==', '!=']);
+  const andE = bin(cmpE, ['&&']);
+  const orE = bin(andE, ['||']);
+
+  function simple() {
+    const t = peek();
+    if (t.t === 'id' && TYPES.has(t.v)) {
+      p++;
+      const list = [];
+      do {
+        if (isSym(',')) p++;
+        const nm = expectId();
+        let init = null; if (isSym('=')) { p++; init = expr(); }
+        list.push({ k: 'decl', name: nm.v, init, isInt: t.v === 'int', line: nm.line });
+      } while (isSym(','));
+      return list.length === 1 ? list[0] : { k: 'block', body: list };
+    }
+    if (t.t === 'id') {
+      if (isSym('=', 1) || isSym('+=', 1) || isSym('-=', 1) || isSym('*=', 1) || isSym('/=', 1)) {
+        p++; const op = T[p++].v; return { k: 'assign', name: t.v, op, e: expr(), line: t.line };
+      }
+      return expr();
+    }
+    if (isSym('++') || isSym('--')) return expr();
+    err(`„${t.s}“ kann hier nicht stehen.`);
+  }
+
+  function stmt() {
+    const t = peek();
+    if (isId('for')) {
+      p++; expectSym('(');
+      const init = isSym(';') ? null : simple(); expectSym(';');
+      const cond = isSym(';') ? null : expr(); expectSym(';');
+      const upd = isSym(')') ? null : simple(); expectSym(')');
+      return { k: 'for', init, cond, upd, body: stmt(), line: t.line };
+    }
+    if (isId('while')) {
+      p++; expectSym('('); const cond = expr(); expectSym(')');
+      return { k: 'while', cond, body: stmt(), line: t.line };
+    }
+    if (isId('if')) {
+      p++; expectSym('('); const cond = expr(); expectSym(')');
+      const thenB = stmt();
+      let elseB = null; if (isId('else')) { p++; elseB = stmt(); }
+      return { k: 'if', cond, thenB, elseB, line: t.line };
+    }
+    if (isId('return')) {
+      p++; const e = isSym(';') ? null : expr(); expectSym(';');
+      return { k: 'ret', e, line: t.line };
+    }
+    if (isSym('{')) return block();
+    if (isSym(';')) { p++; return { k: 'empty' }; }
+    const s = simple(); expectSym(';'); return s;
+  }
+
+  function block() {
+    const open = expectSym('{'); const body = [];
+    while (!isSym('}')) { if (peek().t === 'eof') err('Fehlende schließende Klammer „}“.', open); body.push(stmt()); }
+    p++; return { k: 'block', body };
+  }
+
+  const methods = {}, top = [];
+  while (peek().t !== 'eof') {
+    if (isId('void') || (TYPES.has(peek().v) && peek(1).t === 'id' && isSym('(', 2))) {
+      const retT = T[p++].v, name = expectId(); expectSym('(');
+      const params = [];
+      if (!isSym(')')) {
+        do { if (isSym(',')) p++; if (!TYPES.has(peek().v)) err('Parametertyp (z. B. int oder float) erwartet.'); const pt = T[p++].v; params.push({ name: expectId().v, isInt: pt === 'int' }); } while (isSym(','));
+      }
+      expectSym(')');
+      methods[name.v] = { retT, params, body: block(), line: name.line };
+    } else top.push(stmt());
+  }
+  return { methods, top };
+}
+
+function hsbToRgb(h, s, b, m1, m2, m3) {
+  h = ((h / m1) % 1 + 1) % 1; s = Math.max(0, Math.min(1, s / m2)); b = Math.max(0, Math.min(1, b / m3));
+  const i = Math.floor(h * 6), f = h * 6 - i, p = b * (1 - s), q = b * (1 - f * s), t = b * (1 - (1 - f) * s);
+  const [r, g, bl] = [[b,t,p],[q,b,p],[p,b,t],[p,q,b],[t,p,b],[b,p,q]][i % 6];
+  return [Math.round(r * 255), Math.round(g * 255), Math.round(bl * 255)];
+}
+
+function runProcessing(src, canvas) {
+  const prog = parseProc(src);
+  const ops = [];
+  let W = 100, H = 100, sized = false, steps = 0;
+  const MAX_STEPS = 100000, MAX_LOOP = 25000;
+  const st = { fill: [255, 255, 255], stroke: [0, 0, 0], sw: 1, noFill: false, noStroke: false, mode: 'RGB', max: [255, 255, 255] };
+  const rt = (msg, line) => { throw new Error(line ? `Zeile ${line}: ${msg}` : msg); };
+  const lookup = (sc, nm) => { for (let i = sc.length - 1; i >= 0; i--) if (nm in sc[i]) return sc[i]; return null; };
+  const toRgb = args => {
+    if (args.length === 1 && args[0] && args[0].__rgb) return args[0].__rgb;
+    if (args.length === 1) { const v = Math.max(0, Math.min(255, Math.round(args[0]))); return [v, v, v]; }
+    if (args.length >= 3) {
+      if (st.mode === 'HSB') return hsbToRgb(args[0], args[1], args[2], st.max[0], st.max[1], st.max[2]);
+      return [0, 1, 2].map(k => Math.max(0, Math.min(255, Math.round(args[k] * 255 / st.max[k]))));
+    }
+    return [0, 0, 0];
+  };
+  const CONSTS = { PI: Math.PI, TWO_PI: Math.PI * 2, HALF_PI: Math.PI / 2, RGB: 'RGB', HSB: 'HSB' };
+
+  function ev(e, sc) {
+    if (++steps > MAX_STEPS) rt('Zu viele Rechenschritte (mögliche Endlosschleife?).', e.line);
+    switch (e.k) {
+      case 'num': case 'bool': return e.v;
+      case 'col': return { __rgb: e.rgb };
+      case 'cast': { const v = ev(e.e, sc); return e.type === 'int' ? Math.trunc(v) : Number(v); }
+      case 'var': {
+        if (e.name === 'width') return W;
+        if (e.name === 'height') return H;
+        if (e.name in CONSTS) return CONSTS[e.name];
+        const s = lookup(sc, e.name);
+        if (!s) rt(`Unbekannte Variable „${e.name}“.`, e.line);
+        return s[e.name].v;
+      }
+      case 'upd': {
+        const s = lookup(sc, e.name); if (!s) rt(`Unbekannte Variable „${e.name}“.`, e.line);
+        const o = s[e.name], old = o.v, nv = e.op === '+=' ? old + 1 : old - 1;
+        o.v = o.isInt ? Math.trunc(nv) : nv;
+        return e.pre ? o.v : old;
+      }
+      case 'neg': return -ev(e.e, sc);
+      case 'not': return !ev(e.e, sc);
+      case 'bin': {
+        if (e.op === '&&') return ev(e.l, sc) && ev(e.r, sc);
+        if (e.op === '||') return ev(e.l, sc) || ev(e.r, sc);
+        const a = ev(e.l, sc), b = ev(e.r, sc);
+        switch (e.op) {
+          case '+': return a + b; case '-': return a - b; case '*': return a * b;
+          case '/': if (b === 0) rt('Division durch 0.', e.line); return (e.l.isInt && e.r.isInt && Number.isInteger(a) && Number.isInteger(b)) ? Math.trunc(a / b) : a / b;
+          case '%': if (b === 0) rt('Division durch 0.', e.line); return a % b;
+          case '<': return a < b; case '<=': return a <= b; case '>': return a > b; case '>=': return a >= b;
+          case '==': return a === b; case '!=': return a !== b;
+        }
+      }
+      case 'call': return call(e, sc);
+    }
+  }
+
+  function exec(s, sc) {
+    if (++steps > MAX_STEPS) rt('Das Programm läuft zu lange (mögliche Endlosschleife?).', s.line);
+    switch (s.k) {
+      case 'empty': return;
+      case 'block': { sc.push({}); try { for (const x of s.body) { const r = exec(x, sc); if (r && r.__ret) return r; } } finally { sc.pop(); } return; }
+      case 'decl': { const v = s.init ? ev(s.init, sc) : 0; sc[sc.length - 1][s.name] = { v: s.isInt ? Math.trunc(v) : v, isInt: s.isInt }; return; }
+      case 'assign': {
+        const scObj = lookup(sc, s.name); if (!scObj) rt(`Variable „${s.name}“ ist nicht deklariert.`, s.line);
+        const o = scObj[s.name], val = ev(s.e, sc);
+        let v = s.op === '=' ? val : s.op === '+=' ? o.v + val : s.op === '-=' ? o.v - val : s.op === '*=' ? o.v * val : o.v / val;
+        if (o.isInt) v = Math.trunc(v);
+        o.v = v; return;
+      }
+      case 'for': {
+        sc.push({});
+        try {
+          if (s.init) exec(s.init, sc);
+          let guard = 0;
+          while (s.cond ? ev(s.cond, sc) : true) {
+            if (++guard > MAX_LOOP) rt('Zu viele Schleifendurchläufe (mögliche Endlosschleife?).', s.line);
+            const r = exec(s.body, sc); if (r && r.__ret) return r;
+            if (s.upd) { if (s.upd.k === 'assign' || s.upd.k === 'block') exec(s.upd, sc); else ev(s.upd, sc); }
+          }
+        } finally { sc.pop(); }
+        return;
+      }
+      case 'while': {
+        let guard = 0;
+        while (ev(s.cond, sc)) {
+          if (++guard > MAX_LOOP) rt('Zu viele Schleifendurchläufe (mögliche Endlosschleife?).', s.line);
+          const r = exec(s.body, sc); if (r && r.__ret) return r;
+        }
+        return;
+      }
+      case 'if': {
+        if (ev(s.cond, sc)) return exec(s.thenB, sc);
+        else if (s.elseB) return exec(s.elseB, sc);
+        return;
+      }
+      case 'ret': return { __ret: true, val: s.e ? ev(s.e, sc) : undefined };
+      case 'upd': case 'call': ev(s, sc); return;
+    }
+  }
+
+  function call(c, sc) {
+    const args = c.args.map(a => ev(a, sc));
+    switch (c.name) {
+      case 'size': W = Math.max(1, Math.round(args[0])); H = Math.max(1, Math.round(args[1])); sized = true; return;
+      case 'background': ops.push({ t: 'bg', c: toRgb(args) }); return;
+      case 'fill': st.fill = toRgb(args); st.noFill = false; return;
+      case 'noFill': st.noFill = true; return;
+      case 'stroke': st.stroke = toRgb(args); st.noStroke = false; return;
+      case 'noStroke': st.noStroke = true; return;
+      case 'strokeWeight': st.sw = Math.max(0, args[0]); return;
+      case 'colorMode': st.mode = args[0] === 'HSB' ? 'HSB' : 'RGB'; if (args.length === 2) st.max = [args[1], args[1], args[1]]; else if (args.length >= 4) st.max = [args[1], args[2], args[3]]; return;
+      case 'smooth': case 'noLoop': case 'frameRate': return;
+      case 'color': return { __rgb: toRgb(args) };
+      case 'random': return args.length === 1 ? Math.random() * args[0] : args[0] + Math.random() * (args[1] - args[0]);
+      case 'int': return Math.trunc(args[0]);
+      case 'float': return Number(args[0]);
+      case 'abs': return Math.abs(args[0]);
+      case 'min': return Math.min(...args);
+      case 'max': return Math.max(...args);
+      case 'round': return Math.round(args[0]);
+      case 'floor': return Math.floor(args[0]);
+      case 'ceil': return Math.ceil(args[0]);
+      case 'sin': return Math.sin(args[0]);
+      case 'cos': return Math.cos(args[0]);
+      case 'sqrt': return Math.sqrt(args[0]);
+      case 'pow': return Math.pow(args[0], args[1]);
+      case 'dist': return Math.hypot(args[2] - args[0], args[3] - args[1]);
+      case 'map': return args[3] + (args[4] - args[3]) * ((args[0] - args[1]) / (args[2] - args[1]));
+      case 'circle': ops.push({ t: 'ellipse', a: [args[0], args[1], args[2], args[2]], fill: st.noFill ? null : st.fill, stroke: st.noStroke ? null : st.stroke, sw: st.sw }); return;
+      case 'square': ops.push({ t: 'rect', a: [args[0], args[1], args[2], args[2]], fill: st.noFill ? null : st.fill, stroke: st.noStroke ? null : st.stroke, sw: st.sw }); return;
+      case 'rect': case 'ellipse': case 'line': case 'triangle': case 'quad': case 'point':
+        ops.push({ t: c.name, a: args, fill: st.noFill ? null : st.fill, stroke: st.noStroke ? null : st.stroke, sw: st.sw }); return;
+    }
+    const m = prog.methods[c.name];
+    if (!m) rt(`Unbekannte Methode „${c.name}()“.`, c.line);
+    if (m.params.length !== args.length) rt(`„${c.name}()“ erwartet ${m.params.length} Argument(e).`, c.line);
+    if (sc.length > 60) rt('Zu tiefe Verschachtelung von Methodenaufrufen.', c.line);
+    const lsc = {}; m.params.forEach((pr, idx) => { lsc[pr.name] = { v: pr.isInt ? Math.trunc(args[idx]) : args[idx], isInt: pr.isInt }; });
+    const r = exec(m.body, [sc[0], lsc]);
+    return r && r.__ret ? r.val : undefined;
+  }
+
+  const sc = [{}];
+  for (const s of prog.top) exec(s, sc);
+  if (prog.methods.setup) call({ name: 'setup', args: [], line: prog.methods.setup.line }, sc);
+  if (prog.methods.draw) call({ name: 'draw', args: [], line: prog.methods.draw.line }, sc);
+  if (!sized && ops.length === 0) { W = 100; H = 100; }
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#cccccc'; ctx.fillRect(0, 0, W, H);
+  for (const op of ops) {
+    if (op.t === 'bg') { ctx.fillStyle = `rgb(${op.c.join(',')})`; ctx.fillRect(0, 0, W, H); continue; }
+    ctx.lineWidth = op.sw; ctx.lineJoin = 'miter'; ctx.lineCap = 'round';
+    ctx.beginPath();
+    const a = op.a;
+    if (op.t === 'rect') ctx.rect(a[0], a[1], a[2], a[3]);
+    else if (op.t === 'ellipse') ctx.ellipse(a[0], a[1], Math.abs(a[2] / 2), Math.abs(a[3] / 2), 0, 0, Math.PI * 2);
+    else if (op.t === 'line') { ctx.moveTo(a[0], a[1]); ctx.lineTo(a[2], a[3]); }
+    else if (op.t === 'point') ctx.rect(a[0] - 0.5, a[1] - 0.5, 1, 1);
+    else if (op.t === 'triangle') { ctx.moveTo(a[0], a[1]); ctx.lineTo(a[2], a[3]); ctx.lineTo(a[4], a[5]); ctx.closePath(); }
+    else if (op.t === 'quad') { ctx.moveTo(a[0], a[1]); ctx.lineTo(a[2], a[3]); ctx.lineTo(a[4], a[5]); ctx.lineTo(a[6], a[7]); ctx.closePath(); }
+    if (op.fill && op.t !== 'line' && op.t !== 'point') { ctx.fillStyle = `rgb(${op.fill.join(',')})`; ctx.fill(); }
+    if (op.stroke && op.sw > 0) { ctx.strokeStyle = `rgb(${op.stroke.join(',')})`; ctx.stroke(); }
+  }
+  return ops.length;
+}
 
 const SPEICHER = "zaehlschleife-uebungen-code";
 const feld = document.getElementById("code");
 const meldung = document.getElementById("meldung");
 const titel = document.getElementById("titel");
-let instanz = null;
 
 function laden() {
   try { return localStorage.getItem(SPEICHER); } catch (e) { return null; }
@@ -225,22 +551,13 @@ function melde(text, fehler) {
 }
 
 function ausfuehren(quelltext, ueberschrift) {
-  if (typeof Processing === "undefined") {
-    melde("Processing.js konnte nicht geladen werden – besteht eine Internetverbindung?", true);
-    return;
-  }
-  if (instanz) { try { instanz.exit(); } catch (e) {} instanz = null; }
-  const alt = document.getElementById("bild");
-  const neu = document.createElement("canvas");
-  neu.id = "bild";
-  alt.replaceWith(neu);
+  const canvas = document.getElementById("bild");
   titel.textContent = ueberschrift;
   try {
-    instanz = new Processing(neu, quelltext + ERGAENZUNG);
-    melde("Programm ausgeführt.", false);
+    const cnt = runProcessing(quelltext, canvas);
+    melde(`Programm ausgeführt (${cnt} Zeichenschritte).`, false);
   } catch (e) {
-    // Processing.js liefert bei Tippfehlern oft nur technische Meldungen
-    melde("Das Programm enthält einen Fehler. Prüfe Semikolons, Klammern und die Schreibweise der Befehle. (Technische Meldung: " + (e && e.message ? e.message : e) + ")", true);
+    melde(e && e.message ? e.message : "Das Programm enthält einen Fehler.", true);
   }
 }
 

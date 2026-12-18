@@ -5,56 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zählschleifen-Training</title>
 <style>
-  /* basis: dunkel=nein | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
+  /* basis: dunkel=ja | aus vorlage/basis.css – nicht hier ändern, sondern dort und dann: node vorlage/abgleich.mjs */
   :root{--bg:#f6f5f1;--panel:#ffffff;--soft:#f1efe9;--code-bg:#faf9f6;--ink:#1c2128;--muted:#5c6370;--line:#e4e1d9;--accent:#2f5bd0;--accent-strong:#2147a8;--accent-soft:#e9eefc;--on-accent:#ffffff;--head-bg:#2f5bd0;--head-bg-2:#2147a8;--ok:#1f7a4d;--ok-soft:#e4f3ea;--ok-ink:#10442a;--err:#c2352b;--err-soft:#fbe9e6;--err-ink:#7a1d16;--warn:#946000;--warn-soft:#fdf2d8;--warn-ink:#5e3d00;--sans:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;--mono:Consolas, "Cascadia Mono", "Courier New", monospace}
+  @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#8fa8ff;--accent-strong:#b8c8ff;--accent-soft:#232c4a;--on-accent:#10141f;--head-bg:#2b3f86;--head-bg-2:#1c2a5c;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}}
+  :root:where([data-theme="dark"]){--bg:#15171c;--panel:#1e2128;--soft:#262a32;--code-bg:#1a1d23;--ink:#e8eaee;--muted:#a0a7b4;--line:#30343d;--accent:#8fa8ff;--accent-strong:#b8c8ff;--accent-soft:#232c4a;--on-accent:#10141f;--head-bg:#2b3f86;--head-bg-2:#1c2a5c;--ok:#6fd39a;--ok-soft:#17322a;--ok-ink:#c2f0d5;--err:#ff8f84;--err-soft:#3a1f1d;--err-ink:#ffd6d1;--warn:#f0b946;--warn-soft:#382e18;--warn-ink:#ffe6a8}
   /* basis: ende */
   :root {
     --c-for: #137a26; --c-int: #a85000; --c-fn: #1565c0; --c-void: #1f7560;
   }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --c-for: #56d364; --c-int: #ffa657; --c-fn: #79c0ff; --c-void: #56d4dd;
+    }
+  }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
-  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px; padding: 5px 12px; }
-  button:hover { border-color: var(--accent); }
-  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 5px 12px; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-  button.primary:hover { background: #185fb5; }
+  button.primary:hover:not(:disabled) { background: var(--accent-strong); }
   button.toggle.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
   code, .mono { font-family: var(--mono); }
-  p code, li code, .fb code, .task-text code { background: #f2f4f8; padding: 0 4px; border-radius: 3px; }
+  p code, li code, .fb code, .task-text code { background: var(--soft); padding: 0 4px; border-radius: 3px; }
 
   /* Kopfzeile */
   .topbar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 10px 20px; background: linear-gradient(180deg, var(--head-bg), var(--head-bg-2)); color: #fff; }
+  .topbar a.back { color: #fff; text-decoration: none; font-size: 13px; padding: 4px 10px; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; }
+  .topbar a.back:hover { background: rgba(255,255,255,.15); }
   .topbar h1 { margin: 0; font-size: 20px; letter-spacing: .04em; font-weight: 700; }
-  .topbar h1 small { font-weight: 400; opacity: .85; letter-spacing: 0; margin-left: 6px; }
+  .topbar h1 small { font-weight: 400; opacity: .88; letter-spacing: 0; margin-left: 6px; }
   .topbar .spacer { flex: 1; }
-  .topbar button { background: rgba(255,255,255,.95); border-color: transparent; }
-  .topbar button.toggle.on { background: #fff; color: #12457f; box-shadow: inset 0 0 0 2px #ffd34d; }
-  .levels { display: flex; background: rgba(0,0,0,.18); border-radius: 8px; padding: 3px; gap: 3px; align-items: center; }
+  .topbar button { background: var(--panel); color: var(--ink); border-color: rgba(255,255,255,.35); }
+  .topbar button.toggle.on { background: var(--panel); color: var(--accent); box-shadow: inset 0 0 0 2px #ffd34d; }
+  .levels { display: flex; background: rgba(0,0,0,.22); border-radius: 8px; padding: 3px; gap: 3px; align-items: center; }
   .levels span { font-size: 13px; padding: 0 6px 0 4px; opacity: .9; }
   .levels button { background: transparent; color: #fff; border: none; border-radius: 6px; padding: 4px 11px; }
   .levels button:hover { background: rgba(255,255,255,.15); }
-  .levels button.on { background: #fff; color: #12457f; font-weight: 600; }
+  .levels button.on { background: var(--panel); color: var(--accent); font-weight: 600; }
   details.terms { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; margin-bottom: 14px; }
   details.terms summary { cursor: pointer; font-weight: 600; }
-  details.terms dl { margin: 8px 0 4px; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
+  details.terms dl { margin: 8px 0 4px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; }
   details.terms dt { font-weight: 600; } details.terms dd { margin: 0; }
-  .note { font-size: 13.5px; color: var(--muted); background: #f4f6f9; border-left: 3px solid #9fb6d8; padding: 5px 10px; border-radius: 0 6px 6px 0; margin: 6px 0; }
-  .predict { border: 1px solid #ecd58c; background: var(--warn-soft); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
+  .note { font-size: 13.5px; color: var(--muted); background: var(--soft); border-left: 3px solid var(--accent); padding: 5px 10px; border-radius: 0 6px 6px 0; margin: 6px 0; }
+  .predict { border: 1px solid var(--warn); background: var(--warn-soft); color: var(--warn-ink); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
   .predict h4 { margin: 0 0 6px; font-size: 14.5px; }
   .predict .pf { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
   .predict label { display: flex; align-items: center; gap: 5px; }
-  .predict input { width: 56px; font: 14px var(--mono); text-align: center; border: 1px solid var(--line); border-radius: 4px; padding: 3px; }
-  .predict input.right { background: var(--ok-soft); border-color: var(--ok); } .predict input.wrong { background: var(--err-soft); border-color: var(--err); }
+  .predict input { width: 56px; font: 14px var(--mono); text-align: center; border: 1px solid var(--line); border-radius: 4px; padding: 3px; background: var(--panel); color: var(--ink); }
+  .predict input.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok-ink); } .predict input.wrong { background: var(--err-soft); border-color: var(--err); color: var(--err-ink); }
   .predict .res { margin-top: 6px; white-space: pre-line; }
 
   .modes { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px 0; }
   .modes button { display: flex; align-items: baseline; gap: 7px; border-radius: 8px; padding: 6px 12px; }
   .modes button .nr { font-weight: 700; color: var(--accent); }
   .modes button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-  .modes button.on .nr { color: #fff; }
+  .modes button.on .nr { color: var(--on-accent); }
   .modes .cnt { font-size: 12px; color: var(--ok); font-weight: 600; }
-  .modes button.on .cnt { color: #d9ffe3; }
+  .modes button.on .cnt { color: var(--on-accent); opacity: .92; }
 
   main { padding: 14px 20px 30px; max-width: 1250px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; margin-bottom: 14px; }
@@ -64,75 +74,76 @@
   .intro p { margin: 4px 0; }
   .intro ul { margin: 6px 0 2px; padding-left: 20px; }
   .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .row > * { max-width: 100%; }
+  .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; max-width: 100%; }
   .task-text { margin: 4px 0 10px; }
   .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
 
   /* Code */
-  pre.code { margin: 0; font-family: var(--mono); font-size: 15px; line-height: 1.45; background: #fbfcfe; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; }
+  pre.code { margin: 0; font-family: var(--mono); font-size: 15px; line-height: 1.45; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; max-width: 100%; }
   .k-for { color: var(--c-for); } .k-int { color: var(--c-int); } .k-fn { color: var(--c-fn); } .k-void { color: var(--c-void); }
-  .chg { background: #fff3c4; border-radius: 3px; padding: 0 2px; }
+  .chg { background: var(--warn-soft); color: var(--warn-ink); border-radius: 3px; padding: 0 2px; }
 
   /* Processing-Fenster */
   .pwin-wrap { max-width: 100%; }
   .wlabel { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 3px; text-transform: uppercase; letter-spacing: .05em; min-height: 18px; }
   .wlabel .coords { font-family: var(--mono); font-size: 12px; color: var(--accent); text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 8px; }
-  .pwin { display: inline-block; max-width: 100%; border: 1.5px solid #222; background: #fff; }
+  .pwin { display: inline-block; max-width: 100%; border: 1.5px solid var(--line); background: #fff; }
   .pbar { display: flex; align-items: center; gap: 7px; height: 24px; padding: 0 8px; font-size: 12.5px; color: #222; background: #fff; white-space: nowrap; overflow: hidden; }
   .pbar .play { width: 14px; height: 14px; border-radius: 50%; background: #111; position: relative; flex: none; }
   .pbar .play::after { content: ""; position: absolute; left: 5px; top: 3.5px; border-left: 6px solid #fff; border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent; }
   .pwin canvas { display: block; max-width: 100%; height: auto; cursor: crosshair; }
-  .empty-win { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; background: #f4f6f9; border: 1.5px dashed #9aa3b2; padding: 18px; min-width: 160px; min-height: 70px; text-align: center; }
+  .empty-win { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; background: var(--soft); border: 1.5px dashed var(--muted); padding: 18px; min-width: 160px; min-height: 70px; text-align: center; max-width: 100%; }
 
   /* Auswahl-Bilder */
   .choices { display: flex; flex-wrap: wrap; gap: 12px; }
-  .choice { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border: 2px solid var(--line); border-radius: 10px; background: #fff; }
-  .choice:hover { border-color: var(--accent); }
-  .choice.right { border-color: var(--ok); background: var(--ok-soft); }
-  .choice.wrong { border-color: var(--err); background: var(--err-soft); }
+  .choice { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border: 2px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); max-width: 100%; }
+  .choice:hover:not(:disabled) { border-color: var(--accent); }
+  .choice.right { border-color: var(--ok); background: var(--ok-soft); color: var(--ok-ink); }
+  .choice.wrong { border-color: var(--err); background: var(--err-soft); color: var(--err-ink); }
   .choice .lbl { font-weight: 700; }
-  .choice .why { font-size: 13px; max-width: 240px; color: var(--ink); text-align: left; }
+  .choice .why { font-size: 13px; max-width: 240px; color: inherit; text-align: left; }
 
   /* Feedback */
   .fb { margin-top: 10px; padding: 8px 12px; border-radius: 8px; display: none; white-space: pre-line; }
   .fb.show { display: block; }
-  .fb.ok { background: var(--ok-soft); color: #145c2e; border: 1px solid #9fd8b2; }
-  .fb.err { background: var(--err-soft); color: #8c1c1c; border: 1px solid #f0b4b0; }
-  .fb.info { background: var(--warn-soft); color: #6b5100; border: 1px solid #ecd58c; }
+  .fb.ok { background: var(--ok-soft); color: var(--ok-ink); border: 1px solid var(--ok); }
+  .fb.err { background: var(--err-soft); color: var(--err-ink); border: 1px solid var(--err); }
+  .fb.info { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid var(--warn); }
 
   /* Tabellen */
-  table.vals { border-collapse: collapse; font-size: 14px; }
+  table.vals { border-collapse: collapse; font-size: 14px; display: block; max-width: 100%; overflow-x: auto; }
   table.vals th, table.vals td { border: 1px solid var(--line); padding: 4px 8px; text-align: center; }
-  table.vals th { background: #f1f3f7; font-weight: 600; }
-  table.vals td.given { color: var(--muted); background: #fafbfc; font-family: var(--mono); }
-  table.vals input { width: 64px; font: 14px var(--mono); text-align: center; border: 1px solid var(--line); border-radius: 4px; padding: 3px; }
-  table.vals input.right { background: var(--ok-soft); border-color: var(--ok); }
-  table.vals input.wrong { background: var(--err-soft); border-color: var(--err); }
+  table.vals th { background: var(--soft); font-weight: 600; }
+  table.vals td.given { color: var(--muted); background: var(--code-bg); font-family: var(--mono); }
+  table.vals input { width: 64px; font: 14px var(--mono); text-align: center; border: 1px solid var(--line); border-radius: 4px; padding: 3px; background: var(--panel); color: var(--ink); }
+  table.vals input.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok-ink); }
+  table.vals input.wrong { background: var(--err-soft); border-color: var(--err); color: var(--err-ink); }
   table.vals td.cmdcell { font-family: var(--mono); text-align: left; white-space: nowrap; }
 
-  select { font: 15px var(--mono); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line); background: #fff; }
-  select.right { background: var(--ok-soft); border-color: var(--ok); }
-  select.wrong { background: var(--err-soft); border-color: var(--err); }
+  select { font: 15px var(--mono); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  select.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok-ink); }
+  select.wrong { background: var(--err-soft); border-color: var(--err); color: var(--err-ink); }
 
   /* Editor */
-  .editor { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; min-width: min(100%, 460px); flex: 1; }
-  .editor .tb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; background: #f3f5f8; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-  .editor textarea { display: block; width: 100%; min-height: 210px; resize: vertical; border: none; padding: 8px 12px; font: 15px/1.45 var(--mono); color: #111; tab-size: 2; outline: none; }
+  .editor { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); min-width: min(100%, 460px); flex: 1; max-width: 100%; }
+  .editor .tb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; background: var(--soft); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .editor textarea { display: block; width: 100%; min-height: 210px; resize: vertical; border: none; padding: 8px 12px; font: 15px/1.45 var(--mono); background: var(--code-bg); color: var(--ink); tab-size: 2; outline: none; }
   .console { background: #1e1e1e; color: #d8d8d8; font-family: var(--mono); font-size: 13.5px; padding: 7px 12px; min-height: 34px; white-space: pre-wrap; }
   .console.err { color: #ff8a80; } .console.ok { color: #8be59a; }
 
   /* Lückenprogramm */
-  .skel { font-family: var(--mono); font-size: 15px; line-height: 2; background: #fbfcfe; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; white-space: pre; }
+  .skel { font-family: var(--mono); font-size: 15px; line-height: 2; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; white-space: pre; overflow-x: auto; max-width: 100%; }
   .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 6px; }
-  .opt { font-family: var(--mono); font-size: 14.5px; border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; background: #fff; white-space: nowrap; overflow-x: auto; }
+  .opt { font-family: var(--mono); font-size: 14.5px; border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; background: var(--panel); white-space: nowrap; overflow-x: auto; }
   .opt b { font-family: var(--sans); margin-right: 8px; color: var(--accent); }
   .match { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
   .match label { display: flex; gap: 6px; align-items: center; font-weight: 600; }
 
   .stage2 { border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 6px; }
   .hidden { display: none !important; }
-  input.num { width: 80px; font: 15px var(--mono); padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; text-align: center; }
-  input.num.right { background: var(--ok-soft); border-color: var(--ok); } input.num.wrong { background: var(--err-soft); border-color: var(--err); }
+  input.num { width: 80px; font: 15px var(--mono); padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; text-align: center; background: var(--panel); color: var(--ink); }
+  input.num.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok-ink); } input.num.wrong { background: var(--err-soft); border-color: var(--err); color: var(--err-ink); }
 
   footer { padding: 0 20px 24px; color: var(--muted); font-size: 12.5px; max-width: 1250px; }
   @media (max-width: 700px) {
@@ -144,6 +155,7 @@
 <body>
 
 <header class="topbar">
+  <a class="back" href="../../../index.html">← Übersicht</a>
   <h1>ALGORITHMEN <small>Training: Zeichnen, Methoden und Zählschleifen</small></h1>
   <span class="spacer"></span>
   <nav class="levels" id="levels" aria-label="Schwierigkeitsstufe"></nav>
@@ -676,6 +688,27 @@ try { score = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e)
 function addScore(id) { score[id] = (score[id] || 0) + 1; try { localStorage.setItem(STORE, JSON.stringify(score)); } catch (e) { /* ohne Speicher */ } renderModes(); }
 
 function feedback() { const f = el('div', { class: 'fb' }); f.set = (kind, html) => { f.className = 'fb show ' + kind; f.innerHTML = html; }; f.clear = () => { f.className = 'fb'; f.innerHTML = ''; }; return f; }
+let LOCK_TIMER = null;
+function clearLock() { if (LOCK_TIMER) { clearInterval(LOCK_TIMER); LOCK_TIMER = null; } }
+function lockButtons(btns, fb, baseMsg, labelWhenDone) {
+  clearLock();
+  let rem = 10;
+  btns.forEach(b => { b.disabled = true; });
+  const paint = () => {
+    fb.set('err', `${baseMsg}\n\nNächster Versuch in ${rem} s …`);
+    if (btns.length === 1 && labelWhenDone) btns[0].textContent = `Prüfen (${rem} s)`;
+  };
+  paint();
+  LOCK_TIMER = setInterval(() => {
+    rem--;
+    if (rem <= 0) {
+      clearLock();
+      btns.forEach(b => { if (!b.dataset.eliminated) b.disabled = false; });
+      if (btns.length === 1 && labelWhenDone) btns[0].textContent = labelWhenDone;
+      fb.set('info', 'Du kannst es jetzt noch einmal versuchen.');
+    } else paint();
+  }, 1000);
+}
 
 function editor(initial, onRun, o = {}) {
   const ta = el('textarea', { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': 'Programmtext' });
@@ -688,7 +721,10 @@ function editor(initial, onRun, o = {}) {
     if (pbox && !compared && r) { compared = true; pbox.compare(r); }
   } }, '▶ Ausführen');
   if (pbox) { run.disabled = true; cons.textContent = 'Halte zuerst oben deine Vorhersage fest.'; }
-  const reset = el('button', { type: 'button', onclick: () => { ta.value = initial; cons.textContent = 'Zurückgesetzt.'; cons.className = 'console'; } }, 'Zurücksetzen');
+  const reset = el('button', { type: 'button', onclick: () => {
+    if (ta.value !== initial && !confirm('Änderungen im Editor verwerfen und auf die Vorlage zurücksetzen?')) return;
+    ta.value = initial; cons.textContent = 'Zurückgesetzt.'; cons.className = 'console';
+  } }, 'Zurücksetzen');
   ta.addEventListener('keydown', e => {
     if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart, en = ta.selectionEnd; ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(en); ta.selectionStart = ta.selectionEnd = s + 2; }
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!run.disabled) run.click(); }
@@ -698,7 +734,7 @@ function editor(initial, onRun, o = {}) {
       ta.value = before + '\n' + ind + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 1 + ind.length;
     }
   });
-  const box = el('div', { class: 'editor' }, el('div', { class: 'tb' }, run, reset, el('span', null, 'Strg + Enter führt aus')), ta, cons);
+  const box = el('div', { class: 'editor' }, el('div', { class: 'tb' }, run, el('span', { style: 'margin-left:auto' }, 'Strg + Enter'), reset), ta, cons);
   box.ta = ta; box.cons = cons; box.pbox = pbox; box.run = run;
   if (pbox) { const wrap = el('div', { class: 'col', style: 'flex:1; min-width:min(100%, 460px)' }, pbox, box); wrap.ta = ta; wrap.cons = cons; wrap.pbox = pbox; wrap.run = run; return wrap; }
   return box;
@@ -836,24 +872,33 @@ mode('bild', 'Was wird gezeichnet?',
       if (chosen.length === 4) { opts = shuffle(chosen); break; }
     }
     LAST = { opts };
-    {
-    }
     card.append(el('p', { class: 'task-text', html: 'Welches Bild zeichnet dieses Programm?' }));
     const fb = feedback();
     const choices = el('div', { class: 'choices' });
-    let answered = false;
+    let answered = false, hadFail = false;
+    const btns = [];
     opts.forEach((c, k) => {
       const w = makeWin(c.res, { maxW: 250, maxH: 190, flipY: c.o.flipY, anchorSwap: c.o.anchorSwap });
       const why = el('div', { class: 'why' });
       const b = el('button', { class: 'choice', type: 'button' }, el('span', { class: 'lbl' }, 'Bild ' + LETTERS[k]), w.wrap, why);
+      btns.push(b);
       b.addEventListener('click', () => {
+        if (answered || LOCK_TIMER) return;
         if (c.ok) {
+          clearLock();
           b.classList.add('right'); why.innerHTML = '<b>Richtig!</b>';
-          if (!answered) { fb.set('ok', 'Richtig! Bei den anderen Bildern steht jetzt, welcher Denkfehler dahintersteckt.'); addScore('bild'); done(); }
+          if (!answered) {
+            fb.set('ok', 'Richtig! Bei den anderen Bildern steht jetzt, welcher Denkfehler dahintersteckt.');
+            if (!hadFail) addScore('bild');
+            done();
+          }
           answered = true;
-          [...choices.children].forEach((ch, j) => { if (!opts[j].ok) { ch.classList.add('wrong'); ch.querySelector('.why').innerHTML = opts[j].why; } });
-        } else if (!answered) {
-          b.classList.add('wrong'); why.innerHTML = c.why; fb.set('err', 'Leider nicht. Lies den Hinweis unter dem Bild und versuche es noch einmal.');
+          [...choices.children].forEach((ch, j) => { ch.disabled = false; if (!opts[j].ok) { ch.classList.add('wrong'); ch.querySelector('.why').innerHTML = opts[j].why; } });
+        } else {
+          hadFail = true;
+          b.dataset.eliminated = '1';
+          b.classList.add('wrong'); why.innerHTML = c.why;
+          lockButtons(btns, fb, 'Leider nicht. Lies den Hinweis unter dem Bild und vergleiche ihn erneut mit dem Programm.');
         }
       });
       choices.append(b);
@@ -883,18 +928,29 @@ mode('wenn', 'Was passiert, wenn …?',
       if (chosen.length === 4) { opts = shuffle(chosen); change.why = MODS[key].why; break; }
     }
     LAST = { opts };
-    {
-    }
     const base = makeWin(resOf(s, W, H), { label: 'Ursprüngliches Bild', maxW: 300, maxH: 200 });
     card.append(el('div', { class: 'row' }, codeBox(programLines(s, W, H)), base.wrap));
     card.append(el('p', { class: 'task-text', html: '<b>Änderung:</b> ' + change.html + ' Welches Bild entsteht jetzt?' }));
-    const fb = feedback(); const choices = el('div', { class: 'choices' }); let answered = false;
+    const fb = feedback(); const choices = el('div', { class: 'choices' }); let answered = false, hadFail = false;
+    const btns = [];
     opts.forEach((c, k) => {
       const w = makeWin(c.res, { maxW: 250, maxH: 180 }); const why = el('div', { class: 'why' });
       const b = el('button', { class: 'choice', type: 'button' }, el('span', { class: 'lbl' }, 'Bild ' + LETTERS[k]), w.wrap, why);
+      btns.push(b);
       b.addEventListener('click', () => {
-        if (c.ok) { b.classList.add('right'); why.innerHTML = '<b>Richtig!</b> ' + change.why; if (!answered) { addScore('wenn'); done(); fb.set('ok', 'Richtig!'); } answered = true; [...choices.children].forEach((ch, j) => { if (!opts[j].ok) { ch.classList.add('wrong'); ch.querySelector('.why').innerHTML = opts[j].why; } }); }
-        else if (!answered) { b.classList.add('wrong'); why.innerHTML = c.why; fb.set('err', 'Leider nicht – versuche es noch einmal.'); }
+        if (answered || LOCK_TIMER) return;
+        if (c.ok) {
+          clearLock();
+          b.classList.add('right'); why.innerHTML = '<b>Richtig!</b> ' + change.why;
+          if (!answered) { if (!hadFail) addScore('wenn'); done(); fb.set('ok', 'Richtig!'); }
+          answered = true;
+          [...choices.children].forEach((ch, j) => { ch.disabled = false; if (!opts[j].ok) { ch.classList.add('wrong'); ch.querySelector('.why').innerHTML = opts[j].why; } });
+        } else {
+          hadFail = true;
+          b.dataset.eliminated = '1';
+          b.classList.add('wrong'); why.innerHTML = c.why;
+          lockButtons(btns, fb, 'Leider nicht – vergleiche die geänderte Zeile Schritt für Schritt mit den Werten für i = 0 und i = 1.');
+        }
       });
       choices.append(b);
     });
@@ -922,8 +978,6 @@ mode('zuordnen', 'Schleifen und Bilder zuordnen',
       if (distinct) { pics = shuffle(pics); break; }
     }
     LAST = { pics };
-    {
-    }
     const loops = el('div', { class: 'row' });
     specs.forEach((s, k) => loops.append(el('div', { class: 'col' }, el('b', null, `(${k + 1})`), codeBox(loopLines(s)))));
     const gal = el('div', { class: 'choices' });
@@ -931,13 +985,32 @@ mode('zuordnen', 'Schleifen und Bilder zuordnen',
     const sels = specs.map(() => el('select', null, el('option', { value: '' }, '–'), ...pics.map((_, k) => el('option', { value: k }, LETTERS[k]))));
     const match = el('div', { class: 'match' }, ...sels.map((s, k) => el('label', null, `(${k + 1}) →`, s)));
     const fb = feedback();
+    let fails = 0, usedSol = false;
+    const solBtn = el('button', { type: 'button', class: 'hidden', onclick: () => {
+      clearLock(); check.disabled = false; check.textContent = 'Prüfen';
+      usedSol = true;
+      sels.forEach((s, k) => { s.value = String(pics.findIndex(p => p.loop === k)); s.className = 'right'; });
+      const rest = pics.findIndex(p => p.loop === -1);
+      fb.set('info', `Lösung eingetragen. Bild ${LETTERS[rest]} war der Ablenker.`);
+    } }, 'Lösung zeigen');
     const check = el('button', { class: 'primary', type: 'button', onclick: () => {
+      if (LOCK_TIMER) return;
+      sels.forEach(s => { s.className = ''; });
+      if (sels.some(s => s.value === '')) { fb.set('info', 'Ordne zuerst allen 4 Schleifen ein Bild zu.'); return; }
       let right = 0;
-      sels.forEach((s, k) => { const ok = s.value !== '' && pics[+s.value].loop === k; s.className = s.value === '' ? '' : ok ? 'right' : 'wrong'; if (ok) right++; });
-      if (right === 4) { const rest = pics.findIndex(p => p.loop === -1); fb.set('ok', `Alles richtig! Bild ${LETTERS[rest]} bleibt übrig.`); if (!card.classList.contains('solved')) { addScore('zuordnen'); done(); } }
-      else fb.set('err', `${right} von 4 richtig. Rechne bei den rot markierten Schleifen die Werte für i = 0 und i = 1 aus und vergleiche mit den Bildern.`);
+      sels.forEach((s, k) => { if (pics[+s.value].loop === k) right++; });
+      if (right === 4) {
+        sels.forEach(s => { s.className = 'right'; });
+        const rest = pics.findIndex(p => p.loop === -1);
+        fb.set('ok', `Alles richtig! Bild ${LETTERS[rest]} bleibt übrig.`);
+        if (!card.classList.contains('solved')) { if (!fails && !usedSol) addScore('zuordnen'); done(); }
+      } else {
+        fails++;
+        if (fails >= 2) solBtn.classList.remove('hidden');
+        lockButtons([check], fb, `${right} von 4 Zuordnungen passen. Rechne bei jeder Schleife die Koordinaten für i = 0 und i = 1 aus und prüfe die Anzahl der Durchläufe.`, 'Prüfen');
+      }
     } }, 'Prüfen');
-    card.append(loops, el('h3', null, 'Bilder'), gal, el('h3', null, 'Deine Zuordnung'), match, el('div', { class: 'bar' }, check), fb);
+    card.append(loops, el('h3', null, 'Bilder'), gal, el('h3', null, 'Deine Zuordnung'), match, el('div', { class: 'bar' }, check, solBtn), fb);
   });
 
 // ---------- 4  Zeilen einsetzen ----------
@@ -1012,13 +1085,21 @@ mode('einsetzen', 'Zeilen einsetzen',
     const optsBox = el('div', { class: 'opts' }, ...opts.map((l, k) => el('div', { class: 'opt' }, el('b', null, LETTERS[k]), l.txt)));
     const resultSlot = el('div');
     const fb = feedback();
+    let fails = 0, usedSol = false;
+    const solBtn = el('button', { type: 'button', class: 'hidden', onclick: () => {
+      clearLock(); check.disabled = false; check.textContent = 'Prüfen';
+      usedSol = true;
+      slots.forEach(r => { sels[r].value = String(opts.findIndex(o => o.role === r)); sels[r].className = 'right'; });
+      fb.set('info', `Passende Zeilen eingesetzt. Die ${nLeft} übrigen Zeilen waren Ablenker.`);
+    } }, 'Lösung zeigen');
     const check = el('button', { class: 'primary', type: 'button', onclick: () => {
+      if (LOCK_TIMER) return;
+      slots.forEach(r => { sels[r].className = ''; });
       if (slots.some(r => sels[r].value === '')) { fb.set('info', `Fülle zuerst alle ${slots.length} Kästchen aus.`); return; }
       const src = prog.map(p => '  '.repeat(p.ind) + (slots.includes(p.role) ? opts[+sels[p.role].value].txt : p.txt)).join('\n');
       resultSlot.innerHTML = '';
       let res = null, msg = '';
       try { res = runProgram(src); } catch (e) { if (!e.msg) throw e; msg = e.msg.replace(/^Zeile \d+: /, ''); }
-      slots.forEach(r => { sels[r].className = opts[+sels[r].value].role === r ? 'right' : 'wrong'; });
       if (res) resultSlot.append(makeWin(res, { label: 'Das zeichnet dein Programm', maxW: 360, maxH: 220 }).wrap);
       else resultSlot.append(el('div', { class: 'empty-win' }, 'Fehler: ' + msg));
       const allRight = slots.every(r => opts[+sels[r].value].role === r);
@@ -1035,18 +1116,26 @@ mode('einsetzen', 'Zeilen einsetzen',
         ohnevoid: 'Im Methodenkopf fehlt <code>void</code>.',
         ohneklammer: 'Im Methodenkopf fehlen die runden Klammern <code>()</code>.',
       };
-      const hints = [];
-      slots.forEach(r => { const o = opts[+sels[r].value]; const L = LETTERS[+sels[r].value];
-        if (o.role === r) return;
-        if (o.why && WHY[o.why]) hints.push(`Zeile ${L}: ${WHY[o.why]}`);
-        else if (o.role) hints.push(`Zeile ${L} wird gebraucht, gehört aber an eine andere Stelle.`); });
-      const hintTxt = hints.length ? '\n• ' + [...new Set(hints)].join('\n• ') : '';
-      if (allRight) { fb.set('ok', `Richtig! Die ${nLeft} übrigen Zeilen waren Ablenker.`); if (!card.classList.contains('solved')) { addScore('einsetzen'); done(); } }
-      else if (res && samePicture(res, resOf(s, W, H))) fb.set('info', 'Das Bild stimmt, aber nicht jede Zeile steht an ihrem Platz. Was gehört in setup(), was in die Methode?' + hintTxt);
-      else fb.set('err', 'Noch nicht richtig. Rot markierte Kästchen passen nicht.' + (hintTxt || ' Vergleiche dein Bild mit dem Ziel: Stimmen Fenster, Anzahl, Lage und Richtung?'));
+      if (allRight) {
+        slots.forEach(r => { sels[r].className = 'right'; });
+        fb.set('ok', `Richtig! Die ${nLeft} übrigen Zeilen waren Ablenker.`);
+        if (!card.classList.contains('solved')) { if (!fails && !usedSol) addScore('einsetzen'); done(); }
+      } else {
+        fails++;
+        if (fails >= 2) solBtn.classList.remove('hidden');
+        const hints = [];
+        slots.forEach(r => { const o = opts[+sels[r].value];
+          if (o.role === r) return;
+          if (o.why && WHY[o.why]) hints.push(WHY[o.why]); });
+        const hintTxt = hints.length ? '\n• ' + [...new Set(hints)].join('\n• ') : '';
+        const base = res && samePicture(res, resOf(s, W, H))
+          ? 'Das Bild stimmt, aber nicht jede Zeile steht an ihrem Platz. Was gehört in setup(), was in die Methode?' + hintTxt
+          : 'Noch nicht richtig.' + (hintTxt || ' Vergleiche dein Bild mit dem Ziel: Stimmen Fenster, Anzahl, Lage und Richtung?');
+        lockButtons([check], fb, base, 'Prüfen');
+      }
     } }, 'Prüfen');
     card.append(el('p', { class: 'task-text', html: `${slots.length} Kästchen sind frei, <b>${nLeft} Zeilen</b> bleiben übrig.` }),
-      el('div', { class: 'row' }, skel, target.wrap), el('h3', null, 'Diese Zeilen stehen zur Auswahl'), optsBox, el('div', { class: 'bar' }, check), fb, el('div', { style: 'margin-top:10px' }, resultSlot));
+      el('div', { class: 'row' }, skel, target.wrap), el('h3', null, 'Diese Zeilen stehen zur Auswahl'), optsBox, el('div', { class: 'bar' }, check, solBtn), fb, el('div', { style: 'margin-top:10px' }, resultSlot));
   });
 
 // ---------- 5  Fehler finden ----------
@@ -1070,20 +1159,30 @@ mode('fehler', 'Fehler finden',
     const target = makeWin(resOf(s, W, H), { label: 'So soll es aussehen', maxW: 380, maxH: 220 });
     const outSlot = el('div', null, el('div', { class: 'empty-win' }, 'Hier erscheint, was das Programm zeichnet.'));
     const fb = feedback();
+    let triesEd = 0, usedSol = false;
+    const solBtn = el('button', { type: 'button', class: 'hidden', onclick: () => {
+      usedSol = true;
+      ed.ta.value = programLines(s, W, H).join('\n');
+      fb.set('info', 'Musterlösung in den Editor übernommen. Du kannst sie mit „▶ Ausführen“ testen.');
+    } }, 'Lösung zeigen');
     const ed = editor(programLines(bugged, W, H).join('\n'), (src, cons) => {
       const r = tryRun(src, cons); outSlot.innerHTML = '';
-      if (!r) { outSlot.append(el('div', { class: 'empty-win' }, 'Fehler – siehe Meldung unter dem Programm.')); return; }
+      if (!r) { triesEd++; if (triesEd >= 3) solBtn.classList.remove('hidden'); outSlot.append(el('div', { class: 'empty-win' }, 'Fehler – siehe Meldung unter dem Programm.')); return; }
       outSlot.append(makeWin(r, { label: 'Das zeichnet das Programm', maxW: 380, maxH: 220 }).wrap);
       if (samePicture(r, resOf(s, W, H))) {
         fb.set('ok', '<b>Geschafft!</b> Die Fehler waren:\n• ' + bugs.map(k => MODS[k].bug).join('\n• ') + `\n\nRichtig ist zum Beispiel:\n<code>${esc(headStr(s))}</code>\n<code>  ${esc(bodyStr(s))}</code>`);
-        if (!card.classList.contains('solved')) { addScore('fehler'); done(); }
-      } else fb.set('err', 'Das Bild stimmt noch nicht mit dem Ziel überein. Vergleiche Anzahl, Lage, Abstand und Größe.');
+        if (!card.classList.contains('solved')) { if (!usedSol) addScore('fehler'); done(); }
+      } else {
+        triesEd++;
+        if (triesEd >= 3) solBtn.classList.remove('hidden');
+        fb.set('err', 'Das Bild stimmt noch nicht mit dem Ziel überein. Vergleiche Anzahl, Lage, Abstand und Größe.');
+      }
     }, { predictTitle: 'Erst vorhersagen: Was zeichnet das fehlerhafte Programm, so wie es jetzt ist?' });
     const hint = el('button', { type: 'button', onclick: () => fb.set('info', 'Tipps:\n• Zähle die Formen: Wie oft muss die Schleife laufen? Stimmen Startwert und Bedingung?\n• Miss mit der Maus: Wo liegt die erste Form? Um wie viel verschiebt sich die nächste?\n• Ist rect() bzw. ellipse() mit x und y in der richtigen Reihenfolge aufgerufen?') }, 'Tipp');
     card.append(el('p', { class: 'task-text', html: `${who} hat das Programm geschrieben. Es enthält <b>${bugs.length} Fehler</b>.` }),
-      el('div', { class: 'row' }, target.wrap, outSlot), el('div', { class: 'row', style: 'margin-top:10px' }, ed), el('div', { class: 'bar' }, hint), fb);
+      el('div', { class: 'row' }, target.wrap, outSlot), el('div', { class: 'row', style: 'margin-top:10px' }, ed), el('div', { class: 'bar' }, hint, solBtn), fb);
     if (!PREDICT) {
-      ed.run.click(); fb.clear();
+      ed.run.click(); triesEd = 0; fb.clear(); solBtn.classList.add('hidden');
       ed.cons.textContent = 'Das ist das Bild des fehlerhaften Programms. Verbessere den Programmtext und führe es erneut aus.'; ed.cons.className = 'console';
     } else { outSlot.innerHTML = ''; outSlot.append(el('div', { class: 'empty-win' }, 'Sage zuerst vorher, was das fehlerhafte Programm zeichnet. Dann führe es aus.')); }
   });
@@ -1113,23 +1212,36 @@ mode('schreiben', 'Vom Bild zur Schleife',
     const fbT = feedback();
     const tipT = el('button', { type: 'button', onclick: () => fbT.set('info', diffHint(s)) }, 'Tipp');
     const chkT = el('button', { type: 'button', onclick: () => {
-      let ok = 0; inputs.forEach(inp => { const good = inp.value.trim() !== '' && Number(inp.value.trim()) === inp.want; inp.className = inp.value.trim() === '' ? '' : good ? 'right' : 'wrong'; if (good) ok++; });
-      fbT.set(ok === inputs.length ? 'ok' : 'err', ok === inputs.length ? 'Tabelle richtig! Jetzt kannst du die Terme ablesen: Startwert + i * Änderung.' : `${ok} von ${inputs.length} Werten richtig. Fahre mit der Maus über das Bild, um Werte abzulesen.`);
+      inputs.forEach(inp => { inp.className = ''; });
+      if (inputs.some(inp => inp.value.trim() === '')) { fbT.set('info', 'Fülle zuerst alle Felder der Tabelle aus.'); return; }
+      let ok = 0; inputs.forEach(inp => { if (Number(inp.value.trim()) === inp.want) ok++; });
+      if (ok === inputs.length) {
+        inputs.forEach(inp => { inp.className = 'right'; });
+        fbT.set('ok', 'Tabelle richtig! Jetzt kannst du die Terme ablesen: Startwert + i * Änderung.');
+      } else {
+        fbT.set('err', `${ok} von ${inputs.length} Werten richtig. Fahre mit der Maus über das Bild, um Positionen und Größen genau abzulesen.`);
+      }
     } }, 'Tabelle prüfen');
     const fb = feedback();
     const outSlot = el('div');
+    let tries6 = 0, usedSol6 = false;
+    const solBtn6 = el('button', { type: 'button', class: 'hidden', onclick: () => {
+      usedSol6 = true;
+      ed.ta.value = `void ${s.name}() {\n  ${headStr(s)}\n    ${bodyStr(s)}\n  }\n}`;
+      fb.set('info', 'Musterlösung in den Editor übernommen. Mit „▶ Ausführen“ kannst du sie testen.');
+    } }, 'Lösung zeigen');
     const ed = editor(`void ${s.name}() {\n  \n}`, (src, cons) => {
       const r = tryRun(src, cons, { W, H, entry: s.name }); outSlot.innerHTML = '';
-      if (!r) return;
+      if (!r) { tries6++; if (tries6 >= 3) solBtn6.classList.remove('hidden'); return; }
       outSlot.append(makeWin(r, { label: 'Dein Bild', maxW: 420, maxH: 260 }).wrap);
       const same = samePicture(r, resOf(s, W, H));
       if (same && !usesLoop(r)) fb.set('info', NOLOOP);
-      else if (same) { fb.set('ok', `<b>Richtig!</b> Eine mögliche Lösung:\n<code>${esc(headStr(s))}</code>\n<code>  ${esc(bodyStr(s))}</code>\n<code>}</code>`); if (!card.classList.contains('solved')) { addScore('schreiben'); done(); } }
-      else fb.set('err', 'Dein Bild weicht noch vom Ziel ab. Vergleiche mit der Tabelle.');
+      else if (same) { fb.set('ok', `<b>Richtig!</b> Eine mögliche Lösung:\n<code>${esc(headStr(s))}</code>\n<code>  ${esc(bodyStr(s))}</code>\n<code>}</code>`); if (!card.classList.contains('solved')) { if (!usedSol6) addScore('schreiben'); done(); } }
+      else { tries6++; if (tries6 >= 3) solBtn6.classList.remove('hidden'); fb.set('err', 'Dein Bild weicht noch vom Ziel ab. Vergleiche mit der Tabelle.'); }
     });
     card.append(el('p', { class: 'task-text', html: `Fenstergröße ${W} × ${H}. Es werden ${its.length} ${s.what} gezeichnet. Für die ersten beiden sind die Werte eingetragen.` }),
       el('div', { class: 'row' }, target.wrap, el('div', { class: 'col' }, tbl, el('div', { class: 'bar' }, chkT, tipT), fbT)),
-      el('h3', null, 'Deine Methode'), autoCallNote(s.name, W, H), el('div', { class: 'row' }, ed, outSlot), fb);
+      el('h3', null, 'Deine Methode'), autoCallNote(s.name, W, H), el('div', { class: 'row' }, ed, outSlot), el('div', { class: 'bar' }, solBtn6), fb);
   });
 
 // ---------- 7  Wiederholung -> Schleife ----------
@@ -1161,7 +1273,7 @@ mode('vergleich', 'Wiederholung → Schleife',
     const stage3 = el('div', { class: 'stage2 hidden' });
 
     // Teil 1
-    let solved1 = false;
+    let solved1 = false, hadFail7 = false;
     const ed = editor(`void ${s.name}() {\n  \n}`, (src, cons) => {
       const r = tryRun(src, cons, { W, H, entry: s.name }); outSlot.innerHTML = ''; if (!r) return;
       outSlot.append(makeWin(r, { label: `Bild von ${nB}`, maxW: 360, maxH: 200 }).wrap);
@@ -1178,7 +1290,14 @@ mode('vergleich', 'Wiederholung → Schleife',
     const fb2 = feedback(); const out2 = el('div');
     let okNum = false, okLoop = false, solved2 = false;
     const finish2 = () => { if (okNum && okLoop && !solved2) { solved2 = true; fb2.set('ok', `<b>Beides richtig!</b> ${nA} müsste ${big.n - s.n} Zeilen dazuschreiben und alle Werte ausrechnen – ${nB} ändert nur den Endwert von ${s.end} auf ${big.end}. <b>Vorteil 1:</b> Mehr Wiederholungen kosten bei einer Schleife keine Arbeit.`); stage3.classList.remove('hidden'); ed3.ta.value = ed2.ta.value; } };
-    const chkNum = el('button', { type: 'button', onclick: () => { okNum = Number(numIn.value.trim()) === big.n; numIn.className = 'num ' + (okNum ? 'right' : 'wrong'); if (!okNum) fb2.set('err', `${nA} braucht für jede Form eine eigene Zeile.`); else { fb2.set('ok', 'Richtig.'); finish2(); } } }, 'Prüfen');
+    const chkNum = el('button', { type: 'button', onclick: () => {
+      if (LOCK_TIMER) return;
+      numIn.className = 'num';
+      if (numIn.value.trim() === '') { fb2.set('info', 'Gib zuerst eine Zahl ein.'); return; }
+      okNum = Number(numIn.value.trim()) === big.n; numIn.className = 'num ' + (okNum ? 'right' : 'wrong');
+      if (!okNum) { hadFail7 = true; lockButtons([chkNum], fb2, `${nA} braucht für jede Form eine eigene Zeile.`); }
+      else { fb2.set('ok', 'Richtig.'); finish2(); }
+    } }, 'Prüfen');
     const ed2 = editor('', (src, cons) => {
       const r = tryRun(src, cons, { W: B.W, H: B.H, entry: s.name }); out2.innerHTML = ''; if (!r) return;
       out2.append(makeWin(r, { label: `Ziel: ${big.n} ${s.what}`, maxW: 520, maxH: 220 }).wrap);
@@ -1191,10 +1310,16 @@ mode('vergleich', 'Wiederholung → Schleife',
     const fb3 = feedback(); const out3 = el('div');
     let okNum3 = false, okLoop3 = false;
     const nLoop = countTermChanges(big, big2);
-    const finish3 = () => { if (okNum3 && okLoop3 && !card.classList.contains('solved')) { addScore('vergleich'); done();
+    const finish3 = () => { if (okNum3 && okLoop3 && !card.classList.contains('solved')) { if (!hadFail7) addScore('vergleich'); done();
       fb3.set('ok', `<b>Geschafft!</b> ${nA} müsste ${LAST.nCh} Zahlen in ${big.n} Zeilen ändern – ${nB} nur ${nLoop} ${nLoop === 1 ? 'Zahl' : 'Zahlen'} in der Schleife. <b>Vorteil 2:</b> Jede Regel steht nur an einer Stelle. Änderungen macht man einmal statt in jeder Zeile – und vergisst dabei keine.`); } };
-    const chkNum3 = el('button', { type: 'button', onclick: () => { okNum3 = Number(numIn3.value.trim()) === LAST.nCh; numIn3.className = 'num ' + (okNum3 ? 'right' : 'wrong');
-      if (!okNum3) fb3.set('err', `Überlege für eine Zeile von ${nA}: Wie viele Zahlen ändern sich darin? Und wie viele Zeilen hat die Methode mit ${big.n} ${s.what}?`); else { fb3.set('ok', 'Richtig.'); finish3(); } } }, 'Prüfen');
+    const chkNum3 = el('button', { type: 'button', onclick: () => {
+      if (LOCK_TIMER) return;
+      numIn3.className = 'num';
+      if (numIn3.value.trim() === '') { fb3.set('info', 'Gib zuerst eine Zahl ein.'); return; }
+      okNum3 = Number(numIn3.value.trim()) === LAST.nCh; numIn3.className = 'num ' + (okNum3 ? 'right' : 'wrong');
+      if (!okNum3) { hadFail7 = true; lockButtons([chkNum3], fb3, `Überlege für eine Zeile von ${nA}: Wie viele Zahlen ändern sich darin? Und wie viele Zeilen hat die Methode mit ${big.n} ${s.what}?`); }
+      else { fb3.set('ok', 'Richtig.'); finish3(); }
+    } }, 'Prüfen');
     const ed3 = editor('', (src, cons) => {
       const r = tryRun(src, cons, { W: B2.W, H: B2.H, entry: s.name }); out3.innerHTML = ''; if (!r) return;
       out3.append(makeWin(r, { label: 'Dein Bild', maxW: 520, maxH: 220 }).wrap);
@@ -1243,12 +1368,31 @@ mode('tabelle', 'Schleife durchspielen',
       tbl.append(tr);
     });
     const fb = feedback(); const out = el('div');
+    let fails8 = 0, usedSol8 = false;
+    const solBtn8 = el('button', { type: 'button', class: 'hidden', onclick: () => {
+      clearLock(); chk.disabled = false; chk.textContent = 'Prüfen';
+      usedSol8 = true;
+      inputs.forEach(inp => { inp.value = String(inp.want); inp.className = 'right'; });
+      fb.set('info', 'Lösung eingetragen. So sieht das zugehörige Bild aus:');
+      out.innerHTML = ''; out.append(makeWin(res, { label: 'Ergebnis', maxW: 420, maxH: 220 }).wrap);
+    } }, 'Lösung zeigen');
     const chk = el('button', { class: 'primary', type: 'button', onclick: () => {
-      let ok = 0; inputs.forEach(inp => { const good = inp.value.trim() !== '' && Number(inp.value.trim()) === inp.want; inp.className = inp.value.trim() === '' ? '' : good ? 'right' : 'wrong'; if (good) ok++; });
-      if (ok === inputs.length) { fb.set('ok', 'Alles richtig! So sieht das Bild aus:'); out.innerHTML = ''; out.append(makeWin(res, { label: 'Ergebnis', maxW: 420, maxH: 220 }).wrap); if (!card.classList.contains('solved')) { addScore('tabelle'); done(); } }
-      else { const t0 = cmds[0].args.find(t => t.b !== 0); fb.set('err', `${ok} von ${inputs.length} Werten richtig. Setze für i die Zahl aus der ersten Spalte ein, z. B. ergibt <code>${termStr(t0)}</code> für i = 1 den Wert ${t0.a + t0.b}.`); }
+      if (LOCK_TIMER) return;
+      inputs.forEach(inp => { inp.className = ''; });
+      if (inputs.some(inp => inp.value.trim() === '')) { fb.set('info', 'Fülle zuerst alle Felder der Tabelle aus.'); return; }
+      let ok = 0; inputs.forEach(inp => { if (Number(inp.value.trim()) === inp.want) ok++; });
+      if (ok === inputs.length) {
+        inputs.forEach(inp => { inp.className = 'right'; });
+        fb.set('ok', 'Alles richtig! So sieht das Bild aus:');
+        out.innerHTML = ''; out.append(makeWin(res, { label: 'Ergebnis', maxW: 420, maxH: 220 }).wrap);
+        if (!card.classList.contains('solved')) { if (!fails8 && !usedSol8) addScore('tabelle'); done(); }
+      } else {
+        fails8++;
+        if (fails8 >= 2) solBtn8.classList.remove('hidden');
+        lockButtons([chk], fb, `${ok} von ${inputs.length} Werten richtig. Setze für i jeweils die Zahl aus der ersten Spalte in jeden Term ein (Beispiel: <code>20 + i*10</code> ergibt für i = 1 den Wert 30).`, 'Prüfen');
+      }
     } }, 'Prüfen');
-    card.append(el('div', { class: 'row' }, codeBox(code), el('div', { class: 'col' }, tbl, el('div', { class: 'bar' }, chk))), fb, out);
+    card.append(el('div', { class: 'row' }, codeBox(code), el('div', { class: 'col' }, tbl, el('div', { class: 'bar' }, chk, solBtn8))), fb, out);
   });
 
 // =====================================================================
@@ -1282,6 +1426,7 @@ function renderLevels() {
     onclick: () => { LEVEL = k; try { localStorage.setItem('zsTraining.level', k); } catch (e) { /* */ } renderLevels(); show(); } }, k)));
 }
 function show() {
+  clearLock();
   const m = MODES.find(x => x.id === current);
   main.innerHTML = '';
   WINDOWS.clear();

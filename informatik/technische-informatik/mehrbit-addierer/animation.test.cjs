@@ -125,26 +125,27 @@ test('carry inputs stay hidden until the preceding stage has run', () => {
   assert.match(stage(2).innerHTML, /Carry in<\/small><b>\?<\/b>/);
 });
 
-test('unsolved task disables animation with an explanation; checking unlocks it', () => {
+test('unsolved task disables animation with an explanation; solving unlocks it', () => {
   const page = loadPage();
   page.run('startTask()');
   assert.equal(page.sum(), '????');
   assert.equal(page.ids.playBtn.disabled, true);
-  assert.match(page.ids.animationStatus.textContent, /ungeprüft/);
+  assert.match(page.ids.animationStatus.textContent, /ungelöst/);
   assert.match(html, /id="playBtn" aria-describedby="animationStatus"/);
   page.play();
   assert.equal(page.timers.size, 0);
   assert.equal(page.sum(), '????');
-  page.run('state.task.overflowGuess = "no"; checkTask()');
+  // Wrong attempt keeps answers hidden and starts 10-s lock
+  page.run('state.a = 3; state.b = 4; state.task.guess = [0,0,0,0]; state.task.overflowGuess = "no"; checkTask();');
+  assert.equal(page.ids.playBtn.disabled, true);
+  assert.equal(page.sum(), '????');
+  assert.match(page.ids.taskFeedback.textContent, /Nächster Versuch in 10 s/);
+  // Solving after waiting or resetting task unlocks animation
+  page.run('startTask(); state.a = 3; state.b = 4; state.task.guess = [1,1,1,0]; state.task.overflowGuess = "no"; checkTask();');
   assert.equal(page.ids.playBtn.disabled, false);
   assert.doesNotMatch(page.ids.animationStatus.textContent, /gesperrt/);
   page.play();
   assert.equal(page.timers.size, 1);
-  page.ids.predictionBits.children[0].fire('click');
-  assert.equal(page.timers.size, 0);
-  assert.equal(page.ids.playBtn.disabled, true);
-  page.run('checkTask()');
-  page.play();
   for (let i = 0; i < 5; i++) page.tick();
   assert.match(page.sum(), /^[01]{4}$/);
   page.run('startTask()');
