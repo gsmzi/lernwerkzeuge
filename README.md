@@ -47,7 +47,7 @@ Die HTML-Tools sind eigenständige Dateien ohne Abhängigkeiten. Man kann sie di
 | Thema | Tool | Stufe | Art | Online |
 |---|---|---|---|---|
 | Aussagenlogik | [Aussagenlogik-Trainer](mathematik/aussagenlogik/aussagenlogik-trainer/) | Kl. 10 (IMP) | Übungsaufgaben (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/mathematik/aussagenlogik/aussagenlogik-trainer/) |
-| Folgen und Wachstum | [Trainer Folgen und Wachstum](mathematik/folgen-und-wachstum/folgen-wachstum-trainer/) | Kl. 10 (IMP) | Übungsaufgaben (zufällig erzeugt): Folgen, arithmetisch/geometrisch, Wachstumsarten, S und k | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/mathematik/folgen-und-wachstum/folgen-wachstum-trainer/) |
+| Folgen und Wachstum | [Trainer Folgen und Wachstum](mathematik/folgen-und-wachstum/folgen-wachstum-trainer/) | Kl. 10 (IMP) | Übungsaufgaben (zufällig erzeugt): Folgen, Folgenvorschriften, arithmetisch/geometrisch, alle 4 Wachstumsarten inkl. logistisch, S und k, Vergleiche | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/mathematik/folgen-und-wachstum/folgen-wachstum-trainer/) |
 | Kryptologie | [Kongruenz modulo m](mathematik/kryptologie/kongruenz-modulo/) | IMP | Interaktive Visualisierung (Wochentage, Kommode, Ring, Abstand, Gleichung, Transitivität, WTR) + 10 Übungsbereiche (zufällig erzeugt) | [▶ öffnen](https://gsmzi.github.io/lernwerkzeuge/mathematik/kryptologie/kongruenz-modulo/) |
 
 ### AES

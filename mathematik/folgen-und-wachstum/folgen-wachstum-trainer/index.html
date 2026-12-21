@@ -17,7 +17,7 @@ header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
 .back-home:hover{text-decoration:underline}
 main{max-width:980px;margin:0 auto;padding:0 16px 40px}
 nav.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-nav.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:.95rem}
+nav.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:.93rem}
 nav.tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
 .levels button{font:inherit;text-align:left;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:0}
@@ -28,13 +28,14 @@ nav.tabs button.on{background:var(--accent);border-color:var(--accent);color:var
 .score{margin-left:auto;font-size:.92rem;color:var(--muted)}
 input.num{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);width:7.5em;max-width:100%}
 input.num.s{width:5em}
+input.num.expr{font-family:var(--mono);width:14em;max-width:100%}
 input.num:focus{outline:2px solid var(--accent);outline-offset:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
 .card h2{margin:0 0 8px;font-size:1.1rem}
 .task{font-size:1.05rem}
 .task p{margin:6px 0}
 .ctx{background:var(--soft);border-radius:8px;padding:10px 12px;margin:8px 0}
-.seq{font-family:var(--mono);font-size:1.12rem;background:var(--accent-soft);padding:4px 10px;border-radius:6px;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.seq{font-family:var(--mono);font-size:1.1rem;background:var(--accent-soft);padding:5px 10px;border-radius:6px;display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .f{font-family:var(--mono);background:var(--accent-soft);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .btn{font:inherit;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);padding:7px 14px;border-radius:8px;cursor:pointer}
 .btn.sec{background:var(--panel);color:var(--accent)}
@@ -47,11 +48,16 @@ input.num:focus{outline:2px solid var(--accent);outline-offset:0}
 .choice{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .choice button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
 .choice button.sel{border-color:var(--accent);background:var(--accent-soft);outline:1px solid var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;vertical-align:middle}
+.seg button{font:inherit;font-size:.88rem;border:0;background:var(--panel);color:var(--ink);padding:4px 9px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.sel{background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
-.row label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.row label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%}
+sub,sup{line-height:0}
 .step{margin:12px 0 4px;font-weight:600}
 .tpl{display:grid;gap:8px;margin:8px 0}
-.tpl label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;font-family:var(--mono)}
+.tpl label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;font-family:var(--mono);max-width:100%}
 .tpl label:has(input[type=radio]:checked){border-color:var(--accent);background:var(--accent-soft)}
 .scroll{overflow-x:auto;max-width:100%}
 table.vt{border-collapse:collapse;margin:8px 0;font-family:var(--mono)}
@@ -65,10 +71,10 @@ table.ov{border-collapse:collapse;margin:6px 0;font-size:.95rem}
 table.ov th,table.ov td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
 table.ov th{background:var(--accent-soft)}
 footer{max-width:980px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.85rem}
-@media (max-width:600px){.levels{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.levels{grid-template-columns:minmax(0,1fr)} input.num.expr{width:100%}}
 </style></head>
 <body>
-<header><div class="hd"><h1>Trainer Folgen und Wachstum</h1><a class="back-home" href="../../../index.html">← Übersicht</a></div><p>IMP 10 · Folgen, arithmetisch und geometrisch, lineares, exponentielles und beschränktes Wachstum</p></header>
+<header><div class="hd"><h1>Trainer Folgen und Wachstum</h1><a class="back-home" href="../../../index.html">← Übersicht</a></div><p>IMP 10 · Folgen, arithmetisch und geometrisch, lineares, exponentielles, beschränktes und logistisches Wachstum</p></header>
 <main>
 <nav class="tabs" aria-label="Aufgabentyp"></nav>
 <div class="levels" id="levels" role="group" aria-label="Stufe wählen"></div>
@@ -78,19 +84,19 @@ footer{max-width:980px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
   <div class="fb" id="fb"></div>
 </section>
 <section class="card"><details><summary>Begriffe und Formeln</summary>
-<p><b>Folge (a<sub>n</sub>):</b> Den Zahlen n = 1, 2, 3, … (Index) werden die Folgenglieder a<sub>1</sub>, a<sub>2</sub>, a<sub>3</sub>, … zugeordnet. a<sub>n</sub> ist das n-te Folgenglied.</p>
-<p><b>Explizite Vorschrift:</b> a<sub>n</sub> wird direkt aus n berechnet, z. B. a<sub>n</sub> = 2n − 1.<br><b>Rekursive Vorschrift:</b> Ein Glied wird aus dem Vorgänger (oder mehreren Vorgängern) berechnet, z. B. a<sub>n+1</sub> = a<sub>n</sub> + 2; a<sub>1</sub> = 1. Der Startwert gehört dazu.</p>
-<p><b>Arithmetische Folge:</b> Es kommt immer derselbe Wert d dazu. a<sub>n+1</sub> = a<sub>n</sub> + d bzw. a<sub>n</sub> = a<sub>1</sub> + (n − 1) · d<br><b>Geometrische Folge:</b> Es wird immer mit demselben Faktor q multipliziert. a<sub>n+1</sub> = a<sub>n</sub> · q bzw. a<sub>n</sub> = a<sub>1</sub> · q<sup>n−1</sup></p>
+<p><b>Folge (a<sub>n</sub>):</b> Eine Funktion mit der Definitionsmenge ℕ (n = 1, 2, 3, … statt x ∈ ℝ): Jedem Index n wird ein Folgenglied a<sub>n</sub> (statt f(x)) zugeordnet. a<sub>n</sub> ist das n-te Folgenglied.</p>
+<p><b>Explizite Vorschrift:</b> a<sub>n</sub> wird direkt aus n berechnet, z. B. a<sub>n</sub> = 2n − 1.<br><b>Rekursive Vorschrift:</b> Ein Glied wird aus dem Vorgänger (oder mehreren Vorgängern) berechnet, z. B. a<sub>n+1</sub> = a<sub>n</sub> + 2; a<sub>1</sub> = 1. Ebenso üblich ist a<sub>n</sub> = a<sub>n−1</sub> + 2; a<sub>1</sub> = 1 (analog a<sub>n+1</sub> = a<sub>n</sub> · q bzw. a<sub>n</sub> = a<sub>n−1</sub> · q). Der Startwert gehört dazu.</p>
+<p><b>Arithmetische Folge:</b> Es kommt immer derselbe Wert d dazu. a<sub>n+1</sub> = a<sub>n</sub> + d (bzw. a<sub>n</sub> = a<sub>n−1</sub> + d) und explizit a<sub>n</sub> = a<sub>1</sub> + (n − 1) · d<br><b>Geometrische Folge:</b> Es wird immer mit demselben Faktor q multipliziert. a<sub>n+1</sub> = a<sub>n</sub> · q (bzw. a<sub>n</sub> = a<sub>n−1</sub> · q) und explizit a<sub>n</sub> = a<sub>1</sub> · q<sup>n−1</sup></p>
 <p><b>Wachstum:</b> Bestand B(t), Anfangsbestand B(0), Änderungsrate r(t): B(t + 1) = B(t) + r(t). Gib immer an, welchem Zeitraum ein Zeitschritt entspricht. Achtung: Wachstumsfolgen beginnen bei B(0), Folgen bei a<sub>1</sub>.</p>
 <div class="scroll"><table class="ov"><tr><th>Wachstumsart</th><th>Änderungsrate</th><th>Erkennungszeichen</th></tr>
 <tr><td>linear</td><td>r(t) = k</td><td>immer gleicher Zuwachs (Differenzen gleich)</td></tr>
 <tr><td>exponentiell</td><td>r(t) = k · B(t)</td><td>immer gleicher Faktor, B(t + 1) = (1 + k) · B(t) (Quotienten gleich)</td></tr>
-<tr><td>beschränkt</td><td>r(t) = k · (S − B(t))</td><td>nähert sich der Schranke S, Zuwachs proportional zum Abstand S − B(t); Zuwächse werden jedes Mal mit demselben Faktor 1 − k kleiner</td></tr>
-<tr class="logrow"><td>logistisch</td><td>r(t) = k · B(t) · (S − B(t))</td><td>S-Kurve: erst langsam, dann schnell, dann wieder langsam bis zur Schranke S</td></tr></table></div>
-<p class="small">Prozent als Dezimalzahl: 3 % = 0,03. Kommazahlen kannst du mit Komma oder Punkt eingeben, Brüche als 1/2.</p>
+<tr><td>beschränkt</td><td>r(t) = k · (S − B(t))</td><td>nähert sich der Schranke S, Zuwachs proportional zum Abstand S − B(t); Zuwächse werden jedes Mal mit demselben Faktor 1 − k kleiner; bei Abkühlung bleibt k positiv</td></tr>
+<tr><td>logistisch</td><td>r(t) = k · B(t) · (S − B(t))</td><td>S-Kurve: erst langsam, dann schnell, dann wieder langsam bis zur Schranke S</td></tr></table></div>
+<p class="small">Prozent als Dezimalzahl: 3 % = 0,03. Kommazahlen kannst du mit Komma oder Punkt eingeben, Brüche als 1/2. Bei Termen gehen z. B. <code>2n+8</code>, <code>10+2*(n-1)</code>, <code>0,1*2^(n-1)</code>, <code>a_n+2</code>, <code>a_(n-1)+2</code> oder <code>a(n-1)+2</code>.</p>
 </details></section>
 </main>
-<footer>Übungsseite ohne Speicherung auf einem Server; der Punktestand bleibt nur in diesem Browser. Logistisches Wachstum kommt nur auf Stufe schwer vor. · M. Zimmer</footer>
+<footer>Übungsseite ohne Speicherung auf einem Server; der Punktestand bleibt nur in diesem Browser. Passend zu ZPG IMP 10 (M04_fis 02–04). · M. Zimmer</footer>
 <script>
 // ===== Hilfsfunktionen =====
 const $ = s => document.querySelector(s);
@@ -129,19 +135,125 @@ function num(s) {
   else v = /^-?(\d+(\.\d*)?|\.\d+)$/.test(t) ? +t : NaN;
   return pct ? v / 100 : v;
 }
-const near = (a, b, tol) => a != null && !isNaN(a) && Math.abs(a - b) <= (tol ?? Math.max(1e-9, 1e-9 * Math.abs(b)));
+const near = (a, b, tol) => a != null && !isNaN(a) && isFinite(a) && Math.abs(a - b) <= (tol ?? Math.max(1e-9, 1e-9 * Math.abs(b)));
+const nearRel = (a, b, rel) => a != null && !isNaN(a) && isFinite(a) && Math.abs(a - b) <= Math.max(1e-9, rel * Math.abs(b));
 const tolR = v => Math.max(0.011, 0.002 * Math.abs(v)); // für gerundete Ergebnisse
 const sub = (s, i) => `${s}<sub>${i}</sub>`;
 const a_ = i => sub('a', i);
 const sgn = v => (v < 0 ? ' − ' : ' + ') + fmt(Math.abs(v));            //  " + 3" / " − 3"
 const par = v => v < 0 ? '(' + fmt(v) + ')' : fmt(v);                     // negative Zahlen in Klammern
-function inp(id, cls = '') { return el('input', {class: 'num ' + cls, id, type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': id}); }
+const lbl = (html, ...kids) => el('label', {}, el('span', {html}), ...kids);
+function inp(id, cls = '') { return el('input', {class: 'num ' + cls, id, type: 'text', inputmode: cls === 'expr' ? 'text' : 'decimal', autocomplete: 'off', spellcheck: 'false', 'aria-label': id}); }
 const val = id => num($('#' + id)?.value);
+
+// ===== Sicherer Ausdrucks-Parser (ohne eval/Function) =====
+function tokenizeExpr(raw) {
+  let s = String(raw ?? '').replace(/\s|\u202f/g, '').replace(/[−–]/g, '-').replace(/,/g, '.')
+    .replace(/[·×]/g, '*').replace(/[:÷]/g, '/').replace(/²/g, '^2').replace(/³/g, '^3')
+    .replace(/\*\*/g, '^').toLowerCase();
+  if (!s) return null;
+  const rawToks = [];
+  let i = 0;
+  while (i < s.length) {
+    const rest = s.slice(i);
+    const mNum = rest.match(/^(?:\d+(?:\.\d*)?|\.\d+)/);
+    if (mNum) { rawToks.push({t: 'NUM', v: +mNum[0]}); i += mNum[0].length; continue; }
+    // Explizit geklammerte / geschweifte Folgenindizes zuerst erkennen, damit a_n-1 = a_n - 1 bleibt
+    const mA = rest.match(/^a(?:_\{([a-z0-9+\-]+)\}|_\(([a-z0-9+\-]+)\)|\(([a-z0-9+\-]+)\))/);
+    if (mA) {
+      const idx = mA[1] || mA[2] || mA[3];
+      const map = {'n+1': 'ANP1', '1+n': 'ANP1', 'n': 'AN', 'n-1': 'ANM1', 'n-2': 'ANM2'};
+      if (!map[idx]) return null;
+      rawToks.push({t: 'VAR', v: map[idx]}); i += mA[0].length; continue;
+    }
+    const mAn = rest.match(/^a_?n(?![a-z])/);
+    if (mAn) { rawToks.push({t: 'VAR', v: 'AN'}); i += mAn[0].length; continue; }
+    if (s[i] === 'n') { rawToks.push({t: 'VAR', v: 'N'}); i++; continue; }
+    if ('+-*/^()'.includes(s[i])) {
+      rawToks.push({t: s[i] === '(' ? 'LP' : s[i] === ')' ? 'RP' : 'OP', v: s[i]}); i++; continue;
+    }
+    return null;
+  }
+  // Implizite Multiplikation einfügen: 2n, 2(n-1), n(n+1), 2a_n, (n-1)(n+1), (-1)^n n^2
+  const toks = [];
+  for (let k = 0; k < rawToks.length; k++) {
+    const cur = rawToks[k];
+    if (k > 0) {
+      const prev = rawToks[k - 1];
+      const prevVal = prev.t === 'NUM' || prev.t === 'VAR' || prev.t === 'RP';
+      const curStart = cur.t === 'VAR' || cur.t === 'LP';
+      if (prevVal && curStart) toks.push({t: 'OP', v: '*'});
+    }
+    toks.push(cur);
+  }
+  return toks;
+}
+function parseExpr(raw) {
+  const toks = tokenizeExpr(raw);
+  if (!toks || !toks.length) return {ok: false};
+  let pos = 0;
+  const vars = new Set();
+  const peek = () => toks[pos];
+  const eat = () => toks[pos++];
+  function parseAdd() {
+    let left = parseMul();
+    while (peek() && peek().t === 'OP' && (peek().v === '+' || peek().v === '-')) {
+      const op = eat().v, right = parseMul(), l = left;
+      left = op === '+' ? env => l(env) + right(env) : env => l(env) - right(env);
+    }
+    return left;
+  }
+  function parseMul() {
+    let left = parseUnary();
+    while (peek() && peek().t === 'OP' && (peek().v === '*' || peek().v === '/')) {
+      const op = eat().v, right = parseUnary(), l = left;
+      left = op === '*' ? env => l(env) * right(env) : env => l(env) / right(env);
+    }
+    return left;
+  }
+  function parseUnary() {
+    if (peek() && peek().t === 'OP' && (peek().v === '+' || peek().v === '-')) {
+      const op = eat().v, arg = parseUnary();
+      return op === '-' ? env => -arg(env) : arg;
+    }
+    return parsePow();
+  }
+  function parsePow() {
+    const base = parsePrimary();
+    if (peek() && peek().t === 'OP' && peek().v === '^') {
+      eat();
+      const exp = parseUnary();
+      return env => Math.pow(base(env), exp(env));
+    }
+    return base;
+  }
+  function parsePrimary() {
+    const tk = peek();
+    if (!tk) throw new Error('eof');
+    if (tk.t === 'NUM') { eat(); const v = tk.v; return () => v; }
+    if (tk.t === 'VAR') { eat(); vars.add(tk.v); const k = tk.v; return env => env[k]; }
+    if (tk.t === 'LP') {
+      eat();
+      const e = parseAdd();
+      if (!peek() || peek().t !== 'RP') throw new Error('paren');
+      eat();
+      return e;
+    }
+    throw new Error('unexpected');
+  }
+  try {
+    const fn = parseAdd();
+    if (pos !== toks.length) return {ok: false};
+    return {ok: true, fn, vars};
+  } catch (e) {
+    return {ok: false};
+  }
+}
 
 // ===== Zustand, Punkte, Sperre =====
 const APP = {mode: 'fort', level: 'leicht', task: null, score: {}};
 const MODES = [
-  ['fort', 'Folge fortsetzen'], ['er', 'Explizit oder rekursiv?'], ['zwei', 'Aus zwei Gliedern'],
+  ['fort', 'Folge fortsetzen'], ['er', 'Explizit oder rekursiv?'], ['vor', 'Folgenvorschrift aufstellen'], ['zwei', 'Aus zwei Gliedern'],
   ['art', 'Wachstumsart erkennen'], ['auf', 'Vorschrift aufstellen'], ['sk', 'S und k bestimmen'], ['erst', 'Wann erstmals?']
 ];
 function loadScore() { try { APP.score = JSON.parse(localStorage.getItem('fw-score') || '{}'); } catch (e) { APP.score = {}; } }
@@ -191,28 +303,32 @@ function choiceRow(name, opts, onSel) {
 // ===================================================================
 function genFort() {
   const lv = APP.level;
-  const kinds = lv === 'schwer' ? ['ari', 'ari', 'geo', 'geo', 'weder', 'weder'] : ['ari', 'geo', lv === 'mittel' ? 'weder' : 'ari', 'geo'];
+  const kinds = lv === 'leicht' ? ['ari', 'ari', 'geo', 'geo', 'weder'] : lv === 'mittel' ? ['ari', 'geo', 'weder', 'ari', 'geo'] : ['ari', 'ari', 'geo', 'geo', 'weder', 'weder'];
   const kind = pick(kinds);
   let f, a1, d, q, k, desc;
   if (kind === 'ari') {
     if (lv === 'leicht') { a1 = rnd(1, 20); d = rnd(2, 9); }
     else if (lv === 'mittel') { a1 = rnd(-10, 40); d = pick([-9, -7, -5, -4, -3, -2, 3, 4, 6, 8, 11]); }
     else { a1 = pick([rnd(-20, 20), rnd(-20, 20) + 0.5]); d = pick([-2.5, -1.5, -0.5, 0.5, 1.5, 2.5, -12, 15]); }
-    f = n => a1 + (n - 1) * d; k = rnd(8, 15);
+    f = n => a1 + (n - 1) * d; k = lv === 'leicht' ? rnd(6, 9) : rnd(8, 15);
   } else if (kind === 'geo') {
-    if (lv === 'leicht') { a1 = rnd(1, 5); q = pick([2, 3]); k = rnd(6, 9); }
+    if (lv === 'leicht') { a1 = rnd(1, 5); q = pick([2, 3]); k = rnd(6, 8); }
     else if (lv === 'mittel') { q = pick([-2, -3, 0.5, 2, 3, 4]); a1 = q === 0.5 ? pick([16, 32, 48, 64, 80, 96, 160]) : rnd(1, 5) * (Math.random() < 0.3 ? -1 : 1); k = rnd(6, 10); }
     else { q = pick([1.5, 0.5, -0.5, 10, 0.1, -2]); a1 = (q === 1.5 || q === 0.5 || q === -0.5) ? pick([16, 32, 48, 64, 160]) : q === 0.1 ? pick([20000, 50000, 80000]) : rnd(1, 7); k = rnd(6, 10); }
     f = n => r10(a1 * q ** (n - 1), 10);
   } else {
-    const fam = pick(lv === 'mittel' ? ['quad', 'dreieck'] : ['quad', 'dreieck', 'doppelquad', 'alt', 'kubik']);
-    const c = rnd(-3, 5);
+    const fams = lv === 'leicht' ? ['quad0', 'dreieck'] : lv === 'mittel' ? ['quad', 'dreieck', 'abstand', 'altquad'] : ['quad', 'dreieck', 'doppelquad', 'alt', 'kubik', 'abstand', 'altquad'];
+    const fam = pick(fams);
+    const c = fam === 'abstand' ? rnd(1, 5) : rnd(-3, 5);
+    if (fam === 'quad0') { f = n => n * n; desc = `Quadratzahlen: ${a_('n')} = n²`; }
     if (fam === 'quad') { f = n => n * n + c; desc = `Quadratzahlen ${c ? (c > 0 ? 'plus ' + c : 'minus ' + (-c)) : ''}: ${a_('n')} = n²${c ? sgn(c) : ''}`; }
     if (fam === 'dreieck') { f = n => n * (n + 1) / 2; desc = `Dreieckszahlen: ${a_('n')} = n · (n + 1) : 2 (die Abstände sind 2, 3, 4, …)`; }
+    if (fam === 'abstand') { f = n => c + n * (n - 1) / 2; desc = `Wachsende Abstände (1, 2, 3, 4, …): ${a_('n+1')} = ${a_('n')} + n; ${a_(1)} = ${c}`; }
+    if (fam === 'altquad') { f = n => (n % 2 ? 1 : -1) * n * n; desc = `Alternierende Quadratzahlen: ${a_('n')} = (−1)<sup>n+1</sup> · n²`; }
     if (fam === 'doppelquad') { f = n => 2 * n * n; desc = `doppelte Quadratzahlen: ${a_('n')} = 2n²`; }
     if (fam === 'alt') { const m = rnd(2, 5); f = n => (n % 2 ? 1 : -1) * m * n; desc = `Vielfache von ${m} mit wechselndem Vorzeichen: ${a_('n')} = (−1)<sup>n+1</sup> · ${m}n (die Quotienten sind nicht gleich)`; }
     if (fam === 'kubik') { f = n => n ** 3; desc = `Kubikzahlen: ${a_('n')} = n³`; }
-    k = rnd(8, 12);
+    k = lv === 'leicht' ? rnd(6, 8) : rnd(8, 12);
   }
   const terms = [1, 2, 3, 4, 5].map(f);
   return {kind, f, a1, d, q, k, terms, desc, type: null, ans: f(k)};
@@ -224,8 +340,8 @@ function renderFort() {
   box.append(choiceRow('type', [['ari', 'arithmetisch'], ['geo', 'geometrisch'], ['weder', 'weder noch']], v => {
     $('#dq').disabled = v === 'weder'; if (v === 'weder') $('#dq').value = '';
   }));
-  box.append(el('div', {class: 'row'}, el('label', {html: '2. Gib d bzw. q an:'}, inp('dq', 's')), el('span', {class: 'small'}, '(bei „weder noch“ frei lassen)')));
-  box.append(el('div', {class: 'row'}, el('label', {html: `3. Berechne ${a_(t.k)} =`}, inp('ak'))));
+  box.append(el('div', {class: 'row'}, lbl('2. Gib d bzw. q an:', inp('dq', 's')), el('span', {class: 'small'}, '(bei „weder noch“ frei lassen)')));
+  box.append(el('div', {class: 'row'}, lbl(`3. Berechne ${a_(t.k)} =`, inp('ak'))));
 }
 function checkFort() {
   const t = APP.task;
@@ -258,81 +374,344 @@ const tipFort = () => fb('tip', 'Berechne alle Differenzen a<sub>2</sub> − a<s
 // ===================================================================
 function genEr() {
   const lv = APP.level;
-  const pool = lv === 'leicht' ? ['E1', 'E2', 'R1', 'R2'] : lv === 'mittel' ? ['E1', 'E2', 'E3', 'E4', 'R1', 'R2', 'R3', 'R4'] : ['E3', 'E4', 'E5', 'E6', 'R3', 'R4', 'R5', 'R6'];
+  const pool = lv === 'leicht' ? ['E1', 'E2', 'R1', 'R2'] : lv === 'mittel' ? ['E1', 'E2', 'E3', 'E4', 'E7', 'R1', 'R2', 'R3', 'R4', 'R7'] : ['E3', 'E4', 'E5', 'E6', 'E7', 'R3', 'R4', 'R5', 'R6', 'R7'];
   const fam = pick(pool);
-  let html, f, start = 1, rec = fam[0] === 'R', note = '';
-  if (fam === 'E1') { const p = pick([2, 3, 4, 5, -2, -3]), c = rnd(-6, 9); html = `${a_('n')} = ${fmt(p)}n${c ? sgn(c) : ''}`; f = n => p * n + c; }
-  if (fam === 'E2') { const c = rnd(1, 5), q = pick([2, 3]); html = `${a_('n')} = ${c} · ${q}<sup>n−1</sup>`; f = n => c * q ** (n - 1); }
-  if (fam === 'E3') { const c = rnd(1, 5), q = pick([2, 3, -2]); html = `${a_('n')} = ${c} · ${par(q)}<sup>n</sup>`; f = n => c * q ** n; note = 'Achtung: Im Exponenten steht n, nicht n − 1. Für n = 1 ist der Exponent 1.'; }
-  if (fam === 'E4') { const c = rnd(-4, 6); html = `${a_('n')} = n²${c ? sgn(c) : ''}`; f = n => n * n + c; }
-  if (fam === 'E5') { const m = rnd(2, 5); html = `${a_('n')} = (−1)<sup>n</sup> · ${m}n`; f = n => (n % 2 ? -1 : 1) * m * n; }
-  if (fam === 'E6') { const c = rnd(10, 40), p = rnd(2, 6); html = `${a_('n')} = ${c} − ${p} · (n − 1)`; f = n => c - p * (n - 1); }
-  const seq = g => { const a = [g.a1]; for (let n = 1; n < 5; n++) a.push(g.next(a, n)); return i => a[i - 1]; };
-  if (fam === 'R1') { const a1 = rnd(-5, 12), d = pick([2, 3, 4, 5, -3, -4]); html = `${a_('n+1')} = ${a_('n')}${sgn(d)};&nbsp; ${a_(1)} = ${fmt(a1)}`; f = seq({a1, next: a => a[a.length - 1] + d}); }
-  if (fam === 'R2') { const a1 = rnd(1, 5), q = pick([2, 3]); html = `${a_('n+1')} = ${q} · ${a_('n')};&nbsp; ${a_(1)} = ${a1}`; f = seq({a1, next: a => a[a.length - 1] * q}); }
-  if (fam === 'R3') { const a1 = rnd(-2, 4), m = pick([2, 3, -2]), c = pick([-3, -2, -1, 1, 2, 3, 5]); html = `${a_('n+1')} = ${fmt(m)} · ${a_('n')}${sgn(c)};&nbsp; ${a_(1)} = ${fmt(a1)}`; f = seq({a1, next: a => m * a[a.length - 1] + c}); }
-  if (fam === 'R4') { const a1 = rnd(0, 5), m = pick([1, 2]); html = `${a_('n+1')} = ${a_('n')} + ${m === 1 ? '' : m}n;&nbsp; ${a_(1)} = ${a1}`; f = seq({a1, next: (a, n) => a[a.length - 1] + m * n}); note = 'Achtung: Für a<sub>2</sub> setzt du n = 1 ein, für a<sub>3</sub> n = 2 usw.'; }
+  let exprHtml, f, start = 1, rec = fam[0] === 'R', note = '', round = false;
+  if (fam === 'E1') {
+    const p = lv === 'leicht' ? pick([2, 3, 4, 5]) : pick([2, 3, 4, 5, -2, -3]);
+    const c = lv === 'leicht' ? rnd(0, 9) : rnd(-6, 9);
+    exprHtml = `${a_('n')} = ${fmt(p)}n${c ? sgn(c) : ''}`;
+    f = n => p * n + c;
+  }
+  if (fam === 'E2') { const c = rnd(1, 5), q = pick([2, 3]); exprHtml = `${a_('n')} = ${c} · ${q}<sup>n−1</sup>`; f = n => c * q ** (n - 1); }
+  if (fam === 'E3') { const c = rnd(1, 5), q = pick([2, 3, -2]); exprHtml = `${a_('n')} = ${c} · ${par(q)}<sup>n</sup>`; f = n => c * q ** n; note = 'Achtung: Im Exponenten steht n, nicht n − 1. Für n = 2 ist der Exponent 2.'; }
+  if (fam === 'E4') { const c = rnd(-4, 6); exprHtml = `${a_('n')} = n²${c ? sgn(c) : ''}`; f = n => n * n + c; }
+  if (fam === 'E5') { const m = rnd(2, 5); exprHtml = `${a_('n')} = (−1)<sup>n</sup> · ${m}n`; f = n => (n % 2 ? -1 : 1) * m * n; }
+  if (fam === 'E6') { const c = rnd(10, 40), p = rnd(2, 6); exprHtml = `${a_('n')} = ${c} − ${p} · (n − 1)`; f = n => c - p * (n - 1); }
+  if (fam === 'E7') { const c = rnd(2, 8); exprHtml = `${a_('n')} = ${c} − 1/n`; f = n => c - 1 / n; round = true; note = 'Brüche wie 11/3 oder auf zwei Nachkommastellen gerundete Dezimalzahlen sind erlaubt.'; }
+  const seq = (g, len = 6) => { const a = [g.a1]; for (let n = 1; n < len; n++) a.push(g.next(a, n)); return i => a[i - 1]; };
+  if (fam === 'R1') {
+    const a1 = lv === 'leicht' ? rnd(1, 12) : rnd(-5, 12);
+    const d = lv === 'leicht' ? pick([2, 3, 4, 5]) : pick([2, 3, 4, 5, -3, -4]);
+    exprHtml = Math.random() < 0.35 && lv !== 'leicht' ? `${a_('n')} = ${a_('n−1')}${sgn(d)}` : `${a_('n+1')} = ${a_('n')}${sgn(d)}`;
+    f = seq({a1, next: a => a[a.length - 1] + d});
+  }
+  if (fam === 'R2') {
+    const a1 = rnd(1, 5), q = pick([2, 3]);
+    exprHtml = Math.random() < 0.35 && lv !== 'leicht' ? `${a_('n')} = ${q} · ${a_('n−1')}` : `${a_('n+1')} = ${q} · ${a_('n')}`;
+    f = seq({a1, next: a => a[a.length - 1] * q});
+  }
+  if (fam === 'R3') { const a1 = rnd(-2, 4), m = pick([2, 3, -2]), c = pick([-3, -2, -1, 1, 2, 3, 5]); exprHtml = `${a_('n+1')} = ${fmt(m)} · ${a_('n')}${sgn(c)}`; f = seq({a1, next: a => m * a[a.length - 1] + c}); }
+  if (fam === 'R4') { const a1 = rnd(0, 5), m = pick([1, 2]); exprHtml = `${a_('n+1')} = ${a_('n')} + ${m === 1 ? '' : m}n`; f = seq({a1, next: (a, n) => a[a.length - 1] + m * n}); note = 'Achtung: Für a<sub>2</sub> setzt du n = 1 ein, für a<sub>3</sub> n = 2 usw.'; }
   if (fam === 'R5' || fam === 'R6') {
     const a1 = rnd(1, 4), a2 = rnd(1, 6), s = fam === 'R5' ? 1 : -1;
-    html = `${a_('n+2')} = ${a_('n+1')} ${s > 0 ? '+' : '−'} ${a_('n')};&nbsp; ${a_(1)} = ${a1};&nbsp; ${a_(2)} = ${a2}`;
-    const a = [a1, a2]; for (let i = 2; i < 5; i++) a.push(a[i - 1] + s * a[i - 2]); f = i => a[i - 1];
-    note = 'Hier braucht man die beiden Vorgänger.';
+    exprHtml = `${a_('n+2')} = ${a_('n+1')} ${s > 0 ? '+' : '−'} ${a_('n')}`;
+    const a = [a1, a2]; for (let i = 2; i < 6; i++) a.push(a[i - 1] + s * a[i - 2]); f = i => a[i - 1];
+    start = 2; note = 'Hier braucht man die beiden Vorgänger.';
   }
-  return {fam, html, rec, f, vals: [1, 2, 3, 4, 5].map(f), note, type: null};
+  if (fam === 'R7') {
+    const a1 = rnd(1, 9) * (Math.random() < 0.35 ? -1 : 1);
+    exprHtml = `${a_('n+1')} = −${a_('n')}`;
+    f = seq({a1, next: a => -a[a.length - 1]});
+    note = 'Bei jedem Schritt wechselt das Vorzeichen.';
+  }
+  // Startwert(e) werden bei ALLEN Aufgaben (auch expliziten!) angezeigt, damit die Formatierung nichts verrät
+  const startHtml = start === 2 ? `${a_(1)} = ${fmt(f(1))};&nbsp; ${a_(2)} = ${fmt(f(2))}` : `${a_(1)} = ${fmt(f(1))}`;
+  const html = `${exprHtml};&nbsp; ${startHtml}`;
+  const indices = start === 2 ? [3, 4, 5, 6] : [2, 3, 4, 5];
+  const vals = indices.map(f);
+  return {fam, html, rec, f, start, indices, vals, note, round, type: null};
 }
 function renderEr() {
   const t = APP.task, box = $('#task'); box.innerHTML = '';
   box.append(el('p', {html: 'Gegeben ist die Folgenvorschrift'}), el('div', {class: 'seq', html: t.html}));
   box.append(el('div', {class: 'step'}, '1. Ist die Vorschrift explizit oder rekursiv?'));
   box.append(choiceRow('type', [['exp', 'explizit'], ['rek', 'rekursiv']]));
-  box.append(el('div', {class: 'step'}, '2. Berechne die ersten fünf Folgenglieder:'));
+  box.append(el('div', {class: 'step'}, '2. Berechne die nächsten vier Folgenglieder:'));
   const row = el('div', {class: 'row'});
-  for (let i = 1; i <= 5; i++) row.append(el('label', {html: a_(i) + ' ='}, inp('v' + i, 's')));
+  t.indices.forEach(i => row.append(lbl(a_(i) + ' =', inp('v' + i, 's'))));
   box.append(row);
+  if (t.round) box.append(el('p', {class: 'small'}, 'Brüche wie 11/3 oder auf zwei Nachkommastellen gerundete Dezimalzahlen sind erlaubt.'));
 }
 function checkEr() {
   const t = APP.task;
   if (!t.type) return fb('tip', 'Entscheide zuerst: explizit oder rekursiv?');
-  const ids = [1, 2, 3, 4, 5].map(i => 'v' + i);
+  const ids = t.indices.map(i => 'v' + i);
   if (!needAll(ids)) return;
-  if ((t.type === 'rek') !== t.rec) return bad(t.rec ? 'Explizit stimmt nicht: In der Vorschrift kommt ein Vorgänger (z. B. a<sub>n</sub>) vor, das Glied wird also aus dem Vorgänger berechnet.' : 'Rekursiv stimmt nicht: In der Vorschrift kommt nur n vor, kein Vorgänger. Man kann jedes Glied direkt ausrechnen.');
-  const i = ids.findIndex((id, k) => !near(val(id), t.vals[k], 1e-6));
-  if (i >= 0) {
-    if (t.fam === 'E3') { const alt = [1, 2, 3, 4, 5].map(n => t.vals[n - 1] / (t.vals[1] / t.vals[0])); if (ids.every((id, k) => near(val(id), alt[k], 1e-6))) return bad('Deine Folge ist um ein Glied verschoben. ' + t.note); }
-    return bad(`${a_(i + 1)} stimmt nicht.` + (t.note ? ' ' + t.note : ''));
+  if ((t.type === 'rek') !== t.rec) return bad(t.rec ? 'Explizit stimmt nicht: In der Vorschrift kommt ein Vorgänger (z. B. a<sub>n</sub> oder a<sub>n−1</sub>) vor, das Glied wird also aus dem Vorgänger berechnet.' : 'Rekursiv stimmt nicht: In der Vorschrift kommt nur n vor, kein Vorgänger. Man kann jedes Glied direkt ausrechnen.');
+  const idx = ids.findIndex((id, k) => !near(val(id), t.vals[k], t.round ? tolR(t.vals[k]) : 1e-6));
+  if (idx >= 0) {
+    if (t.fam === 'E3') {
+      const q = t.f(2) / t.f(1);
+      const alt = t.indices.map(n => t.f(n) / q);
+      if (ids.every((id, k) => near(val(id), alt[k], 1e-6))) return bad('Deine Folge ist um ein Glied verschoben. ' + t.note);
+    }
+    return bad(`${a_(t.indices[idx])} stimmt nicht.` + (t.note ? ' ' + t.note : ''));
   }
-  good(`Die Vorschrift ist ${t.rec ? 'rekursiv' : 'explizit'}. Folgenglieder: ${t.vals.map(v => fmt(v)).join('; ')}.`);
+  good(`Die Vorschrift ist ${t.rec ? 'rekursiv' : 'explizit'}. Folgenglieder: ${t.indices.map((n, k) => `${a_(n)} = ${fmt(t.vals[k], t.round ? 2 : 4)}`).join('; ')}.`);
 }
-const tipEr = () => fb('tip', 'Explizit: Es kommt nur n vor – setze n = 1, 2, 3, … ein. Rekursiv: Es kommen Vorgänger wie a<sub>n</sub> vor – beginne beim Startwert und rechne Schritt für Schritt weiter. Bei a<sub>n+1</sub> = … + n setzt du für a<sub>2</sub> den Wert n = 1 ein.');
+const tipEr = () => fb('tip', 'Explizit: Es kommt nur n vor – setze n = 2, 3, 4, … ein (auch wenn a<sub>1</sub> angegeben ist). Rekursiv: Es kommen Vorgänger wie a<sub>n</sub> oder a<sub>n−1</sub> vor – beginne beim Startwert und rechne Schritt für Schritt weiter. Bei a<sub>n+1</sub> = … + n setzt du für a<sub>2</sub> den Wert n = 1 ein.');
 
 // ===================================================================
-// 3) Aus zwei Gliedern
+// 3) Folgenvorschrift aufstellen (Blätter 02 & 03)
+// ===================================================================
+function genVor() {
+  const lv = APP.level;
+  const pool = lv === 'leicht' ? ['ari', 'geo', 'text_ari'] : lv === 'mittel' ? ['ari', 'geo', 'text_geo_ct', 'quad'] : ['dreieck', 'altquad', 'abstand', 'fib', 'text_geo_ct'];
+  const fam = pick(pool);
+  let f, promptHtml, needExp = true, needRec = true, order = 1, unit = '', expSol = '', recSolNp1 = '', recSolN = '', extra = [];
+  if (fam === 'ari') {
+    const a1 = lv === 'leicht' ? rnd(1, 15) : rnd(-10, 30);
+    const d = lv === 'leicht' ? rnd(2, 8) : pick([-7, -5, -4, -3, -2, 3, 4, 6, 8]);
+    f = n => a1 + (n - 1) * d;
+    expSol = `${a_('n')} = ${fmt(a1)} + (n − 1) · ${par(d)} (oder ${fmt(d)}n${a1 - d ? sgn(a1 - d) : ''})`;
+    recSolNp1 = `${a_('n+1')} = ${a_('n')}${sgn(d)}; ${a_(1)} = ${fmt(a1)}`;
+    recSolN = `${a_('n')} = ${a_('n−1')}${sgn(d)}; ${a_(1)} = ${fmt(a1)}`;
+    promptHtml = `<p>Die ersten fünf Glieder einer arithmetischen Folge:</p><div class="seq">${[1, 2, 3, 4, 5].map(n => fmt(f(n))).join(';  ')};  …</div>`;
+  }
+  if (fam === 'geo') {
+    const q = lv === 'leicht' ? pick([2, 3]) : pick([0.5, 1.5, 2, 3]);
+    const a1 = q === 0.5 ? pick([32, 48, 64, 80, 160]) : q === 1.5 ? pick([16, 32, 64]) : rnd(1, 5);
+    f = n => r10(a1 * q ** (n - 1), 10);
+    expSol = `${a_('n')} = ${fmt(a1)} · ${par(q)}<sup>n−1</sup>`;
+    recSolNp1 = `${a_('n+1')} = ${a_('n')} · ${par(q)}; ${a_(1)} = ${fmt(a1)}`;
+    recSolN = `${a_('n')} = ${a_('n−1')} · ${par(q)}; ${a_(1)} = ${fmt(a1)}`;
+    promptHtml = `<p>Die ersten fünf Glieder einer geometrischen Folge:</p><div class="seq">${[1, 2, 3, 4, 5].map(n => fmt(f(n))).join(';  ')};  …</div>`;
+  }
+  if (fam === 'text_ari') {
+    const a1 = rnd(5, 20), d = rnd(2, 6);
+    f = n => a1 + (n - 1) * d;
+    unit = '€';
+    expSol = `${a_('n')} = ${a1} + ${d} · (n − 1) (oder ${d}n${a1 - d ? sgn(a1 - d) : ''})`;
+    recSolNp1 = `${a_('n+1')} = ${a_('n')} + ${d}; ${a_(1)} = ${a1}`;
+    recSolN = `${a_('n')} = ${a_('n−1')} + ${d}; ${a_(1)} = ${a1}`;
+    promptHtml = `<div class="ctx">Beim Taschengeld erhältst du im 1. Monat <b>${a1} €</b>, danach in jedem Monat <b>${d} € mehr</b> als im Vormonat. Die Folge (a<sub>n</sub>) gibt den monatlichen Betrag in <b>Euro</b> an.</div>`;
+  }
+  if (fam === 'text_geo_ct') {
+    const ct = pick([5, 10, 20, 25, 50]), q = ct === 25 || ct === 50 ? 2 : pick([2, 3]);
+    const a1 = ct / 100;
+    f = n => r10(a1 * q ** (n - 1), 10);
+    unit = '€';
+    expSol = `${a_('n')} = ${fmt(a1)} · ${q}<sup>n−1</sup> (oder ${fmt(r10(a1 / q, 6))} · ${q}<sup>n</sup>)`;
+    recSolNp1 = `${a_('n+1')} = ${a_('n')} · ${q}; ${a_(1)} = ${fmt(a1)}`;
+    recSolN = `${a_('n')} = ${a_('n−1')} · ${q}; ${a_(1)} = ${fmt(a1)}`;
+    promptHtml = `<div class="ctx">Beim Taschengeld erhältst du im 1. Monat <b>${ct} Cent</b>, danach in jedem Monat <b>${q === 2 ? 'das Doppelte' : 'das Dreifache'}</b> des Vormonats. Stelle die Folge (a<sub>n</sub>) so auf, dass sie den monatlichen Betrag in <b>Euro</b> angibt.</div>`;
+  }
+  if (fam === 'quad') {
+    f = n => n * n;
+    expSol = `${a_('n')} = n²`;
+    recSolNp1 = `${a_('n+1')} = ${a_('n')} + 2n + 1; ${a_(1)} = 1`;
+    recSolN = `${a_('n')} = ${a_('n−1')} + 2n − 1; ${a_(1)} = 1`;
+    promptHtml = `<p>Die Folge der Quadratzahlen:</p><div class="seq">1;  4;  9;  16;  25;  …</div>`;
+  }
+  if (fam === 'dreieck') {
+    f = n => n * (n + 1) / 2;
+    expSol = `${a_('n')} = 0,5 · n · (n + 1) (oder n · (n + 1) / 2)`;
+    recSolNp1 = `${a_('n+1')} = ${a_('n')} + n + 1; ${a_(1)} = 1`;
+    recSolN = `${a_('n')} = ${a_('n−1')} + n; ${a_(1)} = 1`;
+    promptHtml = `<p>Die Folge der Dreieckszahlen (in der n-ten Reihe kommen n Punkte dazu):</p><div class="seq">1;  3;  6;  10;  15;  …</div>`;
+  }
+  if (fam === 'altquad') {
+    needRec = false;
+    f = n => (n % 2 ? 1 : -1) * n * n;
+    expSol = `${a_('n')} = (−1)<sup>n+1</sup> · n²`;
+    promptHtml = `<p>Die Folge der Quadratzahlen mit wechselndem Vorzeichen (stelle die <b>explizite</b> Vorschrift auf):</p><div class="seq">1;  −4;  9;  −16;  25;  …</div>`;
+  }
+  if (fam === 'abstand') {
+    needExp = false;
+    const c = rnd(1, 4);
+    f = n => c + n * (n - 1) / 2;
+    recSolNp1 = `${a_('n+1')} = ${a_('n')} + n; ${a_(1)} = ${c}`;
+    recSolN = `${a_('n')} = ${a_('n−1')} + n − 1; ${a_(1)} = ${c}`;
+    promptHtml = `<p>Eine Folge, bei der der Abstand von einem Glied zum nächsten immer um 1 wächst (stelle die <b>rekursive</b> Vorschrift auf):</p><div class="seq">${[1, 2, 3, 4, 5].map(n => fmt(f(n))).join(';  ')};  …</div>`;
+  }
+  if (fam === 'fib') {
+    needExp = false; order = 2;
+    const classic = Math.random() < 0.45;
+    const a1 = classic ? 1 : rnd(1, 3), a2 = classic ? 1 : rnd(1, 4);
+    const arr = [a1, a2]; for (let i = 2; i < 8; i++) arr.push(arr[i - 1] + arr[i - 2]);
+    f = n => arr[n - 1];
+    recSolNp1 = `${a_('n+2')} = ${a_('n+1')} + ${a_('n')}; ${a_(1)} = ${a1}; ${a_(2)} = ${a2}`;
+    recSolN = `${a_('n')} = ${a_('n−1')} + ${a_('n−2')}; ${a_(1)} = ${a1}; ${a_(2)} = ${a2}`;
+    extra = [6, 7];
+    promptHtml = `<p>${classic ? 'Die <b>Fibonacci-Folge</b>:' : 'Eine Fibonacci-artige Folge:'} Jedes Glied ist die Summe der beiden Vorgänger (stelle die <b>rekursive</b> Vorschrift auf und berechne ${a_(6)}, ${a_(7)}):</p><div class="seq">${[1, 2, 3, 4, 5].map(n => fmt(f(n))).join(';  ')};  …</div>`;
+  }
+  return {fam, f, promptHtml, needExp, needRec, order, unit, expSol, recSolNp1, recSolN, extra, recMode: 'np1'};
+}
+function renderVor() {
+  const t = APP.task, box = $('#task'); box.innerHTML = '';
+  box.append(el('div', {html: t.promptHtml}));
+  let stepNo = 1;
+  if (t.needExp) {
+    box.append(el('div', {class: 'step'}, `${stepNo++}. Explizite Vorschrift:`));
+    box.append(el('div', {class: 'row'}, lbl(`${a_('n')} =`, inp('vor_exp', 'expr'))));
+  }
+  if (t.needRec) {
+    box.append(el('div', {class: 'step'}, `${stepNo++}. Rekursive Vorschrift (Startwert${t.order === 2 ? 'e' : ''} + Bildungsvorschrift):`));
+    const srow = el('div', {class: 'row'});
+    srow.append(lbl(`${a_(1)} =`, inp('vor_a1', 's')));
+    if (t.order === 2) srow.append(lbl(`${a_(2)} =`, inp('vor_a2', 's')));
+    box.append(srow);
+    const lhsLabel = () => t.recMode === 'np1' ? (t.order === 2 ? 'a<sub>n+2</sub> =' : 'a<sub>n+1</sub> =') : 'a<sub>n</sub> =';
+    const rHint = el('span', {class: 'small'});
+    const lhs = el('span', {class: 'f', html: lhsLabel()});
+    const updateRecUi = () => {
+      lhs.innerHTML = lhsLabel();
+      rHint.textContent = t.recMode === 'np1'
+        ? (t.order === 2 ? 'Schreibe z. B. a(n+1)+a_n oder a_(n+1)+a_n' : 'Schreibe z. B. a_n+2 oder a(n)+2')
+        : (t.order === 2 ? 'Schreibe z. B. a_(n-1)+a_(n-2)' : 'Schreibe z. B. a_(n-1)+2 oder a(n-1)+2');
+    };
+    const seg = el('span', {class: 'seg', role: 'group', 'aria-label': 'Rekursive Schreibweise'});
+    const b1 = el('button', {type: 'button', class: 'sel', html: t.order === 2 ? 'a<sub>n+2</sub> =' : 'a<sub>n+1</sub> =', onclick: () => {
+      t.recMode = 'np1'; b1.classList.add('sel'); b2.classList.remove('sel'); updateRecUi();
+    }});
+    const b2 = el('button', {type: 'button', html: 'a<sub>n</sub> =', onclick: () => {
+      t.recMode = 'n'; b2.classList.add('sel'); b1.classList.remove('sel'); updateRecUi();
+    }});
+    seg.append(b1, b2);
+    updateRecUi();
+    box.append(el('div', {class: 'row'}, seg), el('div', {class: 'row'}, lhs, inp('vor_rec', 'expr')), el('p', {class: 'small'}, rHint));
+  }
+  if (t.extra.length) {
+    box.append(el('div', {class: 'step'}, `${stepNo++}. Berechne die nächsten zwei Glieder:`));
+    const er = el('div', {class: 'row'});
+    t.extra.forEach(i => er.append(lbl(`${a_(i)} =`, inp('vor_x' + i, 's'))));
+    box.append(er);
+  }
+  box.append(el('p', {class: 'small'}, 'Schreibweisen: Komma oder Punkt, * oder · für mal, ^ für hoch, Klammern (…) wie im Taschenrechner. Gleichwertige Terme gelten beide.'));
+}
+function checkVor() {
+  const t = APP.task;
+  // 1) Vollständigkeit und Lesbarkeit vor jeder Wertung/Sperre prüfen
+  if (t.needExp && !$('#vor_exp').value.trim()) return fb('tip', 'Bitte gib die explizite Vorschrift ein.');
+  if (t.needRec) {
+    const startIds = t.order === 2 ? ['vor_a1', 'vor_a2'] : ['vor_a1'];
+    if (!needAll(startIds)) return;
+    if (!$('#vor_rec').value.trim()) return fb('tip', 'Bitte gib die rekursive Bildungsvorschrift ein.');
+  }
+  if (t.extra.length && !needAll(t.extra.map(i => 'vor_x' + i))) return;
+
+  let pExp = null, pRec = null;
+  if (t.needExp) {
+    pExp = parseExpr($('#vor_exp').value);
+    if (!pExp.ok) return fb('tip', 'Die explizite Vorschrift kann ich nicht lesen. Verwende z. B. <code>10+2*(n-1)</code>, <code>0,1*2^(n-1)</code> oder <code>(-1)^(n+1)*n^2</code>.');
+    for (const v of pExp.vars) if (v !== 'N') return fb('tip', 'In der expliziten Vorschrift darf nur die Variable n vorkommen (kein Vorgänger wie a<sub>n</sub>).');
+  }
+  if (t.needRec) {
+    pRec = parseExpr($('#vor_rec').value);
+    if (!pRec.ok) return fb('tip', 'Die rekursive Vorschrift kann ich nicht lesen. Verwende z. B. <code>a_n+2</code>, <code>a_(n-1)+2</code> oder <code>a(n-1)+a(n-2)</code>.');
+    const allowed = t.recMode === 'np1'
+      ? (t.order === 2 ? ['N', 'AN', 'ANP1'] : ['N', 'AN'])
+      : (t.order === 2 ? ['N', 'ANM1', 'ANM2'] : ['N', 'ANM1']);
+    for (const v of pRec.vars) if (!allowed.includes(v)) {
+      return fb('tip', t.recMode === 'np1'
+        ? (t.order === 2 ? 'Links steht a<sub>n+2</sub> = – nutze rechts a<sub>n+1</sub> und a<sub>n</sub> (z. B. <code>a(n+1)+a_n</code>) oder schalte oben auf a<sub>n</sub> = um.' : 'Links steht a<sub>n+1</sub> = – nutze rechts a<sub>n</sub> (z. B. <code>a_n+2</code>) oder schalte oben auf a<sub>n</sub> = um.')
+        : (t.order === 2 ? 'Links steht a<sub>n</sub> = – nutze rechts a<sub>(n−1)</sub> und a<sub>(n−2)</sub> (z. B. <code>a_(n-1)+a_(n-2)</code>) oder schalte oben auf a<sub>n+2</sub> = um.' : 'Links steht a<sub>n</sub> = – nutze rechts a<sub>(n−1)</sub> (z. B. <code>a_(n-1)+2</code>) oder schalte oben auf a<sub>n+1</sub> = um.'));
+    }
+  }
+
+  // 2) Inhaltliche Prüfung
+  if (t.needExp) {
+    const testN = [1, 2, 3, 4, 5, 6, 10];
+    for (const n of testN) {
+      const y = pExp.fn({N: n}), want = t.f(n);
+      if (!near(y, want, Math.max(1e-6, 1e-6 * Math.abs(want)))) {
+        if (t.fam === 'text_geo_ct' && near(y, want * 100, Math.max(1e-4, 1e-5 * Math.abs(want * 100)))) {
+          return bad('Deine explizite Vorschrift rechnet in Cent statt in Euro. Rechne den Startwert in Euro um (z. B. 10 Cent = 0,10 €).');
+        }
+        return bad(`Deine explizite Vorschrift stimmt noch nicht: Für n = ${n} liefert sie ${isFinite(y) && !isNaN(y) ? fmt(y, 4) : 'keinen gültigen Wert'}, erwartet wird aber ${fmt(want, 4)}.`);
+      }
+    }
+  }
+  if (t.needRec) {
+    const a1 = val('vor_a1');
+    if (!near(a1, t.f(1), 1e-6)) {
+      if (t.fam === 'text_geo_ct' && near(a1, t.f(1) * 100, 1e-6)) return bad('Der Startwert a<sub>1</sub> soll in Euro angegeben werden (z. B. 10 Cent = 0,10 €).');
+      return bad(`Der Startwert ${a_(1)} stimmt nicht (erwartet: ${fmt(t.f(1))}).`);
+    }
+    if (t.order === 2) {
+      const a2 = val('vor_a2');
+      if (!near(a2, t.f(2), 1e-6)) return bad(`Der Startwert ${a_(2)} stimmt nicht (erwartet: ${fmt(t.f(2))}).`);
+    }
+    const prevVars = t.recMode === 'np1' ? (t.order === 2 ? ['AN', 'ANP1'] : ['AN']) : (t.order === 2 ? ['ANM1', 'ANM2'] : ['ANM1']);
+    if (!prevVars.some(v => pRec.vars.has(v))) return bad('Eine rekursive Vorschrift muss mindestens einen Vorgänger verwenden.');
+    // Folge aus dem Schülerterm schrittweise erzeugen und vergleichen
+    const sim = [null, t.f(1)];
+    if (t.order === 2) sim.push(t.f(2));
+    for (let k = t.order + 1; k <= 8; k++) {
+      let y;
+      if (t.recMode === 'np1') {
+        const n = k - t.order;
+        y = t.order === 2 ? pRec.fn({N: n, AN: sim[n], ANP1: sim[n + 1]}) : pRec.fn({N: n, AN: sim[n]});
+      } else {
+        const n = k;
+        y = t.order === 2 ? pRec.fn({N: n, ANM1: sim[n - 1], ANM2: sim[n - 2]}) : pRec.fn({N: n, ANM1: sim[n - 1]});
+      }
+      const want = t.f(k);
+      if (!near(y, want, Math.max(1e-6, 1e-6 * Math.abs(want)))) {
+        return bad(`Deine rekursive Vorschrift stimmt noch nicht: Beim Übergang zu ${a_(k)} liefert sie ${isFinite(y) && !isNaN(y) ? fmt(y, 4) : 'keinen gültigen Wert'}, erwartet wird aber ${fmt(want, 4)}.`);
+      }
+      sim.push(y);
+    }
+  }
+  if (t.extra.length) {
+    for (const i of t.extra) {
+      if (!near(val('vor_x' + i), t.f(i), 1e-6)) return bad(`${a_(i)} stimmt nicht. Berechne es als Summe der beiden vorherigen Glieder.`);
+    }
+  }
+  good(solVor());
+}
+function solVor() {
+  const t = APP.task, parts = [];
+  if (t.needExp) parts.push('Explizit: ' + t.expSol);
+  if (t.needRec) parts.push('Rekursiv: ' + (t.recMode === 'n' ? t.recSolN : t.recSolNp1));
+  if (t.extra.length) parts.push(t.extra.map(i => `${a_(i)} = ${fmt(t.f(i))}`).join('; '));
+  return parts.join('. ') + '.';
+}
+const tipVor = () => {
+  const t = APP.task;
+  if (t.fam === 'ari' || t.fam === 'text_ari') return fb('tip', 'Bestimme den konstanten Abstand d = a<sub>2</sub> − a<sub>1</sub>. Explizit: a<sub>n</sub> = a<sub>1</sub> + (n − 1) · d. Rekursiv: a<sub>n+1</sub> = a<sub>n</sub> + d (oder a<sub>n</sub> = a<sub>n−1</sub> + d).');
+  if (t.fam === 'geo' || t.fam === 'text_geo_ct') return fb('tip', 'Bestimme den Faktor q = a<sub>2</sub> : a<sub>1</sub>. Explizit: a<sub>n</sub> = a<sub>1</sub> · q<sup>n−1</sup>. Rekursiv: a<sub>n+1</sub> = a<sub>n</sub> · q. Achte bei Cent auf die Umrechnung in Euro!');
+  if (t.fam === 'quad') return fb('tip', 'Quadratzahlen: explizit n². Für den Sprung von a<sub>n</sub> zu a<sub>n+1</sub> rechne (n + 1)² − n² = 2n + 1.');
+  if (t.fam === 'dreieck') return fb('tip', 'Dreieckszahlen: explizit n · (n + 1) / 2. Rekursiv kommt bei jedem Schritt die nächste natürliche Zahl dazu.');
+  if (t.fam === 'altquad') return fb('tip', 'Die Beträge sind Quadratzahlen n². Für das Vorzeichen +, −, +, −, … nutzt man (−1)<sup>n+1</sup>.');
+  if (t.fam === 'abstand') return fb('tip', 'Vergleiche die Differenzen: a<sub>2</sub> − a<sub>1</sub> = 1, a<sub>3</sub> − a<sub>2</sub> = 2, a<sub>4</sub> − a<sub>3</sub> = 3, … Also a<sub>n+1</sub> = a<sub>n</sub> + n.');
+  return fb('tip', 'Bei Fibonacci-artigen Folgen ist jedes Glied die Summe der beiden Vorgänger: a<sub>n+2</sub> = a<sub>n+1</sub> + a<sub>n</sub> (oder a<sub>n</sub> = a<sub>n−1</sub> + a<sub>n−2</sub>).');
+};
+
+// ===================================================================
+// 4) Aus zwei Gliedern
 // ===================================================================
 function genZwei() {
   const lv = APP.level, kind = pick(['ari', 'geo']);
   let i, j, a1, d, q;
   if (lv === 'leicht') { i = 1; j = kind === 'ari' ? pick([2, 3]) : 2; }
-  else if (lv === 'mittel') { i = 1; j = kind === 'ari' ? rnd(3, 6) : pick([3, 4]); }
+  else if (lv === 'mittel') { i = 1; j = kind === 'ari' ? rnd(3, 6) : pick([2, 3, 4]); }
   else { i = rnd(2, 4); j = i + (kind === 'ari' ? rnd(2, 6) : pick([2, 3])); }
   const m = j - i;
   if (kind === 'ari') {
     a1 = lv === 'leicht' ? rnd(1, 20) : rnd(-20, 40);
     d = lv === 'leicht' ? rnd(2, 9) : lv === 'mittel' ? pick([-6, -4, -3, 3, 4, 5, 7, 8, 12]) : pick([-7, -3.5, -2.5, 1.5, 2.5, 4, 6, 9]);
   } else {
-    const qs = lv === 'leicht' ? [2, 3, 4] : lv === 'mittel' ? [2, 3, 0.5] : (m % 2 ? [2, 3, 1.5, 0.5, -2] : [2, 3, 1.5, 0.5]);
+    const qs = lv === 'leicht' ? [2, 3, 4] : lv === 'mittel' ? [2, 3, 0.5, 2.5, 1.1, 1.2, 0.8] : (m % 2 ? [2, 3, 1.5, 0.5, 1.1, 0.8, 0.9, 1.25, 2.5, -2] : [2, 3, 1.5, 0.5, 1.1, 0.8, 0.9, 1.25, 2.5]);
     q = pick(qs);
-    a1 = (q === 0.5 || q === 1.5) ? pick([1, 2, 3, 5]) * 2 ** (j + 1) : rnd(1, 6) * (lv === 'schwer' && Math.random() < 0.2 ? -1 : 1);
+    if (q === 0.5 || q === 1.5 || q === 2.5) a1 = pick([1, 2, 3, 5]) * 2 ** (j + 1);
+    else if (q === 1.25) a1 = pick([1, 2, 3]) * 4 ** j;
+    else if (q === 1.1 || q === 1.2 || q === 0.8 || q === 0.9) a1 = q === 0.8 && j <= 5 ? pick([1000, 5000, 6000]) : pick([10, 100, 1000, 5000]);
+    else a1 = rnd(1, 6) * (lv === 'schwer' && Math.random() < 0.2 ? -1 : 1);
   }
   const f = n => kind === 'ari' ? a1 + (n - 1) * d : r10(a1 * q ** (n - 1), 10);
+  const round = kind === 'geo' && !Number.isInteger(q);
   let k; do { k = kind === 'ari' ? rnd(8, 20) : rnd(6, 10); } while (k === i || k === j);
-  return {kind, i, j, k, a1, d, q, f, ai: f(i), aj: f(j), ak: f(k)};
+  return {kind, i, j, k, a1, d, q, f, ai: f(i), aj: f(j), ak: f(k), round};
 }
 function renderZwei() {
   const t = APP.task, box = $('#task'); box.innerHTML = '';
   box.append(el('p', {html: `Von einer <b>${t.kind === 'ari' ? 'arithmetischen' : 'geometrischen'} Folge</b> kennt man zwei Glieder:`}),
-    el('div', {class: 'seq', html: `${a_(t.i)} = ${fmt(t.ai)};&nbsp;&nbsp; ${a_(t.j)} = ${fmt(t.aj)}`}));
-  box.append(el('p', {html: `Bestimme ${a_(1)}, ${t.kind === 'ari' ? 'd' : 'q'} und ${a_(t.k)}. Die explizite Vorschrift lautet dann ${t.kind === 'ari' ? `${a_('n')} = ${a_(1)} + (n − 1) · d` : `${a_('n')} = ${a_(1)} · q<sup>n−1</sup>`}.`}));
-  box.append(el('div', {class: 'row'}, el('label', {html: a_(1) + ' ='}, inp('za1', 's')), el('label', {html: (t.kind === 'ari' ? 'd' : 'q') + ' ='}, inp('zdq', 's')), el('label', {html: a_(t.k) + ' ='}, inp('zak'))));
+    el('div', {class: 'seq', html: `${a_(t.i)} = ${fmt(t.ai, 6)};&nbsp;&nbsp; ${a_(t.j)} = ${fmt(t.aj, 6)}`}));
+  box.append(el('p', {html: `Bestimme ${a_(1)}, ${t.kind === 'ari' ? 'd' : 'q'} und ${a_(t.k)}.`}));
+  box.append(el('div', {class: 'row'}, lbl(a_(1) + ' =', inp('za1', 's')), lbl((t.kind === 'ari' ? 'd' : 'q') + ' =', inp('zdq', 's')), lbl(a_(t.k) + ' =', inp('zak'))));
+  if (t.round) box.append(el('p', {class: 'small'}, `(Ergebnis ${a_(t.k)} ggf. auf zwei Nachkommastellen gerundet)`));
 }
 function checkZwei() {
   const t = APP.task;
@@ -340,24 +719,24 @@ function checkZwei() {
   const A1 = val('za1'), DQ = val('zdq'), AK = val('zak'), m = t.j - t.i;
   // Bei geradem Abstand passt auch −q (gleichwertige zweite Lösung)
   let q = t.q, a1 = t.a1, ak = t.ak;
-  if (t.kind === 'geo' && m % 2 === 0 && near(DQ, -t.q, 1e-6)) { q = -t.q; a1 = r10(t.ai / q ** (t.i - 1), 10); ak = r10(a1 * q ** (t.k - 1), 10); }
+  if (t.kind === 'geo' && m % 2 === 0 && near(DQ, -t.q, 1e-4)) { q = -t.q; a1 = r10(t.ai / q ** (t.i - 1), 10); ak = r10(a1 * q ** (t.k - 1), 10); }
   if (t.kind === 'ari') {
     if (!near(DQ, t.d, 1e-6)) {
       if (near(DQ, (t.aj - t.ai) / t.j, 1e-6) || near(DQ, (t.aj - t.ai) / (m + 1), 1e-6)) return bad(`d stimmt nicht: Von ${a_(t.i)} bis ${a_(t.j)} sind es ${m} Schritte, also ${a_(t.j)} − ${a_(t.i)} = ${m} · d.`);
       return bad(`d stimmt nicht. Stelle zwei Gleichungen auf: ${a_(t.i)} = ${a_(1)} + ${t.i - 1}d und ${a_(t.j)} = ${a_(1)} + ${t.j - 1}d, und ziehe sie voneinander ab.`);
     }
-  } else if (!near(DQ, q, 1e-6)) {
-    if (near(DQ, (t.aj / t.ai) / m, 1e-6)) return bad(`q stimmt nicht: ${a_(t.j)} : ${a_(t.i)} = q<sup>${m}</sup>. Du musst die ${m === 2 ? 'Quadratwurzel' : m + '. Wurzel'} ziehen, nicht durch ${m} teilen.`);
+  } else if (!near(DQ, q, 1e-4)) {
+    if (near(DQ, (t.aj / t.ai) / m, 1e-4)) return bad(`q stimmt nicht: ${a_(t.j)} : ${a_(t.i)} = q<sup>${m}</sup>. Du musst die ${m === 2 ? 'Quadratwurzel' : m + '. Wurzel'} ziehen, nicht durch ${m} teilen.`);
     return bad(`q stimmt nicht. Teile die Gleichungen ${a_(t.j)} = ${a_(1)} · q<sup>${t.j - 1}</sup> und ${a_(t.i)} = ${a_(1)} · q<sup>${t.i - 1}</sup> durcheinander.`);
   }
-  if (!near(A1, t.kind === 'geo' ? a1 : t.a1, 1e-6)) return bad(`${a_(1)} stimmt nicht. Setze ${t.kind === 'ari' ? 'd' : 'q'} in die Gleichung für ${a_(t.i)} ein und löse nach ${a_(1)} auf (${t.i - 1} ${t.kind === 'ari' ? 'Schritte zurück' : 'mal durch q teilen'}).`);
-  if (!near(AK, t.kind === 'geo' ? ak : t.ak, Math.max(1e-6, 1e-9 * Math.abs(ak)))) return bad(`${a_(t.k)} stimmt nicht. Setze n = ${t.k} in die explizite Vorschrift ein.`);
+  if (!near(A1, t.kind === 'geo' ? a1 : t.a1, Math.max(1e-4, 1e-5 * Math.abs(a1)))) return bad(`${a_(1)} stimmt nicht. Setze ${t.kind === 'ari' ? 'd' : 'q'} in die Gleichung für ${a_(t.i)} ein und löse nach ${a_(1)} auf (${t.i - 1} ${t.kind === 'ari' ? 'Schritte zurück' : 'mal durch q teilen'}).`);
+  if (!near(AK, t.kind === 'geo' ? ak : t.ak, t.round ? tolR(ak) : Math.max(1e-6, 1e-9 * Math.abs(ak)))) return bad(`${a_(t.k)} stimmt nicht. Setze n = ${t.k} in die explizite Vorschrift ein.`);
   good(solZwei() + (q !== t.q ? ` Auch q = ${fmt(q)} passt zu beiden Gliedern – deine Lösung ist ebenfalls richtig.` : ''));
 }
 function solZwei() {
   const t = APP.task, m = t.j - t.i;
   if (t.kind === 'ari') return `${a_(t.j)} − ${a_(t.i)} = ${m} · d ⇒ d = ${fmt(t.aj - t.ai)} : ${m} = ${fmt(t.d)}; ${a_(1)} = ${fmt(t.ai)} − ${t.i - 1} · ${par(t.d)} = ${fmt(t.a1)}; ${a_('n')} = ${fmt(t.a1)} + (n − 1) · ${par(t.d)}; ${a_(t.k)} = ${fmt(t.ak)}.`;
-  return `${a_(t.j)} : ${a_(t.i)} = q<sup>${m}</sup> = ${fmt(t.aj / t.ai, 6)} ⇒ q = ${fmt(t.q)}; ${a_(1)} = ${fmt(t.a1)}; ${a_('n')} = ${fmt(t.a1)} · ${par(t.q)}<sup>n−1</sup>; ${a_(t.k)} = ${fmt(t.ak, 6)}.`;
+  return `${a_(t.j)} : ${a_(t.i)} = q<sup>${m}</sup> = ${fmt(t.aj / t.ai, 6)} ⇒ q = ${fmt(t.q)}; ${a_(1)} = ${fmt(t.a1)}; ${a_('n')} = ${fmt(t.a1)} · ${par(t.q)}<sup>n−1</sup>; ${a_(t.k)} = ${fmt(t.ak, t.round ? 2 : 6)}.`;
 }
 const tipZwei = () => fb('tip', APP.task.kind === 'ari'
   ? 'Schreibe beide Glieder mit der Vorschrift a<sub>n</sub> = a<sub>1</sub> + (n − 1) · d auf. Ziehst du die Gleichungen voneinander ab, fällt a<sub>1</sub> weg und du erhältst d.'
@@ -371,55 +750,95 @@ function series(g, n) { const a = [g.B0]; for (let t = 0; t < n; t++) a.push(r10
 const nextOf = g => g.type === 'lin' ? B => B + g.k : g.type === 'exp' ? B => B + g.k * B : g.type === 'beschr' ? B => B + g.k * (g.S - B) : B => B + g.k * B * (g.S - B);
 
 // ===================================================================
-// 4) Wachstumsart erkennen
+// 5) Wachstumsart erkennen
 // ===================================================================
 const TEXTS = {
-  lin: [
+  lin_pos: [
     () => `Mia wirft jede Woche ${rnd(2, 10)} € in ihr Sparschwein. Zu Beginn sind ${rnd(5, 30)} € darin.`,
+    () => `Ein Baum wird jedes Jahr um ${rnd(30, 60)} cm höher.`,
+    () => `Ein Taxifahrer verlangt eine Grundgebühr von ${rnd(5, 12)} € und pro Minute Wartezeit ${pick(['1', '1,50', '2'])} € zusätzlich.`
+  ],
+  lin_neg: [
     () => `Eine Kerze ist ${rnd(15, 30)} cm hoch und brennt pro Stunde um ${pick(['1', '1,5', '2'])} cm herunter.`,
     () => `Aus einem Wassertank laufen durch ein Leck jede Minute ${rnd(2, 8)} Liter Wasser aus.`,
-    () => `Ein Handyakku verliert im Stand-by jede Stunde ${rnd(2, 4)} Prozentpunkte seiner Ladung.`,
-    () => `Ein Baum wird jedes Jahr um ${rnd(30, 60)} cm höher.`
+    () => `Ein Handyakku verliert im Stand-by jede Stunde ${rnd(2, 4)} Prozentpunkte seiner Ladung.`
   ],
-  exp: [
-    () => `Ein Guthaben wird jedes Jahr mit ${rnd(2, 5)} % verzinst; die Zinsen bleiben auf dem Konto.`,
+  lin_fin: [
+    () => `Auf einem Konto liegen ${pick([1000, 2000, 5000])} €. Die jährlichen Zinsen von ${rnd(2, 5)} % werden jedes Jahr auf ein anderes Konto ausgezahlt (keine Zinseszinsen).`
+  ],
+  exp_pos: [
     () => `Eine Bakterienkultur vergrößert sich jede Stunde um ${pick([10, 20, 25, 50])} % ihres aktuellen Bestands.`,
     () => `Die Zahl der Aufrufe eines Videos verdoppelt sich in den ersten Tagen jeden Tag.`,
     () => `Ein Seerosenteppich wächst jede Woche um ${pick([20, 30, 40])} % seiner aktuellen Fläche; der See ist riesig.`
   ],
-  expab: [
+  exp_fin: [
+    () => `Ein Guthaben wird jedes Jahr mit ${rnd(2, 5)} % verzinst; die Zinsen bleiben auf dem Konto und werden mitverzinst (Zinseszins).`
+  ],
+  exp_ab: [
     () => `Ein Auto verliert jedes Jahr ${rnd(10, 25)} % seines aktuellen Werts.`,
-    () => `Von einem radioaktiven Stoff zerfällt jeden Tag ${pick([5, 10, 20])} % der noch vorhandenen Menge.`
+    () => `Von einem radioaktiven Stoff zerfällt jeden Tag ${pick([5, 10, 20])} % der noch vorhandenen Menge.`,
+    () => `Achilles läuft zu einer Schildkröte, die zu Beginn 100 m vor ihm ist. Bei jedem Mal Hinsehen hat sich der Abstand zwischen beiden genau halbiert.`
   ],
-  beschr: [
-    () => `Ein Tee mit ${rnd(80, 95)} °C steht in einem Raum mit ${rnd(19, 23)} °C. Je näher seine Temperatur der Raumtemperatur kommt, umso langsamer kühlt er ab.`,
+  beschr_pos: [
     () => `Eine Flasche Wasser mit ${rnd(4, 8)} °C steht im Garten bei ${rnd(25, 32)} °C. Pro Minute nimmt ihre Temperatur um ${pick([5, 10])} % des Unterschieds zur Außentemperatur zu.`,
-    () => `In einen Teich setzt ein Verein jedes Jahr ${pick([100, 150, 200])} Fische ein, gleichzeitig werden jedes Jahr ${pick([10, 20, 25])} % der Fische gefangen.`,
-    () => `Von ${pick([2000, 5000])} Interessenten kaufen jede Woche ${pick([10, 20])} % derjenigen, die das neue Spiel noch nicht haben, das Spiel.`
+    () => `Von ${pick([2000, 5000])} Interessenten kaufen jede Woche ${pick([10, 20])} % derjenigen, die das neue Spiel noch nicht haben, das Spiel.`,
+    () => `Im Würfelspiel startest du mit 120 Würfeln und legst in jeder Runde alle Sechsen beiseite. Dein Punktestand steigt erst schnell und nähert sich immer langsamer 120.`
   ],
-  log: [
+  beschr_neg: [
+    () => `Ein Tee mit ${rnd(80, 95)} °C steht in einem Raum mit ${rnd(19, 23)} °C. Je näher seine Temperatur der Raumtemperatur kommt, umso langsamer kühlt er ab.`
+  ],
+  beschr_schwer: [
+    () => `In einen Teich setzt ein Verein jedes Jahr ${pick([100, 150, 200])} Fische ein, gleichzeitig werden jedes Jahr ${pick([10, 20, 25])} % der Fische gefangen.`,
+    () => `In einen anfangs leeren Stausee fließen stündlich ${pick([500, 1000])} m³ Wasser, gleichzeitig verdunstet pro Stunde ${pick(['0,2', '0,5'])} % des vorhandenen Inhalts.`
+  ],
+  log_pos: [
     () => `An einer Schule mit ${pick([600, 800, 900])} Schülerinnen und Schülern spricht sich ein Gerücht herum. Wer es kennt, erzählt es weiter; je mehr es schon kennen, desto weniger finden noch jemanden, der es nicht kennt.`,
+    () => `Ein neues Pausenspiel verbreitet sich an einer Schule: Am Anfang kennen es nur wenige, dann verbreitet es sich schnell, am Ende kennen es fast alle.`,
+    () => `Eine Informations-App wird von einer IMP-Gruppe ohne Werbung im Appstore veröffentlicht und spricht sich unter den Schülerinnen und Schülern der Schule herum.`
+  ],
+  log_schwer: [
     () => `Eine Seerose bedeckt einen kleinen Teich. Die Vermehrung hängt von der schon bedeckten und von der noch freien Fläche ab.`,
-    () => `Ein neues Pausenspiel verbreitet sich an einer Schule: Am Anfang kennen es nur wenige, dann verbreitet es sich schnell, am Ende kennen es fast alle.`
+    () => `Bakterien vermehren sich durch Zellteilung auf einer begrenzten Oberfläche: erst langsam, dann sehr schnell, bis die Fläche fast voll besetzt ist.`,
+    () => `Der Termin für den Abi-Scherz wird im kleinen Kreis festgelegt und spricht sich in der Schule herum, bis ihn fast alle kennen.`,
+    () => `Auf einem Kreuzfahrtschiff steckt ein Passagier andere mit einer stark ansteckenden Krankheit an; irgendwann sind fast alle an Bord erkrankt.`
   ]
 };
 function genArt() {
   const lv = APP.level;
-  const types = lv === 'schwer' ? ['lin', 'exp', 'beschr', 'log'] : ['lin', 'exp', 'beschr'];
+  const types = ['lin', 'exp', 'beschr', 'log'];
   const type = pick(types);
   const sub = pick(['text', 'tabelle', 'graph']);
   let html = '', accept = [type], decay = false;
   if (sub === 'text') {
-    decay = type === 'exp' && Math.random() < 0.35;
-    html = `<div class="ctx">${pick(TEXTS[decay ? 'expab' : type])()}</div>`;
+    let pool;
+    if (type === 'lin') pool = lv === 'leicht' ? TEXTS.lin_pos : lv === 'mittel' ? [...TEXTS.lin_pos, ...TEXTS.lin_neg, ...TEXTS.lin_fin, ...TEXTS.lin_fin] : [...TEXTS.lin_neg, ...TEXTS.lin_fin];
+    if (type === 'exp') {
+      if (lv === 'leicht') pool = [...TEXTS.exp_pos, ...TEXTS.exp_fin];
+      else if (Math.random() < 0.45) { decay = true; pool = TEXTS.exp_ab; }
+      else pool = [...TEXTS.exp_pos, ...TEXTS.exp_fin, ...TEXTS.exp_fin];
+    }
+    if (type === 'beschr') pool = lv === 'leicht' ? TEXTS.beschr_pos : lv === 'mittel' ? [...TEXTS.beschr_pos, ...TEXTS.beschr_neg] : [...TEXTS.beschr_neg, ...TEXTS.beschr_schwer, ...TEXTS.beschr_schwer];
+    if (type === 'log') pool = lv === 'leicht' ? TEXTS.log_pos : [...TEXTS.log_pos, ...TEXTS.log_schwer];
+    html = `<div class="ctx">${pick(pool)()}</div>`;
   } else {
+    const n = sub === 'graph' ? 10 : type === 'log' ? 7 : lv === 'schwer' ? 6 : 4;
     let g;
-    if (type === 'lin') g = {type, B0: rnd(2, 40) * 5, k: pick([-15, -8, -5, 4, 6, 12, 15, 25])};
-    if (type === 'exp') { decay = sub === 'graph' ? Math.random() < 0.3 : Math.random() < 0.25; g = decay ? {type, B0: pick([800, 1000, 640]), k: pick([-0.2, -0.25, -0.5])} : {type, B0: pick([100, 200, 500, 50]), k: pick([0.1, 0.2, 0.5, 1])}; }
-    if (type === 'beschr') { const S = pick([100, 200, 500, 1000]); g = {type, S, B0: Math.random() < 0.6 ? 0 : S * pick([0.2, 1.6, 2]), k: sub === 'graph' ? pick([0.25, 0.3, 0.4]) : pick([0.1, 0.2, 0.25, 0.5])}; }
+    if (type === 'lin') {
+      const k = lv === 'leicht' ? pick([4, 6, 12, 15, 25]) : pick([-15, -8, -5, 4, 6, 12, 15, 25]);
+      const B0 = k < 0 ? Math.abs(k) * n + rnd(20, 80) : rnd(2, 40) * 5;
+      g = {type, B0, k};
+    }
+    if (type === 'exp') {
+      decay = lv !== 'leicht' && (sub === 'graph' ? Math.random() < 0.35 : Math.random() < 0.3);
+      g = decay ? {type, B0: pick([800, 1000, 640]), k: pick([-0.2, -0.25, -0.5])} : {type, B0: pick([100, 200, 500, 50]), k: pick([0.1, 0.2, 0.5, 1])};
+    }
+    if (type === 'beschr') {
+      const S = pick([100, 200, 500, 1000]);
+      const B0 = lv === 'leicht' ? (Math.random() < 0.6 ? 0 : S * 0.2) : (Math.random() < 0.5 ? 0 : S * pick([0.2, 1.6, 2]));
+      g = {type, S, B0, k: sub === 'graph' ? pick([0.25, 0.3, 0.4]) : pick([0.1, 0.2, 0.25, 0.5])};
+    }
     if (type === 'log') g = {type, S: 1000, B0: pick([10, 20, 40]), k: pick([0.0008, 0.001])};
     g.next = nextOf(g);
-    const n = sub === 'graph' ? 10 : type === 'log' ? 7 : 4;
     const v = series(g, n);
     if (sub === 'tabelle') {
       html = '<p>Werte eines Bestands B(t):</p><div class="scroll"><table class="vt"><tr><th>t</th>' + v.map((x, t) => `<th>${t}</th>`).join('') + '</tr><tr><th>B(t)</th>' + v.map(x => `<td>${fmt(x, type === 'log' ? 1 : 4)}</td>`).join('') + '</tr></table></div>';
@@ -430,11 +849,15 @@ function genArt() {
 }
 function plot(v) {
   const W = 420, H = 240, L = 40, Bm = 28, T = 12, R = 12;
-  const max = Math.max(...v) * 1.1, x = t => L + t * (W - L - R) / (v.length - 1), y = b => H - Bm - b / max * (H - Bm - T);
+  const min = Math.min(0, ...v), max = Math.max(...v);
+  const pad = Math.max(1, (max - min) * 0.1);
+  const lo = min < 0 ? min - pad : 0, hi = max + pad;
+  const x = t => L + t * (W - L - R) / Math.max(1, v.length - 1);
+  const y = b => H - Bm - (b - lo) / Math.max(1e-6, hi - lo) * (H - Bm - T);
   let s = `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="Schaubild">`;
-  s += `<line x1="${L}" y1="${H - Bm}" x2="${W - R}" y2="${H - Bm}" stroke="currentColor" stroke-width="1"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H - Bm}" stroke="currentColor" stroke-width="1"/>`;
+  s += `<line x1="${L}" y1="${y(0).toFixed(1)}" x2="${W - R}" y2="${y(0).toFixed(1)}" stroke="currentColor" stroke-width="1"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H - Bm}" stroke="currentColor" stroke-width="1"/>`;
   for (let t = 0; t < v.length; t++) s += `<text x="${x(t)}" y="${H - 10}" font-size="11" text-anchor="middle" fill="currentColor">${t}</text>`;
-  s += `<text x="${W - R}" y="${H - Bm - 6}" font-size="12" text-anchor="end" fill="currentColor">t</text><text x="${L - 6}" y="${T + 10}" font-size="12" text-anchor="end" fill="currentColor">B</text><text x="${L - 6}" y="${H - Bm + 4}" font-size="11" text-anchor="end" fill="currentColor">0</text>`;
+  s += `<text x="${W - R}" y="${H - Bm - 6}" font-size="12" text-anchor="end" fill="currentColor">t</text><text x="${L - 6}" y="${T + 10}" font-size="12" text-anchor="end" fill="currentColor">B</text><text x="${L - 6}" y="${(y(0) + 4).toFixed(1)}" font-size="11" text-anchor="end" fill="currentColor">0</text>`;
   v.forEach((b, t) => { s += `<circle cx="${x(t).toFixed(1)}" cy="${y(b).toFixed(1)}" r="4" fill="var(--accent)"/>`; });
   return s + '</svg>';
 }
@@ -459,51 +882,95 @@ function checkArt() {
   }
   good(REASON[t.type] + (t.decay ? ' Hier ist es eine exponentielle Abnahme; das ist zugleich der Spezialfall des beschränkten Wachstums mit S = 0. Beides gilt als richtig.' : ''));
 }
-const tipArt = () => fb('tip', 'Linear: gleiche Differenzen. Exponentiell: gleiche Quotienten (gleicher Faktor). Beschränkt: Die Differenzen werden immer kleiner, und zwar jedes Mal mit demselben Faktor; der Bestand nähert sich einer Schranke.' + (APP.level === 'schwer' ? ' Logistisch: Die Differenzen werden erst größer und dann wieder kleiner.' : ''));
+const tipArt = () => fb('tip', 'Linear: gleiche Differenzen. Exponentiell: gleiche Quotienten (gleicher Faktor). Beschränkt: Die Differenzen werden immer kleiner, und zwar jedes Mal mit demselben Faktor; der Bestand nähert sich einer Schranke. Logistisch: Die Differenzen werden erst größer und dann wieder kleiner.');
 
 // ===================================================================
-// 5) Vorschrift aufstellen
+// 6) Vorschrift aufstellen (Wachstum)
 // ===================================================================
 function genAuf() {
   const lv = APP.level;
-  const types = lv === 'leicht' ? ['lin', 'exp', 'beschr'] : lv === 'mittel' ? ['lin', 'exp', 'exp', 'beschr', 'beschr'] : ['exp', 'beschr', 'beschr', 'log'];
+  const types = lv === 'leicht' ? ['lin', 'exp', 'beschr'] : lv === 'mittel' ? ['lin', 'exp', 'exp', 'beschr', 'beschr', 'log'] : ['beschr', 'beschr', 'log', 'log'];
   const type = pick(types);
-  let g, text, unit = '', step = '', T = pick([2, 3]);
+  let g, text, unit = '', step = '', stepLen = 1, stepUnit = '', T = pick([2, 3]), calcK = false, teich = false;
   if (type === 'lin') {
-    if (Math.random() < 0.5) { const B0 = rnd(5, 40), x = rnd(2, 15); g = {B0, k: x}; text = `Mia hat ${B0} € in ihrem Sparschwein und wirft jede Woche ${x} € hinein.`; unit = '€'; step = '1 Woche'; }
-    else { const B0 = rnd(15, 30), x = pick([0.5, 1, 1.5, 2]); g = {B0, k: -x}; text = `Eine Kerze ist ${B0} cm hoch und brennt jede Stunde um ${fmt(x)} cm herunter.`; unit = 'cm'; step = '1 Stunde'; }
+    if (lv === 'leicht' || Math.random() < 0.5) {
+      const B0 = rnd(5, 40), x = rnd(2, 15); g = {B0, k: x};
+      text = `Mia hat ${B0} € in ihrem Sparschwein und wirft jede Woche ${x} € hinein.`; unit = '€'; step = '1 Woche'; stepUnit = 'Wochen';
+    } else {
+      const B0 = rnd(15, 30), x = pick([0.5, 1, 1.5, 2]); g = {B0, k: -x};
+      text = `Eine Kerze ist ${B0} cm hoch und brennt jede Stunde um ${fmt(x)} cm herunter.`; unit = 'cm'; step = '1 Stunde'; stepUnit = 'Stunden';
+    }
   }
   if (type === 'exp') {
-    const v = pick(lv === 'leicht' ? ['zins', 'bakt'] : ['zins', 'bakt', 'wert', 'wert']);
-    if (v === 'zins') { const p = rnd(2, 5), B0 = pick([500, 1000, 2000, 2500]); g = {B0, k: p / 100}; text = `Ein Guthaben von ${fmt(B0)} € wird jedes Jahr mit ${p} % verzinst; die Zinsen bleiben auf dem Konto.`; unit = '€'; step = '1 Jahr'; }
-    if (v === 'bakt') { const p = pick([10, 20, 25, 50]), B0 = pick([50, 100, 200, 400]); g = {B0, k: p / 100}; text = `Eine Bakterienkultur besteht aus ${B0} Bakterien und wächst jede Stunde um ${p} % ihres aktuellen Bestands.`; step = '1 Stunde'; }
-    if (v === 'wert') { const p = pick([10, 15, 20, 25]), B0 = pick([800, 1200, 24000]); g = {B0, k: -p / 100}; text = `Ein Gerät kostet neu ${fmt(B0)} € und verliert jedes Jahr ${p} % seines aktuellen Werts.`; unit = '€'; step = '1 Jahr'; }
+    const v = pick(lv === 'leicht' ? ['zins', 'bakt'] : ['zins', 'bakt', 'wert', 'halb']);
+    if (v === 'zins') { const p = rnd(2, 5), B0 = pick([500, 1000, 2000, 2500]); g = {B0, k: p / 100}; text = `Ein Guthaben von ${fmt(B0)} € wird jedes Jahr mit ${p} % verzinst; die Zinsen bleiben auf dem Konto.`; unit = '€'; step = '1 Jahr'; stepUnit = 'Jahren'; }
+    if (v === 'bakt') { const p = pick([10, 20, 25, 50]), B0 = pick([50, 100, 200, 400]); g = {B0, k: p / 100}; text = `Eine Bakterienkultur besteht aus ${B0} Bakterien und wächst jede Stunde um ${p} % ihres aktuellen Bestands.`; step = '1 Stunde'; stepUnit = 'Stunden'; }
+    if (v === 'wert') { const p = pick([10, 15, 20, 25]), B0 = pick([800, 1200, 24000]); g = {B0, k: -p / 100}; text = `Ein Gerät kostet neu ${fmt(B0)} € und verliert jedes Jahr ${p} % seines aktuellen Werts.`; unit = '€'; step = '1 Jahr'; stepUnit = 'Jahren'; }
+    if (v === 'halb') {
+      const B0 = pick([80, 100, 160, 200]); stepLen = pick([4, 5, 6]); T = pick([3, 4, 5]);
+      g = {B0, k: -0.5};
+      text = `Ein radioaktiver Stoff zerfällt mit einer Halbwertszeit von ${stepLen} Tagen (nach ${stepLen} Tagen ist nur noch die Hälfte vorhanden). Zu Beginn sind es ${B0} mg.`;
+      unit = 'mg'; step = `${stepLen} Tagen`; stepUnit = 'Tagen';
+    }
   }
   if (type === 'beschr') {
-    const v = pick(['temp', 'temp', 'teich']);
-    if (v === 'temp') {
-      const warm = Math.random() < 0.5, S = rnd(18, 25), k = pick([0.05, 0.1, 0.2, 0.25]), B0 = warm ? rnd(2, 8) : rnd(70, 90);
+    const v = lv === 'leicht' ? pick(['temp', 'wuerfel']) : lv === 'mittel' ? pick(['temp', 'temp', 'teich']) : pick(['temp', 'teich', 'teich']);
+    if (v === 'wuerfel') {
+      const S = pick([120, 1200]); g = {B0: 0, S, k: 1 / 6};
+      text = `Im Würfelspiel startest du mit ${fmt(S)} Würfeln und 0 Punkten. In jeder Runde würfelst du mit allen noch im Spiel befindlichen Würfeln; jede 6 bringt 1 Punkt und wird entfernt. Beschreibe die erwartete Punktzahl (Anteil als Bruch wie 1/6 möglich).`;
+      step = '1 Runde'; stepUnit = 'Runden';
+    } else if (v === 'temp') {
+      const warm = lv === 'leicht' ? true : Math.random() < 0.5;
+      const S = rnd(18, 25), k = pick([0.05, 0.1, 0.2, 0.25]), B0 = warm ? rnd(2, 8) : rnd(70, 90);
       g = {B0, S, k};
       const B1 = r10(B0 + k * (S - B0), 4);
       const given = lv === 'leicht' ? `Die Temperatur ändert sich pro Minute um ${fmt(k * 100)} % des Unterschieds zur Raumtemperatur.` : `Nach einer Minute hat ${warm ? 'es' : 'er'} ${fmt(B1)} °C.`;
       text = warm ? `Ein Getränk mit ${B0} °C kommt aus dem Kühlschrank in einen Raum mit ${S} °C und erwärmt sich nach den Regeln des beschränkten Wachstums. ${given}` : `Ein Tee mit ${B0} °C kühlt in einem Raum mit ${S} °C nach den Regeln des beschränkten Wachstums ab. ${given}`;
-      unit = '°C'; step = '1 Minute';
+      unit = '°C'; step = '1 Minute'; stepUnit = 'Minuten';
     } else {
-      const p = pick([10, 20, 25]), x = pick([100, 150, 200, 300]), B0 = pick([200, 300, 500]);
+      teich = true;
+      const p = pick([10, 20, 25]), x = pick([100, 150, 200, 300]), B0 = pick([0, 200, 300, 500]);
       g = {B0, k: p / 100, S: x / (p / 100)};
-      text = `In einem Teich leben ${B0} Fische. Jedes Jahr werden ${p} % der Fische gefangen, gleichzeitig setzt der Verein jedes Jahr ${x} neue Fische ein.`;
-      step = '1 Jahr';
+      if (Math.random() < 0.5) {
+        text = `In einem Teich leben ${B0} Fische. Jedes Jahr werden ${p} % der Fische gefangen, gleichzeitig setzt der Verein jedes Jahr ${x} neue Fische ein.`;
+        step = '1 Jahr'; stepUnit = 'Jahren';
+      } else {
+        text = `In einen Stausee mit anfangs ${B0} m³ Wasser fließen stündlich ${x} m³ hinein. Gleichzeitig verdunsten pro Stunde ${p} % seines aktuellen Inhalts.`;
+        unit = 'm³'; step = '1 Stunde'; stepUnit = 'Stunden';
+      }
     }
   }
   if (type === 'log') {
-    const S = pick([600, 800, 1000]), B0 = pick([2, 4, 5, 10]), k = pick([0.0005, 0.001]);
-    g = {B0, S, k};
-    text = `An einer Schule mit ${S} Personen verbreitet sich eine Nachricht logistisch mit k = ${fmt(k)}. Am Anfang kennen sie ${B0} Personen.`;
-    step = '1 Tag';
+    if (lv === 'mittel') {
+      if (Math.random() < 0.5) {
+        const S = pick([600, 800, 1000]), B0 = pick([2, 4, 5, 10, 15]), k = pick([0.0003, 0.0005, 0.001]);
+        g = {B0, S, k};
+        text = `An einer Schule mit ${S} Personen verbreitet sich eine Nachricht logistisch mit k = ${fmt(k)}. Am Anfang kennen sie ${B0} Personen.`;
+        step = '1 Tag'; stepUnit = 'Tagen';
+      } else {
+        const S = 350, B0 = pick([3.9, 5.3, 12]), k = 0.0016; stepLen = 20; T = pick([2, 3]);
+        g = {B0, S, k};
+        text = `Nach dem Verhulst-Modell wächst eine Bevölkerung (in Mio.) logistisch mit Schranke ${S} Mio. und k = ${fmt(k)} pro Zeitschritt (1 Zeitschritt = 20 Jahre). Zu Beginn sind es ${fmt(B0)} Mio.`;
+        unit = 'Mio.'; step = '20 Jahren'; stepUnit = 'Jahren';
+      }
+    } else {
+      calcK = true;
+      if (Math.random() < 0.5) {
+        const Sm = pick([6, 8, 9, 10]), S = Sm * 100, B0 = pick([20, 25, 40]), B1 = B0 * 2;
+        g = {B0, S, k: (B1 - B0) / (B0 * (S - B0))};
+        text = `Eine Hopfenpflanze wächst logistisch und wird höchstens ${Sm} m hoch. Zu Beginn ist der Setzling ${B0} cm groß, nach einer Woche ${B1} cm. Rechne alle Größen in Zentimetern.`;
+        unit = 'cm'; step = '1 Woche'; stepUnit = 'Wochen'; T = pick([2, 3]);
+      } else {
+        const S = pick([400, 600, 800]), B0 = 1, B1 = 2;
+        g = {B0, S, k: (B1 - B0) / (B0 * (S - B0))};
+        text = `An einer Schule mit ${S} Schülerinnen und Schülern denkt sich eine Person am Tag 0 ein Gerücht aus. Am nächsten Tag erzählt sie es ihrem besten Freund (Tag 1: 2 Personen). Modelliere dies logistisch.`;
+        step = '1 Tag'; stepUnit = 'Tagen'; T = pick([3, 4]);
+      }
+    }
   }
   g.type = type; g.next = nextOf(g);
   const v = series(g, T);
-  return {type, g, text, unit, step, T, BT: v[T], tpl: null};
+  return {type, g, text, unit, step, stepLen, stepUnit, T, BT: v[T], tpl: null, calcK, teich};
 }
 const TPL = [
   ['lin', 'r(t) = ', ['p1']],
@@ -514,16 +981,24 @@ const TPL = [
 function renderAuf() {
   const t = APP.task, box = $('#task'); box.innerHTML = '';
   box.append(el('div', {class: 'ctx'}, t.text), el('p', {class: 'small'}, `Ein Zeitschritt entspricht ${t.step}. B(t) ist der Bestand nach t Zeitschritten.`));
-  box.append(el('div', {class: 'row'}, el('label', {html: '1. Anfangsbestand B(0) ='}, inp('b0'))));
+  box.append(el('div', {class: 'row'}, lbl('1. Anfangsbestand B(0) =', inp('b0'))));
   box.append(el('div', {class: 'step'}, '2. Wähle die passende Änderungsrate und trage die Zahlen ein. Dann gilt B(t + 1) = B(t) + r(t).'));
   const tpl = el('div', {class: 'tpl', role: 'radiogroup'});
-  TPL.filter(x => x[0] !== 'log' || APP.level === 'schwer').forEach(([id, ...parts]) => {
-    const lab = el('label', {}, el('input', {type: 'radio', name: 'tpl', value: id, onchange: () => { APP.task.tpl = id; }}));
-    parts.forEach(p => lab.append(Array.isArray(p) ? inp(id + '_' + p[0], 's') : p));
+  TPL.forEach(([id, ...parts]) => {
+    const radio = el('input', {type: 'radio', name: 'tpl', value: id, onchange: () => { APP.task.tpl = id; }});
+    const lab = el('label', {}, radio);
+    parts.forEach(p => {
+      if (Array.isArray(p)) {
+        const fi = inp(id + '_' + p[0], 's');
+        fi.addEventListener('focus', () => { radio.checked = true; APP.task.tpl = id; });
+        lab.append(fi);
+      } else lab.append(p);
+    });
     tpl.append(lab);
   });
   box.append(tpl);
-  box.append(el('div', {class: 'row'}, el('label', {html: `3. Berechne B(${t.T}) =`}, inp('bt')), el('span', {class: 'small'}, '(auf zwei Nachkommastellen gerundet)')));
+  const q3 = t.stepLen > 1 ? `3. Berechne den Bestand nach ${t.T * t.stepLen} ${t.stepUnit} =` : `3. Berechne B(${t.T}) =`;
+  box.append(el('div', {class: 'row'}, lbl(q3, inp('bt')), t.unit ? el('span', {}, t.unit) : null, el('span', {class: 'small'}, t.calcK ? '(k auf mind. 5 Nachkommastellen oder als Bruch; Bestand gerundet)' : '(auf zwei Nachkommastellen gerundet)')));
 }
 function rateOf(type, p1, p2) { return type === 'lin' ? B => p1 : type === 'exp' ? B => p1 * B : type === 'beschr' ? B => p1 * (p2 - B) : B => p1 * B * (p2 - B); }
 function checkAuf() {
@@ -535,45 +1010,84 @@ function checkAuf() {
   const p1 = val(t.tpl + '_p1'), p2 = val(t.tpl + '_p2');
   const rS = rateOf(t.tpl, p1, p2), rT = rateOf(g.type, g.k, g.S);
   const test = [0, 1, 7.5, 40, 123, g.B0, g.S || 333, 1000];
-  const same = test.every(B => near(rS(B), rT(B), 1e-7 * Math.max(1, Math.abs(rT(B)))));
+  let same = test.every(B => near(rS(B), rT(B), 1e-7 * Math.max(1, Math.abs(rT(B)))));
+  let approxLog = false;
+  if (!same && t.calcK && t.tpl === 'log' && near(p2, g.S, 1e-6) && nearRel(p1, g.k, 0.015)) {
+    same = true; approxLog = true;
+  }
   if (!same) {
     const sameType = t.tpl === g.type;
     if (sameType && (g.type === 'exp' || g.type === 'beschr' || g.type === 'log') && near(Math.abs(p1), Math.abs(g.k) * 100, 1e-6)) return bad('Prozentangaben musst du als Dezimalzahl eintragen, z. B. 20 % = 0,2.');
+    if (sameType && g.type === 'beschr' && g.B0 > g.S && near(p1, -g.k, 1e-6)) return bad('k bleibt auch bei einer Abnahme positiv: Da B(t) > S ist, ist der Abstand (S − B(t)) bereits negativ.');
     if (sameType && near(p1, -g.k, 1e-9) && g.type !== 'beschr') return bad('Prüfe das Vorzeichen: Bei einer Abnahme ist die Änderungsrate negativ.');
-    if (sameType && g.type === 'beschr' && near(p2, g.S, 1e-6)) return bad(`S stimmt, aber k nicht.${APP.level !== 'leicht' && t.text.includes('Nach einer Minute') ? ' Setze B(1) = B(0) + k · (S − B(0)) an und löse nach k auf.' : ''}`);
-    if (sameType && (g.type === 'beschr' || g.type === 'log') && !near(p2, g.S, 1e-6)) return bad('Die Schranke S stimmt nicht. Welchem Wert nähert sich der Bestand?');
+    if (sameType && g.type === 'beschr' && near(p2, g.S, 1e-6)) return bad(`S stimmt, aber k nicht.${t.text.includes('Nach einer Minute') ? ' Setze B(1) = B(0) + k · (S − B(0)) an und löse nach k auf.' : ''}`);
+    if (sameType && g.type === 'log' && near(p2, g.S, 1e-6) && t.calcK) return bad('S stimmt, aber k nicht. Setze B(1) = B(0) + k · B(0) · (S − B(0)) an und löse nach k auf.');
+    if (sameType && (g.type === 'beschr' || g.type === 'log') && !near(p2, g.S, 1e-6)) return bad(t.teich ? 'Die Schranke S stimmt nicht. Bei Zufluss x und Abflussanteil p gilt r(t) = x − p · B(t) = p · (x/p − B(t)), also S = x : p.' : 'Die Schranke S stimmt nicht. Welchem Wert nähert sich der Bestand? (Achte auch auf gleiche Einheiten!)');
     if (!sameType && !(g.type === 'exp' && t.tpl === 'beschr')) return bad('Die Form der Änderungsrate passt nicht zum Text. Überlege, wovon die Änderung abhängt.');
     return bad('Die Änderungsrate stimmt noch nicht. Prüfe die eingetragenen Zahlen.');
   }
   const bt = val('bt');
-  if (!near(bt, t.BT, tolR(t.BT))) {
-    const v = series(g, t.T + 1);
-    if (near(bt, v[t.T - 1], tolR(v[t.T - 1])) || near(bt, v[t.T + 1], tolR(v[t.T + 1]))) return bad(`B(${t.T}) stimmt nicht – du bist um einen Schritt verrutscht. B(1) ist der Wert nach dem ersten Schritt.`);
-    return bad(`B(${t.T}) stimmt nicht. Rechne Schritt für Schritt: B(1) = B(0) + r(0), B(2) = B(1) + r(1), …`);
+  const vExact = series(g, t.T + 1);
+  const vUser = series({...g, next: nextOf({type: t.tpl, k: p1, S: p2})}, t.T + 1);
+  const okExact = near(bt, t.BT, approxLog ? Math.max(0.05, 0.02 * Math.abs(t.BT)) : tolR(t.BT));
+  const okUser = near(bt, vUser[t.T], tolR(vUser[t.T]));
+  if (!okExact && !okUser) {
+    if (near(bt, vExact[t.T - 1], tolR(vExact[t.T - 1])) || near(bt, vExact[t.T + 1], tolR(vExact[t.T + 1]))) {
+      return bad(t.stepLen > 1 ? `Der Bestand stimmt nicht – du bist um einen Zeitschritt verrutscht. ${t.T * t.stepLen} ${t.stepUnit} entsprechen ${t.T} Zeitschritten zu je ${t.step}.` : `B(${t.T}) stimmt nicht – du bist um einen Schritt verrutscht. B(1) ist der Wert nach dem ersten Schritt.`);
+    }
+    return bad(`Der Bestand nach ${t.stepLen > 1 ? `${t.T * t.stepLen} ${t.stepUnit}` : `${t.T} Schritten`} stimmt nicht. Rechne Schritt für Schritt: B(1) = B(0) + r(0), B(2) = B(1) + r(1), …`);
   }
   good(solAuf());
 }
 function ruleText(g) {
   if (g.type === 'lin') return `B(t + 1) = B(t)${sgn(g.k)}`;
   if (g.type === 'exp') return `B(t + 1) = B(t)${sgn(g.k)} · B(t) = ${fmt(1 + g.k)} · B(t)`;
-  if (g.type === 'beschr') return `B(t + 1) = B(t) + ${fmt(g.k)} · (${fmt(g.S)} − B(t))`;
-  return `B(t + 1) = B(t) + ${fmt(g.k)} · B(t) · (${fmt(g.S)} − B(t))`;
+  if (g.type === 'beschr') return `B(t + 1) = B(t) + ${fmt(g.k, 5)} · (${fmt(g.S)} − B(t))`;
+  return `B(t + 1) = B(t) + ${fmt(g.k, 6)} · B(t) · (${fmt(g.S)} − B(t))`;
 }
 function solAuf() { const t = APP.task, v = series(t.g, t.T); return `B(0) = ${fmt(t.g.B0)}; ${ruleText(t.g)}. Werte: ${v.map((x, i) => `B(${i}) = ${f2(x)}`).join('; ')}${t.unit ? ' ' + t.unit : ''}.`; }
-const tipAuf = () => fb('tip', 'Frage dich: Ändert sich der Bestand immer um denselben Wert (linear)? Um einen Prozentsatz des Bestands (exponentiell)? Um einen Anteil des Abstands zu einer Grenze S (beschränkt)? Prozent als Dezimalzahl eintragen, bei Abnahme mit Minus. Ist B(1) gegeben, kannst du k aus B(1) = B(0) + k · (S − B(0)) berechnen.');
+const tipAuf = () => fb('tip', 'Linear: immer gleicher Betrag. Exponentiell: Anteil vom Bestand (Abnahme mit Minus). Beschränkt: Anteil vom Abstand (S − B(t)); k bleibt auch beim Abkühlen positiv! Bei Zufluss x und prozentualem Abfluss p gilt S = x : p. Beim Würfelspiel ist k = 1/6. Logistisch: r(t) = k · B(t) · (S − B(t)); ist B(1) gegeben, löse B(1) = B(0) + k · B(0) · (S − B(0)) nach k auf.');
 
 // ===================================================================
-// 6) S und k bestimmen
+// 7) S und k bestimmen
 // ===================================================================
 function genSk() {
   const lv = APP.level;
-  const k = pick([0.05, 0.1, 0.2, 0.25, 0.4, 0.5]);
-  const v = lv === 'leicht' ? 'werte' : lv === 'mittel' ? pick(['form', 'form', 'werte']) : pick(['form2', 'drei', 'drei', 'form']);
-  let S, html, B0;
-  if (v === 'werte') {
+  let k = pick([0.05, 0.1, 0.2, 0.25, 0.4, 0.5]);
+  const v = lv === 'leicht' ? pick(['werte', 'werte', 'wuerfel']) : lv === 'mittel' ? pick(['form', 's0', 'teich', 'log_einfach']) : pick(['form2', 'drei', 'drei', 'log_schwer', 'log_schwer']);
+  let kind = 'beschr', S, html, B0, approxK = false;
+  if (v === 'wuerfel') {
+    S = pick([120, 600, 1200]); k = 1 / 6;
+    html = `Beim Würfelspiel startet man mit ${fmt(S)} Würfeln (B(0) = 0). In jeder Runde wird jede 6 entfernt. Nach der ersten Runde erwartet man ${fmt(S / 6)} Punkte. Bestimme S und k (Bruch wie 1/6 erlaubt).`;
+  } else if (v === 'werte') {
     S = rnd(18, 32); B0 = Math.random() < 0.5 ? rnd(2, 9) : rnd(60, 95);
     const B1 = r10(B0 + k * (S - B0), 6);
     html = `Ein Getränk mit ${B0} °C steht in einem Raum mit ${S} °C. Seine Temperatur ändert sich nach den Regeln des beschränkten Wachstums. Nach einer Minute hat es ${fmt(B1)} °C. Bestimme S und k (1 Zeitschritt = 1 Minute).`;
+  } else if (v === 's0') {
+    S = 0; k = pick([0.2, 0.25, 0.5]); const a = r10(1 - k, 6);
+    html = `Achilles und die Schildkröte: Der Abstand verringert sich nach <span class="f">B(t + 1) = ${fmt(a)} · B(t)</span>. Betrachte dies als Spezialfall des beschränkten Wachstums und bestimme S und k.`;
+  } else if (v === 'teich') {
+    k = pick([0.1, 0.2, 0.25, 0.002]);
+    const x = k === 0.002 ? 1000 : pick([100, 150, 200]);
+    S = r10(x / k, 4);
+    html = k === 0.002
+      ? `In einen Stausee fließen stündlich 1000 m³ Wasser, gleichzeitig verdunsten pro Stunde 0,2 % seines Inhalts. Forme <span class="f">B(t + 1) = B(t) + 1000 − 0,002 · B(t)</span> um und bestimme S und k.`
+      : `In einen Teich werden jährlich ${x} Fische eingesetzt, gleichzeitig werden ${fmt(k * 100)} % gefangen. Bestimme S und k für die zugehörige beschränkte Wachstumsfolge.`;
+  } else if (v === 'log_einfach') {
+    kind = 'log'; S = pick([500, 800, 1000]); B0 = pick([10, 20, 25]); k = pick([0.0005, 0.001]);
+    const B1 = r10(B0 + k * B0 * (S - B0), 6);
+    html = `Ein Bestand wächst <b>logistisch</b> mit der Schranke S = ${fmt(S)}. Zu Beginn gilt <span class="f">B(0) = ${fmt(B0)}</span>, nach einem Zeitschritt <span class="f">B(1) = ${fmt(B1)}</span>. Bestimme S und k.`;
+  } else if (v === 'log_schwer') {
+    kind = 'log'; approxK = true;
+    if (Math.random() < 0.5) {
+      const Sm = pick([6, 8, 9, 10]); S = Sm * 100; B0 = pick([20, 25, 40]); const B1 = B0 * 2;
+      k = (B1 - B0) / (B0 * (S - B0));
+      html = `Eine Hopfenpflanze wächst <b>logistisch</b> und wird höchstens ${Sm} m hoch. Zu Beginn ist sie ${B0} cm groß, nach einer Woche ${B1} cm. Bestimme S (<b>in cm</b>) und k (auf mind. 5 Nachkommastellen oder als Bruch).`;
+    } else {
+      S = pick([600, 800, 1000]); B0 = 1; const B1 = 2;
+      k = (B1 - B0) / (B0 * (S - B0));
+      html = `In einer Schule mit ${S} Personen verbreitet sich ein Gerücht <b>logistisch</b>. Am Tag 0 weiß es 1 Person, am Tag 1 wissen es 2 Personen. Bestimme S und k (auf mind. 5 Nachkommastellen oder als Bruch).`;
+    }
   } else {
     S = pick([100, 200, 300, 400, 500, 600, 800, 1000, 1500, 2000]);
     const a = r10(1 - k, 6), b = r10(k * S, 6);
@@ -585,39 +1099,59 @@ function genSk() {
       html = `Ein Bestand wächst beschränkt. Man kennt <span class="f">B(0) = ${fmt(B0)}</span>, <span class="f">B(1) = ${fmt(B1)}</span> und <span class="f">B(2) = ${fmt(B2)}</span>. Bestimme k und S.`;
     }
   }
-  return {v, S, k, html};
+  return {v, kind, S, k, html, approxK};
 }
 function renderSk() {
   const t = APP.task, box = $('#task'); box.innerHTML = '';
   box.append(el('div', {class: 'ctx', html: t.html}));
   box.append(el('div', {class: 'row'}, el('label', {}, 'S =', inp('sS')), el('label', {}, 'k =', inp('sk', 's'))));
-  box.append(el('p', {class: 'small'}, 'Beschränktes Wachstum: B(t + 1) = B(t) + k · (S − B(t))'));
+  box.append(el('p', {class: 'small'}, t.kind === 'log'
+    ? 'Logistisches Wachstum: B(t + 1) = B(t) + k · B(t) · (S − B(t))'
+    : 'Beschränktes Wachstum: B(t + 1) = B(t) + k · (S − B(t))'));
 }
 function checkSk() {
   const t = APP.task;
   if (!needAll(['sS', 'sk'])) return;
   const S = val('sS'), k = val('sk');
-  if (!near(k, t.k, 1e-6)) {
-    if (near(k, 1 - t.k, 1e-6)) return bad('k stimmt nicht: Der Faktor vor B(t) ist 1 − k, nicht k. Forme um: B(t) + k · (S − B(t)) = (1 − k) · B(t) + k · S.');
-    if (near(k, t.k * 100, 1e-6)) return bad('k ist ein Anteil, also eine Dezimalzahl (z. B. 0,2 statt 20).');
-    return bad(t.v === 'drei' ? 'k stimmt nicht. Vergleiche die Zuwächse B(1) − B(0) und B(2) − B(1): Sie werden mit dem Faktor 1 − k kleiner.' : t.v === 'werte' ? 'k stimmt nicht. Setze B(1) = B(0) + k · (S − B(0)) an und löse nach k auf.' : 'k stimmt nicht. Vergleiche mit der umgeformten Form (1 − k) · B(t) + k · S.');
+  const kOk = t.approxK ? nearRel(k, t.k, 0.015) : near(k, t.k, 1e-6);
+  if (!kOk) {
+    if (t.kind === 'beschr' && near(k, 1 - t.k, 1e-6)) return bad('k stimmt nicht: Der Faktor vor B(t) ist 1 − k, nicht k. Forme um: B(t) + k · (S − B(t)) = (1 − k) · B(t) + k · S.');
+    if (t.kind === 'beschr' && near(k, t.k * 100, 1e-6)) return bad('k ist ein Anteil, also eine Dezimalzahl (z. B. 0,2 statt 20).');
+    if (t.kind === 'log') return bad('k stimmt nicht. Setze B(0), B(1) und S in B(1) = B(0) + k · B(0) · (S − B(0)) ein und löse nach k auf.');
+    return bad(t.v === 'drei' ? 'k stimmt nicht. Vergleiche die Zuwächse B(1) − B(0) und B(2) − B(1): Sie werden mit dem Faktor 1 − k kleiner.' : t.v === 'werte' || t.v === 'wuerfel' ? 'k stimmt nicht. Setze B(1) = B(0) + k · (S − B(0)) an und löse nach k auf.' : 'k stimmt nicht. Vergleiche mit der umgeformten Form (1 − k) · B(t) + k · S.');
   }
   if (!near(S, t.S, 1e-6)) {
-    if (t.v !== 'werte' && t.v !== 'drei' && near(S, t.S * t.k, 1e-6)) return bad('S stimmt nicht: Die Zahl ohne B(t) ist k · S. Teile also noch durch k.');
-    return bad('S stimmt nicht. ' + (t.v === 'drei' ? 'Setze k in B(1) = B(0) + k · (S − B(0)) ein und löse nach S auf.' : 'Die Zahl ohne B(t) ist k · S.'));
+    if (t.kind === 'beschr' && t.v !== 'werte' && t.v !== 'drei' && t.v !== 'wuerfel' && near(S, t.S * t.k, 1e-6)) return bad('S stimmt nicht: Die Zahl ohne B(t) ist k · S. Teile also noch durch k.');
+    if (t.kind === 'log') return bad('S stimmt nicht. Lies die Schranke (den Höchstwert) aus dem Text ab – achte auf die geforderte Einheit.');
+    return bad('S stimmt nicht. ' + (t.v === 'drei' ? 'Setze k in B(1) = B(0) + k · (S − B(0)) ein und löse nach S auf.' : 'Die Zahl ohne B(t) ist k · S (bzw. 0, wenn kein konstanter Summand dasteht).'));
   }
-  good(`S = ${fmt(t.S)}, k = ${fmt(t.k)}. Also B(t + 1) = B(t) + ${fmt(t.k)} · (${fmt(t.S)} − B(t)) = ${fmt(1 - t.k)} · B(t) + ${fmt(t.k * t.S)}.` + (t.v === 'form2' ? ` Langfristig nähert sich die Fischzahl ${fmt(t.S)} Fischen.` : ''));
+  good(t.kind === 'log'
+    ? `S = ${fmt(t.S)}, k ≈ ${fmt(t.k, 6)}. Also B(t + 1) = B(t) + ${fmt(t.k, 6)} · B(t) · (${fmt(t.S)} − B(t)).`
+    : `S = ${fmt(t.S)}, k = ${fmt(t.k, 5)}. Also B(t + 1) = B(t) + ${fmt(t.k, 5)} · (${fmt(t.S)} − B(t)) = ${fmt(1 - t.k, 5)} · B(t) + ${fmt(t.k * t.S)}.` + (t.v === 'form2' ? ` Langfristig nähert sich die Fischzahl ${fmt(t.S)} Fischen.` : ''));
 }
-const tipSk = () => fb('tip', 'Multipliziere die Klammer aus: B(t) + k · (S − B(t)) = (1 − k) · B(t) + k · S. Der Faktor vor B(t) ist also 1 − k, die Zahl ohne B(t) ist k · S. Sind Werte gegeben, setze B(1) = B(0) + k · (S − B(0)) an.');
+const tipSk = () => fb('tip', APP.task.kind === 'log'
+  ? 'Lies die Schranke S aus dem Text ab (auf Einheiten achten!). Setze dann B(0), B(1) und S in B(1) = B(0) + k · B(0) · (S − B(0)) ein: k = (B(1) − B(0)) : (B(0) · (S − B(0))).'
+  : 'Multipliziere die Klammer aus: B(t) + k · (S − B(t)) = (1 − k) · B(t) + k · S. Der Faktor vor B(t) ist also 1 − k, die Zahl ohne B(t) ist k · S. Sind Werte gegeben, setze B(1) = B(0) + k · (S − B(0)) an.');
 
 // ===================================================================
-// 7) Wann erstmals?
+// 8) Wann erstmals? (inkl. logistisches Wachstum, rel. Schwellen & Vergleich)
 // ===================================================================
 function genErst() {
   const lv = APP.level;
-  for (let tries = 0; tries < 200; tries++) {
-    const type = pick(lv === 'leicht' ? ['lin', 'exp'] : ['exp', 'exp', 'beschr', 'beschr']);
-    let g, ctx, unit = '', above = true, stepLen = 1, stepUnit = 'Jahren';
+  for (let tries = 0; tries < 400; tries++) {
+    const types = lv === 'leicht' ? ['lin', 'exp'] : lv === 'mittel' ? ['exp', 'beschr', 'log', 'vgl'] : ['exp', 'beschr', 'log', 'log', 'vgl'];
+    const type = pick(types);
+    if (type === 'vgl') {
+      // Vergleich zweier Folgen (Blatt 03 S. 1 c: Taschengeld-/Tarifvergleich, beginnend bei Monat 1)
+      const a1 = pick([10, 12, 15, 20, 25]), d = pick([2, 3, 4, 5]);
+      const b1 = pick([0.1, 0.2, 0.5, 1]), q = 2;
+      const a = [null, a1], b = [null, b1];
+      for (let t = 2; t <= 14; t++) { a.push(a[t - 1] + d); b.push(r10(b[t - 1] * q, 6)); }
+      const T = b.findIndex((x, t) => t >= 2 && x > a[t]);
+      if (T < (lv === 'mittel' ? 5 : 6) || T > (lv === 'mittel' ? 10 : 12)) continue;
+      return {kind: 'vgl', a1, d, b1, q, a, b, T, BT: b[T], unit: '€', stepLen: 1, stepUnit: 'Monat'};
+    }
+    let g, ctx, unit = '', above = true, stepLen = 1, stepUnit = 'Jahren', relPct = null;
     if (type === 'lin') { g = {B0: rnd(10, 60), k: rnd(3, 9)}; ctx = 'Wasserstand in cm'; unit = 'cm'; stepUnit = 'Tagen'; }
     if (type === 'exp') {
       if (lv !== 'leicht' && Math.random() < 0.4) { above = false; g = {B0: pick([800, 1000, 1200]), k: -pick([0.15, 0.2, 0.25])}; ctx = 'Wert eines Geräts in €'; unit = '€'; }
@@ -628,32 +1162,72 @@ function genErst() {
       g = {B0: above ? rnd(3, 8) : rnd(70, 90), S, k: pick([0.1, 0.15, 0.2, 0.25])};
       ctx = 'Temperatur in °C'; unit = '°C'; stepUnit = 'Minuten';
       stepLen = lv === 'schwer' ? pick([5, 10]) : 1;
+      if (lv !== 'leicht' && above && Math.random() < 0.4) {
+        g = {B0: 0, S: pick([400, 500, 800, 1000]), k: pick([0.1, 0.15, 0.2, 0.25])};
+        ctx = 'Wassermenge in m³'; unit = 'm³'; stepUnit = 'Stunden'; stepLen = 1;
+        relPct = pick([50, 75, 80]);
+      }
+    }
+    if (type === 'log') {
+      const S = pick([600, 800, 900, 1000]);
+      const B0 = pick([5, 10, 15, 20]);
+      const k = S >= 900 ? pick([0.0006, 0.0008, 0.001]) : pick([0.0008, 0.001, 0.0012]);
+      g = {B0, S, k};
+      ctx = Math.random() < 0.5 ? 'Personen, die das Gerücht kennen' : 'Downloads einer App';
+      unit = ''; stepUnit = 'Tagen';
+      if (Math.random() < 0.65) relPct = lv === 'schwer' ? pick([50, 75, 90]) : pick([50, 75]);
     }
     g.type = type; g.next = nextOf(g);
-    const v = series(g, 14), T = rnd(3, lv === 'leicht' ? 7 : 10);
-    const lo = v[T - 1], hi = v[T];
-    // Schwelle zwischen v[T-1] und v[T], gut gerundet, mit Abstand zu beiden Werten
-    const gap = Math.abs(hi - lo); if (gap < 0.3) continue;
-    const dec = gap > 20 ? 0 : 1, th = r10(lo + (hi - lo) * (0.35 + 0.3 * Math.random()), dec);
-    if (Math.abs(th - lo) < gap * 0.15 || Math.abs(hi - th) < gap * 0.15) continue;
-    if (type === 'beschr' && (above ? th >= g.S : th <= g.S)) continue;
-    const ok = v.findIndex(x => above ? x > th : x < th);
-    if (ok !== T) continue;
-    return {g, ctx, unit, above, th, T, BT: v[T], stepLen, stepUnit, v};
+    const v = series(g, 14);
+    let th, T;
+    if (relPct != null) {
+      th = r10(g.S * relPct / 100, 2);
+      T = v.findIndex(x => x > th);
+      if (T < 3 || T > 12) continue;
+    } else {
+      T = rnd(3, lv === 'leicht' ? 7 : 10);
+      const lo = v[T - 1], hi = v[T];
+      const gap = Math.abs(hi - lo); if (gap < 0.3) continue;
+      const dec = gap > 20 ? 0 : 1;
+      th = r10(lo + (hi - lo) * (0.35 + 0.3 * Math.random()), dec);
+      if (Math.abs(th - lo) < gap * 0.15 || Math.abs(hi - th) < gap * 0.15) continue;
+      if ((type === 'beschr' || type === 'log') && (above ? th >= g.S : th <= g.S)) continue;
+      if (v.findIndex(x => above ? x > th : x < th) !== T) continue;
+    }
+    return {kind: 'th', g, ctx, unit, above, th, relPct, T, BT: v[T], stepLen, stepUnit, v};
   }
 }
 function renderErst() {
-  const t = APP.task, g = t.g, box = $('#task'); box.innerHTML = '';
-  const stepTxt = t.stepLen === 1 ? `1 Zeitschritt = 1 ${t.stepUnit === 'Jahren' ? 'Jahr' : t.stepUnit === 'Tagen' ? 'Tag' : 'Minute'}` : `1 Zeitschritt = ${t.stepLen} Minuten`;
+  const t = APP.task, box = $('#task'); box.innerHTML = '';
+  if (t.kind === 'vgl') {
+    box.append(el('div', {class: 'ctx', html: `Zwei Taschengeld-Varianten (Start bei Monat 1):<br><b>Variante 1:</b> Im 1. Monat ${fmt(t.a1)} €, danach jeden Monat ${fmt(t.d)} € mehr.<br><b>Variante 2:</b> Im 1. Monat ${fmt(t.b1)} €, danach jeden Monat das Doppelte des Vormonats.`}));
+    box.append(el('p', {}, 'Ab welchem Monat erhält man in Variante 2 erstmals monatlich mehr als in Variante 1?'));
+    box.append(el('div', {class: 'row'}, el('label', {}, 'im', inp('et', 's'), '. Monat'), el('label', {}, 'Betrag Variante 2:', inp('ev'), '€')));
+    box.append(el('p', {class: 'small'}, 'Vergleiche Monat für Monat (Monat 1, 2, 3, …).'));
+    return;
+  }
+  const g = t.g;
+  const stepTxt = t.stepLen === 1 ? `1 Zeitschritt = 1 ${t.stepUnit === 'Jahren' ? 'Jahr' : t.stepUnit === 'Tagen' ? 'Tag' : t.stepUnit === 'Stunden' ? 'Stunde' : 'Minute'}` : `1 Zeitschritt = ${t.stepLen} Minuten`;
   box.append(el('div', {class: 'ctx', html: `${t.ctx}: <span class="f">B(0) = ${fmt(g.B0)}</span>,&nbsp; <span class="f">${ruleText(g)}</span>&nbsp; (${stepTxt})`}));
-  box.append(el('p', {}, `Nach wie vielen ${t.stepUnit} ist der Wert erstmals ${t.above ? 'größer' : 'kleiner'} als ${fmt(t.th)} ${t.unit}?`));
-  box.append(el('div', {class: 'row'}, el('label', {}, `nach`, inp('et', 's'), t.stepUnit), el('label', {}, 'Wert zu diesem Zeitpunkt:', inp('ev'), t.unit)));
+  const thTxt = t.relPct != null ? `${t.relPct} % der Schranke S` : `${fmt(t.th)}${t.unit ? ' ' + t.unit : ''}`;
+  box.append(el('p', {}, `Nach wie vielen ${t.stepUnit} ist der Wert erstmals ${t.above ? 'größer' : 'kleiner'} als ${thTxt}?`));
+  box.append(el('div', {class: 'row'}, el('label', {}, 'nach', inp('et', 's'), t.stepUnit), el('label', {}, 'Wert zu diesem Zeitpunkt:', inp('ev'), t.unit || null)));
   box.append(el('p', {class: 'small'}, 'Rechne Schritt für Schritt mit dem Taschenrechner; den Wert auf zwei Nachkommastellen runden.'));
 }
 function checkErst() {
   const t = APP.task;
   if (!needAll(['et', 'ev'])) return;
-  const n = val('et'), w = val('ev'), ans = t.T * t.stepLen;
+  const n = val('et'), w = val('ev');
+  if (t.kind === 'vgl') {
+    if (!near(n, t.T, 1e-9)) {
+      if (near(n, t.T - 1, 1e-9)) return bad(`Im ${t.T - 1}. Monat ist Variante 2 (${f2(t.b[t.T - 1])} €) noch nicht größer als Variante 1 (${f2(t.a[t.T - 1])} €).`);
+      if (near(n, t.T + 1, 1e-9)) return bad(`Schon einen Monat früher ist Variante 2 größer als Variante 1.`);
+      return bad('Der Monat stimmt nicht. Berechne beide Varianten Monat für Monat und vergleiche.');
+    }
+    if (!near(w, t.BT, tolR(t.BT))) return bad(`Der Monat stimmt, aber der Betrag von Variante 2 nicht.`);
+    return good(`Im ${t.T}. Monat: Variante 1 = ${f2(t.a[t.T])} €, Variante 2 = ${f2(t.b[t.T])} € (zuvor: ${f2(t.a[t.T - 1])} € vs. ${f2(t.b[t.T - 1])} €).`);
+  }
+  const ans = t.T * t.stepLen;
   if (!near(n, ans, 1e-9)) {
     if (t.stepLen > 1 && near(n, t.T, 1e-9)) return bad(`Die Anzahl der Zeitschritte stimmt, aber gefragt ist die Zeit in Minuten (1 Schritt = ${t.stepLen} Minuten).`);
     if (near(n, ans - t.stepLen, 1e-9)) return bad(`Zu diesem Zeitpunkt ist der Wert noch nicht ${t.above ? 'größer' : 'kleiner'} als ${fmt(t.th)}. Rechne einen Schritt weiter.`);
@@ -661,34 +1235,41 @@ function checkErst() {
     return bad('Der Zeitpunkt stimmt nicht. Berechne B(1), B(2), … nacheinander, bis die Grenze zum ersten Mal überschritten ist.');
   }
   if (!near(w, t.BT, tolR(t.BT))) return bad(`Der Zeitpunkt stimmt, aber der Wert B(${t.T}) nicht. Prüfe deine Rechnung.`);
-  good(`${t.v.slice(0, t.T + 1).map((x, i) => `B(${i}) ≈ ${f2(x)}`).join('; ')}. Erstmals nach ${t.T} Schritten${t.stepLen > 1 ? `, also nach ${ans} Minuten` : ''}.`);
+  good(`${t.relPct != null ? `Grenze: ${t.relPct} % von ${fmt(t.g.S)} = ${fmt(t.th)}. ` : ''}${t.v.slice(0, t.T + 1).map((x, i) => `B(${i}) ≈ ${f2(x)}`).join('; ')}. Erstmals nach ${t.T} Schritten${t.stepLen > 1 ? `, also nach ${ans} Minuten` : ''}.`);
 }
-const tipErst = () => fb('tip', 'Tippe B(0) in den Taschenrechner und rechne mit der Ans-Taste immer wieder die Vorschrift aus, z. B. Ans + 0,2 · (25 − Ans). Zähle die Schritte mit. Achte darauf, ob nach Schritten oder Minuten gefragt ist.');
+const tipErst = () => fb('tip', APP.task.kind === 'vgl'
+  ? 'Schreibe beide Folgen nebeneinander auf: Monat 1, 2, 3, … Bei Variante 1 kommt immer d dazu, bei Variante 2 wird immer verdoppelt.'
+  : 'Tippe B(0) in den Taschenrechner und rechne mit der Ans-Taste immer wieder die Vorschrift aus, z. B. Ans + 0,2 · (25 − Ans). Zähle die Schritte mit. Ist ein Prozentanteil der Schranke S gefragt, berechne zuerst diesen Grenzwert.');
 
 // ===================================================================
 // Lösungen zeigen (nach zwei Fehlversuchen)
 // ===================================================================
 const SOL = {
   fort: solFort,
-  er: () => `${APP.task.rec ? 'Rekursiv' : 'Explizit'}; ${APP.task.vals.map((v, i) => `${a_(i + 1)} = ${fmt(v)}`).join('; ')}.`,
+  er: () => `${APP.task.rec ? 'Rekursiv' : 'Explizit'}; ${APP.task.indices.map((n, k) => `${a_(n)} = ${fmt(APP.task.vals[k], APP.task.round ? 2 : 4)}`).join('; ')}.`,
+  vor: solVor,
   zwei: solZwei,
-  art: () => `${TYPES[APP.task.type]}. ${REASON[APP.task.type]}`,
+  art: () => `${TYPES[APP.task.type]}. ${REASON[APP.task.type]}${APP.task.decay ? ' (Exponentielle Abnahme ist zugleich beschränktes Wachstum mit S = 0; beides gilt als richtig.)' : ''}`,
   auf: solAuf,
-  sk: () => `S = ${fmt(APP.task.S)}, k = ${fmt(APP.task.k)}.`,
-  erst: () => { const t = APP.task; return `${t.v.slice(0, t.T + 1).map((x, i) => `B(${i}) ≈ ${f2(x)}`).join('; ')} – erstmals nach ${t.T * t.stepLen} ${t.stepUnit}.`; }
+  sk: () => `S = ${fmt(APP.task.S)}, k = ${fmt(APP.task.k, 6)}.`,
+  erst: () => {
+    const t = APP.task;
+    if (t.kind === 'vgl') return `Erstmals im ${t.T}. Monat (Variante 1: ${f2(t.a[t.T])} €, Variante 2: ${f2(t.b[t.T])} €).`;
+    return `${t.relPct != null ? `Grenze: ${fmt(t.th)}. ` : ''}${t.v.slice(0, t.T + 1).map((x, i) => `B(${i}) ≈ ${f2(x)}`).join('; ')} – erstmals nach ${t.T * t.stepLen} ${t.stepUnit}.`;
+  }
 };
 
 // ===================================================================
 // Steuerung
 // ===================================================================
-const GEN = {fort: genFort, er: genEr, zwei: genZwei, art: genArt, auf: genAuf, sk: genSk, erst: genErst};
-const REN = {fort: renderFort, er: renderEr, zwei: renderZwei, art: renderArt, auf: renderAuf, sk: renderSk, erst: renderErst};
-const CHK = {fort: checkFort, er: checkEr, zwei: checkZwei, art: checkArt, auf: checkAuf, sk: checkSk, erst: checkErst};
-const TIP = {fort: tipFort, er: tipEr, zwei: tipZwei, art: tipArt, auf: tipAuf, sk: tipSk, erst: tipErst};
+const GEN = {fort: genFort, er: genEr, vor: genVor, zwei: genZwei, art: genArt, auf: genAuf, sk: genSk, erst: genErst};
+const REN = {fort: renderFort, er: renderEr, vor: renderVor, zwei: renderZwei, art: renderArt, auf: renderAuf, sk: renderSk, erst: renderErst};
+const CHK = {fort: checkFort, er: checkEr, vor: checkVor, zwei: checkZwei, art: checkArt, auf: checkAuf, sk: checkSk, erst: checkErst};
+const TIP = {fort: tipFort, er: tipEr, vor: tipVor, zwei: tipZwei, art: tipArt, auf: tipAuf, sk: tipSk, erst: tipErst};
 const LEVELS = [
-  ['leicht', 'Ganze Zahlen, Zunahme, kurze Abstände'],
-  ['mittel', 'Negative Werte, Abnahme, Kommazahlen'],
-  ['schwer', 'Weite Abstände, Zeiteinheiten, logistisches Wachstum']
+  ['leicht', 'Zunahme, einfache Zahlen, Grundformen'],
+  ['mittel', 'Negative Werte, Abnahme, Kommazahlen, Vergleiche'],
+  ['schwer', 'Weite Abstände, Zeiteinheiten, k bestimmen, knifflige Texte']
 ];
 function renderLevels() {
   const box = $('#levels'); box.innerHTML = '';
@@ -701,7 +1282,6 @@ function newTask() {
   unlockCheck(); $('#solve').style.display = 'none';
   APP.task = GEN[APP.mode](); $('#fb').className = 'fb';
   REN[APP.mode](); showScore();
-  document.querySelectorAll('.logrow').forEach(r => r.style.display = APP.level === 'schwer' ? '' : 'none');
 }
 function setMode(m) {
   APP.mode = m;
