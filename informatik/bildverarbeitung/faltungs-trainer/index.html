@@ -365,7 +365,8 @@ function pixelTable(G, opts = {}) {
       const cls = opts.cls ? opts.cls(x, y) : '';
       if (cls) td.className = cls;
       if (opts.input && opts.input(x, y)) {
-        const inp = el('input', { type: 'text', inputmode: 'numeric', 'aria-label': `neue Intensität bei (${x}|${y})` });
+        // inputmode text: Die Zahlentastatur des iPhones hat kein Minuszeichen (Ergebnisse können negativ sein)
+        const inp = el('input', { type: 'text', inputmode: 'text', 'aria-label': `neue Intensität bei (${x}|${y})` });
         td.append(inp); td.classList.add('ask'); td.inp = inp;
       } else td.textContent = opts.val ? opts.val(x, y) : String(G[y][x]);
       tr.append(td); cells[y].push(td);
@@ -568,7 +569,7 @@ function modePixel(card) {
   card.append(el('h2', null, 'Ein Pixel berechnen'), lvlNote(),
     el('p', { class: 'task-text', html: `Berechne die neue Intensität des Pixels an Position <b>(${x}|${y})</b>, wenn die Filtermatrix angewendet wird. Das Pixel ist gelb markiert, die Pixel unter der Matrix hellgelb.` }));
   const pt = pixelTable(G, { cls: (cx, cy) => cx === x && cy === y ? 'ctr' : Math.abs(cx - x) <= 1 && Math.abs(cy - y) <= 1 ? 'nb' : '' });
-  const inp = el('input', { class: 'num', type: 'text', inputmode: 'decimal', 'aria-label': 'neue Intensität' });
+  const inp = el('input', { class: 'num', type: 'text', inputmode: 'text', 'aria-label': 'neue Intensität' });
   const fb = feedback(); const calc = el('div', { class: 'calc hidden' });
   // typische Fehler
   const alts = [];

@@ -746,8 +746,9 @@ const REFPT = { rect: 'linke obere Ecke', ellipse: 'Mittelpunkt', line: 'Anfangs
 // Vorhersage von Anzahl, erster und letzter Form. onSubmit wird nach dem Festhalten aufgerufen.
 function predictBox(title, onSubmit) {
   const n = el('input', { type: 'text', inputmode: 'numeric', 'aria-label': 'Anzahl Formen' });
-  const fx = el('input', { type: 'text', inputmode: 'numeric', 'aria-label': 'erste Form x' }), fy = el('input', { type: 'text', inputmode: 'numeric', 'aria-label': 'erste Form y' });
-  const lx = el('input', { type: 'text', inputmode: 'numeric', 'aria-label': 'letzte Form x' }), ly = el('input', { type: 'text', inputmode: 'numeric', 'aria-label': 'letzte Form y' });
+  // inputmode text: Die Zahlentastatur des iPhones hat kein Minuszeichen (eigene Programme können links oder oben aus dem Fenster hinauszeichnen)
+  const fx = el('input', { type: 'text', inputmode: 'text', 'aria-label': 'erste Form x' }), fy = el('input', { type: 'text', inputmode: 'text', 'aria-label': 'erste Form y' });
+  const lx = el('input', { type: 'text', inputmode: 'text', 'aria-label': 'letzte Form x' }), ly = el('input', { type: 'text', inputmode: 'text', 'aria-label': 'letzte Form y' });
   const res = el('div', { class: 'res' });
   const all = [n, fx, fy, lx, ly];
   const btn = el('button', { class: 'primary', type: 'button', onclick: () => {

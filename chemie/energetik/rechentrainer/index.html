@@ -219,7 +219,8 @@ function feedback() {
 }
 // Frage-Zeile mit Erkennung typischer Fehler
 function addQ(qa, rows, label, unit, want, alts, expl, tol = {}) {
-  const inp = el('input', { class: 'num', type: 'text', inputmode: 'decimal', 'aria-label': label.replace(/<[^>]+>/g, ''),
+  // inputmode text: Die Zahlentastatur des iPhones hat kein Minuszeichen; bei allen Feldern gleich, sonst verrät die Tastatur das Vorzeichen
+  const inp = el('input', { class: 'num', type: 'text', inputmode: 'text', 'aria-label': label.replace(/<[^>]+>/g, ''),
     onkeydown: e => { if (e.key === 'Enter') { const b = document.getElementById('check'); if (b && !b.disabled) b.click(); } } });
   const why = el('div', { class: 'why hidden' });
   qa.append(el('div', { html: label }), el('span', { class: 'unitbox' }, inp, unit ? el('span', { class: 'unit', html: unit }) : null), why);
@@ -782,7 +783,7 @@ function modeHess(card) {
     el('div', { class: 'lbl-small' }, 'Zielreaktion'), el('div', { class: 'eq', html: eqHTML(Tk.target) }));
   const grid = el('div', { class: 'hess' }), fins = [];
   Tk.given.forEach((g, i) => {
-    const inp = el('input', { class: 'num small', type: 'text', inputmode: 'decimal', 'aria-label': `Faktor für Reaktion ${i + 1}`,
+    const inp = el('input', { class: 'num small', type: 'text', inputmode: 'text', 'aria-label': `Faktor für Reaktion ${i + 1}`,
       onkeydown: e => { if (e.key === 'Enter') { const b = document.getElementById('check'); if (b && !b.disabled) b.click(); } } });
     fins.push(inp);
     grid.append(el('span', { class: 'unitbox' }, inp, el('span', { class: 'unit' }, '·')), el('div', { class: 'rx', html: `(${i + 1})&nbsp; ${eqHTML(g.m)}` }), el('div', { class: 'dh', html: `Δ<sub>r</sub>H = ${de(g.H)} kJ/mol` }));

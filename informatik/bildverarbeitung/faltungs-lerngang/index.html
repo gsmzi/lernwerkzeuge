@@ -478,7 +478,8 @@ function pixelTable(G, opts = {}) {
     for (let x = 0; x < w; x++) {
       const td = el('td'); const cls = opts.cls ? opts.cls(x, y) : ''; if (cls) td.className = cls;
       if (opts.input && opts.input(x, y)) {
-        const inp = el('input', { type: 'text', inputmode: 'numeric', 'aria-label': `neue Intensität bei (${x}|${y})` });
+        // inputmode text: Die Zahlentastatur des iPhones hat kein Minuszeichen (Ergebnisse können negativ sein)
+        const inp = el('input', { type: 'text', inputmode: 'text', 'aria-label': `neue Intensität bei (${x}|${y})` });
         td.append(inp); td.classList.add('ask'); td.inp = inp;
       } else td.textContent = opts.val ? opts.val(x, y) : fmt(G[y][x], 1);
       tr.append(td); cells[y].push(td);
@@ -925,7 +926,7 @@ function renderS4(main) {
   };
   exShow();
   // Aufgabe (2|2)
-  const inp = el('input', { class: 'num', type: 'text', inputmode: 'decimal', 'aria-label': 'I_neu(2|2)' });
+  const inp = el('input', { class: 'num', type: 'text', inputmode: 'text', 'aria-label': 'I_neu(2|2)' });
   const fb = feedback(); const calc = el('div', { class: 'calc hidden' });
   const left = pixelTable(G03);
   markWindow(left.tb, 2, 2);

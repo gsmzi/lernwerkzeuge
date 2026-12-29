@@ -626,7 +626,8 @@ function tableQuestions(v, qa, rows) {
   addQ(qa, rows, 'Δ<sub>r</sub>S° in J/K', v.S, altS, `ΔrS° = Σ ν·S°(Produkte) − Σ ν·S°(Edukte) = ${de(v.S)} J/K`, 0.5);
 }
 function addQ(qa, rows, label, want, alts, expl, abs) {
-  const inp = el('input', { class: 'num', type: 'text', inputmode: 'decimal', 'aria-label': label.replace(/<[^>]+>/g, ''),
+  // inputmode text: Die Zahlentastatur des iPhones hat kein Minuszeichen; bei allen Feldern gleich, sonst verrät die Tastatur das Vorzeichen
+  const inp = el('input', { class: 'num', type: 'text', inputmode: 'text', 'aria-label': label.replace(/<[^>]+>/g, ''),
     onkeydown: e => { if (e.key === 'Enter') { const b = document.getElementById('check'); if (b && !b.disabled) b.click(); } } });
   const why = el('div', { class: 'why hidden' });
   qa.append(el('div', { html: label }), inp, why);

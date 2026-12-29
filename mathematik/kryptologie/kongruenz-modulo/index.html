@@ -263,7 +263,8 @@ function runCheck() {
 function showScore() { const s = APP.score[APP.mode] || {r: 0, n: 0}; $('#score').textContent = `Richtig beim ersten Versuch: ${s.r} von ${s.n}`; }
 function fb(kind, html) { const f = $('#fb'); f.className = 'fb ' + kind; f.innerHTML = html; }
 function M(s) { return `<span class="math">${s}</span>`; }
-function numInput(cls = '') { return el('input', {type: 'text', class: 'num ' + cls, inputmode: 'numeric', autocomplete: 'off', 'aria-label': 'Zahl'}); }
+// Die Zahlentastatur des iPhones hat kein Minuszeichen, deshalb nur bei Feldern, die nie negativ sind (pos)
+function numInput(cls = '', pos = false) { return el('input', {type: 'text', class: 'num ' + cls, inputmode: pos ? 'numeric' : 'text', autocomplete: 'off', 'aria-label': 'Zahl'}); }
 
 // ---------------- Ring als SVG ----------------
 // Schublade r liegt wie auf dem Arbeitsblatt: 0 unten rechts, dann im Uhrzeigersinn 1, 2, …
@@ -467,7 +468,7 @@ function exRing() {
 // ---------------- Erkunden: Abstand & Teiler (Nr. 2 & 5) ----------------
 function exDiff() {
   const box = $('#explore'); box.innerHTML = '';
-  const ain = numInput(), bin = numInput(), min = numInput();
+  const ain = numInput(), bin = numInput(), min = numInput('', true);
   const msl = el('input', {type: 'range', min: 2, max: 30, value: 2, 'aria-label': 'Modul m'});
   ain.value = '15'; bin.value = '25'; min.value = '2';
   const msg = el('div', {class: 'out'}), svgWrap = el('div'), cmpWrap = el('div', {class: 'cmp'}), divsWrap = el('div');
@@ -733,7 +734,7 @@ function exTrans() {
 // ---------------- Erkunden: Rest mit dem WTR (Nr. 6) ----------------
 function exWtr() {
   const box = $('#explore'); box.innerHTML = '';
-  const ain = numInput(), min = numInput();
+  const ain = numInput('', true), min = numInput('', true);
   ain.value = '103'; min.value = '26';
   const presets = [
     ['7 : 4', 7, 4], ['19 : 11', 19, 11], ['54 : 7', 54, 7], ['91 : 11', 91, 11],
@@ -810,7 +811,7 @@ function genTag() {
 function renderTag() {
   const t = APP.task, box = $('#task'); box.innerHTML = '';
   box.append(el('p', {html: `Heute ist <b>${DAYS[t.start]}</b>. Welcher Wochentag ist <b>${t.dir > 0 ? 'in' : 'vor'} ${t.n} Tagen</b>?`}));
-  t.q = numInput(); t.r = numInput(); t.day = null;
+  t.q = numInput('', true); t.r = numInput('', true); t.day = null;
   if (APP.level === 'leicht') box.append(el('div', {class: 'row'}, `${t.n} : 7 =`, t.q, 'Rest', t.r));
   else if (APP.level === 'mittel') box.append(el('div', {class: 'row'}, `Rest bei ${t.n} : 7 =`, t.r));
   const days = el('div', {class: 'days', role: 'radiogroup', 'aria-label': 'Wochentag'});
@@ -928,7 +929,7 @@ function renderLuecke() {
   const seq = el('div', {class: 'seq'}, '…');
   t.vals.forEach((v, i) => { seq.append(i ? ';' : ''); if (t.blanks.has(i)) seq.append(t.inps[i] = numInput()); else seq.append(el('span', {class: 'known'}, fmt(v))); });
   seq.append('; …');
-  t.rIn = numInput(); t.mIn = numInput();
+  t.rIn = numInput(); t.mIn = numInput('', true);
   const lab = el('div', {class: 'row math'}, el('span', {}, 'Schublade:'), t.askR ? t.rIn : el('span', {}, String(t.r)), el('span', {}, 'mod'), t.askM ? t.mIn : el('span', {}, String(t.m)));
   if (APP.level === 'leicht') {
     const rg = ring(t.m, {label: k => `${k} mod ${t.m}`, inner: k => String(k), small: true, lr: 56});
@@ -1113,7 +1114,7 @@ function renderGleichung() {
     ? `Finde <b>zwei verschiedene</b> ganze Zahlen <b>x &gt; 0</b>, sodass die Kongruenz erfüllt ist:`
     : `Finde mindestens eine ganze Zahl <b>x &gt; 0</b>, sodass die Kongruenz erfüllt ist:`}));
   box.append(el('p', {class: 'math'}, `${fmt(t.a)} + x ≡ ${fmt(t.b)} mod ${t.m}`));
-  t.x1 = numInput(); t.x2 = numInput();
+  t.x1 = numInput('', true); t.x2 = numInput('', true);
   t.x1.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
   t.x2.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
   if (t.two) box.append(el('div', {class: 'row'}, el('label', {}, 'x₁ =', t.x1), el('label', {}, 'x₂ =', t.x2)));
@@ -1309,13 +1310,13 @@ function renderWtr() {
   if (t.kind === 'dec') {
     box.append(el('p', {html: `Über eine ganze Zahl <b>a</b> ist bekannt, dass im WTR bei der Rechnung <b>a : ${t.m}</b> hinter dem Komma die Ziffern <b>${t.after}</b> erscheinen.`}),
       el('p', {class: 'small'}, `Welcher Rest entsteht bei der Rechnung a : ${t.m}?`));
-    t.rIn = numInput(); t.rIn.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
+    t.rIn = numInput('', true); t.rIn.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
     box.append(el('div', {class: 'row'}, el('label', {}, 'Rest =', t.rIn)));
   } else {
     box.append(el('p', {html: `Bestimme mit der <b>WTR-Regel</b> den Rest der Rechnung <b>${t.a} : ${t.m}</b>.`}),
       el('div', {class: 'screen'}, `${t.a} : ${t.m} ${t.full.endsWith('…') ? '≈' : '='} ${t.full}`),
       el('p', {class: 'small'}, `Lies die Vorkommastelle ab, ersetze sie durch 0 und multipliziere mit ${t.m}.`));
-    t.qIn = numInput(); t.rIn = numInput();
+    t.qIn = numInput('', true); t.rIn = numInput('', true);
     t.qIn.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
     t.rIn.onkeydown = e => { if (e.key === 'Enter') runCheck(); };
     box.append(el('div', {class: 'row'}, el('label', {}, 'Vorkommastelle:', t.qIn), el('label', {}, `Rest bei ${t.a} : ${t.m}:`, t.rIn)));

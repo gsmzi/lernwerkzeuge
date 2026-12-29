@@ -47,6 +47,7 @@ Dazu `if (!ok) lockCheck();` beim Werten, `unlockCheck();` beim Erzeugen einer n
 ## Bedienung
 
 - **Die Aufgabe bleibt beim Antworten sichtbar.** Keine aufklappenden Menüs mit vielen Einträgen, denn sie legen sich über die Aufgabe. Längere Auswahlen stehen als feste Liste daneben: auf breiten Bildschirmen zwei Spalten, schmal untereinander mit eigenem Scrollbereich.
+- **Die Zahlentastatur (`inputmode="decimal"` oder `"numeric"`) gibt es nur bei Feldern, die nie negativ sind.** Auf dem iPhone fehlen ihr Minuszeichen, `/` und `%`, bei `numeric` auch das Komma; negative Lösungen lassen sich dort nicht eintippen. Kann ein Feld in irgendeiner Aufgabe negativ sein oder einen Bruch oder Prozent verlangen, bekommt es immer `inputmode="text"`. Würde man nur bei negativen Lösungen umschalten, verriete die Tastatur das Vorzeichen.
 - Desktop und Handy müssen beide funktionieren, ohne waagerechtes Scrollen der Seite. Lange Terme und Formeln dürfen in schmalen Spalten umbrechen. Grid-Spalten mit `minmax(0,1fr)` und `min-width:0` anlegen, denn `1fr` wird nicht schmaler als der Inhalt; breite Teile scrollen in ihrem eigenen Panel.
 - Bewährter Aufbau eines Trainers: Reiter für Aufgabentypen, Stufen leicht / mittel / schwer, Aufgabe, Knöpfe „Prüfen“, „Tipp“, „Neue Aufgabe“, Rückmeldung, aufklappbare Begriffe. Abweichende Namen in bestehenden Tools nicht ungefragt vereinheitlichen.
 - **Die Stufenwahl muss auffallen,** z. B. als eigener Block mit Karten direkt über der Aufgabe. Einen kleinen Umschalter in der Kopfzeile haben alle Lernenden einer Klasse übersehen.
