@@ -21,7 +21,7 @@ Vor dem Fertigstellen fragen: Wie käme jemand ohne Nachdenken zur Lösung? Typi
 - **Hilfen im Aufgabenmodus:** Animationen oder Anzeigen, die das Ergebnis zeigen, sind dort klar gesperrt. Gesperrtes nennt den Grund oder die Restzeit, sonst wirkt es wie ein Fehler.
 - **Selbst bestimmen statt ablesen:** Was geübt werden soll, wird abgefragt und nicht vorgegeben, auch nicht in der Rückmeldung zum vorigen Schritt. Auf Stufe schwer darf mehr selbst bestimmt werden als auf leicht.
 - **Aufbau der Aufgabe verrät die Lösung:** Schon die Auswahl der Felder darf nichts zeigen, z. B. welche Atome sich ändern. Auf Stufe schwer kommen deshalb Ablenker dazu.
-- **Auswahlmöglichkeiten:** Keine doppelten Optionen (auch keine, die nur gleich aussehen), und die Reihenfolge verrät nichts.
+- **Auswahlmöglichkeiten:** Keine doppelten Optionen (auch keine, die nur gleich aussehen), und die Reihenfolge verrät nichts. Auch die Länge verrät nichts: Die richtige Antwort wird leicht die längste, weil sie genau formuliert ist. Falsche Antworten deshalb ähnlich lang und genau schreiben und im Massentest zählen, wie oft die richtige die längste ist (bei vier Optionen etwa ein Viertel).
 
 Punkte zählen nur beim ersten Versuch.
 
