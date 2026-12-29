@@ -59,6 +59,16 @@ sub,sup{line-height:0}
 .tpl{display:grid;gap:8px;margin:8px 0}
 .tpl label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;font-family:var(--mono);max-width:100%}
 .tpl label:has(input[type=radio]:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts label{display:flex;align-items:baseline;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-width:0;line-height:1.6}
+.opts label span{min-width:0;overflow-wrap:anywhere}
+.opts label:has(input:checked),.bilder label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opts label:has(input:checked) .f{background:var(--panel)}
+.task p.zitat{margin:10px 0;padding:8px 12px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0}
+.bilder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.bilder label{border:1px solid var(--line);border-radius:8px;padding:6px;cursor:pointer;font-weight:600;min-width:0}
+svg.mini{width:100%;height:auto;display:block}
+.einzel{max-width:340px;margin:8px 0}
 .scroll{overflow-x:auto;max-width:100%}
 table.vt{border-collapse:collapse;margin:8px 0;font-family:var(--mono)}
 table.vt th,table.vt td{border:1px solid var(--line);padding:4px 10px;text-align:center;white-space:nowrap}
@@ -71,6 +81,7 @@ table.ov{border-collapse:collapse;margin:6px 0;font-size:.95rem}
 table.ov th,table.ov td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
 table.ov th{background:var(--accent-soft)}
 footer{max-width:980px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.85rem}
+@media (max-width:760px){.bilder{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.levels{grid-template-columns:minmax(0,1fr)} input.num.expr{width:100%}}
 </style></head>
 <body>
@@ -267,7 +278,8 @@ function parseExpr(raw) {
 const APP = {mode: 'fort', level: 'leicht', task: null, score: {}};
 const MODES = [
   ['fort', 'Folge fortsetzen'], ['er', 'Explizit oder rekursiv?'], ['vor', 'Folgenvorschrift aufstellen'], ['zwei', 'Aus zwei Gliedern'],
-  ['art', 'Wachstumsart erkennen'], ['auf', 'Vorschrift aufstellen'], ['sk', 'S und k bestimmen'], ['erst', 'Wann erstmals?']
+  ['art', 'Wachstumsart erkennen'], ['bild', 'Schaubild zuordnen'], ['auf', 'Vorschrift aufstellen'], ['sk', 'S und k bestimmen'], ['erst', 'Wann erstmals?'],
+  ['urt', 'Beurteilen und begründen']
 ];
 function loadScore() { try { APP.score = JSON.parse(localStorage.getItem('fw-score')) || {}; } catch (e) { APP.score = {}; } }
 function saveScore() { try { localStorage.setItem('fw-score', JSON.stringify(APP.score)); } catch (e) {} }
@@ -474,9 +486,11 @@ const tipEr = () => fb('tip', 'Explizit: Es kommt nur n vor – setze n = 2, 3, 
 // ===================================================================
 function genVor() {
   const lv = APP.level;
-  const pool = lv === 'leicht' ? ['ari', 'geo', 'text_ari'] : lv === 'mittel' ? ['ari', 'geo', 'text_geo_ct', 'quad'] : ['dreieck', 'altquad', 'abstand', 'fib', 'text_geo_ct'];
+  const pool = lv === 'leicht' ? ['ari', 'geo', 'text_ari'] : lv === 'mittel' ? ['ari', 'geo', 'geo', 'text_geo_ct', 'quad'] : ['geo', 'dreieck', 'altquad', 'abstand', 'fib', 'text_geo_ct'];
   const fam = pick(pool);
-  let f, promptHtml, needExp = true, needRec = true, order = 1, unit = '', expSol = '', recSolNp1 = '', recSolN = '', extra = [];
+  // Ob die Folge arithmetisch oder geometrisch ist, soll man selbst erkennen (in der Arbeit steht es auch nicht dabei)
+  const FUENF = (zusatz = '') => `<p>Gegeben sind die ersten fünf Glieder einer Folge${zusatz}:</p>`;
+  let f, promptHtml, needExp = true, needRec = true, order = 1, unit = '', expSol = '', recSolNp1 = '', recSolN = '', extra = [], artSol = '';
   if (fam === 'ari') {
     const a1 = lv === 'leicht' ? rnd(1, 15) : rnd(-10, 30);
     const d = lv === 'leicht' ? rnd(2, 8) : pick([-7, -5, -4, -3, -2, 3, 4, 6, 8]);
@@ -484,16 +498,18 @@ function genVor() {
     expSol = `${a_('n')} = ${fmt(a1)} + (n − 1) · ${par(d)} (oder ${fmt(d)}n${a1 - d ? sgn(a1 - d) : ''})`;
     recSolNp1 = `${a_('n+1')} = ${a_('n')}${sgn(d)}; ${a_(1)} = ${fmt(a1)}`;
     recSolN = `${a_('n')} = ${a_('n−1')}${sgn(d)}; ${a_(1)} = ${fmt(a1)}`;
-    promptHtml = `<p>Die ersten fünf Glieder einer arithmetischen Folge:</p><div class="seq">${[1, 2, 3, 4, 5].map(n => fmt(f(n))).join(';  ')};  …</div>`;
+    artSol = `Arithmetische Folge mit d = ${fmt(d)}`;
+    promptHtml = `${FUENF()}<div class="seq">${[1, 2, 3, 4, 5].map(n => fmt(f(n))).join(';  ')};  …</div>`;
   }
   if (fam === 'geo') {
-    const q = lv === 'leicht' ? pick([2, 3]) : pick([0.5, 1.5, 2, 3]);
-    const a1 = q === 0.5 ? pick([32, 48, 64, 80, 160]) : q === 1.5 ? pick([16, 32, 64]) : rnd(1, 5);
+    const q = lv === 'leicht' ? pick([2, 3]) : lv === 'mittel' ? pick([0.5, 1.5, 2, 3, -2, -2, -3]) : pick([-0.5, -0.5, -1.5, -2, -3]);
+    const a1 = Math.abs(q) === 0.5 ? pick([32, 48, 64, 80, 160]) : Math.abs(q) === 1.5 ? pick([16, 32, 64]) : rnd(1, 5) * (lv === 'schwer' && Math.random() < 0.4 ? -1 : 1);
     f = n => r10(a1 * q ** (n - 1), 10);
-    expSol = `${a_('n')} = ${fmt(a1)} · ${par(q)}<sup>n−1</sup>`;
+    expSol = `${a_('n')} = ${fmt(a1)} · ${par(q)}<sup>n−1</sup>${q < 0 ? ` (negative Basis in Klammern, z. B. <code>${fmt(a1)}*(${fmt(q)})^(n-1)</code>)` : ''}`;
     recSolNp1 = `${a_('n+1')} = ${a_('n')} · ${par(q)}; ${a_(1)} = ${fmt(a1)}`;
     recSolN = `${a_('n')} = ${a_('n−1')} · ${par(q)}; ${a_(1)} = ${fmt(a1)}`;
-    promptHtml = `<p>Die ersten fünf Glieder einer geometrischen Folge:</p><div class="seq">${[1, 2, 3, 4, 5].map(n => fmt(f(n))).join(';  ')};  …</div>`;
+    artSol = `Geometrische Folge mit q = ${fmt(q)}`;
+    promptHtml = `${FUENF()}<div class="seq">${[1, 2, 3, 4, 5].map(n => fmt(f(n))).join(';  ')};  …</div>`;
   }
   if (fam === 'text_ari') {
     const a1 = rnd(5, 20), d = rnd(2, 6);
@@ -519,7 +535,8 @@ function genVor() {
     expSol = `${a_('n')} = n²`;
     recSolNp1 = `${a_('n+1')} = ${a_('n')} + 2n + 1; ${a_(1)} = 1`;
     recSolN = `${a_('n')} = ${a_('n−1')} + 2n − 1; ${a_(1)} = 1`;
-    promptHtml = `<p>Die Folge der Quadratzahlen:</p><div class="seq">1;  4;  9;  16;  25;  …</div>`;
+    artSol = 'Folge der Quadratzahlen';
+    promptHtml = `${FUENF()}<div class="seq">1;  4;  9;  16;  25;  …</div>`;
   }
   if (fam === 'dreieck') {
     f = n => n * (n + 1) / 2;
@@ -532,7 +549,8 @@ function genVor() {
     needRec = false;
     f = n => (n % 2 ? 1 : -1) * n * n;
     expSol = `${a_('n')} = (−1)<sup>n+1</sup> · n²`;
-    promptHtml = `<p>Die Folge der Quadratzahlen mit wechselndem Vorzeichen (stelle die <b>explizite</b> Vorschrift auf):</p><div class="seq">1;  −4;  9;  −16;  25;  …</div>`;
+    artSol = 'Quadratzahlen mit wechselndem Vorzeichen';
+    promptHtml = `${FUENF(' (stelle die <b>explizite</b> Vorschrift auf)')}<div class="seq">1;  −4;  9;  −16;  25;  …</div>`;
   }
   if (fam === 'abstand') {
     needExp = false;
@@ -540,7 +558,8 @@ function genVor() {
     f = n => c + n * (n - 1) / 2;
     recSolNp1 = `${a_('n+1')} = ${a_('n')} + n; ${a_(1)} = ${c}`;
     recSolN = `${a_('n')} = ${a_('n−1')} + n − 1; ${a_(1)} = ${c}`;
-    promptHtml = `<p>Eine Folge, bei der der Abstand von einem Glied zum nächsten immer um 1 wächst (stelle die <b>rekursive</b> Vorschrift auf):</p><div class="seq">${[1, 2, 3, 4, 5].map(n => fmt(f(n))).join(';  ')};  …</div>`;
+    artSol = 'Der Abstand von einem Glied zum nächsten wächst immer um 1';
+    promptHtml = `${FUENF(' (stelle die <b>rekursive</b> Vorschrift auf)')}<div class="seq">${[1, 2, 3, 4, 5].map(n => fmt(f(n))).join(';  ')};  …</div>`;
   }
   if (fam === 'fib') {
     needExp = false; order = 2;
@@ -553,7 +572,7 @@ function genVor() {
     extra = [6, 7];
     promptHtml = `<p>${classic ? 'Die <b>Fibonacci-Folge</b>:' : 'Eine Fibonacci-artige Folge:'} Jedes Glied ist die Summe der beiden Vorgänger (stelle die <b>rekursive</b> Vorschrift auf und berechne ${a_(6)}, ${a_(7)}):</p><div class="seq">${[1, 2, 3, 4, 5].map(n => fmt(f(n))).join(';  ')};  …</div>`;
   }
-  return {fam, f, promptHtml, needExp, needRec, order, unit, expSol, recSolNp1, recSolN, extra, recMode: 'np1'};
+  return {fam, f, promptHtml, needExp, needRec, order, unit, expSol, recSolNp1, recSolN, extra, artSol, recMode: 'np1'};
 }
 function renderVor() {
   const t = APP.task, box = $('#task'); box.innerHTML = '';
@@ -639,6 +658,7 @@ function checkVor() {
         if (t.fam === 'text_geo_ct' && near(y, want * 100, Math.max(1e-4, 1e-5 * Math.abs(want * 100)))) {
           return bad('Deine explizite Vorschrift rechnet in Cent statt in Euro. Rechne den Startwert in Euro um (z. B. 10 Cent = 0,10 €).');
         }
+        if (t.fam === 'geo' && near(y, -want, 1e-6 * Math.abs(want)) && /-[\d.,]+(\^|\*\*)/.test(clean($('#vor_exp').value))) return bad('Setze eine negative Basis in Klammern, z. B. <code>(-5)^(n-1)</code>. Ohne Klammern gilt das Minuszeichen nicht für die Potenz, sondern für das ganze Ergebnis.');
         return bad(`Deine explizite Vorschrift stimmt noch nicht: Für n = ${n} liefert sie ${isFinite(y) && !isNaN(y) ? fmt(y, 4) : 'keinen gültigen Wert'}${soll(n)}`);
       }
     }
@@ -682,7 +702,7 @@ function checkVor() {
   good(solVor());
 }
 function solVor() {
-  const t = APP.task, parts = [];
+  const t = APP.task, parts = t.artSol ? [t.artSol] : [];
   if (t.needExp) parts.push('Explizit: ' + t.expSol);
   if (t.needRec) parts.push('Rekursiv: ' + (t.recMode === 'n' ? t.recSolN : t.recSolNp1));
   if (t.extra.length) parts.push(t.extra.map(i => `${a_(i)} = ${fmt(t.f(i))}`).join('; '));
@@ -690,9 +710,10 @@ function solVor() {
 }
 const tipVor = () => {
   const t = APP.task;
-  if (t.fam === 'ari' || t.fam === 'text_ari') return fb('tip', 'Bestimme den konstanten Abstand d = a<sub>2</sub> − a<sub>1</sub>. Explizit: a<sub>n</sub> = a<sub>1</sub> + (n − 1) · d. Rekursiv: a<sub>n+1</sub> = a<sub>n</sub> + d (oder a<sub>n</sub> = a<sub>n−1</sub> + d).');
-  if (t.fam === 'geo' || t.fam === 'text_geo_ct') return fb('tip', 'Bestimme den Faktor q = a<sub>2</sub> : a<sub>1</sub>. Explizit: a<sub>n</sub> = a<sub>1</sub> · q<sup>n−1</sup>. Rekursiv: a<sub>n+1</sub> = a<sub>n</sub> · q. Achte bei Cent auf die Umrechnung in Euro!');
-  if (t.fam === 'quad') return fb('tip', 'Quadratzahlen: explizit n². Für den Sprung von a<sub>n</sub> zu a<sub>n+1</sub> rechne (n + 1)² − n² = 2n + 1.');
+  if (t.fam === 'ari' || t.fam === 'geo') return fb('tip', 'Vergleiche zuerst die Differenzen aufeinanderfolgender Glieder, dann die Quotienten. Gleiche Differenzen d: a<sub>n</sub> = a<sub>1</sub> + (n − 1) · d und a<sub>n+1</sub> = a<sub>n</sub> + d. Gleiche Quotienten q: a<sub>n</sub> = a<sub>1</sub> · q<sup>n−1</sup> und a<sub>n+1</sub> = a<sub>n</sub> · q. Eine negative Basis steht in Klammern.');
+  if (t.fam === 'text_ari') return fb('tip', 'Bestimme den konstanten Abstand d = a<sub>2</sub> − a<sub>1</sub>. Explizit: a<sub>n</sub> = a<sub>1</sub> + (n − 1) · d. Rekursiv: a<sub>n+1</sub> = a<sub>n</sub> + d (oder a<sub>n</sub> = a<sub>n−1</sub> + d).');
+  if (t.fam === 'text_geo_ct') return fb('tip', 'Bestimme den Faktor q = a<sub>2</sub> : a<sub>1</sub>. Explizit: a<sub>n</sub> = a<sub>1</sub> · q<sup>n−1</sup>. Rekursiv: a<sub>n+1</sub> = a<sub>n</sub> · q. Achte bei Cent auf die Umrechnung in Euro!');
+  if (t.fam === 'quad') return fb('tip', 'Weder die Differenzen noch die Quotienten sind gleich. Vergleiche mit den Quadratzahlen n². Für den Sprung von a<sub>n</sub> zu a<sub>n+1</sub> rechne (n + 1)² − n² = 2n + 1.');
   if (t.fam === 'dreieck') return fb('tip', 'Dreieckszahlen: explizit n · (n + 1) / 2. Rekursiv kommt bei jedem Schritt die nächste natürliche Zahl dazu.');
   if (t.fam === 'altquad') return fb('tip', 'Die Beträge sind Quadratzahlen n². Für das Vorzeichen +, −, +, −, … nutzt man (−1)<sup>n+1</sup>.');
   if (t.fam === 'abstand') return fb('tip', 'Vergleiche die Differenzen: a<sub>2</sub> − a<sub>1</sub> = 1, a<sub>3</sub> − a<sub>2</sub> = 2, a<sub>4</sub> − a<sub>3</sub> = 3, … Also a<sub>n+1</sub> = a<sub>n</sub> + n.');
@@ -908,7 +929,104 @@ function checkArt() {
 const tipArt = () => fb('tip', 'Linear: gleiche Differenzen. Exponentiell: gleiche Quotienten (gleicher Faktor). Beschränkt: Die Differenzen werden immer kleiner, und zwar jedes Mal mit demselben Faktor; der Bestand nähert sich einer Schranke. Logistisch: Die Differenzen werden erst größer und dann wieder kleiner.');
 
 // ===================================================================
-// 6) Vorschrift aufstellen (Wachstum)
+// 6) Schaubild zuordnen (statt „Skizziere den Verlauf“)
+// ===================================================================
+// Alle Größen sind Vielfache von U, damit Startwert und Schranke auf Gitterlinien liegen oder gut ablesbar sind (Achse 0 bis 10 U).
+const BN = 10;
+const kLog = {5: 0.2, 6: 0.15, 7: 0.12, 8: 0.1, 9: 0.1}; // k = Wert : U, dann ist die S-Kurve in 10 Schritten vollständig
+const AEND = [['gleich', 'bleibt immer gleich'], ['groesser', 'wird immer größer'], ['kleiner', 'wird immer kleiner'], ['erst', 'wird erst größer, dann kleiner']];
+const aendVon = g => g.type === 'lin' ? 'gleich' : g.type === 'log' ? 'erst' : g.type === 'exp' && g.k > 0 ? 'groesser' : 'kleiner';
+const langVon = g => g.type === 'lin' ? (g.k > 0 ? 'auf' : 'ab') : g.type === 'exp' ? (g.k > 0 ? 'auf' : 0) : g.S;
+function genBild() {
+  const lv = APP.level;
+  for (;;) {
+    const U = pick([10, 20, 50, 100]);
+    const lin = (b, e) => ({type: 'lin', B0: b * U, k: r10((e - b) * U / BN, 6)});
+    const ex = (b, k) => ({type: 'exp', B0: b * U, k});
+    const be = (b, s, k) => ({type: 'beschr', B0: b * U, S: s * U, k});
+    const lo = (b, s) => ({type: 'log', B0: b * U, S: s * U, k: r10(kLog[s] / U, 6)});
+    let g, andere, ab = false;
+    if (lv === 'leicht') {
+      const s = pick([7, 8, 9]), alle = [lin(1, s), ex(1, pick([0.2, 0.25])), be(1, s, pick([0.3, 0.4])), lo(1, s)];
+      g = pick(alle); andere = alle.filter(x => x !== g);
+    } else if (lv === 'mittel') {
+      const v = pick(['auf', 'ab', 'expab', 'log', 'linab']);
+      if (v === 'auf') { const b = pick([1, 2]), s = pick([6, 8, 9]), k = pick([0.2, 0.3, 0.4]); g = be(b, s, k); andere = [be(b, s === 6 ? 9 : 5, k), be(pick([4, 5]), s, k), lo(1, s), lin(b, s), be(s, b, k)]; }
+      if (v === 'ab') { const b = pick([8, 9, 10]), s = pick([2, 3]), k = pick([0.2, 0.3]); g = be(b, s, k); andere = [ex(b, -k), be(b, s + 3, k), lin(b, s), be(s, b, k), be(6, s, k)]; }
+      if (v === 'expab') { const b = pick([8, 10]), k = pick([0.2, 0.25, 0.3]); g = ex(b, -k); andere = [lin(b, 1), be(b, 3, k), ex(5, -k), ex(1, k), be(b, 5, k)]; }
+      if (v === 'log') { const s = pick([6, 8, 9]); g = lo(1, s); andere = [be(1, s, 0.3), lo(1, s === 6 ? 9 : 5), ex(1, 0.25), lo(4, s), lin(1, s)]; }
+      if (v === 'linab') { const b = pick([8, 9, 10]), e = pick([1, 2]); g = lin(b, e); andere = [ex(b, -0.25), lin(b, 5), lin(e, b), be(b, 3, 0.3), lin(6, e)]; }
+    } else {
+      const v = pick(['auf', 'auf', 'ab', 'ab', 'log']);
+      if (v === 'auf') { ab = true; const b = pick([2, 3, 4]), s = pick([7, 8, 9]), k = pick([0.2, 0.25, 0.4]); g = be(b, s, k); andere = [ex(b, -k), be(b, 5, k), be(b, r10(s * k), k), lin(b, s), be(b, s, k === 0.4 ? 0.1 : 0.6), lo(b, s)]; }
+      if (v === 'ab') { ab = true; const b = pick([8, 9, 10]), s = pick([2, 3, 4]), k = pick([0.2, 0.25, 0.4]); g = be(b, s, k); andere = [ex(b, -k), be(b, s === 4 ? 6 : 5, k), be(b, s, k === 0.4 ? 0.1 : 0.6), lin(b, s), be(s, b, k)]; }
+      if (v === 'log') { const s = pick([5, 6, 8, 9]); const b = s >= 8 ? pick([1, 2]) : 1; g = lo(b, s); andere = [be(b, s, 0.3), lo(b, s === 9 ? 6 : 9), lo(b + 2, s), ex(b, b === 1 ? 0.25 : 0.15), lin(b, s)]; }
+    }
+    andere = andere.filter(x => x.S !== x.B0); // sonst bliebe der Bestand konstant
+    [g, ...andere].forEach(x => { x.next = nextOf(x); x.v = series(x, BN); });
+    // Nur Schaubilder nebeneinander stellen, die man mit bloßem Auge unterscheiden kann
+    const oben = 10.4 * U, sicht = x => x.v.map(b => Math.min(b, oben));
+    const nah = (x, y) => { const p = sicht(x), q = sicht(y); return Math.max(...p.map((b, t) => Math.abs(b - q[t]))) < 1.3 * U; };
+    const wahl = [g];
+    for (const x of shuffle(andere)) if (wahl.length < 4 && !wahl.some(y => nah(x, y))) wahl.push(x);
+    if (wahl.length < 4) continue;
+    const opts = shuffle(wahl);
+    return {g, U, ab, opts, richtig: opts.indexOf(g), umgekehrt: Math.random() < 0.4, w1: null, w2: null};
+  }
+}
+const regelBild = (g, ab) => `${F(`B(0) = ${fmt(g.B0)}`)}, ${F(ab && g.type === 'beschr' ? `B(t + 1) = ${fmt(1 - g.k)} · B(t) + ${fmt(g.k * g.S)}` : ruleText(g))}`;
+// Schaubild mit festen Achsen (0 bis 10 U); schranke zeichnet zusätzlich S gestrichelt ein
+function mini(g, U, schranke) {
+  const W = 200, H = 170, L = 44, R = 8, T = 8, Bm = 24, x = t => L + t * (W - L - R) / BN, y = b => H - Bm - b / (10.4 * U) * (H - Bm - T);
+  let s = `<svg class="mini" viewBox="0 0 ${W} ${H}" role="img" aria-label="Punkte: ${g.v.map((b, t) => t % 2 ? '' : `B(${t}) ≈ ${fmt(b, 0)}`).filter(Boolean).join(', ')}">`;
+  for (let i = 0; i <= 10; i++) s += `<line x1="${L}" x2="${W - R}" y1="${y(i * U).toFixed(1)}" y2="${y(i * U).toFixed(1)}" stroke="${i ? 'var(--line)' : 'currentColor'}"/>` + (i % 2 ? '' : `<text x="${L - 5}" y="${(y(i * U) + 4.5).toFixed(1)}" font-size="13" text-anchor="end" fill="currentColor">${fmt(i * U)}</text>`);
+  s += `<line x1="${L}" x2="${L}" y1="${T}" y2="${H - Bm}" stroke="currentColor"/>` + [0, 5, 10].map(t => `<text x="${x(t)}" y="${H - 8}" font-size="13" text-anchor="middle" fill="currentColor">${t}</text>`).join('') + `<text x="${x(7.5)}" y="${H - 8}" font-size="13" text-anchor="middle" fill="currentColor">t</text>`;
+  if (schranke && g.S != null) s += `<line x1="${L}" x2="${W - R}" y1="${y(g.S).toFixed(1)}" y2="${y(g.S).toFixed(1)}" stroke="var(--err)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  g.v.forEach((b, t) => { if (b <= 10.4 * U) s += `<circle cx="${x(t).toFixed(1)}" cy="${y(b).toFixed(1)}" r="3.4" fill="var(--accent)"/>`; });
+  return s + '</svg>';
+}
+const ABCD = 'ABCD';
+function renderBild() {
+  const t = APP.task, box = $('#task'); box.innerHTML = '';
+  if (t.umgekehrt) {
+    box.append(el('p', {}, 'Das Schaubild zeigt einen Bestand B(t):'), el('div', {class: 'einzel', html: mini(t.g, t.U)}));
+    box.append(el('div', {class: 'step'}, '1. Welche Vorschrift gehört dazu?'));
+    box.append(optList('w1', t.opts.map((g, i) => [i, regelBild(g, t.ab)])));
+  } else {
+    box.append(el('div', {class: 'ctx', html: `Ein Bestand entwickelt sich nach ${regelBild(t.g, t.ab)}.`}));
+    box.append(el('p', {class: 'small'}, 'Skizziere den Verlauf zuerst selbst: Startwert, Schranke, wo ist er steil?'));
+    box.append(el('div', {class: 'step'}, '1. Welches Schaubild passt?'));
+    box.append(el('div', {class: 'bilder', role: 'radiogroup'}, t.opts.map((g, i) => el('label', {}, el('span', {}, el('input', {type: 'radio', name: 'w1', onchange: () => { APP.task.w1 = i; }}), ' ' + ABCD[i]), el('span', {html: mini(g, t.U)})))));
+  }
+  box.append(el('div', {class: 'step'}, '2. Wie entwickelt sich die Änderung von Schritt zu Schritt (ohne Vorzeichen)?'));
+  box.append(choiceRow('w2', AEND));
+}
+function checkBild() {
+  const t = APP.task, g = t.g;
+  if (t.w1 == null || t.w2 == null) return fb('tip', `Wähle zuerst ${t.w1 == null ? (t.umgekehrt ? 'eine Vorschrift' : 'ein Schaubild') : 'aus, wie sich die Änderung entwickelt'}.`);
+  const c = t.opts[t.w1], was = t.umgekehrt ? 'Die Vorschrift' : 'Das Schaubild';
+  if (c !== g) {
+    if (c.B0 !== g.B0) return bad(`${was} passt nicht. Vergleiche zuerst den Startwert B(0) mit dem Punkt bei t = 0.`);
+    if (langVon(c) !== langVon(g)) return bad(`${was} passt nicht. Der Startwert stimmt, der weitere Verlauf nicht. Überlege, ob sich B(t) auf lange Sicht einem Wert nähert und welchem.${t.ab ? ' Berechne auch B(1).' : ''}`);
+    return bad(`${was} passt nicht. Startwert und langfristiger Wert stimmen. Berechne B(1) und B(2) und vergleiche, wie stark sich der Bestand am Anfang ändert.`);
+  }
+  if (t.w2 !== aendVon(g)) return bad(`${was} passt, die zweite Antwort nicht. Vergleiche die Abstände von Punkt zu Punkt in senkrechter Richtung.`);
+  good(solBild());
+}
+function solBild() {
+  const {g, U, ab, richtig, umgekehrt} = APP.task, S = fmt(g.S ?? 0), ende = g.S == null ? '' : `, Schranke S = ${S} (gestrichelt)`;
+  const text = {
+    lin: 'Die Änderung ist in jedem Schritt gleich, die Punkte liegen auf einer Geraden.',
+    exp: g.k > 0 ? 'Die Änderung ist proportional zum Bestand, die Punkte steigen immer steiler an.' : 'Die Änderung ist proportional zum Bestand. Der Bestand fällt am Anfang am stärksten und nähert sich 0.',
+    beschr: `Die Änderung ist proportional zum Abstand zu S = ${S}. Am Anfang ist der Verlauf am steilsten, dann wird er immer flacher.`,
+    log: `S-Kurve: Die Änderung ist am Anfang klein, bei etwa ${fmt((g.S ?? 0) / 2)} (halbe Schranke) am größten und wird dann wieder kleiner.`
+  }[g.type];
+  return `${umgekehrt ? `Vorschrift: ${regelBild(g, ab)}.` : `Schaubild ${ABCD[richtig]}.`}${ab ? ` Umgeformt: ${F(ruleText(g))}.` : ''} Start bei B(0) = ${fmt(g.B0)}${ende}. ${text} Die Änderung ${AEND.find(a => a[0] === aendVon(g))[1]}.<div class="einzel">${mini(g, U, true)}</div>`;
+}
+const tipBild = () => fb('tip', 'Gehe der Reihe nach vor: Wo startet B(0)? Gibt es eine Schranke, der sich der Bestand nähert? Steht B(t) allein, S − B(t) oder beides in der Änderungsrate? Berechne im Zweifel B(1) und B(2).' + (APP.task.ab ? ' Bei a · B(t) + b findest du die Schranke durch Umformen: b = k · S mit k = 1 − a.' : ''));
+
+// ===================================================================
+// 7) Vorschrift aufstellen (Wachstum)
 // ===================================================================
 function genAuf() {
   const lv = APP.level;
@@ -1080,13 +1198,13 @@ function solAuf() { const t = APP.task, v = series(t.g, t.T); return `B(0) = ${f
 const tipAuf = () => fb('tip', 'Linear: immer gleicher Betrag. Exponentiell: Anteil vom Bestand (Abnahme mit Minus). Beschränkt: Anteil vom Abstand (S − B(t)); k bleibt auch beim Abkühlen positiv! Bei Zufluss x und prozentualem Abfluss p gilt S = x : p. Beim Würfelspiel: Welcher Anteil der Würfel zeigt im Mittel eine 6? Logistisch: r(t) = k · B(t) · (S − B(t)); ist B(1) gegeben, löse B(1) = B(0) + k · B(0) · (S − B(0)) nach k auf.');
 
 // ===================================================================
-// 7) S und k bestimmen
+// 8) S und k bestimmen
 // ===================================================================
 function genSk() {
   const lv = APP.level;
   let k = pick([0.05, 0.1, 0.2, 0.25, 0.4, 0.5]);
-  const v = lv === 'leicht' ? pick(['werte', 'werte', 'wuerfel']) : lv === 'mittel' ? pick(['form', 's0', 'teich', 'log_einfach']) : pick(['form2', 'drei', 'drei', 'log_schwer', 'log_schwer']);
-  let kind = 'beschr', S, html, B0, kRel = 0;
+  const v = lv === 'leicht' ? pick(['werte', 'werte', 'wuerfel']) : lv === 'mittel' ? pick(['form', 's0', 'teich', 'log_einfach', 'aus_k', 'aus_k']) : pick(['form2', 'drei', 'drei', 'log_schwer', 'log_schwer', 'aus_k', 'aus_k']);
+  let kind = 'beschr', S, html, B0, B2, unit = '', kRel = 0;
   if (v === 'wuerfel') {
     S = pick([120, 600, 1200]); k = 1 / 6; kRel = 0.005;
     html = `Beim Würfelspiel startet man mit ${fmt(S)} Würfeln (B(0) = 0). In jeder Runde wird jede 6 entfernt. Nach der ersten Runde erwartet man ${fmt(S / 6)} Punkte. Bestimme S und k (k als Bruch oder auf mind. 3 Nachkommastellen).`;
@@ -1094,6 +1212,21 @@ function genSk() {
     S = rnd(18, 32); B0 = Math.random() < 0.5 ? rnd(2, 9) : rnd(60, 95);
     const B1 = r10(B0 + k * (S - B0), 6);
     html = `Ein Getränk mit ${B0} °C steht in einem Raum mit ${S} °C. Seine Temperatur ändert sich nach den Regeln des beschränkten Wachstums. Nach einer Minute hat es ${fmt(B1)} °C. Bestimme S und k (1 Zeitschritt = 1 Minute).`;
+  } else if (v === 'aus_k') {
+    // k ist gegeben, die Schranke gesucht
+    k = pick([0.05, 0.1, 0.2, 0.25]);
+    let B1;
+    do {
+      if (lv === 'mittel' || Math.random() < 0.4) {
+        k = pick([0.05, 0.1, 0.2]); S = pick([400, 500, 600, 800]); B0 = pick([100, 150, 200, 300]); B1 = r10(B0 + k * (S - B0), 6); unit = 'Mitgliedern';
+        const j = rnd(2021, 2025);
+        html = `Die Zahl der Mitglieder eines Vereins wächst beschränkt mit dem Faktor <span class="f">k = ${fmt(k)}</span> pro Jahr. Im Jahr ${j} (t = 0) hat der Verein ${B0} Mitglieder, im Jahr ${j + 1} sind es ${fmt(B1)}. Welche Mitgliederzahl ist nach diesem Modell höchstens zu erwarten?`;
+      } else {
+        S = rnd(16, 24); B0 = pick([60, 70, 80, 90]); B1 = r10(B0 + k * (S - B0), 6); unit = '°C';
+        html = `Eine Suppe kühlt nach den Regeln des beschränkten Wachstums mit dem Faktor <span class="f">k = ${fmt(k)}</span> pro Minute ab. Am Anfang hat sie ${B0} °C, nach einer Minute ${fmt(B1)} °C. Welcher Temperatur nähert sie sich an?`;
+      }
+    } while (unit === 'Mitgliedern' && !Number.isInteger(B1));
+    B2 = B1 + k * (S - B1);
   } else if (v === 's0') {
     S = 0; k = pick([0.2, 0.25, 0.5]); const a = r10(1 - k, 6);
     html = `Achilles und die Schildkröte: Der Abstand verringert sich nach <span class="f">B(t + 1) = ${fmt(a)} · B(t)</span>. Betrachte dies als Spezialfall des beschränkten Wachstums und bestimme S und k.`;
@@ -1130,12 +1263,13 @@ function genSk() {
       html = `Ein Bestand wächst beschränkt. Man kennt <span class="f">B(0) = ${fmt(B0)}</span>, <span class="f">B(1) = ${fmt(B1)}</span> und <span class="f">B(2) = ${fmt(B2)}</span>. Bestimme k und S.`;
     }
   }
-  return {v, kind, S, k, html, kRel};
+  return {v, kind, S, k, html, kRel, B0, B2, unit};
 }
 function renderSk() {
   const t = APP.task, box = $('#task'); box.innerHTML = '';
   box.append(el('div', {class: 'ctx', html: t.html}));
-  box.append(el('div', {class: 'row'}, el('label', {}, 'S =', inp('sS', '', {pos: true})), el('label', {}, 'k =', inp('sk', 's'))));
+  if (t.v === 'aus_k') box.append(el('p', {}, 'Bestimme S und berechne B(2).'), el('div', {class: 'row'}, el('label', {}, 'S =', inp('sS', '', {pos: true})), el('label', {}, 'B(2) =', inp('sB2', '', {pos: true})), el('span', {class: 'small'}, '(B(2) auf zwei Nachkommastellen gerundet)')));
+  else box.append(el('div', {class: 'row'}, el('label', {}, 'S =', inp('sS', '', {pos: true})), el('label', {}, 'k =', inp('sk', 's'))));
   box.append(el('p', {class: 'small'}, t.kind === 'log'
     ? 'Logistisches Wachstum: B(t + 1) = B(t) + k · B(t) · (S − B(t))'
     : 'Beschränktes Wachstum: B(t + 1) = B(t) + k · (S − B(t))'));
@@ -1143,6 +1277,16 @@ function renderSk() {
 const kLang = k => k === 1 / 6 ? '1/6 ≈ 0,1667' : fmt(k, 6);
 function checkSk() {
   const t = APP.task;
+  if (t.v === 'aus_k') {
+    if (!needAll(['sS', 'sB2'])) return;
+    const S = val('sS'), diff = t.k * (t.S - t.B0);
+    if (!near(S, t.S, 0.011)) {
+      if (near(S, diff / t.k, 0.011) || near(S, -diff / t.k, 0.011)) return bad('S stimmt nicht: Das ist erst der Abstand zwischen S und B(0). Welcher Wert liegt so weit von B(0) entfernt?');
+      return bad('S stimmt nicht. Setze B(0), B(1) und k in B(1) = B(0) + k · (S − B(0)) ein und löse nach S auf.');
+    }
+    if (!near(val('sB2'), t.B2, tolS(t.B2))) return bad('S stimmt, aber B(2) nicht. Rechne von B(1) aus einen Schritt weiter: B(2) = B(1) + k · (S − B(1)).');
+    return good(solSk());
+  }
   if (!needAll(['sS', 'sk'])) return;
   const S = val('sS'), k = val('sk');
   const kOk = t.kRel ? nearRel(k, t.k, t.kRel) : near(k, t.k, 1e-6);
@@ -1168,12 +1312,16 @@ function checkSk() {
     ? `S = ${fmt(t.S)}, k ≈ ${fmt(t.k, 6)}. Also B(t + 1) = B(t) + ${fmt(t.k, 6)} · B(t) · (${fmt(t.S)} − B(t)).`
     : `S = ${fmt(t.S)}, k = ${kLang(t.k)}. Also B(t + 1) = B(t) + ${kTxt(t.k, 5)} · (${fmt(t.S)} − B(t)) = ${t.k === 1 / 6 ? '5/6' : fmt(1 - t.k, 5)} · B(t) + ${fmt(t.k * t.S)}.` + (t.v === 'form2' ? ` Langfristig nähert sich die Fischzahl ${fmt(t.S)} Fischen.` : ''));
 }
-const tipSk = () => fb('tip', APP.task.kind === 'log'
+function solSk() {
+  const t = APP.task, B1 = t.B0 + t.k * (t.S - t.B0);
+  return `${fmt(B1)} = ${fmt(t.B0)} + ${fmt(t.k)} · (S − ${fmt(t.B0)}) ⇒ S − ${fmt(t.B0)} = ${fmt(B1 - t.B0)} : ${fmt(t.k)} = ${fmt(t.S - t.B0)} ⇒ S = ${fmt(t.S)}. Also B(t + 1) = B(t) + ${fmt(t.k)} · (${fmt(t.S)} − B(t)) und B(2) = ${f2(t.B2)}. Auf lange Sicht nähert sich der Bestand ${fmt(t.S)} ${t.unit} an.`;
+}
+const tipSk = () => fb('tip', APP.task.v === 'aus_k' ? 'Hier ist k gegeben und S gesucht. Setze B(0), B(1) und k in B(1) = B(0) + k · (S − B(0)) ein. Bringe B(0) auf die andere Seite und teile durch k.' : APP.task.kind === 'log'
   ? 'Lies die Schranke S aus dem Text ab (auf Einheiten achten!). Setze dann B(0), B(1) und S in B(1) = B(0) + k · B(0) · (S − B(0)) ein: k = (B(1) − B(0)) : (B(0) · (S − B(0))).'
   : 'Multipliziere die Klammer aus: B(t) + k · (S − B(t)) = (1 − k) · B(t) + k · S. Der Faktor vor B(t) ist also 1 − k, die Zahl ohne B(t) ist k · S. Sind Werte gegeben, setze B(1) = B(0) + k · (S − B(0)) an.');
 
 // ===================================================================
-// 8) Wann erstmals? (inkl. logistisches Wachstum, rel. Schwellen & Vergleich)
+// 9) Wann erstmals? (inkl. logistisches Wachstum, rel. Schwellen & Vergleich)
 // ===================================================================
 function genErst() {
   const lv = APP.level;
@@ -1281,16 +1429,372 @@ const tipErst = () => fb('tip', APP.task.kind === 'vgl'
   : 'Tippe B(0) in den Taschenrechner und rechne mit der Ans-Taste immer wieder die Vorschrift aus, z. B. Ans + 0,2 · (25 − Ans). Zähle die Schritte mit. Ist ein Prozentanteil der Schranke S gefragt, berechne zuerst diesen Grenzwert.');
 
 // ===================================================================
+// 10) Beurteilen und begründen
+// ===================================================================
+// Frei formulierte Sätze kann das Tool nicht bewerten. Deshalb: erst selbst auf Papier formulieren, dann auswählen, danach mit
+// der Musterformulierung vergleichen. Alle Teile werden nur gemeinsam gewertet, sonst wäre z. B. das Urteil nach einem Versuch klar.
+// In den Listen ist immer der erste Eintrag richtig (die Reihenfolge wird gemischt), die anderen enthalten typische Denkfehler.
+const F = s => `<span class="f">${s}</span>`;
+const pz = k => fmt(k * 100) + ' %';
+const beutel = {};
+function zieh(key, arr) { if (!beutel[key] || !beutel[key].length) beutel[key] = shuffle(arr.map((x, i) => i)); return arr[beutel[key].pop()]; } // erst wiederholen, wenn alle dran waren
+const liste = (id, q, texte) => ({id, q, art: 'liste', opts: shuffle(texte.map((x, i) => [i, x]))});
+function aussage({ctx, v, g, tipp}) {
+  const [zitat, wahr, muster] = pick(v);
+  return {ctx, zitat, muster, tipp, falsch: 'Urteil und Begründung passen so nicht.',
+    teile: [{id: 'w1', q: 'Stimmt die Aussage?', art: 'knopf', opts: [[true, 'stimmt'], [false, 'stimmt nicht']]}, liste('w2', 'Welche Begründung ist richtig?', g)],
+    ok: t => t.w1 === wahr && t.w2 === 0};
+}
+function wachstumsart({ctx, ok, g, muster, tipp}) {
+  return {ctx, muster, tipp, falsch: 'Wachstumsart und Begründung passen so nicht.',
+    teile: [{id: 'w1', q: 'Welche Wachstumsart passt am besten?', art: 'knopf', opts: Object.entries(TYPES)}, liste('w2', 'Welche Begründung passt dazu?', g)],
+    ok: t => ok.some(([a, b]) => t.w1 === a && t.w2 === b)};
+}
+function deute({ctx, fragen, zahlen = [], muster, tipp}) {
+  return {ctx, muster, tipp, falsch: 'Mindestens eine Antwort passt noch nicht.',
+    teile: [...fragen.map(([q, ...texte], i) => liste('w' + (i + 1), q, texte)), ...zahlen.map(([q, soll, tol, unit], i) => ({id: 'z' + (i + 1), q, art: 'zahl', soll, tol, unit}))],
+    ok: t => fragen.every((x, i) => t['w' + (i + 1)] === 0) && zahlen.every(([q, soll, tol], i) => near(val('z' + (i + 1)), soll, tol))};
+}
+function aendere({ctx, neu, soll, muster, tipp}) {
+  const o = [['<', 'wird kleiner'], ['=', 'bleibt gleich'], ['>', 'wird größer']];
+  return {ctx: ctx + `<br><br><b>Änderung:</b> ${neu}`, muster, tipp, falsch: 'Mindestens eine Angabe passt noch nicht.',
+    teile: [['w1', 'Anfangsbestand B(0)'], ['w2', 'Faktor k'], ['w3', 'Schranke S']].map(([id, q]) => ({id, q, art: 'knopf', opts: o})),
+    ok: t => t.w1 === soll[0] && t.w2 === soll[1] && t.w3 === soll[2]};
+}
+const URT = {
+  leicht: [
+    () => { const S = rnd(22, 28), B0 = rnd(4, 8), k = pick([0.1, 0.2, 0.25]); return aussage({
+      ctx: `Eine Limo mit ${B0} °C steht in einem Raum mit ${S} °C. Für ihre Temperatur gilt ${F(`B(t + 1) = B(t) + ${fmt(k)} · (${S} − B(t))`)}.`,
+      v: [[`Wenn man lange genug wartet, wird die Limo wärmer als ${S} °C.`, false, `Die Aussage ist falsch. Je näher die Temperatur an ${S} °C kommt, desto kleiner wird der Zuwachs ${fmt(k)} · (${S} − B(t)). Die Temperatur nähert sich ${S} °C nur an und wird nie größer.`],
+        ['Am Anfang erwärmt sich die Limo schneller als später.', true, `Die Aussage stimmt. Der Zuwachs ${fmt(k)} · (${S} − B(t)) ist proportional zum Abstand zur Raumtemperatur. Dieser Abstand ist am Anfang am größten und wird immer kleiner.`]],
+      g: [`Der Zuwachs ist proportional zum Abstand ${S} − B(t), und dieser Abstand wird immer kleiner.`,
+        'In jedem Zeitschritt kommt gleich viel dazu, deshalb wird jede Temperatur irgendwann überschritten.',
+        `Die Temperatur wächst in jedem Zeitschritt um ${pz(k)} ihres aktuellen Werts, also immer schneller.`,
+        `Kurz vor ${S} °C wird der Zuwachs negativ, deshalb kühlt die Limo dann wieder etwas ab.`],
+      tipp: `Setze verschiedene Temperaturen in ${fmt(k)} · (${S} − B(t)) ein, z. B. ${B0} °C und ${S - 1} °C, und vergleiche die Zuwächse.`}); },
+    () => { const B0 = pick([15, 20, 25, 30]), x = rnd(3, 8); return aussage({
+      ctx: `In einem Sparschwein sind ${B0} €. Jede Woche kommen ${x} € dazu.`,
+      v: [['Nach doppelt so vielen Wochen ist auch doppelt so viel Geld im Sparschwein.', false, `Die Aussage ist falsch. Jede Woche kommen ${x} € dazu, in doppelt so vielen Wochen also doppelt so viel. Die ${B0} € vom Anfang verdoppeln sich aber nicht: Nach 5 Wochen sind es ${B0 + 5 * x} €, nach 10 Wochen ${B0 + 10 * x} €.`],
+        ['In 10 Wochen kommt doppelt so viel Geld dazu wie in 5 Wochen.', true, `Die Aussage stimmt. Der Zuwachs ist jede Woche gleich (${x} €), das Wachstum ist linear. In 5 Wochen kommen ${5 * x} € dazu, in 10 Wochen ${10 * x} €.`]],
+      g: [`Der Zuwachs ist jede Woche gleich, die ${B0} € vom Anfang sind aber nur einmal dabei.`,
+        'Der Geldbetrag ist proportional zur Zeit, also verdoppeln sich beide gleichzeitig.',
+        'Der Zuwachs hängt davon ab, wie viel Geld schon im Sparschwein ist.',
+        'Der Zuwachs wird von Woche zu Woche kleiner, weil das Sparschwein immer voller wird.'],
+      tipp: 'Berechne den Bestand und den Zuwachs für 5 und für 10 Wochen und vergleiche.'}); },
+    () => { const B0 = pick([500, 1000, 2000]), p = rnd(2, 5), z1 = B0 * p / 100, z2 = r10((B0 + z1) * p / 100, 2); return aussage({
+      ctx: `Ein Guthaben von ${fmt(B0)} € wird jedes Jahr mit ${p} % verzinst. Die Zinsen bleiben auf dem Konto.`,
+      v: [[`Jedes Jahr kommen gleich viel Zinsen dazu, nämlich ${fmt(z1)} €.`, false, `Die Aussage ist falsch. Die ${p} % beziehen sich auf das aktuelle Guthaben. Im ersten Jahr sind es ${fmt(z1)} €, im zweiten schon ${fmt(z2)} €, weil auch die Zinsen verzinst werden.`],
+        ['Im zweiten Jahr gibt es mehr Zinsen als im ersten.', true, `Die Aussage stimmt. Die ${p} % werden vom aktuellen Guthaben berechnet, und das ist nach einem Jahr größer. Im ersten Jahr sind es ${fmt(z1)} €, im zweiten ${fmt(z2)} €.`]],
+      g: [`Die Zinsen sind ${p} % des aktuellen Guthabens, und das wird jedes Jahr größer.`,
+        'Der Zinssatz bleibt gleich, also bleiben auch die Zinsen in Euro gleich.',
+        `Die Zinsen werden in jedem Jahr vom Startguthaben berechnet, also immer von ${fmt(B0)} €.`,
+        'Der Zinssatz steigt jedes Jahr ein wenig, weil auch das Guthaben immer größer wird.'],
+      tipp: 'Berechne die Zinsen für das erste und für das zweite Jahr.'}); },
+    () => { const p = pick([10, 20, 25]), n = 100 / p, B0 = pick([600, 800, 1000]); return aussage({
+      ctx: `Ein Smartphone kostet neu ${fmt(B0)} €. Es verliert jedes Jahr ${p} % seines aktuellen Werts.`,
+      v: [[`Nach ${n} Jahren ist das Smartphone nichts mehr wert, denn ${n} · ${p} % = 100 %.`, false, `Die Aussage ist falsch. Die ${p} % beziehen sich immer auf den aktuellen Wert, nicht auf den Neupreis. Nach ${n} Jahren ist das Smartphone noch ${f2(B0 * (1 - p / 100) ** n)} € wert.`],
+        ['Im zweiten Jahr verliert das Smartphone weniger Euro an Wert als im ersten.', true, `Die Aussage stimmt. Der Verlust ist immer ${p} % des aktuellen Werts, und der ist im zweiten Jahr kleiner: erst ${fmt(B0 * p / 100)} €, dann ${fmt(B0 * (1 - p / 100) * p / 100)} €.`]],
+      g: [`Die ${p} % beziehen sich auf den aktuellen Wert, und der wird jedes Jahr kleiner.`,
+        `Jedes Jahr gehen ${p} % vom Neupreis verloren, also immer ${fmt(B0 * p / 100)} €.`,
+        `Der Prozentsatz wird von Jahr zu Jahr kleiner, am Anfang sind es ${p} %.`,
+        'Der Verlust in Euro wird jedes Jahr größer, weil sich die Prozente von Jahr zu Jahr addieren.'],
+      tipp: 'Berechne den Wert nach einem und nach zwei Jahren.'}); },
+    () => { const d = pick([3, 5, 7]), c = rnd(1, 6), f = n => c + d * n; return aussage({
+      ctx: `Gegeben ist die Folge ${F(`${a_('n')} = ${d}n + ${c}`)}, also ${[1, 2, 3, 4].map(f).join('; ')}; …`,
+      v: [[`Zur Folge gehört auch das Glied ${a_('2,5')} = ${fmt(f(2.5))}, es liegt genau zwischen ${a_(2)} und ${a_(3)}.`, false, 'Die Aussage ist falsch. Eine Folge ist eine Funktion, deren Definitionsmenge nur aus natürlichen Zahlen besteht. Für n darf man deshalb nur 1, 2, 3, … einsetzen, ein Glied mit dem Index 2,5 gibt es nicht.'],
+        ['Diese Folge ist eine Funktion.', true, `Die Aussage stimmt. Jedem Index n = 1, 2, 3, … wird genau ein Folgenglied ${a_('n')} zugeordnet. Das ist eine Funktion, deren Definitionsmenge nur aus natürlichen Zahlen besteht.`]],
+      g: ['Nur den natürlichen Zahlen n wird etwas zugeordnet, jeder genau ein Folgenglied.',
+        'Für n darf man jede reelle Zahl einsetzen, genau wie für x bei f(x).',
+        'Eine Folge ist nur dann eine Funktion, wenn man ihre Punkte zu einer Linie verbinden darf.',
+        'Nur rekursive Vorschriften gehören zu Funktionen, explizite nicht.'],
+      tipp: 'Vergleiche mit einer Funktion f(x): Was setzt man für x ein, was für n?'}); },
+    () => { const q = pick([2, 3]), c = pick([2, 3, 4, 5].filter(x => x !== q)); return aussage({
+      ctx: `Gegeben ist die Folge ${F(`${a_('n')} = ${c} · ${q}<sup>n</sup>`)}.`,
+      v: [[`Das erste Folgenglied ist ${c}.`, false, `Die Aussage ist falsch. Für das erste Glied setzt man n = 1 ein: ${a_(1)} = ${c} · ${q}¹ = ${c * q}. Die ${c} wäre nur dann das erste Glied, wenn im Exponenten n − 1 stünde.`],
+        [`Das erste Folgenglied ist ${c * q}.`, true, `Die Aussage stimmt. Für das erste Glied setzt man n = 1 ein: ${a_(1)} = ${c} · ${q}¹ = ${c * q}.`]],
+      g: ['Unsere Folgen beginnen mit dem Index 1, also setzt man n = 1 in die Vorschrift ein.',
+        'Die Zahl vor der Potenz ist bei jeder geometrischen Folge das erste Glied.',
+        `Unsere Folgen beginnen mit dem Index 0, und ${q}⁰ ist 1.`,
+        `Zuerst rechnet man ${c} · ${q} = ${c * q}, danach wird das Ergebnis hoch n genommen.`],
+      tipp: 'Welchen Index hat das erste Glied unserer Folgen? Setze ihn ein.'}); },
+    () => { const a1 = pick([10, 15, 20]), d = rnd(2, 5), ct = pick([5, 10, 20]); return aussage({
+      ctx: `Zwei Taschengeld-Varianten:<br><b>Variante 1:</b> im 1. Monat ${a1} €, danach jeden Monat ${d} € mehr.<br><b>Variante 2:</b> im 1. Monat ${ct} Cent, danach jeden Monat das Doppelte des Vormonats.`,
+      v: [[`Variante 1 bringt in jedem Monat mehr, weil ${a1} € viel mehr sind als ${ct} Cent.`, false, `Die Aussage ist falsch. Bei Variante 1 kommen jeden Monat nur ${d} € dazu. Bei Variante 2 wird der Zuwachs jeden Monat größer, deshalb überholt sie Variante 1 nach einigen Monaten.`],
+        ['Variante 2 überholt Variante 1 irgendwann.', true, `Die Aussage stimmt. Variante 1 wächst linear, jeden Monat kommen ${d} € dazu. Variante 2 wächst exponentiell, ihr Zuwachs wird jeden Monat größer und ist irgendwann viel größer als ${d} €.`]],
+      g: ['Beim Verdoppeln wird auch der Zuwachs jeden Monat größer, bei Variante 1 bleibt er gleich.',
+        'Entscheidend ist der Startwert: Wer mit mehr Geld beginnt, bleibt bei beiden Regeln immer vorn.',
+        'Bei beiden Varianten kommt jeden Monat gleich viel dazu, nur der Startwert ist anders.',
+        'Verdoppeln bringt nur am Anfang viel, danach werden die Zuwächse immer kleiner.'],
+      tipp: 'Schreibe die ersten Monate beider Varianten auf und vergleiche die Zuwächse.'}); },
+    () => { const x = rnd(2, 4), B0 = x * pick([20, 30, 40]); return wachstumsart({
+      ctx: `Eine Packung enthält ${B0} Tabletten. Jeden Tag werden genau ${x} davon genommen.`, ok: [['lin', 0]],
+      g: ['Jeden Tag nimmt der Bestand um dieselbe Anzahl ab.',
+        'Jeden Tag wird derselbe Anteil der restlichen Tabletten genommen.',
+        'Weniger als 0 Tabletten geht nicht, also wird die Abnahme immer kleiner.',
+        'Der Bestand nimmt ab, und jede Abnahme verläuft exponentiell.'],
+      muster: `Es ist lineares Wachstum (Abnahme). Jeden Tag werden es genau ${x} Tabletten weniger, die Änderungsrate ist konstant: r(t) = −${x}.`,
+      tipp: 'Wovon hängt es ab, wie viele Tabletten an einem Tag genommen werden?'}); },
+    () => { const B0 = pick([80, 120, 200]), p = pick([10, 15, 20]); return wachstumsart({
+      ctx: `Nach einer Tasse Kaffee sind ${B0} mg Koffein im Körper. Pro Stunde werden ${p} % des noch vorhandenen Koffeins abgebaut.`, ok: [['exp', 0], ['beschr', 0]],
+      g: ['Die Abnahme ist immer derselbe Anteil der Menge, die gerade noch da ist.',
+        `Pro Stunde wird immer gleich viel abgebaut, nämlich ${p} % von ${B0} mg.`,
+        'Der Abbau wird immer schneller, je weniger Koffein noch da ist.',
+        'Der Abbau beginnt langsam, wird dann schnell und am Ende wieder langsam.'],
+      muster: `Es ist exponentielles Wachstum (Abnahme). Pro Stunde werden ${p} % des aktuellen Bestands abgebaut, also r(t) = −${fmt(p / 100)} · B(t). Man kann es auch als beschränkte Abnahme mit S = 0 auffassen.`,
+      tipp: 'Berechne, wie viel mg in der ersten und wie viel in der zweiten Stunde abgebaut werden.'}); },
+    () => { const B0 = rnd(5, 8), S = rnd(26, 32); return wachstumsart({
+      ctx: `Ein Eistee kommt mit ${B0} °C aus dem Kühlschrank auf eine Terrasse. Dort sind es konstant ${S} °C.`, ok: [['beschr', 0]],
+      g: [`Je näher die Temperatur an ${S} °C kommt, desto langsamer steigt sie.`,
+        `Die Temperatur steigt in jeder Minute um denselben Betrag, bis ${S} °C erreicht sind.`,
+        'Je wärmer der Eistee schon ist, desto schneller erwärmt er sich weiter.',
+        'Der Eistee erwärmt sich erst langsam, dann schnell und am Ende wieder langsam.'],
+      muster: `Es ist beschränktes Wachstum mit der Schranke S = ${S} °C. Die Temperatur steigt umso langsamer, je kleiner der Abstand zur Außentemperatur ist: r(t) = k · (${S} − B(t)).`,
+      tipp: 'Gibt es eine Grenze? Wann ändert sich die Temperatur am schnellsten?'}); },
+    () => { const p = pick([10, 20, 30]); return wachstumsart({
+      ctx: `In einem sehr großen Behälter nimmt eine Hefekultur jede Stunde um ${p} % ihrer aktuellen Masse zu.`, ok: [['exp', 0]],
+      g: ['Der Zuwachs ist proportional zur Masse, die schon da ist.',
+        'Jede Stunde kommt gleich viel dazu, weil der Prozentsatz gleich bleibt.',
+        'Der Zuwachs ist proportional zum Platz, der im Behälter noch frei ist.',
+        'Der Zuwachs wird erst größer und nach einigen Stunden wieder kleiner.'],
+      muster: `Es ist exponentielles Wachstum. Der Zuwachs ist immer ${p} % der aktuellen Masse, also proportional zum Bestand: r(t) = ${fmt(p / 100)} · B(t).`,
+      tipp: `Worauf beziehen sich die ${p} %?`}); }
+  ],
+  mittel: [
+    () => { const S = rnd(21, 28), B0 = rnd(4, 8), k = pick([0.1, 0.2, 0.25]), n = r10(1 / k); return aussage({
+      ctx: `Eine Limo mit ${B0} °C steht in einem Raum mit ${S} °C. Für ihre Temperatur gilt ${F(`B(t + 1) = B(t) + ${fmt(k)} · (${S} − B(t))`)}.`,
+      v: [[`Wenn man lange genug wartet, hat die Limo irgendwann genau ${S} °C.`, false, `Die Aussage ist im Modell falsch. Der Abstand zu ${S} °C wird in jedem Schritt um ${pz(k)} kleiner, also mit ${fmt(1 - k)} multipliziert. Er wird beliebig klein, aber nie 0.`],
+        [`Der Unterschied zur Raumtemperatur wird in jedem Zeitschritt um ${pz(k)} kleiner.`, true, `Die Aussage stimmt. In jedem Schritt kommen ${pz(k)} des Abstands ${S} − B(t) dazu, es bleiben also ${pz(1 - k)} davon übrig.`]],
+      g: [`Der Abstand zu ${S} °C wird in jedem Schritt mit ${fmt(1 - k)} multipliziert und dabei nie 0.`,
+        `In jedem Schritt kommen ${pz(k)} von ${S} °C dazu, also immer ${fmt(k * S)} °C.`,
+        `Nach ${n} Schritten ist der ganze Abstand zur Raumtemperatur aufgeholt, denn ${n} · ${pz(k)} = 100 %.`,
+        `Die Temperatur wächst in jedem Schritt um ${pz(k)} ihres aktuellen Werts.`],
+      tipp: `Berechne den Abstand ${S} − B(t) für t = 0, 1 und 2. Wie verändert er sich?`}); },
+    () => { const S = rnd(19, 23), B0 = rnd(75, 90), k = pick([0.05, 0.1, 0.2]); return aussage({
+      ctx: `Ein Tee mit ${B0} °C steht in einem Raum mit ${S} °C. Für seine Temperatur gilt ${F(`B(t + 1) = B(t) + ${fmt(k)} · (${S} − B(t))`)}.`,
+      v: [[`Die Vorschrift ist falsch, weil k beim Abkühlen negativ sein muss.`, false, `Die Aussage ist falsch. Der Tee ist wärmer als der Raum, deshalb ist der Abstand ${S} − B(t) negativ. Mit positivem k ist die Änderungsrate negativ, und die Temperatur sinkt.`],
+        ['Obwohl k positiv ist, sinkt die Temperatur nach dieser Vorschrift.', true, `Die Aussage stimmt. Der Tee ist wärmer als der Raum, deshalb ist ${S} − B(t) negativ und damit auch die Änderungsrate ${fmt(k)} · (${S} − B(t)).`]],
+      g: [`Solange der Tee wärmer als der Raum ist, ist ${S} − B(t) negativ und damit auch die Änderungsrate.`,
+        'Das Vorzeichen von k entscheidet allein darüber, ob der Bestand zu- oder abnimmt.',
+        `Die Änderungsrate ist immer positiv, weil ${fmt(k)} und ${S} positive Zahlen sind.`,
+        'Nur lineare und exponentielle Vorgänge können abnehmen, beschränktes Wachstum nimmt immer zu.'],
+      tipp: 'Berechne B(1) mit der Vorschrift.'}); },
+    () => { const p = pick([10, 20, 25]), x = pick([100, 150, 200]), S = x * 100 / p, B0 = pick([100, 200, 300]); return aussage({
+      ctx: `In einem Teich leben ${B0} Fische. Jedes Jahr werden ${p} % der Fische gefangen und ${x} neue Fische eingesetzt.`,
+      v: [[`Die Zahl der Fische wächst immer weiter, weil jedes Jahr ${x} Fische dazukommen.`, false, `Die Aussage ist falsch. Je mehr Fische im Teich sind, desto mehr werden gefangen. Bei ${fmt(S)} Fischen sind es ${p} % von ${fmt(S)} = ${x}, also so viele, wie eingesetzt werden. Der Bestand nähert sich ${fmt(S)} an.`],
+        ['Nach vielen Jahren ändert sich die Zahl der Fische kaum noch, obwohl weiter Fische eingesetzt werden.', true, `Die Aussage stimmt. Der Bestand nähert sich ${fmt(S)} Fischen an. Dort werden ${p} % von ${fmt(S)} = ${x} Fische gefangen, also genauso viele, wie eingesetzt werden.`]],
+      g: ['Je mehr Fische im Teich sind, desto mehr werden auch gefangen.',
+        `Es werden jedes Jahr gleich viele Fische gefangen, nämlich ${p} % von ${B0}, also ${B0 * p / 100}.`,
+        'Es werden immer mehr Fische eingesetzt als gefangen, egal wie viele gerade im Teich sind.',
+        `Der Teich ist nach ${100 / p} Jahren leer, weil jedes Jahr ${p} % der Fische gefangen werden.`],
+      tipp: `Wie viele Fische werden bei ${B0} Fischen gefangen, wie viele bei 1000 oder 2000 Fischen?`}); },
+    () => { const S = rnd(20, 23), B0 = pick([80, 85, 90]), k = 0.1, S2 = S - rnd(4, 7), B2 = B0 - pick([10, 15, 20]);
+      const [neu, soll, muster] = pick([
+        ['Der gleich heiße Tee wird in eine Thermoskanne gefüllt statt in eine Tasse.', ['=', '<', '='], `Nur k wird kleiner, weil der Tee in der Thermoskanne langsamer abkühlt, z. B. B(t + 1) = B(t) + 0,01 · (${S} − B(t)). Startwert und Raumtemperatur bleiben gleich.`],
+        ['Der Tee wird die ganze Zeit umgerührt und kühlt dadurch schneller ab.', ['=', '>', '='], `Nur k wird größer, weil der Tee schneller abkühlt, z. B. B(t + 1) = B(t) + 0,15 · (${S} − B(t)). Startwert und Raumtemperatur bleiben gleich.`],
+        [`Die Tasse steht in einem anderen Raum mit nur ${S2} °C. Sonst bleibt alles gleich.`, ['=', '=', '<'], `Nur S wird kleiner, denn S ist die Temperatur, der sich der Tee annähert: B(t + 1) = B(t) + 0,1 · (${S2} − B(t)).`],
+        [`Der Tee ist beim Eingießen nur ${B2} °C heiß. Sonst bleibt alles gleich.`, ['<', '=', '='], `Nur der Anfangsbestand wird kleiner: B(0) = ${B2}. Die Vorschrift B(t + 1) = B(t) + 0,1 · (${S} − B(t)) bleibt gleich.`]
+      ]);
+      return aendere({ctx: `Ein Tee kühlt in einer Tasse ab. Es gilt ${F(`B(0) = ${B0}`)} und ${F(`B(t + 1) = B(t) + ${fmt(k)} · (${S} − B(t))`)} (Temperatur in °C, t in Minuten).`, neu, soll, muster,
+        tipp: 'Welche der drei Größen beschreibt den Start, welche die Umgebung und welche das Tempo?'}); },
+    () => { const S = pick([400, 500, 600, 800]), k = pick([0.05, 0.1, 0.2]), B0 = pick([50, 100, 150]); return deute({
+      ctx: `Für die Zahl der Mitglieder eines Fitnessstudios gilt ${F(`B(0) = ${B0}`)} und ${F(`B(t + 1) = B(t) + ${fmt(k)} · (${S} − B(t))`)}, t in Monaten.`,
+      fragen: [[`Was bedeutet S = ${S}?`, `Langfristig nähert sich die Zahl der Mitglieder ${S}.`, `Zu Beginn der Beobachtung hat das Studio ${S} Mitglieder.`, `Jeden Monat kommen ${S} neue Mitglieder dazu.`, `Nach ${S} Monaten kommt niemand mehr dazu.`],
+        [`Was bedeutet k = ${fmt(k)}?`, `Der Abstand zu ${S} wird jeden Monat um ${pz(k)} kleiner.`, `Die Zahl der Mitglieder wächst jeden Monat um ${pz(k)} des Bestands.`, `Jeden Monat kommen ${fmt(k * 100)} Mitglieder dazu.`, `Nach ${r10(1 / k)} Monaten sind genau ${S} Mitglieder erreicht.`]],
+      muster: `S = ${S} ist die Schranke: Die Zahl der Mitglieder nähert sich langfristig ${S}. k = ${fmt(k)} bedeutet, dass jeden Monat ${pz(k)} der Mitglieder dazukommen, die bis ${S} noch fehlen.`,
+      tipp: 'Berechne B(1). Welcher Anteil wovon ist dazugekommen?'}); },
+    () => { const h = pick([4, 5, 6, 8]), B0 = pick([80, 160, 200, 400]); return aussage({
+      ctx: `Ein radioaktiver Stoff hat eine Halbwertszeit von ${h} Tagen. Zu Beginn sind ${B0} mg vorhanden.`,
+      v: [[`Nach ${2 * h} Tagen ist der Stoff vollständig zerfallen.`, false, `Die Aussage ist falsch. Nach ${h} Tagen ist die Hälfte da (${B0 / 2} mg), nach ${2 * h} Tagen die Hälfte davon, also noch ${B0 / 4} mg.`],
+        [`Nach ${3 * h} Tagen ist noch ein Achtel der Anfangsmenge da.`, true, `Die Aussage stimmt. ${3 * h} Tage sind drei Halbwertszeiten, die Menge wird dreimal halbiert: ${B0} → ${B0 / 2} → ${B0 / 4} → ${B0 / 8} mg, also ein Achtel.`]],
+      g: [`In je ${h} Tagen halbiert sich die Menge, die gerade noch da ist.`,
+        `In je ${h} Tagen zerfällt gleich viel, nämlich ${B0 / 2} mg.`,
+        `Halbiert wird nur in den ersten ${h} Tagen, danach ändert sich kaum etwas.`,
+        'Je weniger Stoff noch da ist, desto größer wird der Anteil, der zerfällt.'],
+      tipp: `Berechne die Menge nach ${h} und nach ${2 * h} Tagen.`}); },
+    () => { const c = pick([0, 1, 2, 3]), f = n => n * n + c; return aussage({
+      ctx: `Gegeben ist die Folge ${[1, 2, 3, 4, 5].map(f).join('; ')}; …`,
+      v: [['Die Folge ist arithmetisch, weil die Abstände ganz regelmäßig größer werden.', false, 'Die Aussage ist falsch. Bei einer arithmetischen Folge sind alle Abstände gleich. Hier sind sie 3, 5, 7, 9, …, also verschieden.'],
+        ['Die Folge ist weder arithmetisch noch geometrisch.', true, `Die Aussage stimmt. Die Abstände 3, 5, 7, 9 sind verschieden, also ist sie nicht arithmetisch. Auch die Quotienten sind verschieden (${fmt(f(2) / f(1), 2)}; ${fmt(f(3) / f(2), 2)}; …), also ist sie nicht geometrisch.`]],
+      g: ['Die Abstände 3, 5, 7, 9 sind nicht gleich, und die Quotienten sind es auch nicht.',
+        'Die Abstände wachsen jedes Mal um 2, also ist die Folge arithmetisch mit der Differenz d = 2.',
+        'Die Quotienten sind alle gleich, weil von Glied zu Glied quadriert wird.',
+        'Jede Folge mit einem regelmäßigen Muster ist arithmetisch oder geometrisch.'],
+      tipp: 'Berechne die Abstände und die Quotienten aufeinanderfolgender Glieder.'}); },
+    () => { const S = rnd(21, 27), B0 = rnd(4, 8), [k1, k2] = pick([[0.05, 0.2], [0.1, 0.3], [0.1, 0.25]]); return aussage({
+      ctx: `Zwei Getränke mit ${B0} °C stehen im selben Raum:<br>Glas A: ${F(`B(t + 1) = B(t) + ${fmt(k1)} · (${S} − B(t))`)}<br>Glas B: ${F(`B(t + 1) = B(t) + ${fmt(k2)} · (${S} − B(t))`)}`,
+      v: [['Das Getränk in Glas B wird auf lange Sicht wärmer als das in Glas A, weil k größer ist.', false, `Die Aussage ist falsch. Beide Temperaturen nähern sich derselben Schranke S = ${S} °C. Das größere k bewirkt nur, dass sich Glas B schneller annähert.`],
+        ['Auf lange Sicht sind beide Getränke fast gleich warm.', true, `Die Aussage stimmt. Beide Temperaturen nähern sich derselben Schranke S = ${S} °C, Glas B wegen des größeren k nur schneller.`]],
+      g: ['k bestimmt nur, wie schnell der Abstand zur Schranke kleiner wird. Die Schranke ist bei beiden gleich.',
+        'Zu einem größeren k gehört auch eine höhere Schranke. Deshalb endet Glas B bei einer höheren Temperatur.',
+        'k gibt an, um wie viel Grad die Temperatur in jeder Minute steigt. Sie steigt in Glas B also immer schneller.',
+        'Beide Getränke starten mit derselben Temperatur. Deshalb sind sie zu jeder Zeit genau gleich warm.'],
+      tipp: 'Welche Größen stimmen in beiden Vorschriften überein, welche nicht?'}); },
+    () => { const S = pick([180, 200, 250, 300]), B0 = pick([5, 10, 20]), k = 0.002; return deute({
+      ctx: `Die Höhe einer Sonnenblume (in cm) wächst nach ${F(`B(t + 1) = B(t) + ${fmt(k)} · B(t) · (${S} − B(t))`)} mit ${F(`B(0) = ${B0}`)}, t in Wochen.`,
+      fragen: [[`Was bedeutet die Zahl ${S}?`, `Die Sonnenblume wird nicht höher als ${S} cm.`, `Zu Beginn der Beobachtung ist die Sonnenblume ${S} cm groß.`, `Nach ${S} Wochen ist die Sonnenblume ausgewachsen.`, `Jede Woche wächst die Sonnenblume um ${S} cm.`],
+        [`Was bedeutet der Term ${S} − B(t)?`, 'So viele Zentimeter kann die Sonnenblume noch wachsen.', 'So viele Zentimeter wächst die Sonnenblume in der nächsten Woche.', 'So viele Zentimeter ist die Sonnenblume schon gewachsen.', 'So viele Wochen dauert es, bis sie ausgewachsen ist.']],
+      muster: `${S} ist die Schranke S: Die Sonnenblume wird höchstens ${S} cm groß. ${S} − B(t) ist der Abstand zur Schranke, also wie viele Zentimeter bis zur größten Höhe noch fehlen.`,
+      tipp: 'Was passiert mit dem Zuwachs, wenn B(t) fast so groß ist wie diese Zahl?'}); },
+    () => { const B0 = rnd(3, 8); return wachstumsart({
+      ctx: `${B0} Jugendliche entdecken ein neues Lied. Alle, die es kennen, empfehlen es anderen weiter.`, ok: [['exp', 0], ['log', 1]],
+      g: ['Je mehr es schon kennen, desto mehr empfehlen es weiter. Eine Grenze ist nicht erkennbar.',
+        'Je mehr es kennen, desto mehr empfehlen es, aber irgendwann kennen es fast alle.',
+        'Alle empfehlen das Lied gleich oft weiter, also kommen jeden Tag gleich viele neue Jugendliche dazu.',
+        'Am Anfang kommen am meisten dazu, danach werden es jeden Tag weniger.'],
+      muster: 'Man kann exponentielles Wachstum annehmen: Je mehr das Lied kennen, desto mehr empfehlen es weiter, der Zuwachs ist proportional zum Bestand. Genauso gut passt logistisches Wachstum, wenn man bedenkt, dass es nur begrenzt viele Jugendliche gibt. Entscheidend ist, dass die Begründung zur gewählten Art passt.',
+      tipp: 'Wovon hängt es ab, wie viele an einem Tag dazukommen? Gibt es eine Grenze? Hier sind zwei Antworten vertretbar, die Begründung muss aber genau dazu passen.'}); },
+    () => { const B0 = pick([1000, 2000, 5000]), p = rnd(2, 4); return wachstumsart({
+      ctx: `Auf einem Konto liegen ${fmt(B0)} €. Die Zinsen von ${p} % werden jedes Jahr abgehoben und in eine Spardose gelegt. Betrachtet wird das Geld in der <b>Spardose</b>.`, ok: [['lin', 0]],
+      g: ['Das Guthaben auf dem Konto bleibt gleich, also gibt es jedes Jahr gleich viel Zinsen.',
+        'Der Zuwachs ist in Prozent angegeben, also hängt er vom Geld in der Spardose ab.',
+        'Das Geld in der Spardose wird mitverzinst und wächst deshalb immer schneller.',
+        `Mehr als ${fmt(B0)} € können nie in der Spardose liegen, also gibt es eine Schranke.`],
+      muster: `Es ist lineares Wachstum. Weil die Zinsen abgehoben werden, bleiben auf dem Konto immer ${fmt(B0)} €. Jedes Jahr kommen deshalb gleich viel, nämlich ${fmt(B0 * p / 100)} €, in die Spardose.`,
+      tipp: 'Berechne, wie viel Geld im ersten und im zweiten Jahr in die Spardose kommt.'}); },
+    () => { const S = pick([2000, 4000, 5000]), p = pick([5, 10]); return wachstumsart({
+      ctx: `In einem Ort gibt es ${fmt(S)} Haushalte. Jeden Monat bekommen ${p} % der Haushalte, die noch kein schnelles Internet haben, einen Glasfaseranschluss. Betrachtet wird die Zahl der Haushalte mit Anschluss.`, ok: [['beschr', 0]],
+      g: ['Der Zuwachs ist ein fester Anteil der Haushalte, die noch keinen Anschluss haben.',
+        'Der Zuwachs ist ein fester Anteil der Haushalte, die schon einen Anschluss haben.',
+        `Jeden Monat kommen gleich viele Haushalte dazu, nämlich ${p} % von ${fmt(S)}.`,
+        'Der Zuwachs hängt von den Haushalten mit und von denen ohne Anschluss ab.'],
+      muster: `Es ist beschränktes Wachstum mit der Schranke S = ${fmt(S)}. Der Zuwachs ist proportional zum Abstand zur Schranke: r(t) = ${fmt(p / 100)} · (${fmt(S)} − B(t)).`,
+      tipp: `Worauf beziehen sich die ${p} %?`}); }
+  ],
+  schwer: [
+    () => { const S = pick([600, 800, 900, 1000]), k = pick([0.0005, 0.001]); const w = [`Der tägliche Zuwachs ist am größten, wenn ${S / 2} Personen das Spiel kennen.`, true, `Die Aussage stimmt. Der Zuwachs ist ${fmt(k)} · B(t) · (${S} − B(t)). Dieses Produkt ist am größten, wenn beide Faktoren gleich groß sind, also bei B(t) = ${S / 2}. Dann gibt es viele, die das Spiel weitererzählen, und noch viele, die es nicht kennen.`]; return aussage({
+      ctx: `An einer Schule mit ${S} Personen verbreitet sich ein neues Spiel nach ${F(`B(t + 1) = B(t) + ${fmt(k)} · B(t) · (${S} − B(t))`)}, t in Tagen.`,
+      v: [w, w, ['Der tägliche Zuwachs ist am größten, wenn fast alle das Spiel kennen, weil es dann die meisten weitererzählen.', false, `Die Aussage ist falsch. Wenn fast alle das Spiel kennen, ist ${S} − B(t) sehr klein und damit auch der Zuwachs. Am größten ist er bei B(t) = ${S / 2}, wenn beide Faktoren gleich groß sind.`],
+        ['Der tägliche Zuwachs ist ganz am Anfang am größten, weil dann die meisten das Spiel noch nicht kennen.', false, `Die Aussage ist falsch. Am Anfang ist B(t) sehr klein, also gibt es kaum jemanden, der das Spiel weitererzählt. Am größten ist der Zuwachs bei B(t) = ${S / 2}, wenn beide Faktoren gleich groß sind.`]],
+      g: [`B(t) · (${S} − B(t)) ist am größten, wenn beide Faktoren gleich groß sind.`,
+        `B(t) · (${S} − B(t)) ist am größten, wenn B(t) möglichst groß ist.`,
+        `B(t) · (${S} − B(t)) ist am größten, wenn ${S} − B(t) möglichst groß ist.`,
+        `B(t) · (${S} − B(t)) hat an jedem Tag denselben Wert, weil k konstant ist.`],
+      tipp: `Berechne den Zuwachs für einige Werte von B(t), z. B. 10, ${S / 4}, ${S / 2} und ${S - 10}.`}); },
+    () => { const S = pick([400, 600, 800, 900, 1200]), k = pick([0.0005, 0.001]); return deute({
+      ctx: `Eine App verbreitet sich an einer großen Schule nach ${F(`B(t + 1) = B(t) + ${fmt(k)} · B(t) · (${S} − B(t))`)}, t in Tagen.`, fragen: [],
+      zahlen: [['Bei welchem Bestand B(t) ist der tägliche Zuwachs am größten?', S / 2, 1e-6, 'Personen'], ['Wie groß ist der Zuwachs dann ungefähr?', k * S * S / 4, 0.51, 'Personen pro Tag']],
+      muster: `Der Zuwachs ist ${fmt(k)} · B(t) · (${S} − B(t)). Das Produkt ist am größten, wenn beide Faktoren gleich groß sind, also bei B(t) = ${S / 2}. Der Zuwachs ist dann ${fmt(k)} · ${S / 2} · ${S / 2} = ${fmt(k * S * S / 4)}. Im Sachzusammenhang: Viele empfehlen die App schon weiter, und viele haben sie noch nicht.`,
+      tipp: 'Probiere verschiedene Werte für B(t) aus und berechne jeweils den Zuwachs. Für welche Faktoren wird das Produkt am größten?'}); },
+    () => { const S = pick([600, 800, 900]), k = 0.001, B0 = rnd(2, 6); return aussage({
+      ctx: `An einer Schule mit ${S} Personen kennen am Anfang ${B0} Personen ein Gerücht. Es verbreitet sich nach ${F(`B(t + 1) = B(t) + ${fmt(k)} · B(t) · (${S} − B(t))`)}.`,
+      v: [['Am Anfang verbreitet sich das Gerücht langsam, weil der Abstand zur Schranke noch klein ist.', false, `Die Aussage ist falsch. Am Anfang ist der Abstand ${S} − B(t) sogar am größten. Langsam geht es, weil B(t) klein ist: Nur wenige können das Gerücht weitererzählen.`],
+        ['Sowohl ganz am Anfang als auch ganz am Ende kommen pro Tag nur wenige Personen dazu.', true, `Die Aussage stimmt. Am Anfang ist B(t) klein, es gibt kaum jemanden, der das Gerücht weitererzählt. Am Ende ist ${S} − B(t) klein, es gibt kaum noch jemanden, der es nicht kennt. In beiden Fällen ist das Produkt klein.`]],
+      g: [`Am Anfang ist der Faktor B(t) klein, am Ende der Faktor ${S} − B(t).`,
+        `Am Anfang ist der Faktor ${S} − B(t) klein, am Ende der Faktor B(t).`,
+        `Der Zuwachs hängt nur von k ab, und k = ${fmt(k)} ist die ganze Zeit klein.`,
+        'Der Zuwachs ist am Anfang und am Ende am größten, in der Mitte am kleinsten.'],
+      tipp: `Wie groß sind die Faktoren B(t) und ${S} − B(t) ganz am Anfang und ganz am Ende?`}); },
+    () => { const [wer, ort, rein, raus, zeit, inn] = pick([['Einwohner', 'einer Stadt', 'ziehen zu', 'ziehen weg', 'Jahr', 'Einwohner'], ['Abonnenten', 'eines Streamingdienstes', 'kommen neu dazu', 'kündigen', 'Monat', 'Abonnenten'], ['Spieler', 'eines Online-Spiels', 'fangen neu an', 'hören auf', 'Monat', 'Spieler']]);
+      const k = pick([0.1, 0.2, 0.25]), S = pick([20000, 30000, 40000, 60000]), b = r10(k * S), a = r10(1 - k), jed = zeit === 'Jahr' ? 'Jedes Jahr' : 'Jeden Monat'; return deute({
+      ctx: `Für die Zahl der ${wer} ${ort} gilt ${F(`B(0) = ${fmt(S / 2)}`)} und ${F(`B(t + 1) = ${fmt(a)} · B(t) + ${fmt(b)}`)}, t in ${zeit}en.`,
+      fragen: [[`Was bedeutet die Zahl ${fmt(b)}?`, `${jed} ${rein.replace(' ', ` ${fmt(b)} ${inn} `)}.`, `Zu Beginn sind es ${fmt(b)} ${inn}.`, `Langfristig nähert sich die Zahl der ${wer} ${fmt(b)}.`, `${jed} sind es insgesamt ${fmt(b)} ${inn} mehr als vorher.`],
+        [`Was bedeutet der Faktor ${fmt(a)}?`, `${jed} bleiben ${pz(a)} der ${wer}, die anderen ${raus}.`, `${jed} ${raus.includes(' ') ? raus.replace(' ', ` ${pz(a)} der ${wer} `) : `${raus} ${pz(a)} der ${wer}`}.`, `${jed} wächst die Zahl der ${wer} um ${pz(a)}.`, `${jed} wird der Abstand zur Schranke um ${pz(a)} kleiner, sie ist also bald erreicht.`]],
+      zahlen: [[`Welcher Zahl nähert sich B(t) auf lange Sicht?`, S, 1e-6, inn]],
+      muster: `${jed} ${rein.replace(' ', ` ${fmt(b)} ${inn} `)}, und ${pz(a)} bleiben, also ${raus.includes(' ') ? raus.replace(' ', ` ${pz(k)} `) : `${raus} ${pz(k)}`}. Umgeformt gilt B(t + 1) = B(t) + ${fmt(k)} · (${fmt(S)} − B(t)). Es ist beschränktes Wachstum mit k = ${fmt(k)} und S = ${fmt(b)} : ${fmt(k)} = ${fmt(S)}. Langfristig sind es fast ${fmt(S)} ${inn}.`,
+      tipp: 'Rechne mit einem Beispielwert für B(t): Was macht der Faktor, was der Summand? Forme für die Schranke in B(t) + k · (S − B(t)) um.'}); },
+    () => { const k = pick([0.1, 0.2, 0.25]), S = pick([200, 300, 400, 600]), b = r10(k * S), a = r10(1 - k); return aussage({
+      ctx: `Ein Bestand entwickelt sich nach ${F(`B(t + 1) = ${fmt(a)} · B(t) + ${fmt(b)}`)}. Zu Beginn gilt ${F('B(0) = 50')}.`,
+      v: [[`Der Bestand nimmt exponentiell ab, weil mit ${fmt(a)} multipliziert wird.`, false, `Die Aussage ist falsch. Es werden zwar ${pz(k)} abgezogen, aber auch ${fmt(b)} addiert. Umgeformt gilt B(t + 1) = B(t) + ${fmt(k)} · (${S} − B(t)). Das ist beschränktes Wachstum, der Bestand steigt von 50 und nähert sich ${S}.`],
+        ['Es handelt sich um beschränktes Wachstum.', true, `Die Aussage stimmt. Umgeformt gilt B(t + 1) = B(t) + ${fmt(k)} · (${S} − B(t)). Die Änderungsrate ist proportional zum Abstand zur Schranke S = ${fmt(b)} : ${fmt(k)} = ${S}.`]],
+      g: [`Die Änderungsrate ist ${fmt(b)} − ${fmt(k)} · B(t), also proportional zum Abstand zu einer Schranke.`,
+        `Die Änderungsrate ist ${fmt(a)} · B(t), also proportional zum aktuellen Bestand.`,
+        `Die Änderungsrate ist ${fmt(b)}, also kommt in jedem Zeitschritt gleich viel dazu.`,
+        `Der Faktor ${fmt(a)} ist kleiner als 1, also nähert sich der Bestand dem Wert 0.`],
+      tipp: 'Berechne B(1) und B(2). Ziehe dann B(t) von B(t + 1) ab, um die Änderungsrate zu erhalten.'}); },
+    () => { const p = pick([50, 80, 100]); return aussage({
+      ctx: `In einer Petrischale vermehren sich Bakterien. In den ersten Stunden wächst ihre Zahl jede Stunde um ${p} %.`,
+      v: [['Mit diesem Prozentsatz lässt sich auch die Zahl der Bakterien nach mehreren Wochen gut vorhersagen.', false, 'Die Aussage ist falsch. Exponentielles Wachstum hat keine Schranke, in der Petrischale sind Platz und Nährstoffe aber begrenzt. Auf lange Sicht passt deshalb logistisches Wachstum besser.'],
+        ['Über längere Zeit passt ein logistisches Modell besser als ein exponentielles.', true, 'Die Aussage stimmt. Am Anfang ist der Zuwachs proportional zum Bestand. Platz und Nährstoffe sind aber begrenzt, deshalb wird der Zuwachs später kleiner, und der Bestand nähert sich einer Schranke.']],
+      g: ['Platz und Nährstoffe sind begrenzt, deshalb bleibt der Prozentsatz nicht auf Dauer gleich.',
+        'Bakterien teilen sich immer gleich schnell, deshalb bleibt der Prozentsatz auf Dauer gleich.',
+        'Auch exponentielles Wachstum hat eine Schranke, sie liegt nur sehr hoch.',
+        'Jede Stunde kommen gleich viele Bakterien dazu, deshalb ist das Wachstum linear.'],
+      tipp: 'Was würde nach dem exponentiellen Modell nach sehr langer Zeit passieren? Ist das möglich?'}); },
+    () => { const S = pick([500, 700, 900]), k = 0.001; return aussage({
+      ctx: `Ein Gerücht verbreitet sich an einer Schule mit ${S} Personen nach ${F(`B(t + 1) = B(t) + ${fmt(k)} · B(t) · (${S} − B(t))`)}.`,
+      v: [['Auch mit B(0) = 0 kennen nach dieser Vorschrift irgendwann fast alle das Gerücht.', false, `Die Aussage ist falsch. Mit B(0) = 0 ist der Zuwachs ${fmt(k)} · 0 · ${S} = 0. Der Bestand bleibt also immer 0. Im Sachzusammenhang: Wenn niemand das Gerücht kennt, kann es niemand weitererzählen.`],
+        ['Mit B(0) = 0 bleibt der Bestand nach dieser Vorschrift für immer 0.', true, `Die Aussage stimmt. Mit B(0) = 0 ist der Zuwachs ${fmt(k)} · 0 · ${S} = 0, in jedem Schritt wieder. Im Sachzusammenhang: Wenn niemand das Gerücht kennt, kann es niemand weitererzählen.`]],
+      g: ['Der Faktor B(t) ist dann 0 und damit auch der ganze Zuwachs.',
+        `Der Abstand ${S} − B(t) ist dann am größten und damit auch der Zuwachs.`,
+        'Der Zuwachs hängt nur vom Abstand zur Schranke ab, nicht von B(t).',
+        'Der Startwert ist beim logistischen Wachstum egal, nur S ist wichtig.'],
+      tipp: 'Setze B(0) = 0 in die Vorschrift ein und berechne B(1).'}); },
+    () => { const p = 20, x = pick([100, 200]), B0 = 300, S = x * 5;
+      const [neu, soll, muster] = pick([
+        [`Der Verein setzt jedes Jahr ${x + 50} statt ${x} Fische ein.`, ['=', '=', '>'], `Der gefangene Anteil bleibt gleich, also bleibt k = 0,2. Die Schranke wird größer: S = ${x + 50} : 0,2 = ${(x + 50) * 5} statt ${S}. Der Anfangsbestand ändert sich nicht.`],
+        [`Der Verein setzt jedes Jahr nur noch ${x - 20} statt ${x} Fische ein.`, ['=', '=', '<'], `Der gefangene Anteil bleibt gleich, also bleibt k = 0,2. Die Schranke wird kleiner: S = ${x - 20} : 0,2 = ${(x - 20) * 5} statt ${S}. Der Anfangsbestand ändert sich nicht.`],
+        ['Es werden jedes Jahr 25 % statt 20 % der Fische gefangen.', ['=', '>', '<'], `k ist der gefangene Anteil, also wird k größer: 0,25 statt 0,2. Damit wird die Schranke kleiner: S = ${x} : 0,25 = ${x * 4} statt ${S}. Der Anfangsbestand ändert sich nicht.`],
+        ['Es werden jedes Jahr nur 10 % statt 20 % der Fische gefangen.', ['=', '<', '>'], `k ist der gefangene Anteil, also wird k kleiner: 0,1 statt 0,2. Damit wird die Schranke größer: S = ${x} : 0,1 = ${x * 10} statt ${S}. Der Anfangsbestand ändert sich nicht.`]
+      ]);
+      return aendere({ctx: `In einem Teich leben ${B0} Fische. Jedes Jahr werden ${p} % der Fische gefangen und ${x} neue eingesetzt, also ${F(`B(t + 1) = 0,8 · B(t) + ${x}`)}. Als beschränktes Wachstum geschrieben: ${F('B(t + 1) = B(t) + k · (S − B(t))')}.`, neu, soll, muster,
+        tipp: 'k ist der Anteil der gefangenen Fische. Bei der Schranke werden genauso viele Fische gefangen wie eingesetzt.'}); },
+    () => { const x = pick([100, 200, 500]), p = pick([4, 5, 10]); return wachstumsart({
+      ctx: `In ein leeres Becken fließen jede Stunde ${x} Liter Wasser. Durch einen Riss gehen pro Stunde ${p} % des Wassers verloren, das gerade im Becken ist.`, ok: [['beschr', 0]],
+      g: ['Je mehr Wasser im Becken ist, desto mehr geht verloren. Der Zuwachs wird also immer kleiner.',
+        `Jede Stunde fließen genau ${x} Liter in das Becken. Der Zuwachs ist also immer gleich.`,
+        `Jede Stunde ändert sich der Bestand um ${p} %. Der Zuwachs ist also proportional zum Bestand.`,
+        'Am Anfang ist das Becken leer und füllt sich langsam. Der Zuwachs wird also erst größer.'],
+      muster: `Es ist beschränktes Wachstum. Der Zuwachs ist ${x} − ${fmt(p / 100)} · B(t) = ${fmt(p / 100)} · (${fmt(x * 100 / p)} − B(t)), also proportional zum Abstand zur Schranke S = ${fmt(x * 100 / p)} Liter.`,
+      tipp: `Wie groß ist der Zuwachs in der ersten Stunde? Wie groß ist er, wenn schon ${fmt(x * 5)} Liter im Becken sind?`}); },
+    () => { const S = pick([120, 150, 200]); return wachstumsart({
+      ctx: `In einem Ferienlager sind ${S} Jugendliche. Eine Person hat eine ansteckende Erkältung. Wer krank ist, steckt andere an.`, ok: [['log', 0]],
+      g: ['Der Zuwachs hängt davon ab, wie viele krank sind und wie viele noch gesund sind.',
+        'Der Zuwachs hängt nur davon ab, wie viele noch gesund sind und angesteckt werden können.',
+        'Der Zuwachs hängt nur davon ab, wie viele schon krank sind und andere anstecken können.',
+        'Der Zuwachs ist jeden Tag gleich, weil alle gleich ansteckend sind.'],
+      muster: `Es ist logistisches Wachstum mit der Schranke S = ${S}. Am Anfang können nur wenige andere anstecken, am Ende gibt es kaum noch Gesunde. Der Zuwachs hängt vom Bestand und vom Abstand zur Schranke ab: r(t) = k · B(t) · (${S} − B(t)).`,
+      tipp: 'Wovon hängt die Zahl der Neuerkrankten am Anfang ab, wovon am Ende?'}); },
+    () => { const S = pick([2000, 3000, 5000]), p = pick([10, 20]); return wachstumsart({
+      ctx: `In einem Ort mit ${fmt(S)} Einwohnern hängt ein Plakat zu einem Konzert. Jeden Tag lesen es ${p} % derjenigen, die noch nichts vom Konzert wissen. Niemand erzählt es weiter. Betrachtet wird die Zahl der Personen, die vom Konzert wissen.`, ok: [['beschr', 0]],
+      g: ['Der Zuwachs hängt nur davon ab, wie viele noch nichts wissen.',
+        'Der Zuwachs hängt nur davon ab, wie viele schon Bescheid wissen.',
+        'Der Zuwachs hängt davon ab, wie viele es wissen und wie viele nicht.',
+        'Der Zuwachs ist jeden Tag gleich, weil das Plakat immer dort hängt.'],
+      muster: `Es ist beschränktes Wachstum mit der Schranke S = ${fmt(S)}. Weil niemand das Konzert weiterempfiehlt, hängt der Zuwachs nur von denen ab, die noch nichts wissen: r(t) = ${fmt(p / 100)} · (${fmt(S)} − B(t)). Logistisch wäre es, wenn sich die Nachricht durch Weitererzählen verbreitet.`,
+      tipp: 'Spielt es für den Zuwachs eine Rolle, wie viele es schon wissen?'}); }
+  ]
+};
+const genUrt = () => zieh('urt-' + APP.level, URT[APP.level])();
+function optList(name, opts) {
+  const box = el('div', {class: 'opts', role: 'radiogroup'});
+  opts.forEach(([v, html]) => box.append(el('label', {}, el('input', {type: 'radio', name, onchange: () => { APP.task[name] = v; }}), el('span', {html}))));
+  return box;
+}
+function renderUrt() {
+  const t = APP.task, box = $('#task'); box.innerHTML = '';
+  box.append(el('div', {class: 'ctx', html: t.ctx}));
+  if (t.zitat) box.append(el('p', {class: 'zitat', html: `„${t.zitat}“`}));
+  box.append(el('p', {class: 'small'}, t.teile.some(p => p.art === 'zahl') ? 'Notiere deine Begründung wie in der Arbeit auf Papier und trage dann ein.' : 'Schreibe deine Antwort mit Begründung zuerst wie in der Arbeit auf Papier und wähle dann aus.'));
+  t.teile.forEach((p, i) => {
+    box.append(el('div', {class: 'step'}, `${t.teile.length > 1 ? i + 1 + '. ' : ''}${p.q}`));
+    if (p.art === 'knopf') box.append(choiceRow(p.id, p.opts));
+    if (p.art === 'liste') box.append(optList(p.id, p.opts));
+    if (p.art === 'zahl') box.append(el('div', {class: 'row'}, inp(p.id, '', {pos: true, aria: p.q}), p.unit));
+  });
+}
+function checkUrt() {
+  const t = APP.task;
+  if (t.teile.some(p => p.art !== 'zahl' && t[p.id] == null)) return fb('tip', 'Beantworte zuerst alle Teile. Sie werden gemeinsam gewertet.');
+  if (!needAll(t.teile.filter(p => p.art === 'zahl').map(p => p.id))) return;
+  if (!t.ok(t)) return bad(`${t.falsch} ${t.tipp}`);
+  good(solUrt());
+}
+const solUrt = () => `So könnte es in der Arbeit stehen (vergleiche mit deinem Text): <i>${APP.task.muster}</i>`;
+const tipUrt = () => fb('tip', APP.task.tipp);
+
+// ===================================================================
 // Lösungen zeigen (nach zwei Fehlversuchen)
 // ===================================================================
 const SOL = {
+  bild: solBild,
+  urt: solUrt,
   fort: solFort,
   er: () => `${APP.task.rec ? 'Rekursiv' : 'Explizit'}; ${APP.task.indices.map((n, k) => `${a_(n)} = ${fmt(APP.task.vals[k], APP.task.round ? 2 : 4)}`).join('; ')}.`,
   vor: solVor,
   zwei: solZwei,
   art: () => `${TYPES[APP.task.type]}. ${REASON[APP.task.type]}${APP.task.decay ? ' (Exponentielle Abnahme ist zugleich beschränktes Wachstum mit S = 0; beides gilt als richtig.)' : ''}`,
   auf: solAuf,
-  sk: () => `S = ${fmt(APP.task.S)}, k = ${kLang(APP.task.k)}.`,
+  sk: () => APP.task.v === 'aus_k' ? solSk() : `S = ${fmt(APP.task.S)}, k = ${kLang(APP.task.k)}.`,
   erst: () => {
     const t = APP.task;
     if (t.kind === 'vgl') return `Erstmals im ${t.T}. Monat (Variante 1: ${f2(t.a[t.T])} €, Variante 2: ${f2(t.b[t.T])} €).`;
@@ -1301,10 +1805,10 @@ const SOL = {
 // ===================================================================
 // Steuerung
 // ===================================================================
-const GEN = {fort: genFort, er: genEr, vor: genVor, zwei: genZwei, art: genArt, auf: genAuf, sk: genSk, erst: genErst};
-const REN = {fort: renderFort, er: renderEr, vor: renderVor, zwei: renderZwei, art: renderArt, auf: renderAuf, sk: renderSk, erst: renderErst};
-const CHK = {fort: checkFort, er: checkEr, vor: checkVor, zwei: checkZwei, art: checkArt, auf: checkAuf, sk: checkSk, erst: checkErst};
-const TIP = {fort: tipFort, er: tipEr, vor: tipVor, zwei: tipZwei, art: tipArt, auf: tipAuf, sk: tipSk, erst: tipErst};
+const GEN = {fort: genFort, er: genEr, vor: genVor, zwei: genZwei, art: genArt, auf: genAuf, sk: genSk, erst: genErst, bild: genBild, urt: genUrt};
+const REN = {fort: renderFort, er: renderEr, vor: renderVor, zwei: renderZwei, art: renderArt, auf: renderAuf, sk: renderSk, erst: renderErst, bild: renderBild, urt: renderUrt};
+const CHK = {fort: checkFort, er: checkEr, vor: checkVor, zwei: checkZwei, art: checkArt, auf: checkAuf, sk: checkSk, erst: checkErst, bild: checkBild, urt: checkUrt};
+const TIP = {fort: tipFort, er: tipEr, vor: tipVor, zwei: tipZwei, art: tipArt, auf: tipAuf, sk: tipSk, erst: tipErst, bild: tipBild, urt: tipUrt};
 const LEVELS = [
   ['leicht', 'Zunahme, einfache Zahlen, Grundformen'],
   ['mittel', 'Negative Werte, Abnahme, Kommazahlen, Vergleiche'],
