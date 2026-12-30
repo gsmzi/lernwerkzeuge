@@ -22,7 +22,7 @@ Passend zur Einheit *Folgen und Wachstum* in IMP, Klasse 10 (ZPG-Blätter M04_fi
 
 - Die Reiter sind in **Folgen** (1–4) und **Wachstum** (5–11) gegliedert. Auf dem Handy schaltet man zwischen beiden um, damit die Aufgabe schon auf dem ersten Bildschirm beginnt.
 - **Stufen** leicht / mittel / schwer: Zunahme, einfache Zahlen, Grundformen · negative Werte, Abnahme, Kommazahlen, Vergleiche · weite Abstände, Zeiteinheiten, k bestimmen, knifflige Texte. Logistisches Wachstum kommt auf Stufe schwer nur noch gelegentlich vor.
-- Aufgaben, die über das Themenblatt hinausgehen (z. B. logistisches k aus zwei Werten, größter Zuwachs, S und k aus drei Werten), tragen den Hinweis „Zusatzaufgabe“. Bei Personen, Temperaturen usw. darf in jedem Schritt gerundet werden, die Zahlen sind darauf abgestimmt.
+- Aufgaben, die über das Themenblatt hinausgehen (z. B. logistisches k aus zwei Werten, S und k aus drei Werten), tragen den Hinweis „Zusatzaufgabe“. Bei Personen, Temperaturen usw. darf in jedem Schritt gerundet werden, die Zahlen sind darauf abgestimmt.
 - Schreibweisen wie auf den Blättern: Folgen beginnen bei a₁, Wachstumsfolgen bei B(0), B(t + 1) = B(t) + r(t), beschränkt r(t) = k · (S − B(t)), logistisch r(t) = k · B(t) · (S − B(t)). Bei rekursiven Folgen sind `a_{n+1} = …` und `a_n = …` gleichermaßen erlaubt.
 - **Prüfen** ist nach einer falschen Antwort 10 Sekunden gesperrt (Dauer: `LOCK_SECONDS`). Unvollständige oder unlesbare Eingaben werden nicht gewertet. Die Rückmeldung nennt nur das erste falsche Feld. Nach zwei Fehlversuchen erscheint „Lösung zeigen“.
 - Eingaben mit Komma oder Punkt, Brüche als `1/2`, Prozent als `20 %` oder `0,2`. Bei mehrdeutigen Eingaben wie `1.250` fragt der Trainer nach (1250 oder 1,25?), ohne zu werten.

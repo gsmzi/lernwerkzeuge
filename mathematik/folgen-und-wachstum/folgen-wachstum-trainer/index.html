@@ -1766,7 +1766,7 @@ function aendere({ctx, neu, soll, muster, tipp}) {
     teile: [['w1', 'Anfangsbestand B(0)'], ['w2', 'Faktor k'], ['w3', 'Schranke S']].map(([id, q]) => ({id, q, art: 'knopf', opts: o})),
     ok: t => t.w1 === soll[0] && t.w2 === soll[1] && t.w3 === soll[2]};
 }
-const LOG = (f, zusatz) => Object.assign(f, {log: true, zusatz}); // logistisches Wachstum: kommt auf Stufe schwer nur bei etwa jeder vierten Aufgabe dran
+const LOG = f => Object.assign(f, {log: true}); // logistisches Wachstum: kommt auf Stufe schwer nur bei etwa jeder vierten Aufgabe dran
 const URT = {
   leicht: [
     () => { const S = rnd(22, 28), B0 = rnd(4, 8), k = pick([0.1, 0.2, 0.25]); return aussage({
@@ -1975,12 +1975,12 @@ const URT = {
         `B(t) · (${S} − B(t)) ist am größten, wenn B(t) möglichst groß ist.`,
         `B(t) · (${S} − B(t)) ist am größten, wenn ${S} − B(t) möglichst groß ist.`,
         `B(t) · (${S} − B(t)) hat an jedem Tag denselben Wert, weil k konstant ist.`],
-      tipp: `Berechne den Zuwachs für einige Werte von B(t), z. B. 10, ${S / 4}, ${S / 2} und ${S - 10}.`}); }, true),
+      tipp: `Berechne den Zuwachs für einige Werte von B(t), z. B. 10, ${S / 4}, ${S / 2} und ${S - 10}.`}); }),
     LOG(() => { const S = pick([400, 600, 800, 900, 1200]), k = pick([0.0005, 0.001]); return deute({
       ctx: `Eine App verbreitet sich an einer großen Schule nach ${F(`B(t + 1) = B(t) + ${fmt(k)} · B(t) · (${S} − B(t))`)}, t in Tagen.`, fragen: [],
       zahlen: [['Bei welchem Bestand B(t) ist der tägliche Zuwachs am größten?', S / 2, 1e-6, 'Personen'], ['Wie groß ist der Zuwachs dann ungefähr?', k * S * S / 4, 0.51, 'Personen pro Tag']],
       muster: `Der Zuwachs ist ${fmt(k)} · B(t) · (${S} − B(t)). Das Produkt ist am größten, wenn beide Faktoren gleich groß sind, also bei B(t) = ${S / 2}. Der Zuwachs ist dann ${fmt(k)} · ${S / 2} · ${S / 2} = ${fmt(k * S * S / 4)}. Im Sachzusammenhang: Viele empfehlen die App schon weiter, und viele haben sie noch nicht.`,
-      tipp: 'Probiere verschiedene Werte für B(t) aus und berechne jeweils den Zuwachs. Für welche Faktoren wird das Produkt am größten?'}); }, true),
+      tipp: 'Probiere verschiedene Werte für B(t) aus und berechne jeweils den Zuwachs. Für welche Faktoren wird das Produkt am größten?'}); }),
     LOG(() => { const S = pick([600, 800, 900]), k = 0.001, B0 = rnd(2, 6); return aussage({
       ctx: `An einer Schule mit ${S} Personen kennen am Anfang ${B0} Personen ein Gerücht. Es verbreitet sich nach ${F(`B(t + 1) = B(t) + ${fmt(k)} · B(t) · (${S} − B(t))`)}.`,
       v: [['Am Anfang verbreitet sich das Gerücht langsam, weil der Abstand zur Schranke noch klein ist.', false, `Die Aussage ist falsch. Am Anfang ist der Abstand ${S} − B(t) sogar am größten. Langsam geht es, weil B(t) klein ist: Nur wenige können das Gerücht weitererzählen.`],
@@ -2024,7 +2024,7 @@ const URT = {
         `Der Abstand ${S} − B(t) ist dann am größten und damit auch der Zuwachs.`,
         'Der Zuwachs hängt nur vom Abstand zur Schranke ab, nicht von B(t).',
         'Der Startwert ist beim logistischen Wachstum egal, nur S ist wichtig.'],
-      tipp: 'Setze B(0) = 0 in die Vorschrift ein und berechne B(1).'}); }, true),
+      tipp: 'Setze B(0) = 0 in die Vorschrift ein und berechne B(1).'}); }),
     () => { const p = 20, x = pick([100, 200]), B0 = 300, S = x * 5;
       const [neu, soll, muster] = pick([
         [`Der Verein setzt jedes Jahr ${x + 50} statt ${x} Fische ein.`, ['=', '=', '>'], `Der gefangene Anteil bleibt gleich, also bleibt k = 0,2. Die Schranke wird größer: S = ${x + 50} : 0,2 = ${(x + 50) * 5} statt ${S}. Der Anfangsbestand ändert sich nicht.`],
@@ -2063,7 +2063,7 @@ const URT = {
 function genUrt() {
   const lv = APP.level, log = lv === 'schwer' && Math.random() < 0.25;
   const f = zieh(`urt-${lv}-${log}`, lv === 'schwer' ? URT[lv].filter(f => !!f.log === log) : URT[lv]);
-  return {...f(), zusatz: !!f.zusatz};
+  return f();
 }
 function optList(name, opts) {
   const box = el('div', {class: 'opts', role: 'radiogroup'});
