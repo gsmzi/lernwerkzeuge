@@ -828,36 +828,35 @@ function modeSumme(card) {
 // ---------------------------------------------------------------------
 // 6 Methode faltung verstehen (Blatt 04)
 // ---------------------------------------------------------------------
-const CODE = `<span class="t">public</span> PImage <span class="f">faltung</span>(PImage originalbild, <span class="t">double</span>[][] filter) {
+const CODE = `<span class="t">color</span>[][] <span class="f">faltung</span>(<span class="t">color</span>[][] pixelAlt, <span class="t">float</span>[][] filter) {
   <span class="t">int</span> laenge = filter.length;
   <span class="t">int</span> halb   = laenge / 2;
-  PImage neuesBild = <span class="f">createImage</span>(originalbild.width, originalbild.height, RGB);
-  <span class="cm">// (Kopie des Bildes in pixelAlt, pixelNeu – wie in der Vorlage)</span>
-  <span class="k">for</span> (<span class="t">int</span> x = halb; x &lt; originalbild.width - halb; x++) {
-    <span class="k">for</span> (<span class="t">int</span> y = halb; y &lt; originalbild.height - halb; y++) {
-      <span class="t">double</span> rot = 0.0; <span class="t">double</span> gruen = 0.0; <span class="t">double</span> blau = 0.0;
+  <span class="t">color</span>[][] pixelNeu = <span class="f">kopiereArray</span>(pixelAlt);   <span class="cm">// Randpixel übernehmen</span>
+  <span class="k">for</span> (<span class="t">int</span> x = halb; x &lt; pixelAlt.length - halb; x++) {
+    <span class="k">for</span> (<span class="t">int</span> y = halb; y &lt; pixelAlt[0].length - halb; y++) {
+      <span class="t">float</span> rot = 0.0; <span class="t">float</span> gruen = 0.0; <span class="t">float</span> blau = 0.0;
       <span class="t">int</span> xx = x - halb;
       <span class="t">int</span> yy = y - halb;
       <span class="k">for</span> (<span class="t">int</span> i = 0; i &lt; laenge; i++) {
         <span class="k">for</span> (<span class="t">int</span> j = 0; j &lt; laenge; j++) {
-          rot   += filter[i][j] * <span class="f">red</span>(pixelAlt[xx+i][yy+j]);
-          gruen += filter[i][j] * <span class="f">green</span>(pixelAlt[xx+i][yy+j]);
-          blau  += filter[i][j] * <span class="f">blue</span>(pixelAlt[xx+i][yy+j]);
+          rot   += filter[j][i] * <span class="f">red</span>(pixelAlt[xx+i][yy+j]);
+          gruen += filter[j][i] * <span class="f">green</span>(pixelAlt[xx+i][yy+j]);
+          blau  += filter[j][i] * <span class="f">blue</span>(pixelAlt[xx+i][yy+j]);
         }
       }
-      <span class="k">if</span> (rot &lt; 0.0) rot = 0.0;   <span class="k">if</span> (rot &gt; 255.0) rot = 255.0;   <span class="cm">// ebenso gruen, blau</span>
+      <span class="k">if</span> (rot &lt; 0) rot = 0;   <span class="k">if</span> (rot &gt; 255) rot = 255;   <span class="cm">// ebenso gruen, blau</span>
       pixelNeu[x][y] = <span class="f">color</span>((<span class="t">int</span>) rot, (<span class="t">int</span>) gruen, (<span class="t">int</span>) blau);
-      neuesBild.<span class="f">set</span>(x, y, pixelNeu[x][y]);
     }
   }
-  <span class="k">return</span> neuesBild;
+  <span class="k">return</span> pixelNeu;
 }`;
 function modeCode(card) {
   const n = LEVEL === 'leicht' ? 3 : pick([3, 5, 7, LEVEL === 'schwer' ? 9 : 5]);
   const half = Math.floor(n / 2);
   const Wd = pick([200, 320, 400, 640]), Ht = pick([150, 240, 300, 480]);
   const x = R(half, Wd - half - 1), y = R(half, Ht - half - 1);
-  const i = R(0, n - 1), j = R(0, n - 1);
+  // i = Spalte (x-Richtung), j = Zeile (y-Richtung); verschieden, damit Vertauschen auffällt
+  const i = R(0, n - 1); let j; do j = R(0, n - 1); while (j === i);
   const codeLvl = { leicht: 'Stufe leicht: Filtermatrix 3 × 3.', mittel: 'Stufe mittel: Filtermatrix 3 × 3 bis 7 × 7, dazu die Zahl der Randpixel.', schwer: 'Stufe schwer: Filtermatrix bis 9 × 9, dazu die Zahl der Randpixel.' }[LEVEL];
   card.append(el('h2', null, 'Methode faltung verstehen'), el('div', { class: 'lvl' }, codeLvl),
     el('p', { class: 'task-text', html: `Die Methode aus dem Puzzle (Blatt 04) wird mit einem Bild der Größe <b>${Wd} × ${Ht}</b> und einer Filtermatrix der Größe <b>${n} × ${n}</b> aufgerufen. Beantworte die Fragen – denk an die ganzzahlige Division: <code>${n} / 2</code> ergibt ${half}.` }),
@@ -866,11 +865,11 @@ function modeCode(card) {
     { q: `Welchen Wert hat <code>laenge</code>?`, a: n, why: `laenge = filter.length ist die Seitenlänge der Matrix: ${n}.` },
     { q: `Welchen Wert hat <code>halb</code>?`, a: half, why: `halb = ${n} / 2 = ${half}, weil bei ganzen Zahlen die Nachkommastellen abgeschnitten werden. So viele Pixel ragt die Matrix links, rechts, oben und unten über das mittlere Pixel hinaus.` },
     { q: `Mit welchem x-Wert beginnt die äußere Schleife?`, a: half, why: `x startet bei halb = ${half}. Die Pixel x = 0 … ${half - 1} sind Randpixel, für sie würde die Matrix über das Bild hinausragen.` },
-    { q: `Welches ist der <b>letzte</b> x-Wert, für den die Schleife noch läuft?`, a: Wd - half - 1, why: `Bedingung x < ${Wd} - ${half} = ${Wd - half}, also ist der letzte Wert ${Wd - half - 1}.` },
+    { q: `Welches ist der <b>letzte</b> x-Wert, für den die Schleife noch läuft?`, a: Wd - half - 1, why: `pixelAlt.length ist die Breite ${Wd}. Bedingung x < ${Wd} - ${half} = ${Wd - half}, also ist der letzte Wert ${Wd - half - 1}.` },
     { q: `Für das Pixel <b>(${x}|${y})</b>: Welchen Wert hat <code>xx</code>?`, a: x - half, why: `xx = x - halb = ${x} - ${half} = ${x - half}. (xx|yy) ist die linke obere Ecke des Bereichs unter der Matrix.` },
     { q: `Für das Pixel <b>(${x}|${y})</b>: Welchen Wert hat <code>yy</code>?`, a: y - half, why: `yy = y - halb = ${y} - ${half} = ${y - half}.` },
-    { q: `Mit <code>filter[${i}][${j}]</code> wird ein Pixel multipliziert. Welche <b>x-Koordinate</b> hat es?`, a: x - half + i, why: `pixelAlt[xx+i][yy+j]: x-Koordinate = xx + i = ${x - half} + ${i} = ${x - half + i}.` },
-    { q: `… und welche <b>y-Koordinate</b>?`, a: y - half + j, why: `y-Koordinate = yy + j = ${y - half} + ${j} = ${y - half + j}.` }
+    { q: `Mit <code>filter[${j}][${i}]</code> wird ein Pixel multipliziert. Welche <b>x-Koordinate</b> hat es?`, a: x - half + i, why: `filter[j][i] heißt filter[Zeile][Spalte], also i = ${i}. In pixelAlt[xx+i][yy+j] ist die x-Koordinate xx + i = ${x - half} + ${i} = ${x - half + i}.` },
+    { q: `… und welche <b>y-Koordinate</b>?`, a: y - half + j, why: `Der erste Index von filter ist die Zeile, also j = ${j}. Die y-Koordinate ist yy + j = ${y - half} + ${j} = ${y - half + j}.` }
   ];
   if (LEVEL !== 'leicht') Q.push({ q: `Wie viele Pixel des Bildes werden <b>nicht</b> verändert (Randpixel insgesamt)?`, a: Wd * Ht - (Wd - 2 * half) * (Ht - 2 * half),
     why: `Verändert werden (${Wd} − 2·${half}) · (${Ht} − 2·${half}) = ${(Wd - 2 * half) * (Ht - 2 * half)} Pixel, unverändert bleiben ${Wd * Ht} − ${(Wd - 2 * half) * (Ht - 2 * half)} = ${Wd * Ht - (Wd - 2 * half) * (Ht - 2 * half)}.` });
@@ -900,10 +899,10 @@ function modeCode(card) {
     }
     card.hadWrong = true; card.fails = (card.fails || 0) + 1;
     if (card.fails >= 2) solBtn.classList.remove('hidden');
-    lockCheck(check, fb, `${ok} von ${rows.length} richtig.` + (LEVEL === 'schwer' ? '\nHinweis: In diesem Code gehört i zur x-Richtung (pixelAlt[xx+i]…).' : ''));
+    lockCheck(check, fb, `${ok} von ${rows.length} richtig.` + (LEVEL === 'schwer' ? '\nHinweis: filter[j][i] heißt filter[Zeile][Spalte]. Überlege, welcher Index zur x-Richtung und welcher zur y-Richtung gehört.' : ''));
   };
   check = el('button', { class: 'primary', type: 'button', onclick: runCheck }, 'Prüfen');
-  tipBtn = el('button', { type: 'button', onclick: () => fb.set('info', 'Tipp: halb = laenge / 2 (ganzzahlig), xx = x − halb ist der Startindex des 3×3-Fensters links oben.') }, 'Tipp');
+  tipBtn = el('button', { type: 'button', onclick: () => fb.set('info', 'Tipp: halb = laenge / 2 (ganzzahlig), xx = x − halb ist die x-Koordinate des Pixels links oben unter der Matrix.') }, 'Tipp');
   solBtn = el('button', { type: 'button', class: 'hidden', onclick: () => {
     unlockCheck(); card.hadWrong = true; card.done = true;
     for (const r of rows) {

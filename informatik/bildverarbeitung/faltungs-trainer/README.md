@@ -11,11 +11,11 @@ Passend zur Unterrichtseinheit *Digitale Bildbearbeitung* in IMP, Klasse 10, Bl�
 3. Ausschnitt falten – alle inneren Pixel eines 5×5-Ausschnitts, Randpixel bleiben
 4. Filter erkennen – Wirkung einer Matrix wählen bzw. (schwer) aus Original und Ergebnis die Matrix bestimmen
 5. Summe der Einträge – Wirkung auf ein einfarbiges Bild (Blatt 03, Aufgabe 6)
-6. Methode faltung verstehen – `laenge`, `halb`, Schleifengrenzen, `xx`/`yy` und Pixelkoordinaten zu `filter[i][j]` (Blatt 04, Aufgabe 8)
+6. Methode faltung verstehen – `laenge`, `halb`, Schleifengrenzen, `xx`/`yy` und Pixelkoordinaten zu `filter[j][i]` (Blatt 04, Aufgabe 8); Code wie auf dem Blatt mit `color[][]` statt `PImage`
 
 **Stufen** leicht / mittel / schwer: Filter mit 0, 1, 2 und kleinen Intensitäten · auch negative Einträge (Kanten, Schärfen, Relief) · Intensitäten 0…255 mit Begrenzung und `(int)` wie in der Methode `faltung`.
 
-Konventionen wie auf den Blättern: Die obere Zeile der Matrix gehört zu den Pixeln darüber, Randpixel bleiben unverändert. Hinweis für die Lehrkraft: Im Puzzle-Code gehört `i` in `filter[i][j]` zur x-Richtung; eine in Java zeilenweise notierte Matrix wird dort also gespiegelt an der Diagonale angewendet. Bei symmetrischen Filtern ändert das nichts, bei Kantenfiltern tauschen „waagerecht“ und „senkrecht“. Stufe schwer von Typ 6 weist darauf hin.
+Konventionen wie auf den Blättern: Die obere Zeile der Matrix gehört zu den Pixeln darüber, Randpixel bleiben unverändert. Der Zugriff ist `filter[zeile][spalte]`, im Code also `filter[j][i]` zusammen mit `pixelAlt[xx+i][yy+j]`: `i` ist die Spalte (x-Richtung), `j` die Zeile (y-Richtung). Eine zeilenweise notierte Matrix wirkt damit genau so, wie sie auf dem Blatt steht. Stufe schwer von Typ 6 weist darauf hin.
 
 Die Beispielbilder werden im Browser gezeichnet, es gibt keine externen Dateien. Der Lernfortschritt (nur im ersten Versuch gelöste Aufgaben) wird lokal gespeichert; bei Fehlversuchen greift eine 10-Sekunden-Prüfsperre, und neben Tipps steht ab dem zweiten Fehlversuch „Lösung zeigen“ bereit.
 
